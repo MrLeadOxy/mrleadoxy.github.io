@@ -6,13 +6,13 @@
   <title>MrLeadOxy</title>
   <style>
     :root {
-      --bg: #070709;
-      --surface: rgba(14, 14, 18, 0.68);
-      --surface-hover: rgba(255, 255, 255, 0.06);
+      --bg: #060608;
+      --surface: rgba(13, 13, 17, 0.72);
+      --surface-hover: rgba(255, 255, 255, 0.07);
       --border: rgba(255, 255, 255, 0.08);
       --border-strong: rgba(255, 255, 255, 0.16);
       --text-main: #f4f4f6;
-      --text-muted: #8e8e98;
+      --text-muted: #8a8a94;
     }
 
     * {
@@ -41,7 +41,7 @@
       height: 100%;
       object-fit: cover;
       z-index: 0;
-      filter: brightness(0.38) contrast(1.06) saturate(0.9);
+      filter: brightness(0.36) contrast(1.06) saturate(0.9);
     }
 
     .ambient-backdrop {
@@ -49,9 +49,9 @@
       inset: 0;
       z-index: -2;
       background:
-        radial-gradient(ellipse 70% 50% at 50% 0%, rgba(255, 255, 255, 0.055), transparent 70%),
-        radial-gradient(ellipse 60% 45% at 80% 100%, rgba(120, 119, 198, 0.08), transparent 70%),
-        #070709;
+        radial-gradient(ellipse 75% 50% at 50% 0%, rgba(255, 255, 255, 0.06), transparent 70%),
+        radial-gradient(ellipse 60% 45% at 80% 100%, rgba(120, 119, 198, 0.09), transparent 70%),
+        #060608;
     }
 
     #grain-canvas {
@@ -80,7 +80,7 @@
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      transition: opacity 0.55s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.55s;
+      transition: opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.5s;
     }
 
     #enter-overlay.hidden {
@@ -101,14 +101,14 @@
       position: relative;
       z-index: 10;
       width: 90%;
-      max-width: 396px;
-      padding: 36px 26px 24px;
+      max-width: 388px;
+      padding: 36px 26px 22px;
       border-radius: 24px;
       background: var(--surface);
       border: 1px solid var(--border);
-      backdrop-filter: blur(26px) saturate(130%);
-      -webkit-backdrop-filter: blur(26px) saturate(130%);
-      box-shadow: 0 30px 70px rgba(0, 0, 0, 0.82), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(26px) saturate(135%);
+      -webkit-backdrop-filter: blur(26px) saturate(135%);
+      box-shadow: 0 30px 70px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.08);
       text-align: center;
       transform-style: preserve-3d;
       opacity: 0;
@@ -134,7 +134,7 @@
       position: relative;
       width: 92px;
       height: 92px;
-      margin: 0 auto 16px;
+      margin: 0 auto 15px;
     }
 
     .avatar-img {
@@ -185,19 +185,11 @@
       margin-bottom: 6px;
     }
 
-    .bio-primary {
-      font-size: 0.9rem;
-      font-weight: 450;
-      color: rgba(244, 244, 246, 0.88);
-      line-height: 1.4;
-      margin-bottom: 4px;
-    }
-
-    .bio-secondary {
+    .bio-moving {
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 0.76rem;
+      font-size: 0.78rem;
       color: var(--text-muted);
-      min-height: 18px;
+      min-height: 20px;
       margin-bottom: 20px;
     }
 
@@ -264,7 +256,7 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      max-width: 210px;
+      max-width: 200px;
     }
 
     .copy-tag {
@@ -278,17 +270,17 @@
     }
 
     .socials-grid {
-      display: flex;
-      align-items: center;
+      display: grid;
+      grid-template-columns: repeat(4, 44px);
       justify-content: center;
-      gap: 14px;
+      gap: 12px;
       margin-bottom: 22px;
     }
 
     .social-btn {
-      width: 40px;
-      height: 40px;
-      border-radius: 12px;
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
       background: rgba(255, 255, 255, 0.03);
       border: 1px solid var(--border);
       display: flex;
@@ -327,7 +319,7 @@
       transform: translateX(-50%) translateY(16px);
       padding: 8px 16px;
       border-radius: 99px;
-      background: rgba(20, 20, 26, 0.9);
+      background: rgba(20, 20, 26, 0.92);
       border: 1px solid var(--border-strong);
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       font-size: 0.75rem;
@@ -354,27 +346,18 @@
 
   <main class="card-wrapper" id="card">
     <div class="spotlight" id="spotlight"></div>
-
     <div class="avatar-container">
       <div class="avatar-img" id="main-pfp">M</div>
       <img class="avatar-deco" id="main-deco" alt="" />
       <div class="presence-badge" id="main-dot"></div>
     </div>
-
     <h1 class="profile-title">MrLeadOxy</h1>
-    <p class="bio-primary" id="bio-1"></p>
-    <p class="bio-secondary" id="bio-2"></p>
+    <p class="bio-moving" id="bio-moving"></p>
 
     <div class="discord-pill" onclick="copyHandle()">
       <div class="dc-left">
-        <div class="dc-thumb-wrap">
-          <div class="dc-thumb" id="dc-pfp"></div>
-          <div class="dc-mini-dot" id="dc-dot"></div>
-        </div>
-        <div>
-          <div class="dc-handle">mrleadoxy</div>
-          <div class="dc-sub" id="dc-status">loading presence...</div>
-        </div>
+        <div class="dc-thumb-wrap"><div class="dc-thumb" id="dc-pfp"></div><div class="dc-mini-dot" id="dc-dot"></div></div>
+        <div><div class="dc-handle">mrleadoxy</div><div class="dc-sub" id="dc-status">loading presence...</div></div>
       </div>
       <span class="copy-tag">COPY</span>
     </div>
@@ -382,10 +365,7 @@
     <nav class="socials-grid" id="socials"></nav>
 
     <footer class="card-footer">
-      <div class="footer-stat">
-        <canvas id="eye-icon" width="14" height="14"></canvas>
-        <span id="views">1</span>
-      </div>
+      <div class="footer-stat"><canvas id="eye-icon" width="14" height="14"></canvas><span id="views">...</span></div>
       <span id="local-clock">--:-- EST</span>
     </footer>
   </main>
@@ -396,19 +376,21 @@
     const PROFILE = {
       discordId: "304018371509485568",
       handle: "mrleadoxy",
-      bioLine1: "less talking, more doing",
-      bioLine2: ["est. 2017 // mrleadoxy.com", "indiana, usa"],
+      // Edit your moving bio lines right here:
+      movingBio: ["mrleadoxy.com", "indiana, usa"],
       timezone: "America/Indiana/Indianapolis",
       socials: [
         { name: "discord", url: "https://discord.com" },
         { name: "tiktok", url: "https://tiktok.com" },
         { name: "instagram", url: "https://instagram.com" },
+        { name: "facebook", url: "https://facebook.com" },
+        { name: "x", url: "https://x.com" },
+        { name: "snapchat", url: "https://snapchat.com" },
         { name: "youtube", url: "https://youtube.com" },
         { name: "spotify", url: "https://spotify.com" }
       ]
     };
 
-    document.getElementById("bio-1").textContent = PROFILE.bioLine1;
     document.getElementById("enter-overlay").addEventListener("click", function () {
       this.classList.add("hidden");
       document.getElementById("card").classList.add("active");
@@ -416,9 +398,8 @@
     });
 
     const card = document.getElementById("card"), spot = document.getElementById("spotlight");
-    function updateTilt(clientX, clientY) {
-      const rect = card.getBoundingClientRect();
-      const x = (clientX - rect.left) / rect.width, y = (clientY - rect.top) / rect.height;
+    function updateTilt(cx, cy) {
+      const r = card.getBoundingClientRect(), x = (cx - r.left) / r.width, y = (cy - r.top) / r.height;
       card.style.transform = `rotateY(${(x - 0.5) * 10}deg) rotateX(${(0.5 - y) * 10}deg)`;
       spot.style.opacity = "1";
       spot.style.background = `radial-gradient(circle at ${x * 100}% ${y * 100}%, rgba(255,255,255,0.09), transparent 60%)`;
@@ -428,42 +409,42 @@
     document.addEventListener("mouseleave", () => { card.style.transform = "rotateY(0deg) rotateX(0deg)"; spot.style.opacity = "0"; });
 
     function drawIcon(type) {
-      const c = document.createElement("canvas"); c.width = 44; c.height = 44;
-      c.style.width = "22px"; c.style.height = "22px";
-      const g = c.getContext("2d"); g.scale(2, 2);
-      g.strokeStyle = "#f4f4f6"; g.fillStyle = "#f4f4f6"; g.lineWidth = 1.75; g.lineCap = "round"; g.lineJoin = "round";
+      const c = document.createElement("canvas"); c.width = 44; c.height = 44; c.style.width = "22px"; c.style.height = "22px";
+      const g = c.getContext("2d"); g.scale(2, 2); g.strokeStyle = "#f4f4f6"; g.fillStyle = "#f4f4f6"; g.lineWidth = 1.75; g.lineCap = "round"; g.lineJoin = "round";
       if (type === "discord") {
         g.beginPath(); g.roundRect(2.5, 5, 17, 12, 4); g.stroke();
-        g.beginPath(); g.arc(8, 11, 1.5, 0, Math.PI * 2); g.fill();
-        g.beginPath(); g.arc(14, 11, 1.5, 0, Math.PI * 2); g.fill();
+        g.beginPath(); g.arc(8, 11, 1.5, 0, 6.28); g.fill(); g.beginPath(); g.arc(14, 11, 1.5, 0, 6.28); g.fill();
       } else if (type === "tiktok") {
-        g.beginPath(); g.arc(9.5, 14.5, 3.5, 0.2 * Math.PI, 1.6 * Math.PI);
-        g.lineTo(13, 4); g.quadraticCurveTo(14, 7.5, 17.5, 7.5); g.stroke();
+        g.beginPath(); g.arc(9.5, 14.5, 3.5, 0.6, 5.0); g.lineTo(13, 4); g.quadraticCurveTo(14, 7.5, 17.5, 7.5); g.stroke();
       } else if (type === "instagram") {
         g.beginPath(); g.roundRect(3.5, 3.5, 15, 15, 4); g.stroke();
-        g.beginPath(); g.arc(11, 11, 3.3, 0, Math.PI * 2); g.stroke();
-        g.beginPath(); g.arc(15.2, 6.8, 0.9, 0, Math.PI * 2); g.fill();
+        g.beginPath(); g.arc(11, 11, 3.3, 0, 6.28); g.stroke(); g.beginPath(); g.arc(15.2, 6.8, 0.9, 0, 6.28); g.fill();
+      } else if (type === "facebook") {
+        g.beginPath(); g.roundRect(3.5, 3.5, 15, 15, 4); g.stroke();
+        g.beginPath(); g.moveTo(12.5, 18.5); g.lineTo(12.5, 10.5); g.quadraticCurveTo(12.5, 8, 15, 8); g.moveTo(9.8, 12.2); g.lineTo(14.8, 12.2); g.stroke();
+      } else if (type === "x") {
+        g.beginPath(); g.moveTo(4.5, 4.5); g.lineTo(17.5, 17.5); g.moveTo(17.5, 4.5); g.lineTo(4.5, 17.5); g.stroke();
+      } else if (type === "snapchat") {
+        g.beginPath(); g.arc(11, 8.5, 4, 3.14, 6.28); g.lineTo(15, 13); g.lineTo(17.5, 15.5); g.lineTo(13.5, 16.5); g.lineTo(11, 18); g.lineTo(8.5, 16.5); g.lineTo(4.5, 15.5); g.lineTo(7, 13); g.closePath(); g.stroke();
       } else if (type === "youtube") {
         g.beginPath(); g.roundRect(2.5, 5, 17, 12, 3.5); g.stroke();
         g.beginPath(); g.moveTo(9.5, 8.5); g.lineTo(14, 11); g.lineTo(9.5, 13.5); g.closePath(); g.fill();
       } else if (type === "spotify") {
-        g.beginPath(); g.arc(11, 11, 8, 0, Math.PI * 2); g.stroke();
-        g.beginPath(); g.arc(11, 12.5, 5, 1.2 * Math.PI, 1.8 * Math.PI); g.stroke();
-        g.beginPath(); g.arc(11, 14, 3.2, 1.2 * Math.PI, 1.8 * Math.PI); g.stroke();
+        g.beginPath(); g.arc(11, 11, 8, 0, 6.28); g.stroke();
+        g.beginPath(); g.arc(11, 12.5, 5, 3.7, 5.7); g.stroke(); g.beginPath(); g.arc(11, 14, 3.2, 3.7, 5.7); g.stroke();
       }
       return c;
     }
 
     const nav = document.getElementById("socials");
     PROFILE.socials.forEach((s) => {
-      const a = document.createElement("a"); a.className = "social-btn"; a.href = s.url; a.target = "_blank"; a.rel = "noopener";
+      const a = document.createElement("a"); a.className = "social-btn"; a.href = s.url; a.target = "_blank"; a.rel = "noopener"; a.title = s.name;
       a.appendChild(drawIcon(s.name)); nav.appendChild(a);
     });
 
     const eye = document.getElementById("eye-icon").getContext("2d");
-    eye.strokeStyle = "#8e8e98"; eye.lineWidth = 1.3;
-    eye.beginPath(); eye.ellipse(7, 7, 5.5, 3.3, 0, 0, Math.PI * 2); eye.stroke();
-    eye.beginPath(); eye.arc(7, 7, 1.5, 0, Math.PI * 2); eye.stroke();
+    eye.strokeStyle = "#8a8a94"; eye.lineWidth = 1.3;
+    eye.beginPath(); eye.ellipse(7, 7, 5.5, 3.3, 0, 0, 6.28); eye.stroke(); eye.beginPath(); eye.arc(7, 7, 1.5, 0, 6.28); eye.stroke();
 
     function copyHandle() {
       navigator.clipboard.writeText(PROFILE.handle);
@@ -473,13 +454,13 @@
 
     let lineIdx = 0, charIdx = 0, erasing = false;
     function runTypewriter() {
-      const target = document.getElementById("bio-2"), text = PROFILE.bioLine2[lineIdx];
+      const target = document.getElementById("bio-moving"), text = PROFILE.movingBio[lineIdx];
       if (!erasing) {
         target.textContent = text.slice(0, ++charIdx);
         if (charIdx === text.length) { erasing = true; return setTimeout(runTypewriter, 2200); }
       } else {
         target.textContent = text.slice(0, --charIdx);
-        if (charIdx === 0) { erasing = false; lineIdx = (lineIdx + 1) % PROFILE.bioLine2.length; }
+        if (charIdx === 0) { erasing = false; lineIdx = (lineIdx + 1) % PROFILE.movingBio.length; }
       }
       setTimeout(runTypewriter, erasing ? 40 : 80);
     }
@@ -490,8 +471,24 @@
     }
     updateClock(); setInterval(updateClock, 15000);
 
-    fetch("https://" + ["api", "counterapi", "dev"].join(".") + "/v1/mrleadoxy-com/visits" + (localStorage.getItem("mrleadoxy_v3") ? "" : "/up"))
-      .then((r) => r.json()).then((d) => { document.getElementById("views").textContent = (d.count || 1).toLocaleString(); localStorage.setItem("mrleadoxy_v3", "1"); }).catch(() => {});
+    async function countVisit() {
+      const el = document.getElementById("views");
+      const counted = sessionStorage.getItem("mrleadoxy_hit");
+      const ep1 = "https://" + ["api", "counterapi", "dev"].join(".") + "/v1/mrleadoxy/views" + (counted ? "" : "/up");
+      const ep2 = "https://" + ["abacus", "jasoncameron", "dev"].join(".") + (counted ? "/get/mrleadoxy.com/visits" : "/hit/mrleadoxy.com/visits");
+      try {
+        const r = await fetch(ep1);
+        const d = await r.json();
+        if (typeof d.count === "number") { el.textContent = d.count.toLocaleString(); sessionStorage.setItem("mrleadoxy_hit", "1"); return; }
+      } catch {}
+      try {
+        const r2 = await fetch(ep2);
+        const d2 = await r2.json();
+        if (typeof d2.value === "number") { el.textContent = d2.value.toLocaleString(); sessionStorage.setItem("mrleadoxy_hit", "1"); return; }
+      } catch {}
+      el.textContent = "1";
+    }
+    countVisit();
 
     async function syncDiscord() {
       try {
@@ -528,7 +525,7 @@
     const motes = Array.from({ length: 28 }, () => ({ x: Math.random() * w, y: Math.random() * h, r: Math.random() * 1.3 + 0.4, vy: Math.random() * 0.35 + 0.12 }));
     (function animate() {
       ax.clearRect(0, 0, w, h); ax.fillStyle = "rgba(255, 255, 255, 0.25)";
-      motes.forEach((m) => { ax.beginPath(); ax.arc(m.x, m.y, m.r, 0, Math.PI * 2); ax.fill(); m.y -= m.vy; if (m.y < -5) { m.y = h + 5; m.x = Math.random() * w; } });
+      motes.forEach((m) => { ax.beginPath(); ax.arc(m.x, m.y, m.r, 0, 6.28); ax.fill(); m.y -= m.vy; if (m.y < -5) { m.y = h + 5; m.x = Math.random() * w; } });
       requestAnimationFrame(animate);
     })();
   </script>
