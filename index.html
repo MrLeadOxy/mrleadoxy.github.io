@@ -99,8 +99,7 @@
     .avatar-wrap { width: 106px; height: 106px; margin: 0 auto 17px; position: relative; }
     .avatar {
       width: 100%; height: 100%; border-radius: 50%; display: grid; place-items: center;
-      background: linear-gradient(135deg, #28213d, #111923); border: 1px solid rgba(255,255,255,.24);
-      box-shadow: 0 0 0 7px rgba(255,255,255,.025), 0 12px 35px rgba(0,0,0,.55);
+      background: linear-gradient(135deg, #28213d, #111923);
       color: white; font-size: 2.1rem; font-weight: 800; letter-spacing: -.08em;
       background-position: center; background-size: cover; overflow: hidden;
     }
@@ -111,7 +110,7 @@
     .presence {
       position: absolute; width: 19px; height: 19px; right: 1px; bottom: 4px; z-index: 3;
       border: 4px solid #11131a; border-radius: 50%; background: var(--offline);
-      box-shadow: 0 0 0 1px rgba(255,255,255,.08); transition: background .25s ease;
+      transition: background .25s ease;
     }
     h1 { margin: 0; font-size: clamp(1.65rem, 7vw, 2rem); font-weight: 800; letter-spacing: -.055em; }
     .subtitle { margin: 7px 0 19px; color: var(--muted); font: .76rem ui-monospace, SFMono-Regular, Menlo, monospace; min-height: 1.2em; }
@@ -260,7 +259,6 @@
     const card = $("profile-card");
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    // Enter screen
     $("enter-button").addEventListener("click", () => {
       $("enter-screen").classList.add("is-hidden");
       card.classList.add("is-visible");
@@ -268,7 +266,6 @@
       if (video) video.play().catch(() => {});
     });
 
-    // Subtle cursor lighting and tilt
     if (!reducedMotion && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
       card.addEventListener("pointermove", (event) => {
         const rect = card.getBoundingClientRect();
@@ -285,7 +282,6 @@
       });
     }
 
-    // Typewriter bio
     if (!reducedMotion) {
       let line = 0, index = 0, deleting = false;
       const bio = $("moving-bio");
@@ -303,7 +299,6 @@
       $("moving-bio").textContent = CONFIG.bioLines[0];
     }
 
-    // Clock in the configured timezone
     function updateClock() {
       try {
         $("local-clock").textContent = new Intl.DateTimeFormat("en-US", {
@@ -316,7 +311,6 @@
     updateClock();
     window.setInterval(updateClock, 1000);
 
-    // Copy Discord handle
     async function copyText(value) {
       try {
         if (navigator.clipboard && window.isSecureContext) {
@@ -349,31 +343,31 @@
     }
     $("copy-discord").addEventListener("click", () => copyText(CONFIG.discordHandle));
 
-    // Live Discord presence & avatar decoration through Lanyard
     async function syncDiscord() {
       const dot = $("main-presence");
       const statusText = $("discord-status");
       try {
-        const response = await fetch(`https://lanyard.rest{encodeURIComponent(CONFIG.discordId)}`, {
+        const lanyardUrl = "https://lanyard.rest" + encodeURIComponent(CONFIG.discordId);
+        const response = await fetch(lanyardUrl, {
           headers: { "Accept": "application/json" },
           signal: AbortSignal.timeout ? AbortSignal.timeout(7000) : undefined
         });
-        if (!response.ok) throw new Error(`Presence request failed (${response.status})`);
+        if (!response.ok) throw new Error("Presence request failed");
         const payload = await response.json();
         if (!payload.success || !payload.data) throw new Error("No presence data");
         const data = payload.data;
         const colors = { online: "var(--online)", idle: "var(--idle)", dnd: "var(--dnd)", offline: "var(--offline)" };
         const status = data.discord_status || "offline";
         dot.style.background = colors[status] || colors.offline;
-        dot.title = `Discord status: ${status}`;
+        dot.title = "Discord status: " + status;
 
         const user = data.discord_user || {};
         if (user.avatar) {
           const ext = user.avatar.startsWith("a_") ? "gif" : "png";
-          const avatarUrl = `https://discordapp.com{CONFIG.discordId}/${user.avatar}.${ext}?size=256`;
-          $("main-avatar").style.backgroundImage = `url("${avatarUrl}")`;
+          const avatarUrl = "https://discordapp.com" + CONFIG.discordId + "/" + user.avatar + "." + ext + "?size=256";
+          $("main-avatar").style.backgroundImage = 'url("' + avatarUrl + '")';
           $("main-avatar").textContent = "";
-          $("discord-avatar").style.backgroundImage = `url("${avatarUrl}")`;
+          $("discord-avatar").style.backgroundImage = 'url("' + avatarUrl + '")';
           $("discord-avatar").textContent = "";
         }
 
@@ -381,7 +375,7 @@
         const mainDeco = $("main-decoration");
         const cardDeco = $("discord-decoration");
         if (decoAsset) {
-          const decoUrl = `https://discordapp.com{decoAsset}.png?size=256`;
+          const decoUrl = "https://discordapp.com" + decoAsset + ".png?size=256";
           mainDeco.src = decoUrl;
           mainDeco.hidden = false;
           cardDeco.src = decoUrl;
@@ -394,8 +388,8 @@
         const custom = (data.activities || []).find(a => a.type === 4);
         const game = (data.activities || []).find(a => a.type === 0);
         let message = status.charAt(0).toUpperCase() + status.slice(1);
-        if (data.listening_to_spotify && data.spotify) message = `Listening to ${data.spotify.song}`;
-        else if (game) message = `Playing ${game.name}`;
+        if (data.listening_to_spotify && data.spotify) message = "Listening to " + data.spotify.song;
+        else if (game) message = "Playing " + game.name;
         else if (custom && custom.state) message = custom.state;
         statusText.textContent = message;
       } catch {
@@ -407,15 +401,14 @@
     syncDiscord();
     window.setInterval(syncDiscord, 30000);
 
-    // Optional public counter
     async function loadVisitCount() {
       const output = $("views");
       const storageKey = "mrleadoxy_counter_seen_v1";
       let seen = false;
       try { seen = localStorage.getItem(storageKey) === "1"; } catch {}
-      const base = `https://counterapi.dev{encodeURIComponent(CONFIG.counterNamespace)}/${encodeURIComponent(CONFIG.counterKey)}`;
+      const base = "https://counterapi.dev" + encodeURIComponent(CONFIG.counterNamespace) + "/" + encodeURIComponent(CONFIG.counterKey);
       try {
-        const response = await fetch(`${base}${seen ? "" : "/up"}`, {
+        const response = await fetch(base + (seen ? "" : "/up"), {
           cache: "no-store",
           signal: AbortSignal.timeout ? AbortSignal.timeout(7000) : undefined
         });
@@ -431,7 +424,6 @@
     }
     loadVisitCount();
 
-    // Hide missing optional background video
     $("bg-video").addEventListener("error", () => { $("bg-video").style.display = "none"; });
   </script>
 </body>
