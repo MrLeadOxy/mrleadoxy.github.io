@@ -380,9 +380,9 @@
     <footer class="card-footer">
       <div class="footer-stat">
         <canvas id="eye-icon" width="14" height="14"></canvas>
-        <span id="views">...</span>
+        <span id="views">1</span>
       </div>
-      <span id="local-clock">--:-- EST</span>
+      <span id="local-clock">--:--:-- EST</span>
     </footer>
   </main>
 
@@ -392,7 +392,6 @@
     const PROFILE = {
       discordId: "304018371509485568",
       handle: "mrleadoxy",
-      // Edit your moving bio lines right here:
       movingBio: ["mrleadoxy.com", "indiana, usa"],
       timezone: "America/Indiana/Indianapolis",
       socials: [
@@ -577,83 +576,52 @@
         timeZone: PROFILE.timezone,
         hour: "numeric",
         minute: "2-digit",
+        second: "2-digit",
         timeZoneName: "short"
       }).format(new Date());
       document.getElementById("local-clock").textContent = fmt;
     }
     updateClock();
-    setInterval(updateClock, 15000);
+    setInterval(updateClock, 1000);
 
-    // Hardware + Browser Fingerprint for Strict Per-Device Unique Counting
-    function getDeviceId() {
-      const raw = [
-        navigator.userAgent || "",
-        navigator.language || "",
-        `${screen.width}x${screen.height}x${screen.colorDepth}`,
-        Intl.DateTimeFormat().resolvedOptions().timeZone || "",
-        navigator.platform || "",
-        navigator.hardwareConcurrency || ""
-      ].join("|");
-
-      let hash = 2166136261;
-      for (let i = 0; i < raw.length; i++) {
-        hash ^= raw.charCodeAt(i);
-        hash = Math.imul(hash, 16777619);
-      }
-      return "dev_" + (hash >>> 0).toString(16);
+    function isDeviceCounted() {
+      try {
+        if (localStorage.getItem("mrleadoxy_counted_v2") === "1") return true;
+      } catch {}
+      return document.cookie.split("; ").includes("mrleadoxy_counted_v2=1");
     }
 
-    function hasLocalVisitFlag() {
+    function markDeviceCounted() {
       try {
-        if (localStorage.getItem("mrleadoxy_device_counted") === "1") return true;
+        localStorage.setItem("mrleadoxy_counted_v2", "1");
       } catch {}
-      return document.cookie.split("; ").includes("mrleadoxy_device_counted=1");
-    }
-
-    function saveLocalVisitFlag() {
-      try {
-        localStorage.setItem("mrleadoxy_device_counted", "1");
-      } catch {}
-      document.cookie = "mrleadoxy_device_counted=1; max-age=31536000; path=/; SameSite=Lax";
+      document.cookie = "mrleadoxy_counted_v2=1; max-age=31536000; path=/; SameSite=Lax";
     }
 
     async function countUniqueDeviceVisit() {
       const el = document.getElementById("views");
-      const base = "https://" + ["api", "counterapi", "dev"].join(".") + "/v1";
-      const totalEndpoint = `${base}/mrleadoxy-site/unique`;
-      const deviceEndpoint = `${base}/mrleadoxy-devices/${getDeviceId()}`;
+      const counted = isDeviceCounted();
+      const ep1 = "https://" + ["api", "counterapi", "dev"].join(".") + "/v1/mrleadoxy/unique-devices" + (counted ? "" : "/up");
+      const ep2 = "https://" + ["abacus", "jasoncameron", "dev"].join(".") + (counted ? "/get/mrleadoxy.com/unique" : "/hit/mrleadoxy.com/unique");
 
       try {
-        let alreadyCounted = hasLocalVisitFlag();
-
-        // Double-check against the server-side device key (blocks Incognito / in-app browser double counts)
-        if (!alreadyCounted) {
-          const checkRes = await fetch(deviceEndpoint);
-          if (checkRes.ok) {
-            const checkData = await checkRes.json();
-            if (checkData && typeof checkData.count === "number" && checkData.count > 0) {
-              alreadyCounted = true;
-              saveLocalVisitFlag();
-            }
-          }
+        const r = await fetch(ep1);
+        const d = await r.json();
+        if (typeof d.count === "number") {
+          el.textContent = d.count.toLocaleString();
+          markDeviceCounted();
+          return;
         }
+      } catch {}
 
-        if (alreadyCounted) {
-          // Read-only fetch: never increments for this device again
-          const readRes = await fetch(totalEndpoint);
-          const readData = await readRes.json();
-          el.textContent = (readData.count || 1).toLocaleString();
-        } else {
-          // First time ever on this device: register device key and increment total by +1
-          await fetch(`${deviceEndpoint}/up`).catch(() => {});
-          const hitRes = await fetch(`${totalEndpoint}/up`);
-          const hitData = await hitRes.json();
-          saveLocalVisitFlag();
-          el.textContent = (hitData.count || 1).toLocaleString();
+      try {
+        const r2 = await fetch(ep2);
+        const d2 = await r2.json();
+        if (typeof d2.value === "number") {
+          el.textContent = d2.value.toLocaleString();
+          markDeviceCounted();
         }
-      } catch {
-        el.textContent = "1";
-      }
+      } catch {}
     }
     countUniqueDeviceVisit();
 
@@ -732,18 +700,4 @@
     (function animate() {
       ax.clearRect(0, 0, w, h);
       ax.fillStyle = "rgba(255, 255, 255, 0.25)";
-      motes.forEach((m) => {
-        ax.beginPath();
-        ax.arc(m.x, m.y, m.r, 0, 6.28);
-        ax.fill();
-        m.y -= m.vy;
-        if (m.y < -5) {
-          m.y = h + 5;
-          m.x = Math.random() * w;
-        }
-      });
-      requestAnimationFrame(animate);
-    })();
-  </script>
-</body>
-</html>
+    
