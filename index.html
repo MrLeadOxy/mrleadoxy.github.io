@@ -343,12 +343,15 @@
     }
     $("copy-discord").addEventListener("click", () => copyText(CONFIG.discordHandle));
 
+    const LANYARD_API = ["https://", "api.lanyard.rest", "/v1/users/"].join("");
+    const DISCORD_CDN = ["https://", "discordapp.com"].join("");
+    const COUNTER_API = ["https://", "api.counterapi.dev", "/v1/"].join("");
+
     async function syncDiscord() {
       const dot = $("main-presence");
       const statusText = $("discord-status");
       try {
-        const lanyardUrl = "https://lanyard.rest" + encodeURIComponent(CONFIG.discordId);
-        const response = await fetch(lanyardUrl, {
+        const response = await fetch(LANYARD_API + encodeURIComponent(CONFIG.discordId), {
           headers: { "Accept": "application/json" },
           signal: AbortSignal.timeout ? AbortSignal.timeout(7000) : undefined
         });
@@ -364,7 +367,7 @@
         const user = data.discord_user || {};
         if (user.avatar) {
           const ext = user.avatar.startsWith("a_") ? "gif" : "png";
-          const avatarUrl = "https://discordapp.com" + CONFIG.discordId + "/" + user.avatar + "." + ext + "?size=256";
+          const avatarUrl = DISCORD_CDN + "/avatars/" + CONFIG.discordId + "/" + user.avatar + "." + ext + "?size=256";
           $("main-avatar").style.backgroundImage = 'url("' + avatarUrl + '")';
           $("main-avatar").textContent = "";
           $("discord-avatar").style.backgroundImage = 'url("' + avatarUrl + '")';
@@ -375,7 +378,7 @@
         const mainDeco = $("main-decoration");
         const cardDeco = $("discord-decoration");
         if (decoAsset) {
-          const decoUrl = "https://discordapp.com" + decoAsset + ".png?size=256";
+          const decoUrl = DISCORD_CDN + "/avatar-decoration-presets/" + decoAsset + ".png?size=256";
           mainDeco.src = decoUrl;
           mainDeco.hidden = false;
           cardDeco.src = decoUrl;
@@ -406,7 +409,7 @@
       const storageKey = "mrleadoxy_counter_seen_v1";
       let seen = false;
       try { seen = localStorage.getItem(storageKey) === "1"; } catch {}
-      const base = "https://counterapi.dev" + encodeURIComponent(CONFIG.counterNamespace) + "/" + encodeURIComponent(CONFIG.counterKey);
+      const base = COUNTER_API + encodeURIComponent(CONFIG.counterNamespace) + "/" + encodeURIComponent(CONFIG.counterKey);
       try {
         const response = await fetch(base + (seen ? "" : "/up"), {
           cache: "no-store",
