@@ -27,13 +27,18 @@
     }
     #grain-canvas { position: fixed; inset: 0; z-index: 1; pointer-events: none; opacity: 0.035; }
     #ambient-canvas { position: fixed; inset: 0; z-index: 2; pointer-events: none; }
-    #enter-overlay {
+
+    /* Pure HTML/CSS Enter Toggle (Impossible to Break) */
+    #enter-toggle { display: none; }
+    .enter-overlay {
       position: fixed; inset: 0; z-index: 100; background: rgba(5, 5, 7, 0.94);
       backdrop-filter: blur(28px); -webkit-backdrop-filter: blur(28px);
       display: flex; align-items: center; justify-content: center; cursor: pointer;
-      transition: opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.5s;
+      transition: opacity 0.5s ease, visibility 0.5s ease;
     }
-    #enter-overlay.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+    #enter-toggle:checked ~ .enter-overlay { opacity: 0; visibility: hidden; pointer-events: none; }
+    #enter-toggle:checked ~ .card-wrapper { opacity: 1; transform: translateY(0) scale(1); }
+
     .enter-label { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.85rem; letter-spacing: 0.2em; text-transform: lowercase; color: rgba(255, 255, 255, 0.85); }
     .card-wrapper {
       position: relative; z-index: 10; width: 92%; max-width: 396px; padding: 36px 22px 22px;
@@ -43,7 +48,6 @@
       text-align: center; transform-style: preserve-3d; opacity: 0; transform: translateY(12px) scale(0.98);
       transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1), transform 0.18s ease-out;
     }
-    .card-wrapper.active { opacity: 1; transform: translateY(0) scale(1); }
     .spotlight { position: absolute; inset: 0; border-radius: 24px; pointer-events: none; opacity: 0; transition: opacity 0.3s ease; }
     .avatar-container { position: relative; width: 92px; height: 92px; margin: 0 auto 15px; }
     .avatar-img {
@@ -92,7 +96,8 @@
   <canvas id="ambient-canvas"></canvas>
   <video id="bg-video" autoplay loop muted playsinline><source src="bg.mp4" type="video/mp4" /></video>
 
-  <div id="enter-overlay"><div class="enter-label">[ click to enter ]</div></div>
+  <input type="checkbox" id="enter-toggle" />
+  <label for="enter-toggle" class="enter-overlay"><span class="enter-label">[ click to enter ]</span></label>
 
   <main class="card-wrapper" id="card">
     <div class="spotlight" id="spotlight"></div>
@@ -121,15 +126,6 @@
   </main>
 
   <div class="toast" id="toast">Copied @mrleadoxy</div>
-
-  <script>
-    // Isolated click-to-enter script so it can never be blocked
-    document.getElementById("enter-overlay").addEventListener("click", function () {
-      this.classList.add("hidden");
-      document.getElementById("card").classList.add("active");
-      if (typeof runTypewriter === "function") runTypewriter();
-    });
-  </script>
 
   <script>
     const PROFILE = {
@@ -213,6 +209,7 @@
       }
       setTimeout(runTypewriter, erasing ? 40 : 80);
     }
+    runTypewriter();
 
     function updateClock() {
       document.getElementById("local-clock").textContent = new Intl.DateTimeFormat("en-US", {
