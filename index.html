@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#050507">
-  <meta name="description" content="MrLeadOxy — links, socials, and Discord presence.">
+  <meta name="description" content="MrLeadOxy — links, socials, music, and Discord presence.">
   <title>MrLeadOxy</title>
   <script>
     (function() {
@@ -35,10 +35,17 @@
       --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
     }
     * { box-sizing: border-box; }
-    html { min-height: 100%; background: var(--bg); }
+    html {
+      min-height: 100%;
+      background: var(--bg);
+      scroll-behavior: smooth;
+      scroll-snap-type: y mandatory;
+    }
     body {
-      min-height: 100svh; margin: 0; padding: 28px 16px;
-      display: grid; place-items: center; overflow-x: hidden;
+      min-height: 100svh;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
       color: var(--ink);
       font-family: var(--font-body);
       background:
@@ -89,22 +96,39 @@
     }
     .enter-button:focus-visible, a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 
-    .profile-card {
+    /* Full-height snap sections */
+    .page-section {
+      min-height: 100svh;
+      padding: 28px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      scroll-snap-align: start;
+    }
+
+    .glass-card {
       width: min(100%, 410px); position: relative; isolation: isolate; overflow: hidden;
-      padding: 32px 24px 20px; text-align: center; border-radius: var(--radius);
+      padding: 32px 24px 20px; border-radius: var(--radius);
       border: 1px solid var(--line);
       background: linear-gradient(145deg, rgba(18, 18, 22, .88), rgba(7, 7, 10, .86));
       box-shadow: 0 28px 90px rgba(0, 0, 0, .75), inset 0 1px 0 rgba(255, 140, 50, .14);
       backdrop-filter: blur(24px) saturate(135%);
-      opacity: 0; transform: translateY(18px) scale(.985);
-      transition: opacity .65s cubic-bezier(.2, .8, .2, 1), transform .65s cubic-bezier(.2, .8, .2, 1);
       --mx: 50%; --my: 0%;
     }
-    .profile-card.is-visible { opacity: 1; transform: translateY(0) scale(1); }
-    .profile-card::before {
+    .glass-card::before {
       content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
       background: radial-gradient(420px circle at var(--mx) var(--my), rgba(255, 107, 0, .16), transparent 44%);
     }
+
+    .profile-card {
+      text-align: center;
+      opacity: 0; transform: translateY(18px) scale(.985);
+      transition: opacity .65s cubic-bezier(.2, .8, .2, 1), transform .65s cubic-bezier(.2, .8, .2, 1);
+    }
+    .profile-card.is-visible { opacity: 1; transform: translateY(0) scale(1); }
+
     .topline {
       display: flex; align-items: center; justify-content: center; gap: 8px;
       margin-bottom: 20px; color: #d4c8be; font: 600 .6rem var(--font-mono);
@@ -220,6 +244,204 @@
     }
     .view-count { display: flex; align-items: center; gap: 6px; }
     .view-count svg { width: 14px; height: 14px; stroke: var(--accent-2); fill: none; stroke-width: 1.5; }
+
+    .scroll-cue {
+      margin-top: 16px;
+      color: #9a9aa2;
+      text-decoration: none;
+      font: 600 .62rem var(--font-mono);
+      letter-spacing: .18em;
+      text-transform: uppercase;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      opacity: .78;
+      transition: color .2s ease, transform .2s ease, opacity .2s ease;
+    }
+    .scroll-cue:hover {
+      color: var(--accent-2);
+      transform: translateY(2px);
+      opacity: 1;
+    }
+
+    /* Music Section Styles */
+    .music-card {
+      padding: 26px 22px 22px;
+      text-align: left;
+    }
+    .now-playing {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+    }
+    .track-cover-wrap {
+      width: 56px;
+      height: 56px;
+      border-radius: 14px;
+      flex: 0 0 auto;
+      overflow: hidden;
+      border: 1px solid var(--line-hot);
+      background: linear-gradient(135deg, #24160d, #0d0d10);
+      display: grid;
+      place-items: center;
+      font: 700 1.2rem var(--font-mono);
+      color: var(--accent-2);
+    }
+    .track-cover-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .track-meta {
+      min-width: 0;
+      flex: 1;
+    }
+    .track-title {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: -.02em;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .track-artist {
+      margin: 3px 0 0;
+      font: 500 .72rem var(--font-mono);
+      color: var(--accent-2);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .play-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 107, 0, .5);
+      background: rgba(255, 107, 0, .16);
+      color: #ffffff;
+      font: 600 .85rem var(--font-mono);
+      cursor: pointer;
+      flex: 0 0 auto;
+      display: grid;
+      place-items: center;
+      transition: transform .18s ease, background .18s ease, box-shadow .18s ease;
+    }
+    .play-btn:hover {
+      transform: scale(1.06);
+      background: var(--accent);
+      color: #050507;
+      box-shadow: 0 0 24px rgba(255, 107, 0, .35);
+    }
+
+    .progress-row {
+      margin: 14px 0 14px;
+    }
+    .progress-wrap {
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, .08);
+      cursor: pointer;
+      overflow: hidden;
+    }
+    .progress-bar {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      transition: width .1s linear;
+    }
+    .time-row {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 6px;
+      color: var(--muted);
+      font: 500 .64rem var(--font-mono);
+    }
+
+    .lyrics-box {
+      height: 132px;
+      overflow-y: auto;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      border-radius: 16px;
+      border: 1px solid var(--line);
+      background: rgba(5, 5, 8, .55);
+      text-align: center;
+      scrollbar-width: none;
+    }
+    .lyrics-box::-webkit-scrollbar { display: none; }
+    .lyric-line {
+      margin: 7px 0;
+      font-size: .84rem;
+      line-height: 1.4;
+      color: #6b6b74;
+      transition: color .25s ease, transform .25s ease;
+    }
+    .lyric-line.active {
+      color: #ffffff;
+      font-weight: 700;
+      text-shadow: 0 0 16px rgba(255, 107, 0, .45);
+      transform: scale(1.03);
+    }
+
+    .tracklist {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .track-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 13px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, .025);
+      color: var(--ink);
+      cursor: pointer;
+      text-align: left;
+      font-family: var(--font-body);
+      transition: transform .18s ease, border-color .18s ease, background .18s ease;
+    }
+    .track-btn:hover {
+      transform: translateY(-1px);
+      border-color: var(--line-hot);
+      background: rgba(255, 107, 0, .07);
+    }
+    .track-btn.active {
+      border-color: var(--accent);
+      background: rgba(255, 107, 0, .14);
+      box-shadow: 0 0 20px rgba(255, 107, 0, .14);
+    }
+    .track-num {
+      color: var(--accent-2);
+      font: 600 .68rem var(--font-mono);
+    }
+    .track-btn-info {
+      min-width: 0;
+      flex: 1;
+    }
+    .track-btn-title {
+      font-size: .84rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .track-btn-artist {
+      font: 500 .66rem var(--font-mono);
+      color: var(--muted);
+    }
+    .track-state {
+      font: 600 .62rem var(--font-mono);
+      color: var(--accent-2);
+      letter-spacing: .08em;
+    }
+
     .toast {
       position: fixed; left: 50%; bottom: max(22px, env(safe-area-inset-bottom));
       transform: translate(-50%, 12px); opacity: 0; pointer-events: none;
@@ -228,9 +450,11 @@
       font: 500 .72rem var(--font-mono); transition: .22s ease; z-index: 30;
     }
     .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
     @media (max-width: 420px) {
-      body { padding: 18px 13px; }
+      .page-section { padding: 18px 13px; }
       .profile-card { padding: 28px 19px 18px; }
+      .music-card { padding: 22px 18px 18px; }
       .socials { gap: 8px; }
       .social { width: 41px; height: 41px; }
     }
@@ -252,59 +476,102 @@
     <button class="enter-button" id="enter-button" type="button">✦ &nbsp; click to enter &nbsp; ✦</button>
   </div>
 
-  <main class="profile-card" id="profile-card">
-    <div class="topline">digital presence</div>
-    <div class="avatar-wrap">
-      <div class="avatar" id="main-avatar" aria-label="MrLeadOxy profile picture">M</div>
-      <img class="avatar-decoration" id="main-decoration" alt="" aria-hidden="true" hidden>
-      <span class="presence" id="main-presence" title="Discord status: loading"></span>
+  <!-- SECTION 1: MAIN PROFILE -->
+  <section class="page-section" id="profile-section">
+    <main class="glass-card profile-card" id="profile-card">
+      <div class="topline">digital presence</div>
+      <div class="avatar-wrap">
+        <div class="avatar" id="main-avatar" aria-label="MrLeadOxy profile picture">M</div>
+        <img class="avatar-decoration" id="main-decoration" alt="" aria-hidden="true" hidden>
+        <span class="presence" id="main-presence" title="Discord status: loading"></span>
+      </div>
+      <h1 aria-label="MrLeadOxy"><span id="typed-name">MrLeadOxy</span><span class="cursor" aria-hidden="true"></span></h1>
+      <p class="subtitle" id="moving-bio">mrleadoxy.com</p>
+      <div class="divider"></div>
+
+      <button class="discord-card" id="copy-discord" type="button" aria-label="Copy Discord username mrleadoxy">
+        <div class="discord-avatar-wrap">
+          <div class="discord-avatar" id="discord-avatar" aria-hidden="true">M</div>
+          <img class="discord-decoration" id="discord-decoration" alt="" aria-hidden="true" hidden>
+        </div>
+        <div class="discord-copy">
+          <div class="discord-name">mrleadoxy</div>
+          <div class="discord-status" id="discord-status" aria-live="polite">Connecting to Discord…</div>
+        </div>
+        <span class="copy-label" id="copy-label">COPY</span>
+      </button>
+
+      <nav class="socials" aria-label="Social links">
+        <a class="social" href="https://discord.gg/Jh63RJmran" target="_blank" rel="noopener noreferrer" aria-label="Discord" title="Discord">
+          <svg viewBox="0 0 24 24"><path d="M7 7.5c3.2-1.5 6.8-1.5 10 0 1.4 2 2.1 4.2 2.3 6.6-1.5 1.7-3.2 2.5-5 2.9l-.8-1.3M7 7.5c-1.4 2-2.1 4.2-2.3 6.6 1.5 1.7 3.2 2.5 5 2.9l.8-1.3M8.5 14h.01M15.5 14h.01M9 10.5c2-.8 4-.8 6 0"/></svg>
+        </a>
+        <a class="social" href="https://tiktok.com" target="_blank" rel="noopener noreferrer" aria-label="TikTok" title="TikTok">
+          <svg viewBox="0 0 24 24"><path d="M14 4v10.2a4 4 0 1 1-3.5-4M14 4c.6 2.5 2.2 4 5 4.2"/></svg>
+        </a>
+        <a class="social" href="https://www.instagram.com/mrleadoxy?bqrl=cWsyZ3ZyNzdqNzZj" target="_blank" rel="noopener noreferrer" aria-label="Instagram" title="Instagram">
+          <svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.6 6.7h.01"/></svg>
+        </a>
+        <a class="social" href="https://www.snapchat.com/@mrleadoxy" target="_blank" rel="noopener noreferrer" aria-label="Snapchat" title="Snapchat">
+          <svg viewBox="0 0 24 24"><path d="M12 4.2c-2.5 0-3.8 1.8-3.8 4.3 0 1.1.2 2.1-.5 2.8-.6.6-1.6 1-2.5 1.2.3.7 1.3 1 2.1 1.1.4 1.4 1.7 2.5 3 2.7.6.1 1 .8 1.7.8s1.1-.7 1.7-.8c1.3-.2 2.6-1.3 3-2.7.8-.1 1.8-.4 2.1-1.1-.9-.2-1.9-.6-2.5-1.2-.7-.7-.5-1.7-.5-2.8 0-2.5-1.3-4.3-3.8-4.3Z"/></svg>
+        </a>
+        <a class="social" href="https://www.youtube.com/@MrLeadOxy" target="_blank" rel="noopener noreferrer" aria-label="YouTube" title="YouTube">
+          <svg viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="4"/><path d="m10 9 5 3-5 3z"/></svg>
+        </a>
+        <a class="social" href="https://open.spotify.com/user/31etdttaocnutw7dthouvqy4svom?si=Z3X4eDe9TtmmgilgAmuFCQ&utm_source=copy-link&sci=spotify%3Acard-config%3A27f40DsGMdTIN8ykghaayN" target="_blank" rel="noopener noreferrer" aria-label="Spotify" title="Spotify">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M7 9.2c3.5-1 7.2-.6 10.2 1.2M8 12.2c2.8-.7 5.8-.3 8.2 1.1M9 15.1c2.1-.5 4.2-.2 6 .8"/></svg>
+        </a>
+      </nav>
+
+      <footer class="footer">
+        <div class="view-count">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/></svg>
+          <span id="views">—</span>
+          <span>visits</span>
+        </div>
+        <span id="local-clock">--:--</span>
+      </footer>
+    </main>
+
+    <a class="scroll-cue" href="#music-section">↓ &nbsp; music &amp; lyrics</a>
+  </section>
+
+  <!-- SECTION 2: DEDICATED MUSIC & LYRICS -->
+  <section class="page-section" id="music-section">
+    <div class="glass-card music-card" id="music-card">
+      <div class="topline">audio rotation</div>
+
+      <div class="now-playing">
+        <div class="track-cover-wrap" id="track-cover-wrap">
+          <img id="track-cover" src="cover1.jpg" alt="Album cover" onerror="this.hidden=true; this.parentElement.textContent='♪';">
+        </div>
+        <div class="track-meta">
+          <h2 class="track-title" id="track-title">Song Title 1</h2>
+          <p class="track-artist" id="track-artist">Artist 1</p>
+        </div>
+        <button class="play-btn" id="play-pause-btn" type="button" aria-label="Play or pause">▶</button>
+      </div>
+
+      <div class="progress-row">
+        <div class="progress-wrap" id="progress-container">
+          <div class="progress-bar" id="progress-bar"></div>
+        </div>
+        <div class="time-row">
+          <span id="time-current">0:00</span>
+          <span id="time-total">0:00</span>
+        </div>
+      </div>
+
+      <div class="lyrics-box" id="lyrics-box" aria-live="polite">
+        <p class="lyric-line active">Select a track to play</p>
+      </div>
+
+      <div class="tracklist" id="tracklist"></div>
+
+      <audio id="audio-player" preload="metadata"></audio>
     </div>
-    <h1 aria-label="MrLeadOxy"><span id="typed-name">MrLeadOxy</span><span class="cursor" aria-hidden="true"></span></h1>
-    <p class="subtitle" id="moving-bio">mrleadoxy.com</p>
-    <div class="divider"></div>
 
-    <button class="discord-card" id="copy-discord" type="button" aria-label="Copy Discord username mrleadoxy">
-      <div class="discord-avatar-wrap">
-        <div class="discord-avatar" id="discord-avatar" aria-hidden="true">M</div>
-        <img class="discord-decoration" id="discord-decoration" alt="" aria-hidden="true" hidden>
-      </div>
-      <div class="discord-copy">
-        <div class="discord-name">mrleadoxy</div>
-        <div class="discord-status" id="discord-status" aria-live="polite">Connecting to Discord…</div>
-      </div>
-      <span class="copy-label" id="copy-label">COPY</span>
-    </button>
-
-    <nav class="socials" aria-label="Social links">
-      <a class="social" href="https://discord.gg/Jh63RJmran" target="_blank" rel="noopener noreferrer" aria-label="Discord" title="Discord">
-        <svg viewBox="0 0 24 24"><path d="M7 7.5c3.2-1.5 6.8-1.5 10 0 1.4 2 2.1 4.2 2.3 6.6-1.5 1.7-3.2 2.5-5 2.9l-.8-1.3M7 7.5c-1.4 2-2.1 4.2-2.3 6.6 1.5 1.7 3.2 2.5 5 2.9l.8-1.3M8.5 14h.01M15.5 14h.01M9 10.5c2-.8 4-.8 6 0"/></svg>
-      </a>
-      <a class="social" href="tiktok.com/@mrleadoxy" target="_blank" rel="noopener noreferrer" aria-label="TikTok" title="TikTok">
-        <svg viewBox="0 0 24 24"><path d="M14 4v10.2a4 4 0 1 1-3.5-4M14 4c.6 2.5 2.2 4 5 4.2"/></svg>
-      </a>
-      <a class="social" href="https://www.instagram.com/mrleadoxy?bqrl=cWsyZ3ZyNzdqNzZj" target="_blank" rel="noopener noreferrer" aria-label="Instagram" title="Instagram">
-        <svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.6 6.7h.01"/></svg>
-      </a>
-      <a class="social" href="https://www.snapchat.com/@mrleadoxy" target="_blank" rel="noopener noreferrer" aria-label="Snapchat" title="Snapchat">
-        <svg viewBox="0 0 24 24"><path d="M12 4.2c-2.5 0-3.8 1.8-3.8 4.3 0 1.1.2 2.1-.5 2.8-.6.6-1.6 1-2.5 1.2.3.7 1.3 1 2.1 1.1.4 1.4 1.7 2.5 3 2.7.6.1 1 .8 1.7.8s1.1-.7 1.7-.8c1.3-.2 2.6-1.3 3-2.7.8-.1 1.8-.4 2.1-1.1-.9-.2-1.9-.6-2.5-1.2-.7-.7-.5-1.7-.5-2.8 0-2.5-1.3-4.3-3.8-4.3Z"/></svg>
-      </a>
-      <a class="social" href="https://www.youtube.com/@MrLeadOxy" target="_blank" rel="noopener noreferrer" aria-label="YouTube" title="YouTube">
-        <svg viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="4"/><path d="m10 9 5 3-5 3z"/></svg>
-      </a>
-      <a class="social" href="https://open.spotify.com/user/31etdttaocnutw7dthouvqy4svom?si=Z3X4eDe9TtmmgilgAmuFCQ&utm_source=copy-link&sci=spotify%3Acard-config%3A27f40DsGMdTIN8ykghaayN" target="_blank" rel="noopener noreferrer" aria-label="Spotify" title="Spotify">
-        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M7 9.2c3.5-1 7.2-.6 10.2 1.2M8 12.2c2.8-.7 5.8-.3 8.2 1.1M9 15.1c2.1-.5 4.2-.2 6 .8"/></svg>
-      </a>
-    </nav>
-
-    <footer class="footer">
-      <div class="view-count">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/></svg>
-        <span id="views">—</span>
-        <span>visits</span>
-      </div>
-      <span id="local-clock">--:--</span>
-    </footer>
-  </main>
+    <a class="scroll-cue" href="#profile-section">↑ &nbsp; back to profile</a>
+  </section>
 
   <div class="toast" id="toast" role="status" aria-live="polite">Copied to clipboard</div>
 
@@ -318,33 +585,222 @@
       displayName: "MrLeadOxy",
       bioLines: ["mrleadoxy.com", "indiana, usa"],
       counterNamespace: "mrleadoxy-com",
-      counterKey: "visits"
+      counterKey: "visits",
+      // Replace src, cover, title, artist, and timestamped lyrics (time in seconds)
+      songs: [
+        {
+          title: "Song Title 1",
+          artist: "Artist One",
+          src: "song1.mp3",
+          cover: "cover1.jpg",
+          lyrics: [
+            { time: 0, text: "First lyric line for song one" },
+            { time: 5, text: "Second line hits at 5 seconds" },
+            { time: 11, text: "Chorus drops right here" }
+          ]
+        },
+        {
+          title: "Song Title 2",
+          artist: "Artist Two",
+          src: "song2.mp3",
+          cover: "cover2.jpg",
+          lyrics: [
+            { time: 0, text: "Intro line for song two" },
+            { time: 6, text: "Verse starts at 6 seconds" },
+            { time: 13, text: "Hook comes in here" }
+          ]
+        },
+        {
+          title: "Song Title 3",
+          artist: "Artist Three",
+          src: "song3.mp3",
+          cover: "cover3.jpg",
+          lyrics: [
+            { time: 0, text: "Opening line for song three" },
+            { time: 4, text: "Next lyric line at 4 seconds" },
+            { time: 10, text: "Outro line of song three" }
+          ]
+        }
+      ]
     };
 
     const $ = (id) => document.getElementById(id);
     const card = $("profile-card");
+    const musicCard = $("music-card");
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+    // Music Player Setup
+    const audio = $("audio-player");
+    const coverImg = $("track-cover");
+    const coverWrap = $("track-cover-wrap");
+    const titleEl = $("track-title");
+    const artistEl = $("track-artist");
+    const playBtn = $("play-pause-btn");
+    const progressContainer = $("progress-container");
+    const progressBar = $("progress-bar");
+    const timeCurrentEl = $("time-current");
+    const timeTotalEl = $("time-total");
+    const lyricsBox = $("lyrics-box");
+    const tracklistEl = $("tracklist");
+
+    let currentTrackIndex = Math.floor(Math.random() * CONFIG.songs.length);
+
+    function formatTime(sec) {
+      if (!Number.isFinite(sec) || sec < 0) return "0:00";
+      const mins = Math.floor(sec / 60);
+      const secs = Math.floor(sec % 60);
+      return mins + ":" + (secs < 10 ? "0" : "") + secs;
+    }
+
+    function renderTracklist() {
+      tracklistEl.innerHTML = "";
+      CONFIG.songs.forEach((song, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "track-btn" + (idx === currentTrackIndex ? " active" : "");
+        btn.dataset.index = String(idx);
+        btn.innerHTML = `
+          <span class="track-num">0${idx + 1}</span>
+          <div class="track-btn-info">
+            <div class="track-btn-title">${song.title}</div>
+            <div class="track-btn-artist">${song.artist}</div>
+          </div>
+          <span class="track-state">${idx === currentTrackIndex ? "ACTIVE" : "PLAY"}</span>
+        `;
+        btn.addEventListener("click", () => {
+          loadSong(idx, true);
+        });
+        tracklistEl.appendChild(btn);
+      });
+    }
+
+    function updateActiveTrackUI() {
+      const buttons = tracklistEl.querySelectorAll(".track-btn");
+      buttons.forEach((btn, idx) => {
+        const isCurrent = idx === currentTrackIndex;
+        btn.classList.toggle("active", isCurrent);
+        const stateEl = btn.querySelector(".track-state");
+        if (stateEl) stateEl.textContent = isCurrent ? (audio.paused ? "PAUSED" : "PLAYING") : "PLAY";
+      });
+    }
+
+    function loadSong(index, shouldPlay) {
+      currentTrackIndex = index;
+      const song = CONFIG.songs[index];
+      audio.src = song.src;
+      titleEl.textContent = song.title;
+      artistEl.textContent = song.artist;
+      progressBar.style.width = "0%";
+      timeCurrentEl.textContent = "0:00";
+      timeTotalEl.textContent = "0:00";
+
+      coverWrap.textContent = "";
+      coverImg.hidden = false;
+      coverImg.src = song.cover;
+      coverWrap.appendChild(coverImg);
+
+      lyricsBox.innerHTML = song.lyrics
+        .map((line, i) => `<p class="lyric-line ${i === 0 ? "active" : ""}" data-time="${line.time}">${line.text}</p>`)
+        .join("");
+
+      updateActiveTrackUI();
+
+      if (shouldPlay) {
+        audio.play().then(() => {
+          playBtn.textContent = "❚❚";
+          updateActiveTrackUI();
+        }).catch(() => {
+          playBtn.textContent = "▶";
+          updateActiveTrackUI();
+        });
+      } else {
+        playBtn.textContent = "▶";
+      }
+    }
+
+    // Initialize random song on page load
+    renderTracklist();
+    loadSong(currentTrackIndex, false);
+
+    // Click to enter starts video + random song immediately
     $("enter-button").addEventListener("click", () => {
       $("enter-screen").classList.add("is-hidden");
       card.classList.add("is-visible");
       const video = $("bg-video");
       if (video) video.play().catch(() => {});
+      audio.play().then(() => {
+        playBtn.textContent = "❚❚";
+        updateActiveTrackUI();
+      }).catch(() => {});
     });
 
-    if (!reducedMotion && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
-      card.addEventListener("pointermove", (event) => {
-        const rect = card.getBoundingClientRect();
-        const x = (event.clientX - rect.left) / rect.width;
-        const y = (event.clientY - rect.top) / rect.height;
-        card.style.setProperty("--mx", `${x * 100}%`);
-        card.style.setProperty("--my", `${y * 100}%`);
-        card.style.transform = `perspective(1000px) rotateX(${(0.5 - y) * 3}deg) rotateY(${(x - 0.5) * 3}deg) translateY(0)`;
+    playBtn.addEventListener("click", () => {
+      if (audio.paused) {
+        audio.play().then(() => {
+          playBtn.textContent = "❚❚";
+          updateActiveTrackUI();
+        }).catch(() => {});
+      } else {
+        audio.pause();
+        playBtn.textContent = "▶";
+        updateActiveTrackUI();
+      }
+    });
+
+    audio.addEventListener("loadedmetadata", () => {
+      timeTotalEl.textContent = formatTime(audio.duration);
+    });
+
+    audio.addEventListener("timeupdate", () => {
+      timeCurrentEl.textContent = formatTime(audio.currentTime);
+      if (audio.duration) {
+        progressBar.style.width = `${(audio.currentTime / audio.duration) * 100}%`;
+      }
+
+      const lines = lyricsBox.querySelectorAll(".lyric-line");
+      let activeIdx = 0;
+      CONFIG.songs[currentTrackIndex].lyrics.forEach((line, i) => {
+        if (audio.currentTime >= line.time) activeIdx = i;
       });
-      card.addEventListener("pointerleave", () => {
-        card.style.transform = "";
-        card.style.setProperty("--mx", "50%");
-        card.style.setProperty("--my", "0%");
+
+      lines.forEach((el, i) => {
+        const wasActive = el.classList.contains("active");
+        el.classList.toggle("active", i === activeIdx);
+        if (i === activeIdx && !wasActive) {
+          el.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+      });
+    });
+
+    progressContainer.addEventListener("click", (e) => {
+      const rect = progressContainer.getBoundingClientRect();
+      const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      if (audio.duration) {
+        audio.currentTime = ratio * audio.duration;
+      }
+    });
+
+    audio.addEventListener("ended", () => {
+      const nextIdx = (currentTrackIndex + 1) % CONFIG.songs.length;
+      loadSong(nextIdx, true);
+    });
+
+    // 3D Tilt & Spotlight on both cards
+    if (!reducedMotion && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+      [card, musicCard].forEach((targetCard) => {
+        targetCard.addEventListener("pointermove", (event) => {
+          const rect = targetCard.getBoundingClientRect();
+          const x = (event.clientX - rect.left) / rect.width;
+          const y = (event.clientY - rect.top) / rect.height;
+          targetCard.style.setProperty("--mx", `${x * 100}%`);
+          targetCard.style.setProperty("--my", `${y * 100}%`);
+          targetCard.style.transform = `perspective(1000px) rotateX(${(0.5 - y) * 3}deg) rotateY(${(x - 0.5) * 3}deg) translateY(0)`;
+        });
+        targetCard.addEventListener("pointerleave", () => {
+          targetCard.style.transform = "";
+          targetCard.style.setProperty("--mx", "50%");
+          targetCard.style.setProperty("--my", "0%");
+        });
       });
     }
 
