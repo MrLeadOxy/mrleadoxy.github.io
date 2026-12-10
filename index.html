@@ -9,8 +9,8 @@
     * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      background: #000; color: #fff; min-height: 100vh; overflow-x: hidden;
-      display: flex; align-items: center; justify-content: center; padding: 36px 0;
+      background: #000; color: #fff; min-height: 100vh; overflow: hidden;
+      display: flex; align-items: center; justify-content: center;
     }
     #bg-video { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; filter: brightness(0.45); }
     .bg-ambient {
@@ -33,28 +33,28 @@
     }
     .volume-box input[type="range"] { width: 68px; accent-color: #fff; cursor: pointer; height: 3px; }
     .profile-box {
-      position: relative; z-index: 10; width: 92%; max-width: 420px; padding: 30px 22px 20px;
+      position: relative; z-index: 10; width: 92%; max-width: 410px; padding: 32px 24px 22px;
       border-radius: 22px; background: rgba(8, 8, 10, 0.52); border: 1px solid rgba(255, 255, 255, 0.09);
       backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85); text-align: center;
-      opacity: 0; transform: translateY(14px); transition: opacity 0.65s ease, transform 0.65s ease;
+      opacity: 0; transform: scale(0.97); transition: opacity 0.65s ease, transform 0.65s ease;
     }
-    .profile-box.visible { opacity: 1; transform: translateY(0); }
-    .pfp-wrap { position: relative; width: 90px; height: 90px; margin: 0 auto 12px; }
+    .profile-box.visible { opacity: 1; transform: scale(1); }
+    .pfp-wrap { position: relative; width: 92px; height: 92px; margin: 0 auto 14px; }
     .pfp {
-      width: 90px; height: 90px; border-radius: 50%; background: #111115; background-size: cover; background-position: center;
+      width: 92px; height: 92px; border-radius: 50%; background: #111115; background-size: cover; background-position: center;
       border: 1.5px solid rgba(255, 255, 255, 0.16); box-shadow: 0 0 25px rgba(255, 255, 255, 0.12);
       display: flex; align-items: center; justify-content: center; font-size: 2rem; font-weight: 700;
     }
-    .pfp-deco { position: absolute; top: -9px; left: -9px; width: 108px; height: 108px; pointer-events: none; display: none; }
+    .pfp-deco { position: absolute; top: -9px; left: -9px; width: 110px; height: 110px; pointer-events: none; display: none; }
     .main-dot { position: absolute; bottom: 3px; right: 3px; width: 18px; height: 18px; border-radius: 50%; background: #71717a; border: 3px solid #0b0b0e; z-index: 2; }
     .name { font-size: 1.75rem; font-weight: 700; color: #fff; text-shadow: 0 0 18px rgba(255, 255, 255, 0.85), 0 0 35px rgba(255, 255, 255, 0.35); margin-bottom: 5px; }
     .bio-part-1 { font-size: 0.88rem; font-weight: 500; color: rgba(255, 255, 255, 0.9); margin-bottom: 3px; }
-    .bio-part-2 { font-family: monospace; font-size: 0.78rem; color: rgba(255, 255, 255, 0.55); min-height: 18px; margin-bottom: 14px; }
+    .bio-part-2 { font-family: monospace; font-size: 0.78rem; color: rgba(255, 255, 255, 0.55); min-height: 18px; margin-bottom: 16px; }
     .discord-widget {
       display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 14px;
       background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.07);
-      margin-bottom: 12px; text-align: left; cursor: pointer;
+      margin-bottom: 14px; text-align: left; cursor: pointer;
     }
     .dc-pfp-wrap { position: relative; width: 40px; height: 40px; flex-shrink: 0; }
     .dc-pfp { width: 40px; height: 40px; border-radius: 50%; background: #18181b; background-size: cover; background-position: center; }
@@ -62,8 +62,8 @@
     .dc-user { font-size: 0.88rem; font-weight: 600; color: #fff; }
     .dc-status { font-size: 0.74rem; color: rgba(255, 255, 255, 0.55); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 240px; }
     .music-card {
-      padding: 12px 14px 14px; border-radius: 15px; background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(255, 255, 255, 0.08); margin-bottom: 16px; text-align: left;
+      padding: 12px 14px; border-radius: 15px; background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08); margin-bottom: 18px; text-align: left;
     }
     .music-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
     .music-left { display: flex; align-items: center; gap: 11px; overflow: hidden; }
@@ -75,22 +75,14 @@
       border: 1px solid rgba(255, 255, 255, 0.18); color: #fff; font-size: 0.78rem;
       display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0;
     }
-    .time-row { display: flex; align-items: center; gap: 8px; font-family: monospace; font-size: 0.68rem; color: rgba(255,255,255,0.45); margin-bottom: 10px; }
+    .time-row { display: flex; align-items: center; gap: 8px; font-family: monospace; font-size: 0.68rem; color: rgba(255,255,255,0.45); }
     .progress-wrap { flex: 1; height: 4px; border-radius: 99px; background: rgba(255, 255, 255, 0.12); overflow: hidden; cursor: pointer; }
     .progress-fill { height: 100%; width: 0%; background: #fff; box-shadow: 0 0 10px rgba(255, 255, 255, 0.9); transition: width 0.15s linear; }
-    .lyrics-divider { height: 1px; background: rgba(255, 255, 255, 0.07); margin-bottom: 8px; }
-    .lyrics-scroll {
-      max-height: 280px; overflow-y: auto; display: flex; flex-direction: column; gap: 11px;
-      padding: 16px 6px; text-align: center; scroll-behavior: smooth;
-      mask-image: linear-gradient(to bottom, transparent, black 12%, black 88%, transparent);
-      -webkit-mask-image: linear-gradient(to bottom, transparent, black 12%, black 88%, transparent);
-    }
-    .lyrics-scroll::-webkit-scrollbar { display: none; }
-    .lyric-line { font-size: 0.92rem; font-weight: 600; line-height: 1.35; color: rgba(255, 255, 255, 0.3); transform: scale(0.96); transition: all 0.32s ease; cursor: pointer; }
-    .lyric-line.active { font-size: 1.12rem; font-weight: 800; color: #fff; transform: scale(1.02); text-shadow: 0 0 16px rgba(255, 255, 255, 0.85), 0 0 28px rgba(168, 85, 247, 0.45); }
-    .social-row { display: flex; justify-content: center; align-items: center; gap: 18px; margin-bottom: 14px; }
+    .social-row { display: flex; justify-content: center; align-items: center; gap: 18px; margin-bottom: 16px; }
     .social-icon { display: flex; align-items: center; justify-content: center; width: 34px; height: 34px; filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.45)); }
-    .bottom-bar { display: flex; align-items: center; gap: 6px; font-family: monospace; font-size: 0.75rem; color: rgba(255, 255, 255, 0.5); padding-top: 2px; }
+    .bottom-bar { display: flex; align-items: center; justify-content: space-between; font-family: monospace; font-size: 0.75rem; color: rgba(255, 255, 255, 0.5); padding-top: 2px; }
+    .views-left { display: flex; align-items: center; gap: 6px; }
+    .lyrics-link { color: rgba(255, 255, 255, 0.65); text-decoration: none; padding: 4px 10px; border-radius: 8px; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.1); }
   </style>
 </head>
 <body>
@@ -135,8 +127,8 @@
         <div class="music-left">
           <div class="song-art" id="song-art"></div>
           <div style="overflow:hidden;">
-            <div class="song-title" id="song-title">248</div>
-            <div class="song-artist" id="song-artist">Lil Durk</div>
+            <div class="song-title">248</div>
+            <div class="song-artist">Lil Durk</div>
           </div>
         </div>
         <button class="play-btn" id="play-btn" onclick="togglePlay()">▶</button>
@@ -146,18 +138,18 @@
         <div class="progress-wrap" onclick="seekAudio(event)"><div class="progress-fill" id="progress-fill"></div></div>
         <span id="dur-time">2:36</span>
       </div>
-      <div class="lyrics-divider"></div>
-      <div class="lyrics-scroll" id="lyrics-list"></div>
     </div>
 
     <div class="social-row" id="social-row"></div>
 
     <div class="bottom-bar">
-      <canvas id="eye-icon" width="15" height="15"></canvas>
-      <span id="views">1</span>
+      <div class="views-left">
+        <canvas id="eye-icon" width="15" height="15"></canvas>
+        <span id="views">1</span>
+      </div>
+      <a href="lyrics.html" class="lyrics-link">lyrics →</a>
     </div>
   </div>
-  <script src="lyrics.js"></script>
 
   <script>
     const CONFIG = {
@@ -173,22 +165,9 @@
       ]
     };
 
-    const SONG = window.SONG_DATA || { title: "248", artist: "Lil Durk", cover: "cover.png", lyrics: [{ time: 0, text: "♪" }] };
     document.getElementById('bio-1').textContent = CONFIG.bioPart1;
-    document.getElementById('song-title').textContent = SONG.title;
-    document.getElementById('song-artist').textContent = SONG.artist;
-
     const audio = document.getElementById('bg-audio');
     const playBtn = document.getElementById('play-btn');
-    const lyricsList = document.getElementById('lyrics-list');
-
-    SONG.lyrics.forEach((line, idx) => {
-      const div = document.createElement('div');
-      div.className = 'lyric-line' + (idx === 0 ? ' active' : '');
-      div.textContent = line.text;
-      div.onclick = () => { audio.currentTime = line.time; if (audio.paused) { audio.play(); playBtn.textContent = '❚❚'; } };
-      lyricsList.appendChild(div);
-    });
 
     document.getElementById('enter-screen').addEventListener('click', function() {
       this.classList.add('hidden');
@@ -210,7 +189,7 @@
     }
     const artEl = document.getElementById('song-art');
     artEl.style.backgroundImage = `url('${makeDefaultCover()}')`;
-    const tc = new Image(); tc.onload = () => { artEl.style.backgroundImage = `url('${SONG.cover}')`; }; tc.src = SONG.cover;
+    const tc = new Image(); tc.onload = () => { artEl.style.backgroundImage = `url('cover.png')`; }; tc.src = 'cover.png';
 
     function makeIconCanvas(type, size = 26) {
       const c = document.createElement('canvas'); c.width = size * 2; c.height = size * 2;
@@ -261,19 +240,11 @@
     function toggleMute() { audio.muted = !audio.muted; document.getElementById('vol-icon').style.opacity = audio.muted ? '0.4' : '1'; }
     function changeVol(v) { audio.volume = v; audio.muted = (v == 0); document.getElementById('vol-icon').style.opacity = audio.muted ? '0.4' : '1'; }
 
-    let lastIdx = -1;
     audio.addEventListener('timeupdate', () => {
       if (audio.duration) {
         document.getElementById('progress-fill').style.width = ((audio.currentTime / audio.duration) * 100) + '%';
         document.getElementById('cur-time').textContent = fmtTime(audio.currentTime);
         document.getElementById('dur-time').textContent = fmtTime(audio.duration);
-      }
-      const t = audio.currentTime; let idx = 0;
-      for (let i = 0; i < SONG.lyrics.length; i++) { if (t >= SONG.lyrics[i].time) idx = i; }
-      if (idx !== lastIdx) {
-        lastIdx = idx; const lines = lyricsList.children;
-        for (let i = 0; i < lines.length; i++) lines[i].classList.toggle('active', i === idx);
-        if (lines[idx]) lyricsList.scrollTo({ top: lines[idx].offsetTop - (lyricsList.clientHeight / 2) + (lines[idx].clientHeight / 2), behavior: 'smooth' });
       }
     });
 
