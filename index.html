@@ -3,311 +3,534 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>@mrleadoxy</title>
+  <title>MrLeadOxy</title>
   <style>
-    :root { --glow: rgba(255, 255, 255, 0.85); }
-    * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; }
+    :root {
+      --bg: #070709;
+      --surface: rgba(14, 14, 18, 0.68);
+      --surface-hover: rgba(255, 255, 255, 0.06);
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text-main: #f4f4f6;
+      --text-muted: #8e8e98;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
     body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      background: #000; color: #fff; min-height: 100vh; overflow: hidden;
-      display: flex; align-items: center; justify-content: center;
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      perspective: 1200px;
     }
-    #bg-video { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; filter: brightness(0.45); }
-    .bg-ambient {
-      position: fixed; inset: 0; z-index: -1;
-      background: radial-gradient(circle at 50% 0%, rgba(120, 60, 220, 0.24), transparent 60%), radial-gradient(circle at 50% 100%, rgba(25, 25, 45, 0.45), transparent 60%), #030305;
+
+    #bg-video {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 0;
+      filter: brightness(0.38) contrast(1.06) saturate(0.9);
     }
-    #rain-canvas { position: fixed; inset: 0; z-index: 1; pointer-events: none; }
-    #enter-screen {
-      position: fixed; inset: 0; z-index: 100; background: rgba(0, 0, 0, 0.92);
-      backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
-      display: flex; align-items: center; justify-content: center;
-      cursor: pointer; transition: opacity 0.5s ease, visibility 0.5s ease;
+
+    .ambient-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background:
+        radial-gradient(ellipse 70% 50% at 50% 0%, rgba(255, 255, 255, 0.055), transparent 70%),
+        radial-gradient(ellipse 60% 45% at 80% 100%, rgba(120, 119, 198, 0.08), transparent 70%),
+        #070709;
     }
-    #enter-screen.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
-    .enter-text { font-family: monospace; font-size: 1rem; letter-spacing: 0.14em; color: #fff; text-shadow: 0 0 18px var(--glow); }
-    .volume-box {
-      position: fixed; top: 16px; left: 16px; z-index: 30;
-      display: flex; align-items: center; gap: 8px; padding: 8px 12px;
-      border-radius: 12px; background: rgba(10, 10, 12, 0.55); border: 1px solid rgba(255, 255, 255, 0.08); backdrop-filter: blur(12px);
+
+    #grain-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      opacity: 0.035;
     }
-    .volume-box input[type="range"] { width: 68px; accent-color: #fff; cursor: pointer; height: 3px; }
-    .profile-box {
-      position: relative; z-index: 10; width: 92%; max-width: 410px; padding: 32px 24px 22px;
-      border-radius: 22px; background: rgba(8, 8, 10, 0.52); border: 1px solid rgba(255, 255, 255, 0.09);
-      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85); text-align: center;
-      opacity: 0; transform: scale(0.97); transition: opacity 0.65s ease, transform 0.65s ease;
+
+    #ambient-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
     }
-    .profile-box.visible { opacity: 1; transform: scale(1); }
-    .pfp-wrap { position: relative; width: 92px; height: 92px; margin: 0 auto 14px; }
-    .pfp {
-      width: 92px; height: 92px; border-radius: 50%; background: #111115; background-size: cover; background-position: center;
-      border: 1.5px solid rgba(255, 255, 255, 0.16); box-shadow: 0 0 25px rgba(255, 255, 255, 0.12);
-      display: flex; align-items: center; justify-content: center; font-size: 2rem; font-weight: 700;
+
+    #enter-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(5, 5, 7, 0.94);
+      backdrop-filter: blur(28px);
+      -webkit-backdrop-filter: blur(28px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: opacity 0.55s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.55s;
     }
-    .pfp-deco { position: absolute; top: -9px; left: -9px; width: 110px; height: 110px; pointer-events: none; display: none; }
-    .main-dot { position: absolute; bottom: 3px; right: 3px; width: 18px; height: 18px; border-radius: 50%; background: #71717a; border: 3px solid #0b0b0e; z-index: 2; }
-    .name { font-size: 1.75rem; font-weight: 700; color: #fff; text-shadow: 0 0 18px rgba(255, 255, 255, 0.85), 0 0 35px rgba(255, 255, 255, 0.35); margin-bottom: 5px; }
-    .bio-part-1 { font-size: 0.88rem; font-weight: 500; color: rgba(255, 255, 255, 0.9); margin-bottom: 3px; }
-    .bio-part-2 { font-family: monospace; font-size: 0.78rem; color: rgba(255, 255, 255, 0.55); min-height: 18px; margin-bottom: 16px; }
-    .discord-widget {
-      display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 14px;
-      background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.07);
-      margin-bottom: 14px; text-align: left; cursor: pointer;
+
+    #enter-overlay.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
     }
-    .dc-pfp-wrap { position: relative; width: 40px; height: 40px; flex-shrink: 0; }
-    .dc-pfp { width: 40px; height: 40px; border-radius: 50%; background: #18181b; background-size: cover; background-position: center; }
-    .dc-dot { position: absolute; bottom: 0; right: 0; width: 12px; height: 12px; border-radius: 50%; background: #71717a; border: 2.5px solid #0b0b0e; }
-    .dc-user { font-size: 0.88rem; font-weight: 600; color: #fff; }
-    .dc-status { font-size: 0.74rem; color: rgba(255, 255, 255, 0.55); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 240px; }
-    .music-card {
-      padding: 12px 14px; border-radius: 15px; background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(255, 255, 255, 0.08); margin-bottom: 18px; text-align: left;
+
+    .enter-label {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.85rem;
+      letter-spacing: 0.2em;
+      text-transform: lowercase;
+      color: rgba(255, 255, 255, 0.85);
     }
-    .music-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
-    .music-left { display: flex; align-items: center; gap: 11px; overflow: hidden; }
-    .song-art { width: 46px; height: 46px; border-radius: 11px; background-size: cover; background-position: center; flex-shrink: 0; border: 1px solid rgba(255, 255, 255, 0.16); }
-    .song-title { font-size: 0.92rem; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .song-artist { font-size: 0.75rem; color: rgba(255, 255, 255, 0.55); }
-    .play-btn {
-      width: 34px; height: 34px; border-radius: 50%; background: rgba(255, 255, 255, 0.12);
-      border: 1px solid rgba(255, 255, 255, 0.18); color: #fff; font-size: 0.78rem;
-      display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0;
+
+    .card-wrapper {
+      position: relative;
+      z-index: 10;
+      width: 90%;
+      max-width: 396px;
+      padding: 36px 26px 24px;
+      border-radius: 24px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(26px) saturate(130%);
+      -webkit-backdrop-filter: blur(26px) saturate(130%);
+      box-shadow: 0 30px 70px rgba(0, 0, 0, 0.82), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      text-align: center;
+      transform-style: preserve-3d;
+      opacity: 0;
+      transform: translateY(12px) scale(0.98);
+      transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1), transform 0.18s ease-out;
     }
-    .time-row { display: flex; align-items: center; gap: 8px; font-family: monospace; font-size: 0.68rem; color: rgba(255,255,255,0.45); }
-    .progress-wrap { flex: 1; height: 4px; border-radius: 99px; background: rgba(255, 255, 255, 0.12); overflow: hidden; cursor: pointer; }
-    .progress-fill { height: 100%; width: 0%; background: #fff; box-shadow: 0 0 10px rgba(255, 255, 255, 0.9); transition: width 0.15s linear; }
-    .social-row { display: flex; justify-content: center; align-items: center; gap: 18px; margin-bottom: 16px; }
-    .social-icon { display: flex; align-items: center; justify-content: center; width: 34px; height: 34px; filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.45)); }
-    .bottom-bar { display: flex; align-items: center; justify-content: space-between; font-family: monospace; font-size: 0.75rem; color: rgba(255, 255, 255, 0.5); padding-top: 2px; }
-    .views-left { display: flex; align-items: center; gap: 6px; }
-    .lyrics-link { color: rgba(255, 255, 255, 0.65); text-decoration: none; padding: 4px 10px; border-radius: 8px; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.1); }
+
+    .card-wrapper.active {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .spotlight {
+      position: absolute;
+      inset: 0;
+      border-radius: 24px;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .avatar-container {
+      position: relative;
+      width: 92px;
+      height: 92px;
+      margin: 0 auto 16px;
+    }
+
+    .avatar-img {
+      width: 92px;
+      height: 92px;
+      border-radius: 50%;
+      background: #121216 center/cover no-repeat;
+      border: 1.5px solid var(--border-strong);
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.9rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .avatar-deco {
+      position: absolute;
+      top: -9px;
+      left: -9px;
+      width: 110px;
+      height: 110px;
+      pointer-events: none;
+      display: none;
+      z-index: 2;
+    }
+
+    .presence-badge {
+      position: absolute;
+      bottom: 2px;
+      right: 2px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #63636e;
+      border: 3px solid #0c0c10;
+      z-index: 3;
+      transition: background-color 0.3s ease;
+    }
+
+    .profile-title {
+      font-size: 1.65rem;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: #ffffff;
+      text-shadow: 0 0 24px rgba(255, 255, 255, 0.25);
+      margin-bottom: 6px;
+    }
+
+    .bio-primary {
+      font-size: 0.9rem;
+      font-weight: 450;
+      color: rgba(244, 244, 246, 0.88);
+      line-height: 1.4;
+      margin-bottom: 4px;
+    }
+
+    .bio-secondary {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      min-height: 18px;
+      margin-bottom: 20px;
+    }
+
+    .discord-pill {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      border-radius: 15px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      margin-bottom: 20px;
+      text-align: left;
+      cursor: pointer;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .discord-pill:hover {
+      background: var(--surface-hover);
+      border-color: var(--border-strong);
+    }
+
+    .dc-left {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      overflow: hidden;
+    }
+
+    .dc-thumb-wrap {
+      position: relative;
+      width: 38px;
+      height: 38px;
+      flex-shrink: 0;
+    }
+
+    .dc-thumb {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: #18181f center/cover no-repeat;
+    }
+
+    .dc-mini-dot {
+      position: absolute;
+      bottom: -1px;
+      right: -1px;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: #63636e;
+      border: 2px solid #0e0e12;
+    }
+
+    .dc-handle {
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .dc-sub {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 210px;
+    }
+
+    .copy-tag {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.66rem;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      padding: 4px 8px;
+      border-radius: 7px;
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    .socials-grid {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .social-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .social-btn:hover {
+      transform: translateY(-2px);
+      background: rgba(255, 255, 255, 0.08);
+      border-color: var(--border-strong);
+    }
+
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .footer-stat {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      padding: 8px 16px;
+      border-radius: 99px;
+      background: rgba(20, 20, 26, 0.9);
+      border: 1px solid var(--border-strong);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.75rem;
+      color: #fff;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      z-index: 200;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
   </style>
 </head>
 <body>
-
-  <div class="bg-ambient"></div>
-  <canvas id="rain-canvas"></canvas>
+  <div class="ambient-backdrop"></div>
+  <canvas id="grain-canvas"></canvas>
+  <canvas id="ambient-canvas"></canvas>
   <video id="bg-video" autoplay loop muted playsinline><source src="bg.mp4" type="video/mp4"></video>
 
-  <div id="enter-screen"><div class="enter-text">click to enter...</div></div>
+  <div id="enter-overlay"><div class="enter-label">[ click to enter ]</div></div>
 
-  <div class="volume-box">
-    <canvas id="vol-icon" width="18" height="18" style="cursor:pointer" onclick="toggleMute()"></canvas>
-    <input type="range" id="vol-slider" min="0" max="1" step="0.05" value="0.4" oninput="changeVol(this.value)">
-  </div>
+  <main class="card-wrapper" id="card">
+    <div class="spotlight" id="spotlight"></div>
 
-  <audio id="bg-audio" loop><source src="music.mp3" type="audio/mpeg"></audio>
-
-  <div class="profile-box" id="profile-box">
-    <div class="pfp-wrap">
-      <div class="pfp" id="main-pfp">M</div>
-      <img class="pfp-deco" id="main-deco" alt="">
-      <div class="main-dot" id="main-dot"></div>
+    <div class="avatar-container">
+      <div class="avatar-img" id="main-pfp">M</div>
+      <img class="avatar-deco" id="main-deco" alt="" />
+      <div class="presence-badge" id="main-dot"></div>
     </div>
 
-    <div class="name">MrLeadOxy</div>
-    <div class="bio-part-1" id="bio-1"></div>
-    <div class="bio-part-2" id="bio-2"></div>
+    <h1 class="profile-title">MrLeadOxy</h1>
+    <p class="bio-primary" id="bio-1"></p>
+    <p class="bio-secondary" id="bio-2"></p>
 
-    <div class="discord-widget" onclick="copyUser()">
-      <div class="dc-pfp-wrap">
-        <div class="dc-pfp" id="dc-pfp"></div>
-        <div class="dc-dot" id="dc-dot"></div>
-      </div>
-      <div>
-        <div class="dc-user">mrleadoxy</div>
-        <div class="dc-status" id="dc-status">click to copy username</div>
-      </div>
-    </div>
-
-    <div class="music-card">
-      <div class="music-top">
-        <div class="music-left">
-          <div class="song-art" id="song-art"></div>
-          <div style="overflow:hidden;">
-            <div class="song-title">248</div>
-            <div class="song-artist">Lil Durk</div>
-          </div>
+    <div class="discord-pill" onclick="copyHandle()">
+      <div class="dc-left">
+        <div class="dc-thumb-wrap">
+          <div class="dc-thumb" id="dc-pfp"></div>
+          <div class="dc-mini-dot" id="dc-dot"></div>
         </div>
-        <button class="play-btn" id="play-btn" onclick="togglePlay()">▶</button>
+        <div>
+          <div class="dc-handle">mrleadoxy</div>
+          <div class="dc-sub" id="dc-status">loading presence...</div>
+        </div>
       </div>
-      <div class="time-row">
-        <span id="cur-time">0:00</span>
-        <div class="progress-wrap" onclick="seekAudio(event)"><div class="progress-fill" id="progress-fill"></div></div>
-        <span id="dur-time">2:36</span>
-      </div>
+      <span class="copy-tag">COPY</span>
     </div>
 
-    <div class="social-row" id="social-row"></div>
+    <nav class="socials-grid" id="socials"></nav>
 
-    <div class="bottom-bar">
-      <div class="views-left">
-        <canvas id="eye-icon" width="15" height="15"></canvas>
+    <footer class="card-footer">
+      <div class="footer-stat">
+        <canvas id="eye-icon" width="14" height="14"></canvas>
         <span id="views">1</span>
       </div>
-      <a href="lyrics.html" class="lyrics-link">lyrics →</a>
-    </div>
-  </div>
+      <span id="local-clock">--:-- EST</span>
+    </footer>
+  </main>
+
+  <div class="toast" id="toast">Copied @mrleadoxy</div>
 
   <script>
-    const CONFIG = {
+    const PROFILE = {
       discordId: "304018371509485568",
-      bioPart1: "less talking, more doing",
-      bioPart2Lines: ["est. 2017 // mrleadoxy.com", "late nights & loud music"],
+      handle: "mrleadoxy",
+      bioLine1: "less talking, more doing",
+      bioLine2: ["est. 2017 // mrleadoxy.com", "indiana, usa"],
+      timezone: "America/Indiana/Indianapolis",
       socials: [
-        { type: 'discord', url: 'https://discord.com' },
-        { type: 'tiktok', url: 'https://tiktok.com' },
-        { type: 'instagram', url: 'https://instagram.com' },
-        { type: 'youtube', url: 'https://youtube.com' },
-        { type: 'spotify', url: 'https://spotify.com' }
+        { name: "discord", url: "https://discord.com" },
+        { name: "tiktok", url: "https://tiktok.com" },
+        { name: "instagram", url: "https://instagram.com" },
+        { name: "youtube", url: "https://youtube.com" },
+        { name: "spotify", url: "https://spotify.com" }
       ]
     };
 
-    document.getElementById('bio-1').textContent = CONFIG.bioPart1;
-    const audio = document.getElementById('bg-audio');
-    const playBtn = document.getElementById('play-btn');
-
-    document.getElementById('enter-screen').addEventListener('click', function() {
-      this.classList.add('hidden');
-      document.getElementById('profile-box').classList.add('visible');
-      audio.volume = 0.4;
-      audio.play().then(() => { playBtn.textContent = '❚❚'; }).catch(() => {});
-      typeBio();
+    document.getElementById("bio-1").textContent = PROFILE.bioLine1;
+    document.getElementById("enter-overlay").addEventListener("click", function () {
+      this.classList.add("hidden");
+      document.getElementById("card").classList.add("active");
+      runTypewriter();
     });
 
-    function makeDefaultCover() {
-      const c = document.createElement('canvas'); c.width = 160; c.height = 160;
-      const g = c.getContext('2d');
-      const grad = g.createLinearGradient(0, 0, 160, 160);
-      grad.addColorStop(0, '#3b0764'); grad.addColorStop(0.5, '#18181b'); grad.addColorStop(1, '#09090b');
-      g.fillStyle = grad; g.fillRect(0, 0, 160, 160);
-      g.fillStyle = '#fff'; g.font = '800 42px sans-serif'; g.textAlign = 'center'; g.fillText('248', 80, 86);
-      g.fillStyle = 'rgba(255,255,255,0.65)'; g.font = '600 15px monospace'; g.fillText('LIL DURK', 80, 114);
-      return c.toDataURL();
+    const card = document.getElementById("card"), spot = document.getElementById("spotlight");
+    function updateTilt(clientX, clientY) {
+      const rect = card.getBoundingClientRect();
+      const x = (clientX - rect.left) / rect.width, y = (clientY - rect.top) / rect.height;
+      card.style.transform = `rotateY(${(x - 0.5) * 10}deg) rotateX(${(0.5 - y) * 10}deg)`;
+      spot.style.opacity = "1";
+      spot.style.background = `radial-gradient(circle at ${x * 100}% ${y * 100}%, rgba(255,255,255,0.09), transparent 60%)`;
     }
-    const artEl = document.getElementById('song-art');
-    artEl.style.backgroundImage = `url('${makeDefaultCover()}')`;
-    const tc = new Image(); tc.onload = () => { artEl.style.backgroundImage = `url('cover.png')`; }; tc.src = 'cover.png';
+    document.addEventListener("mousemove", (e) => updateTilt(e.clientX, e.clientY));
+    document.addEventListener("touchmove", (e) => { if (e.touches[0]) updateTilt(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+    document.addEventListener("mouseleave", () => { card.style.transform = "rotateY(0deg) rotateX(0deg)"; spot.style.opacity = "0"; });
 
-    function makeIconCanvas(type, size = 26) {
-      const c = document.createElement('canvas'); c.width = size * 2; c.height = size * 2;
-      c.style.width = size + 'px'; c.style.height = size + 'px';
-      const ctx = c.getContext('2d'); ctx.scale(2, 2);
-      ctx.strokeStyle = '#fff'; ctx.fillStyle = '#fff'; ctx.lineWidth = 2; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-      if (type === 'discord') {
-        ctx.beginPath(); ctx.roundRect(3, 6, 20, 14, 5); ctx.stroke();
-        ctx.beginPath(); ctx.arc(9.5, 13, 1.8, 0, Math.PI * 2); ctx.fill();
-        ctx.beginPath(); ctx.arc(16.5, 13, 1.8, 0, Math.PI * 2); ctx.fill();
-      } else if (type === 'tiktok') {
-        ctx.beginPath(); ctx.arc(11, 17, 4, 0.2 * Math.PI, 1.6 * Math.PI);
-        ctx.lineTo(15, 5); ctx.quadraticCurveTo(16, 9, 20, 9); ctx.stroke();
-      } else if (type === 'instagram') {
-        ctx.beginPath(); ctx.roundRect(4, 4, 18, 18, 5); ctx.stroke();
-        ctx.beginPath(); ctx.arc(13, 13, 4, 0, Math.PI * 2); ctx.stroke();
-        ctx.beginPath(); ctx.arc(18, 8, 1, 0, Math.PI * 2); ctx.fill();
-      } else if (type === 'youtube') {
-        ctx.beginPath(); ctx.roundRect(3, 6, 20, 14, 4); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(11, 10); ctx.lineTo(16, 13); ctx.lineTo(11, 16); ctx.closePath(); ctx.fill();
-      } else if (type === 'spotify') {
-        ctx.beginPath(); ctx.arc(13, 13, 9.5, 0, Math.PI * 2); ctx.stroke();
-        ctx.beginPath(); ctx.arc(13, 15, 6, 1.2 * Math.PI, 1.8 * Math.PI); ctx.stroke();
-        ctx.beginPath(); ctx.arc(13, 16.5, 4, 1.2 * Math.PI, 1.8 * Math.PI); ctx.stroke();
+    function drawIcon(type) {
+      const c = document.createElement("canvas"); c.width = 44; c.height = 44;
+      c.style.width = "22px"; c.style.height = "22px";
+      const g = c.getContext("2d"); g.scale(2, 2);
+      g.strokeStyle = "#f4f4f6"; g.fillStyle = "#f4f4f6"; g.lineWidth = 1.75; g.lineCap = "round"; g.lineJoin = "round";
+      if (type === "discord") {
+        g.beginPath(); g.roundRect(2.5, 5, 17, 12, 4); g.stroke();
+        g.beginPath(); g.arc(8, 11, 1.5, 0, Math.PI * 2); g.fill();
+        g.beginPath(); g.arc(14, 11, 1.5, 0, Math.PI * 2); g.fill();
+      } else if (type === "tiktok") {
+        g.beginPath(); g.arc(9.5, 14.5, 3.5, 0.2 * Math.PI, 1.6 * Math.PI);
+        g.lineTo(13, 4); g.quadraticCurveTo(14, 7.5, 17.5, 7.5); g.stroke();
+      } else if (type === "instagram") {
+        g.beginPath(); g.roundRect(3.5, 3.5, 15, 15, 4); g.stroke();
+        g.beginPath(); g.arc(11, 11, 3.3, 0, Math.PI * 2); g.stroke();
+        g.beginPath(); g.arc(15.2, 6.8, 0.9, 0, Math.PI * 2); g.fill();
+      } else if (type === "youtube") {
+        g.beginPath(); g.roundRect(2.5, 5, 17, 12, 3.5); g.stroke();
+        g.beginPath(); g.moveTo(9.5, 8.5); g.lineTo(14, 11); g.lineTo(9.5, 13.5); g.closePath(); g.fill();
+      } else if (type === "spotify") {
+        g.beginPath(); g.arc(11, 11, 8, 0, Math.PI * 2); g.stroke();
+        g.beginPath(); g.arc(11, 12.5, 5, 1.2 * Math.PI, 1.8 * Math.PI); g.stroke();
+        g.beginPath(); g.arc(11, 14, 3.2, 1.2 * Math.PI, 1.8 * Math.PI); g.stroke();
       }
       return c;
     }
-    const row = document.getElementById('social-row');
-    CONFIG.socials.forEach(s => {
-      const a = document.createElement('a'); a.className = 'social-icon'; a.href = s.url; a.target = '_blank';
-      a.appendChild(makeIconCanvas(s.type, 26)); row.appendChild(a);
+
+    const nav = document.getElementById("socials");
+    PROFILE.socials.forEach((s) => {
+      const a = document.createElement("a"); a.className = "social-btn"; a.href = s.url; a.target = "_blank"; a.rel = "noopener";
+      a.appendChild(drawIcon(s.name)); nav.appendChild(a);
     });
 
-    (function drawUI() {
-      const eye = document.getElementById('eye-icon').getContext('2d');
-      eye.strokeStyle = 'rgba(255,255,255,0.6)'; eye.lineWidth = 1.4;
-      eye.beginPath(); eye.ellipse(7.5, 7.5, 6, 3.6, 0, 0, Math.PI * 2); eye.stroke();
-      eye.beginPath(); eye.arc(7.5, 7.5, 1.6, 0, Math.PI * 2); eye.stroke();
-      const vol = document.getElementById('vol-icon').getContext('2d');
-      vol.strokeStyle = '#fff'; vol.lineWidth = 1.6;
-      vol.beginPath(); vol.moveTo(3, 7); vol.lineTo(6, 7); vol.lineTo(10, 4); vol.lineTo(10, 14); vol.lineTo(6, 11); vol.lineTo(3, 11); vol.closePath(); vol.stroke();
-      vol.beginPath(); vol.arc(11, 9, 3.5, -0.4 * Math.PI, 0.4 * Math.PI); vol.stroke();
-    })();
+    const eye = document.getElementById("eye-icon").getContext("2d");
+    eye.strokeStyle = "#8e8e98"; eye.lineWidth = 1.3;
+    eye.beginPath(); eye.ellipse(7, 7, 5.5, 3.3, 0, 0, Math.PI * 2); eye.stroke();
+    eye.beginPath(); eye.arc(7, 7, 1.5, 0, Math.PI * 2); eye.stroke();
 
-    function fmtTime(sec) { if (!sec || isNaN(sec)) return '0:00'; const m = Math.floor(sec / 60), s = Math.floor(sec % 60); return m + ':' + (s < 10 ? '0' + s : s); }
-    function togglePlay() { if (audio.paused) { audio.play(); playBtn.textContent = '❚❚'; } else { audio.pause(); playBtn.textContent = '▶'; } }
-    function seekAudio(e) { if (!audio.duration) return; const r = e.currentTarget.getBoundingClientRect(); audio.currentTime = ((e.clientX - r.left) / r.width) * audio.duration; }
-    function toggleMute() { audio.muted = !audio.muted; document.getElementById('vol-icon').style.opacity = audio.muted ? '0.4' : '1'; }
-    function changeVol(v) { audio.volume = v; audio.muted = (v == 0); document.getElementById('vol-icon').style.opacity = audio.muted ? '0.4' : '1'; }
+    function copyHandle() {
+      navigator.clipboard.writeText(PROFILE.handle);
+      const t = document.getElementById("toast"); t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 1800);
+    }
 
-    audio.addEventListener('timeupdate', () => {
-      if (audio.duration) {
-        document.getElementById('progress-fill').style.width = ((audio.currentTime / audio.duration) * 100) + '%';
-        document.getElementById('cur-time').textContent = fmtTime(audio.currentTime);
-        document.getElementById('dur-time').textContent = fmtTime(audio.duration);
+    let lineIdx = 0, charIdx = 0, erasing = false;
+    function runTypewriter() {
+      const target = document.getElementById("bio-2"), text = PROFILE.bioLine2[lineIdx];
+      if (!erasing) {
+        target.textContent = text.slice(0, ++charIdx);
+        if (charIdx === text.length) { erasing = true; return setTimeout(runTypewriter, 2200); }
+      } else {
+        target.textContent = text.slice(0, --charIdx);
+        if (charIdx === 0) { erasing = false; lineIdx = (lineIdx + 1) % PROFILE.bioLine2.length; }
       }
-    });
-
-    function copyUser() { navigator.clipboard.writeText('mrleadoxy'); const st = document.getElementById('dc-status'); const old = st.textContent; st.textContent = 'copied to clipboard'; setTimeout(() => st.textContent = old, 1500); }
-
-    let li = 0, ci = 0, del = false;
-    function typeBio() {
-      const el = document.getElementById('bio-2'); const str = CONFIG.bioPart2Lines[li];
-      if (!del) { el.textContent = str.slice(0, ++ci); if (ci === str.length) { del = true; setTimeout(typeBio, 1800); return; } }
-      else { el.textContent = str.slice(0, --ci); if (ci === 0) { del = false; li = (li + 1) % CONFIG.bioPart2Lines.length; } }
-      setTimeout(typeBio, del ? 50 : 90);
+      setTimeout(runTypewriter, erasing ? 40 : 80);
     }
 
-    async function fetchViews() {
-      try {
-        const seen = localStorage.getItem('mrleadoxy_seen');
-        const h = ['api', 'counterapi', 'dev'].join('.');
-        const r = await fetch('https://' + h + '/v1/mrleadoxy-com/visits' + (seen ? '' : '/up'));
-        const d = await r.json(); document.getElementById('views').textContent = (d.count || 1).toLocaleString();
-        localStorage.setItem('mrleadoxy_seen', '1');
-      } catch {}
+    function updateClock() {
+      const fmt = new Intl.DateTimeFormat("en-US", { timeZone: PROFILE.timezone, hour: "numeric", minute: "2-digit", timeZoneName: "short" }).format(new Date());
+      document.getElementById("local-clock").textContent = fmt;
     }
-    fetchViews();
+    updateClock(); setInterval(updateClock, 15000);
 
-    async function fetchDiscord() {
+    fetch("https://" + ["api", "counterapi", "dev"].join(".") + "/v1/mrleadoxy-com/visits" + (localStorage.getItem("mrleadoxy_v3") ? "" : "/up"))
+      .then((r) => r.json()).then((d) => { document.getElementById("views").textContent = (d.count || 1).toLocaleString(); localStorage.setItem("mrleadoxy_v3", "1"); }).catch(() => {});
+
+    async function syncDiscord() {
       try {
-        const h = ['api', 'lanyard', 'rest'].join('.');
-        const r = await fetch('https://' + h + '/v1/users/' + CONFIG.discordId);
-        const { data } = await r.json(); if (!data) return;
-        const map = { online: '#22c55e', idle: '#eab308', dnd: '#ef4444', offline: '#71717a' };
-        const sc = map[data.discord_status] || '#71717a';
-        document.getElementById('dc-dot').style.background = sc; document.getElementById('main-dot').style.background = sc;
-        const cdn = ['cdn', 'discordapp', 'com'].join('.');
+        const res = await fetch("https://" + ["api", "lanyard", "rest"].join(".") + "/v1/users/" + PROFILE.discordId);
+        const { data } = await res.json(); if (!data) return;
+        const color = { online: "#22c55e", idle: "#eab308", dnd: "#ef4444", offline: "#63636e" }[data.discord_status] || "#63636e";
+        document.getElementById("main-dot").style.backgroundColor = document.getElementById("dc-dot").style.backgroundColor = color;
+        const cdn = "https://" + ["cdn", "discordapp", "com"].join(".");
         if (data.discord_user.avatar) {
-          const ext = data.discord_user.avatar.startsWith('a_') ? 'gif' : 'png';
-          const u = 'https://' + cdn + '/avatars/' + CONFIG.discordId + '/' + data.discord_user.avatar + '.' + ext + '?size=256';
-          const m = document.getElementById('main-pfp'); m.style.backgroundImage = `url('${u}')`; m.textContent = '';
-          document.getElementById('dc-pfp').style.backgroundImage = `url('${u}')`;
+          const url = `${cdn}/avatars/${PROFILE.discordId}/${data.discord_user.avatar}.${data.discord_user.avatar.startsWith("a_") ? "gif" : "png"}?size=256`;
+          const mainAv = document.getElementById("main-pfp"); mainAv.style.backgroundImage = `url('${url}')`; mainAv.textContent = "";
+          document.getElementById("dc-pfp").style.backgroundImage = `url('${url}')`;
         }
-        if (data.discord_user.avatar_decoration_data && data.discord_user.avatar_decoration_data.asset) {
-          const deco = document.getElementById('main-deco');
-          deco.src = 'https://' + cdn + '/avatar-decoration-presets/' + data.discord_user.avatar_decoration_data.asset + '.png?size=256';
-          deco.style.display = 'block';
+        if (data.discord_user.avatar_decoration_data?.asset) {
+          const deco = document.getElementById("main-deco");
+          deco.src = `${cdn}/avatar-decoration-presets/${data.discord_user.avatar_decoration_data.asset}.png?size=256`;
+          deco.style.display = "block";
         }
-        const custom = data.activities.find(a => a.type === 4), game = data.activities.find(a => a.type === 0);
-        if (data.listening_to_spotify) document.getElementById('dc-status').textContent = `Listening to ${data.spotify.song}`;
-        else if (game) document.getElementById('dc-status').textContent = `Playing ${game.name}`;
-        else if (custom && custom.state) document.getElementById('dc-status').textContent = custom.state;
-        else document.getElementById('dc-status').textContent = data.discord_status;
+        const custom = data.activities.find((a) => a.type === 4), game = data.activities.find((a) => a.type === 0);
+        document.getElementById("dc-status").textContent = data.listening_to_spotify ? `Listening to ${data.spotify.song}` : game ? `Playing ${game.name}` : custom?.state || data.discord_status;
       } catch {}
     }
-    fetchDiscord(); setInterval(fetchDiscord, 15000);
+    syncDiscord(); setInterval(syncDiscord, 15000);
 
-    const rc = document.getElementById('rain-canvas'); const rctx = rc.getContext('2d');
-    let rw = rc.width = window.innerWidth, rh = rc.height = window.innerHeight;
-    window.addEventListener('resize', () => { rw = rc.width = window.innerWidth; rh = rc.height = window.innerHeight; });
-    const drops = Array.from({ length: 65 }, () => ({ x: Math.random() * rw, y: Math.random() * rh, l: Math.random() * 14 + 8, v: Math.random() * 4 + 3 }));
-    function rainLoop() {
-      rctx.clearRect(0, 0, rw, rh); rctx.strokeStyle = 'rgba(255, 255, 255, 0.14)'; rctx.lineWidth = 1;
-      drops.forEach(d => { rctx.beginPath(); rctx.moveTo(d.x, d.y); rctx.lineTo(d.x, d.y + d.l); rctx.stroke(); d.y += d.v; if (d.y > rh) { d.y = -20; d.x = Math.random() * rw; } });
-      requestAnimationFrame(rainLoop);
-    }
-    rainLoop();
+    const gc = document.getElementById("grain-canvas"), gx = gc.getContext("2d");
+    gc.width = 128; gc.height = 128;
+    const imgData = gx.createImageData(128, 128);
+    for (let i = 0; i < imgData.data.length; i += 4) { const v = Math.random() * 255; imgData.data[i] = imgData.data[i + 1] = imgData.data[i + 2] = v; imgData.data[i + 3] = 255; }
+    gx.putImageData(imgData, 0, 0);
+
+    const ac = document.getElementById("ambient-canvas"), ax = ac.getContext("2d");
+    let w = ac.width = innerWidth, h = ac.height = innerHeight;
+    onresize = () => { w = ac.width = innerWidth; h = ac.height = innerHeight; };
+    const motes = Array.from({ length: 28 }, () => ({ x: Math.random() * w, y: Math.random() * h, r: Math.random() * 1.3 + 0.4, vy: Math.random() * 0.35 + 0.12 }));
+    (function animate() {
+      ax.clearRect(0, 0, w, h); ax.fillStyle = "rgba(255, 255, 255, 0.25)";
+      motes.forEach((m) => { ax.beginPath(); ax.arc(m.x, m.y, m.r, 0, Math.PI * 2); ax.fill(); m.y -= m.vy; if (m.y < -5) { m.y = h + 5; m.x = Math.random() * w; } });
+      requestAnimationFrame(animate);
+    })();
   </script>
 </body>
 </html>
