@@ -344,7 +344,7 @@
     $("copy-discord").addEventListener("click", () => copyText(CONFIG.discordHandle));
 
     const LANYARD_API = ["https://", "api.lanyard.rest", "/v1/users/"].join("");
-    const DISCORD_CDN = ["https://", "discordapp.com"].join("");
+    const DISCORD_CDN = ["https://", "cdn.", "discordapp.com"].join("");
     const COUNTER_API = ["https://", "api.counterapi.dev", "/v1/"].join("");
 
     async function syncDiscord() {
@@ -379,6 +379,8 @@
         const cardDeco = $("discord-decoration");
         if (decoAsset) {
           const decoUrl = DISCORD_CDN + "/avatar-decoration-presets/" + decoAsset + ".png?size=256";
+          mainDeco.onerror = () => { mainDeco.hidden = true; };
+          cardDeco.onerror = () => { cardDeco.hidden = true; };
           mainDeco.src = decoUrl;
           mainDeco.hidden = false;
           cardDeco.src = decoUrl;
