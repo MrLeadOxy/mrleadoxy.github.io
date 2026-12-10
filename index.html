@@ -100,9 +100,9 @@
     .card-wrapper {
       position: relative;
       z-index: 10;
-      width: 90%;
-      max-width: 388px;
-      padding: 36px 26px 22px;
+      width: 92%;
+      max-width: 396px;
+      padding: 36px 22px 22px;
       border-radius: 24px;
       background: var(--surface);
       border: 1px solid var(--border);
@@ -269,23 +269,25 @@
       background: rgba(255, 255, 255, 0.04);
     }
 
-    .socials-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 44px);
+    /* Single sleek horizontal row for all 7 socials */
+    .socials-row {
+      display: flex;
+      align-items: center;
       justify-content: center;
-      gap: 12px;
+      gap: 7px;
       margin-bottom: 22px;
     }
 
     .social-btn {
-      width: 44px;
-      height: 44px;
-      border-radius: 13px;
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
       background: rgba(255, 255, 255, 0.03);
       border: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: center;
+      flex-shrink: 0;
       transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
     }
 
@@ -362,7 +364,7 @@
       <span class="copy-tag">COPY</span>
     </div>
 
-    <nav class="socials-grid" id="socials"></nav>
+    <nav class="socials-row" id="socials"></nav>
 
     <footer class="card-footer">
       <div class="footer-stat"><canvas id="eye-icon" width="14" height="14"></canvas><span id="views">...</span></div>
@@ -376,7 +378,6 @@
     const PROFILE = {
       discordId: "304018371509485568",
       handle: "mrleadoxy",
-      // Edit your moving bio lines right here:
       movingBio: ["mrleadoxy.com", "indiana, usa"],
       timezone: "America/Indiana/Indianapolis",
       socials: [
@@ -384,7 +385,6 @@
         { name: "tiktok", url: "https://tiktok.com" },
         { name: "instagram", url: "https://instagram.com" },
         { name: "facebook", url: "https://facebook.com" },
-        { name: "x", url: "https://x.com" },
         { name: "snapchat", url: "https://snapchat.com" },
         { name: "youtube", url: "https://youtube.com" },
         { name: "spotify", url: "https://spotify.com" }
@@ -409,29 +409,27 @@
     document.addEventListener("mouseleave", () => { card.style.transform = "rotateY(0deg) rotateX(0deg)"; spot.style.opacity = "0"; });
 
     function drawIcon(type) {
-      const c = document.createElement("canvas"); c.width = 44; c.height = 44; c.style.width = "22px"; c.style.height = "22px";
-      const g = c.getContext("2d"); g.scale(2, 2); g.strokeStyle = "#f4f4f6"; g.fillStyle = "#f4f4f6"; g.lineWidth = 1.75; g.lineCap = "round"; g.lineJoin = "round";
+      const c = document.createElement("canvas"); c.width = 40; c.height = 40; c.style.width = "20px"; c.style.height = "20px";
+      const g = c.getContext("2d"); g.scale(2, 2); g.strokeStyle = "#f4f4f6"; g.fillStyle = "#f4f4f6"; g.lineWidth = 1.65; g.lineCap = "round"; g.lineJoin = "round";
       if (type === "discord") {
-        g.beginPath(); g.roundRect(2.5, 5, 17, 12, 4); g.stroke();
-        g.beginPath(); g.arc(8, 11, 1.5, 0, 6.28); g.fill(); g.beginPath(); g.arc(14, 11, 1.5, 0, 6.28); g.fill();
+        g.beginPath(); g.roundRect(2, 4.5, 16, 11, 3.5); g.stroke();
+        g.beginPath(); g.arc(7.3, 10, 1.4, 0, 6.28); g.fill(); g.beginPath(); g.arc(12.7, 10, 1.4, 0, 6.28); g.fill();
       } else if (type === "tiktok") {
-        g.beginPath(); g.arc(9.5, 14.5, 3.5, 0.6, 5.0); g.lineTo(13, 4); g.quadraticCurveTo(14, 7.5, 17.5, 7.5); g.stroke();
+        g.beginPath(); g.arc(8.5, 13.2, 3.2, 0.6, 5.0); g.lineTo(11.7, 3.5); g.quadraticCurveTo(12.7, 6.8, 16, 6.8); g.stroke();
       } else if (type === "instagram") {
-        g.beginPath(); g.roundRect(3.5, 3.5, 15, 15, 4); g.stroke();
-        g.beginPath(); g.arc(11, 11, 3.3, 0, 6.28); g.stroke(); g.beginPath(); g.arc(15.2, 6.8, 0.9, 0, 6.28); g.fill();
+        g.beginPath(); g.roundRect(3, 3, 14, 14, 3.8); g.stroke();
+        g.beginPath(); g.arc(10, 10, 3, 0, 6.28); g.stroke(); g.beginPath(); g.arc(13.8, 6.2, 0.85, 0, 6.28); g.fill();
       } else if (type === "facebook") {
-        g.beginPath(); g.roundRect(3.5, 3.5, 15, 15, 4); g.stroke();
-        g.beginPath(); g.moveTo(12.5, 18.5); g.lineTo(12.5, 10.5); g.quadraticCurveTo(12.5, 8, 15, 8); g.moveTo(9.8, 12.2); g.lineTo(14.8, 12.2); g.stroke();
-      } else if (type === "x") {
-        g.beginPath(); g.moveTo(4.5, 4.5); g.lineTo(17.5, 17.5); g.moveTo(17.5, 4.5); g.lineTo(4.5, 17.5); g.stroke();
+        g.beginPath(); g.roundRect(3, 3, 14, 14, 3.8); g.stroke();
+        g.beginPath(); g.moveTo(11.4, 17); g.lineTo(11.4, 9.5); g.quadraticCurveTo(11.4, 7.2, 13.6, 7.2); g.moveTo(9, 11.2); g.lineTo(13.5, 11.2); g.stroke();
       } else if (type === "snapchat") {
-        g.beginPath(); g.arc(11, 8.5, 4, 3.14, 6.28); g.lineTo(15, 13); g.lineTo(17.5, 15.5); g.lineTo(13.5, 16.5); g.lineTo(11, 18); g.lineTo(8.5, 16.5); g.lineTo(4.5, 15.5); g.lineTo(7, 13); g.closePath(); g.stroke();
+        g.beginPath(); g.arc(10, 7.8, 3.6, 3.14, 6.28); g.lineTo(13.6, 11.8); g.lineTo(16, 14.2); g.lineTo(12.2, 15.2); g.lineTo(10, 16.5); g.lineTo(7.8, 15.2); g.lineTo(4, 14.2); g.lineTo(6.4, 11.8); g.closePath(); g.stroke();
       } else if (type === "youtube") {
-        g.beginPath(); g.roundRect(2.5, 5, 17, 12, 3.5); g.stroke();
-        g.beginPath(); g.moveTo(9.5, 8.5); g.lineTo(14, 11); g.lineTo(9.5, 13.5); g.closePath(); g.fill();
+        g.beginPath(); g.roundRect(2, 4.5, 16, 11, 3.2); g.stroke();
+        g.beginPath(); g.moveTo(8.5, 7.8); g.lineTo(12.7, 10); g.lineTo(8.5, 12.2); g.closePath(); g.fill();
       } else if (type === "spotify") {
-        g.beginPath(); g.arc(11, 11, 8, 0, 6.28); g.stroke();
-        g.beginPath(); g.arc(11, 12.5, 5, 3.7, 5.7); g.stroke(); g.beginPath(); g.arc(11, 14, 3.2, 3.7, 5.7); g.stroke();
+        g.beginPath(); g.arc(10, 10, 7.2, 0, 6.28); g.stroke();
+        g.beginPath(); g.arc(10, 11.4, 4.5, 3.7, 5.7); g.stroke(); g.beginPath(); g.arc(10, 12.8, 2.8, 3.7, 5.7); g.stroke();
       }
       return c;
     }
