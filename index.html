@@ -5,20 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>@mrleadoxy</title>
   <style>
-    :root { --glow: rgba(255, 255, 255, 0.85); --accent: #a855f7; }
+    :root { --glow: rgba(255, 255, 255, 0.85); }
     * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; }
-    html { scroll-behavior: smooth; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      background: #000;
-      color: #fff;
-      min-height: 100vh;
-      overflow-x: hidden;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 64px 0 48px;
-      gap: 18px;
+      background: #000; color: #fff; min-height: 100vh; overflow-x: hidden;
+      display: flex; align-items: center; justify-content: center; padding: 36px 0;
     }
     #bg-video { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; filter: brightness(0.45); }
     .bg-ambient {
@@ -27,8 +19,7 @@
     }
     #rain-canvas { position: fixed; inset: 0; z-index: 1; pointer-events: none; }
     #enter-screen {
-      position: fixed; inset: 0; z-index: 100;
-      background: rgba(0, 0, 0, 0.92);
+      position: fixed; inset: 0; z-index: 100; background: rgba(0, 0, 0, 0.92);
       backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
       display: flex; align-items: center; justify-content: center;
       cursor: pointer; transition: opacity 0.5s ease, visibility 0.5s ease;
@@ -41,19 +32,14 @@
       border-radius: 12px; background: rgba(10, 10, 12, 0.55); border: 1px solid rgba(255, 255, 255, 0.08); backdrop-filter: blur(12px);
     }
     .volume-box input[type="range"] { width: 68px; accent-color: #fff; cursor: pointer; height: 3px; }
-
-    /* Shared Glass Card Style */
-    .glass-box {
-      position: relative; z-index: 10; width: 92%; max-width: 420px;
+    .profile-box {
+      position: relative; z-index: 10; width: 92%; max-width: 420px; padding: 30px 22px 20px;
       border-radius: 22px; background: rgba(8, 8, 10, 0.52); border: 1px solid rgba(255, 255, 255, 0.09);
       backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85);
-      opacity: 0; transform: translateY(14px);
-      transition: opacity 0.65s ease, transform 0.65s ease;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85); text-align: center;
+      opacity: 0; transform: translateY(14px); transition: opacity 0.65s ease, transform 0.65s ease;
     }
-    .glass-box.visible { opacity: 1; transform: translateY(0); }
-
-    .profile-box { padding: 30px 22px 20px; text-align: center; }
+    .profile-box.visible { opacity: 1; transform: translateY(0); }
     .pfp-wrap { position: relative; width: 90px; height: 90px; margin: 0 auto 12px; }
     .pfp {
       width: 90px; height: 90px; border-radius: 50%; background: #111115; background-size: cover; background-position: center;
@@ -65,7 +51,6 @@
     .name { font-size: 1.75rem; font-weight: 700; color: #fff; text-shadow: 0 0 18px rgba(255, 255, 255, 0.85), 0 0 35px rgba(255, 255, 255, 0.35); margin-bottom: 5px; }
     .bio-part-1 { font-size: 0.88rem; font-weight: 500; color: rgba(255, 255, 255, 0.9); margin-bottom: 3px; }
     .bio-part-2 { font-family: monospace; font-size: 0.78rem; color: rgba(255, 255, 255, 0.55); min-height: 18px; margin-bottom: 14px; }
-
     .discord-widget {
       display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 14px;
       background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.07);
@@ -76,20 +61,13 @@
     .dc-dot { position: absolute; bottom: 0; right: 0; width: 12px; height: 12px; border-radius: 50%; background: #71717a; border: 2.5px solid #0b0b0e; }
     .dc-user { font-size: 0.88rem; font-weight: 600; color: #fff; }
     .dc-status { font-size: 0.74rem; color: rgba(255, 255, 255, 0.55); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 240px; }
-
-    /* Clean Compact Music Bar in Top Card (No Lyrics Here) */
     .music-card {
-      padding: 12px 14px; border-radius: 15px; background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(255, 255, 255, 0.08); margin-bottom: 18px; text-align: left;
+      padding: 12px 14px 14px; border-radius: 15px; background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08); margin-bottom: 16px; text-align: left;
     }
     .music-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
     .music-left { display: flex; align-items: center; gap: 11px; overflow: hidden; }
-    .song-art {
-      width: 46px; height: 46px; border-radius: 11px;
-      background-size: cover; background-position: center;
-      flex-shrink: 0; border: 1px solid rgba(255, 255, 255, 0.16);
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.6);
-    }
+    .song-art { width: 46px; height: 46px; border-radius: 11px; background-size: cover; background-position: center; flex-shrink: 0; border: 1px solid rgba(255, 255, 255, 0.16); }
     .song-title { font-size: 0.92rem; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .song-artist { font-size: 0.75rem; color: rgba(255, 255, 255, 0.55); }
     .play-btn {
@@ -97,59 +75,22 @@
       border: 1px solid rgba(255, 255, 255, 0.18); color: #fff; font-size: 0.78rem;
       display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0;
     }
-    .time-row { display: flex; align-items: center; gap: 8px; font-family: monospace; font-size: 0.68rem; color: rgba(255,255,255,0.45); }
+    .time-row { display: flex; align-items: center; gap: 8px; font-family: monospace; font-size: 0.68rem; color: rgba(255,255,255,0.45); margin-bottom: 10px; }
     .progress-wrap { flex: 1; height: 4px; border-radius: 99px; background: rgba(255, 255, 255, 0.12); overflow: hidden; cursor: pointer; }
     .progress-fill { height: 100%; width: 0%; background: #fff; box-shadow: 0 0 10px rgba(255, 255, 255, 0.9); transition: width 0.15s linear; }
-
-    .social-row { display: flex; justify-content: center; align-items: center; gap: 18px; margin-bottom: 16px; }
-    .social-icon { display: flex; align-items: center; justify-content: center; width: 34px; height: 34px; filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.45)); }
-    .bottom-bar { display: flex; align-items: center; justify-content: space-between; font-family: monospace; font-size: 0.75rem; color: rgba(255, 255, 255, 0.5); padding-top: 2px; }
-    .views-left { display: flex; align-items: center; gap: 6px; }
-    .scroll-hint { color: rgba(255, 255, 255, 0.4); text-decoration: none; font-size: 0.72rem; }
-
-    /* Dedicated Separate Lyrics Container Below (Scroll Down to View) */
-    .lyrics-container {
-      padding: 22px 20px 24px;
-      text-align: center;
-      transition-delay: 0.15s;
-    }
-    .lyrics-header {
-      font-family: monospace;
-      font-size: 0.72rem;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: rgba(255, 255, 255, 0.45);
-      margin-bottom: 14px;
-    }
+    .lyrics-divider { height: 1px; background: rgba(255, 255, 255, 0.07); margin-bottom: 8px; }
     .lyrics-scroll {
-      max-height: 290px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      padding: 18px 8px;
-      scroll-behavior: smooth;
+      max-height: 220px; overflow-y: auto; display: flex; flex-direction: column; gap: 11px;
+      padding: 16px 6px; text-align: center; scroll-behavior: smooth;
       mask-image: linear-gradient(to bottom, transparent, black 14%, black 86%, transparent);
       -webkit-mask-image: linear-gradient(to bottom, transparent, black 14%, black 86%, transparent);
     }
     .lyrics-scroll::-webkit-scrollbar { display: none; }
-    .lyric-line {
-      font-size: 1.05rem;
-      font-weight: 700;
-      line-height: 1.35;
-      color: rgba(255, 255, 255, 0.28);
-      transform: scale(0.95);
-      transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-      cursor: pointer;
-    }
-    .lyric-line:hover { color: rgba(255, 255, 255, 0.65); }
-    .lyric-line.active {
-      font-size: 1.28rem;
-      font-weight: 800;
-      color: #ffffff;
-      transform: scale(1.03);
-      text-shadow: 0 0 18px rgba(255, 255, 255, 0.85), 0 0 32px rgba(168, 85, 247, 0.5);
-    }
+    .lyric-line { font-size: 0.92rem; font-weight: 600; line-height: 1.35; color: rgba(255, 255, 255, 0.3); transform: scale(0.96); transition: all 0.32s ease; cursor: pointer; }
+    .lyric-line.active { font-size: 1.12rem; font-weight: 800; color: #fff; transform: scale(1.02); text-shadow: 0 0 16px rgba(255, 255, 255, 0.85), 0 0 28px rgba(168, 85, 247, 0.45); }
+    .social-row { display: flex; justify-content: center; align-items: center; gap: 18px; margin-bottom: 14px; }
+    .social-icon { display: flex; align-items: center; justify-content: center; width: 34px; height: 34px; filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.45)); }
+    .bottom-bar { display: flex; align-items: center; gap: 6px; font-family: monospace; font-size: 0.75rem; color: rgba(255, 255, 255, 0.5); padding-top: 2px; }
   </style>
 </head>
 <body>
@@ -158,9 +99,7 @@
   <canvas id="rain-canvas"></canvas>
   <video id="bg-video" autoplay loop muted playsinline><source src="bg.mp4" type="video/mp4"></video>
 
-  <div id="enter-screen">
-    <div class="enter-text">click to enter...</div>
-  </div>
+  <div id="enter-screen"><div class="enter-text">click to enter...</div></div>
 
   <div class="volume-box">
     <canvas id="vol-icon" width="18" height="18" style="cursor:pointer" onclick="toggleMute()"></canvas>
@@ -169,8 +108,7 @@
 
   <audio id="bg-audio" loop><source src="music.mp3" type="audio/mpeg"></audio>
 
-  <!-- BOX 1: Main Profile Card -->
-  <div class="glass-box profile-box" id="profile-box">
+  <div class="profile-box" id="profile-box">
     <div class="pfp-wrap">
       <div class="pfp" id="main-pfp">M</div>
       <img class="pfp-deco" id="main-deco" alt="">
@@ -205,78 +143,29 @@
       </div>
       <div class="time-row">
         <span id="cur-time">0:00</span>
-        <div class="progress-wrap" onclick="seekAudio(event)">
-          <div class="progress-fill" id="progress-fill"></div>
-        </div>
+        <div class="progress-wrap" onclick="seekAudio(event)"><div class="progress-fill" id="progress-fill"></div></div>
         <span id="dur-time">2:36</span>
       </div>
+      <div class="lyrics-divider"></div>
+      <div class="lyrics-scroll" id="lyrics-list"></div>
     </div>
 
     <div class="social-row" id="social-row"></div>
 
     <div class="bottom-bar">
-      <div class="views-left">
-        <canvas id="eye-icon" width="15" height="15"></canvas>
-        <span id="views">1</span>
-      </div>
-      <a href="#lyrics-section" class="scroll-hint">lyrics ↓</a>
+      <canvas id="eye-icon" width="15" height="15"></canvas>
+      <span id="views">1</span>
     </div>
   </div>
 
-  <!-- BOX 2: Separate Scroll-Down Lyrics Card -->
-  <div class="glass-box lyrics-container" id="lyrics-section">
-    <div class="lyrics-header">Lyrics • 248</div>
-    <div class="lyrics-scroll" id="lyrics-list"></div>
-  </div>
-
-  <script>
-    document.getElementById('enter-screen').addEventListener('click', function() {
-      this.classList.add('hidden');
-      document.getElementById('profile-box').classList.add('visible');
-      document.getElementById('lyrics-section').classList.add('visible');
-      const a = document.getElementById('bg-audio');
-      a.volume = 0.4;
-      a.play().then(() => { document.getElementById('play-btn').textContent = '❚❚'; }).catch(() => {});
-      if (typeof typeBio === 'function') typeBio();
-    });
-  </script>
+  <!-- Loads your separate lyrics.js file automatically -->
+  <script src="lyrics.js"></script>
 
   <script>
     const CONFIG = {
       discordId: "304018371509485568",
       bioPart1: "less talking, more doing",
       bioPart2Lines: ["est. 2017 // mrleadoxy.com", "late nights & loud music"],
-      songTitle: "248",
-      songArtist: "Lil Durk",
-      coverFile: "cover.png",
-      lyrics: [
-        { time: 0, text: "♪" },
-        { time: 11.5, text: "just stepped out the capsule..." },
-        { time: 15, text: "don't even drink for real..." },
-        { time: 18, text: "bought two pair of Chanels..." },
-        { time: 21, text: "in the club having bottle wars..." },
-        { time: 27, text: "give me compliments for real..." },
-        { time: 30, text: "champagne back to back in the store..." },
-        { time: 33, text: "treat the mic like therapy..." },
-        { time: 36, text: "ask myself why so many times..." },
-        { time: 42, text: "in the trenches without a gun..." },
-        { time: 48, text: "hope he get right back off that time..." },
-        { time: 54, text: "he was my dawg, he was my round..." },
-        { time: 57, text: "I made it out, I beat the odds..." },
-        { time: 60, text: "me and my auntie had some words..." },
-        { time: 66, text: "same time as a shooter..." },
-        { time: 72, text: "seen so many lose they lives..." },
-        { time: 79, text: "that real shit running in my veins..." },
-        { time: 84, text: "put ninety on your head..." },
-        { time: 90, text: "popped a pill and held my head down..." },
-        { time: 96, text: "when you lose five in one summer..." },
-        { time: 102, text: "I'm the highest in the room..." },
-        { time: 109, text: "my life for real, this not a movie..." },
-        { time: 115, text: "that's my dawg for sho..." },
-        { time: 120, text: "stressed out with my kids..." },
-        { time: 126, text: "popped some X, told my mama Adderall..." },
-        { time: 132, text: "♪" }
-      ],
       socials: [
         { type: 'discord', url: 'https://discord.com' },
         { type: 'tiktok', url: 'https://tiktok.com' },
@@ -286,48 +175,49 @@
       ]
     };
 
+    const SONG = window.SONG_DATA || { title: "248", artist: "Lil Durk", cover: "cover.png", lyrics: [{ time: 0, text: "♪" }] };
     document.getElementById('bio-1').textContent = CONFIG.bioPart1;
-    document.getElementById('song-title').textContent = CONFIG.songTitle;
-    document.getElementById('song-artist').textContent = CONFIG.songArtist;
+    document.getElementById('song-title').textContent = SONG.title;
+    document.getElementById('song-artist').textContent = SONG.artist;
 
-    // Build all lyric lines inside the separate Lyrics Card
+    const audio = document.getElementById('bg-audio');
+    const playBtn = document.getElementById('play-btn');
     const lyricsList = document.getElementById('lyrics-list');
-    CONFIG.lyrics.forEach((line, idx) => {
+
+    SONG.lyrics.forEach((line, idx) => {
       const div = document.createElement('div');
       div.className = 'lyric-line' + (idx === 0 ? ' active' : '');
       div.textContent = line.text;
-      div.onclick = () => {
-        audio.currentTime = line.time;
-        if (audio.paused) { audio.play(); playBtn.textContent = '❚❚'; }
-      };
+      div.onclick = () => { audio.currentTime = line.time; if (audio.paused) { audio.play(); playBtn.textContent = '❚❚'; } };
       lyricsList.appendChild(div);
     });
 
+    document.getElementById('enter-screen').addEventListener('click', function() {
+      this.classList.add('hidden');
+      document.getElementById('profile-box').classList.add('visible');
+      audio.volume = 0.4;
+      audio.play().then(() => { playBtn.textContent = '❚❚'; }).catch(() => {});
+      typeBio();
+    });
+
     function makeDefaultCover() {
-      const c = document.createElement('canvas');
-      c.width = 160; c.height = 160;
+      const c = document.createElement('canvas'); c.width = 160; c.height = 160;
       const g = c.getContext('2d');
       const grad = g.createLinearGradient(0, 0, 160, 160);
       grad.addColorStop(0, '#3b0764'); grad.addColorStop(0.5, '#18181b'); grad.addColorStop(1, '#09090b');
       g.fillStyle = grad; g.fillRect(0, 0, 160, 160);
-      g.strokeStyle = 'rgba(255,255,255,0.15)'; g.lineWidth = 4; g.strokeRect(8, 8, 144, 144);
-      g.fillStyle = '#ffffff'; g.font = '800 42px sans-serif'; g.textAlign = 'center'; g.fillText('248', 80, 86);
+      g.fillStyle = '#fff'; g.font = '800 42px sans-serif'; g.textAlign = 'center'; g.fillText('248', 80, 86);
       g.fillStyle = 'rgba(255,255,255,0.65)'; g.font = '600 15px monospace'; g.fillText('LIL DURK', 80, 114);
       return c.toDataURL();
     }
-
     const artEl = document.getElementById('song-art');
     artEl.style.backgroundImage = `url('${makeDefaultCover()}')`;
-    const testCover = new Image();
-    testCover.onload = () => { artEl.style.backgroundImage = `url('${CONFIG.coverFile}')`; };
-    testCover.src = CONFIG.coverFile;
+    const tc = new Image(); tc.onload = () => { artEl.style.backgroundImage = `url('${SONG.cover}')`; }; tc.src = SONG.cover;
 
     function makeIconCanvas(type, size = 26) {
-      const c = document.createElement('canvas');
-      c.width = size * 2; c.height = size * 2;
+      const c = document.createElement('canvas'); c.width = size * 2; c.height = size * 2;
       c.style.width = size + 'px'; c.style.height = size + 'px';
-      const ctx = c.getContext('2d');
-      ctx.scale(2, 2);
+      const ctx = c.getContext('2d'); ctx.scale(2, 2);
       ctx.strokeStyle = '#fff'; ctx.fillStyle = '#fff'; ctx.lineWidth = 2; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
       if (type === 'discord') {
         ctx.beginPath(); ctx.roundRect(3, 6, 20, 14, 5); ctx.stroke();
@@ -350,13 +240,10 @@
       }
       return c;
     }
-
     const row = document.getElementById('social-row');
     CONFIG.socials.forEach(s => {
-      const a = document.createElement('a');
-      a.className = 'social-icon'; a.href = s.url; a.target = '_blank';
-      a.appendChild(makeIconCanvas(s.type, 26));
-      row.appendChild(a);
+      const a = document.createElement('a'); a.className = 'social-icon'; a.href = s.url; a.target = '_blank';
+      a.appendChild(makeIconCanvas(s.type, 26)); row.appendChild(a);
     });
 
     (function drawUI() {
@@ -364,87 +251,41 @@
       eye.strokeStyle = 'rgba(255,255,255,0.6)'; eye.lineWidth = 1.4;
       eye.beginPath(); eye.ellipse(7.5, 7.5, 6, 3.6, 0, 0, Math.PI * 2); eye.stroke();
       eye.beginPath(); eye.arc(7.5, 7.5, 1.6, 0, Math.PI * 2); eye.stroke();
-
       const vol = document.getElementById('vol-icon').getContext('2d');
       vol.strokeStyle = '#fff'; vol.lineWidth = 1.6;
       vol.beginPath(); vol.moveTo(3, 7); vol.lineTo(6, 7); vol.lineTo(10, 4); vol.lineTo(10, 14); vol.lineTo(6, 11); vol.lineTo(3, 11); vol.closePath(); vol.stroke();
       vol.beginPath(); vol.arc(11, 9, 3.5, -0.4 * Math.PI, 0.4 * Math.PI); vol.stroke();
     })();
 
-    const audio = document.getElementById('bg-audio');
-    const playBtn = document.getElementById('play-btn');
+    function fmtTime(sec) { if (!sec || isNaN(sec)) return '0:00'; const m = Math.floor(sec / 60), s = Math.floor(sec % 60); return m + ':' + (s < 10 ? '0' + s : s); }
+    function togglePlay() { if (audio.paused) { audio.play(); playBtn.textContent = '❚❚'; } else { audio.pause(); playBtn.textContent = '▶'; } }
+    function seekAudio(e) { if (!audio.duration) return; const r = e.currentTarget.getBoundingClientRect(); audio.currentTime = ((e.clientX - r.left) / r.width) * audio.duration; }
+    function toggleMute() { audio.muted = !audio.muted; document.getElementById('vol-icon').style.opacity = audio.muted ? '0.4' : '1'; }
+    function changeVol(v) { audio.volume = v; audio.muted = (v == 0); document.getElementById('vol-icon').style.opacity = audio.muted ? '0.4' : '1'; }
 
-    function fmtTime(sec) {
-      if (!sec || isNaN(sec)) return '0:00';
-      const m = Math.floor(sec / 60);
-      const s = Math.floor(sec % 60);
-      return m + ':' + (s < 10 ? '0' + s : s);
-    }
-
-    function togglePlay() {
-      if (audio.paused) { audio.play(); playBtn.textContent = '❚❚'; }
-      else { audio.pause(); playBtn.textContent = '▶'; }
-    }
-    function seekAudio(e) {
-      if (!audio.duration) return;
-      const rect = e.currentTarget.getBoundingClientRect();
-      audio.currentTime = ((e.clientX - rect.left) / rect.width) * audio.duration;
-    }
-    function toggleMute() {
-      audio.muted = !audio.muted;
-      document.getElementById('vol-icon').style.opacity = audio.muted ? '0.4' : '1';
-    }
-    function changeVol(v) {
-      audio.volume = v; audio.muted = (v == 0);
-      document.getElementById('vol-icon').style.opacity = audio.muted ? '0.4' : '1';
-    }
-
-    let lastLyricIdx = -1;
+    let lastIdx = -1;
     audio.addEventListener('timeupdate', () => {
       if (audio.duration) {
         document.getElementById('progress-fill').style.width = ((audio.currentTime / audio.duration) * 100) + '%';
         document.getElementById('cur-time').textContent = fmtTime(audio.currentTime);
         document.getElementById('dur-time').textContent = fmtTime(audio.duration);
       }
-      const t = audio.currentTime;
-      let idx = 0;
-      for (let i = 0; i < CONFIG.lyrics.length; i++) {
-        if (t >= CONFIG.lyrics[i].time) idx = i;
-      }
-      if (idx !== lastLyricIdx) {
-        lastLyricIdx = idx;
-        const lines = lyricsList.children;
-        for (let i = 0; i < lines.length; i++) {
-          lines[i].classList.toggle('active', i === idx);
-        }
-        if (lines[idx]) {
-          lyricsList.scrollTo({
-            top: lines[idx].offsetTop - (lyricsList.clientHeight / 2) + (lines[idx].clientHeight / 2),
-            behavior: 'smooth'
-          });
-        }
+      const t = audio.currentTime; let idx = 0;
+      for (let i = 0; i < SONG.lyrics.length; i++) { if (t >= SONG.lyrics[i].time) idx = i; }
+      if (idx !== lastIdx) {
+        lastIdx = idx; const lines = lyricsList.children;
+        for (let i = 0; i < lines.length; i++) lines[i].classList.toggle('active', i === idx);
+        if (lines[idx]) lyricsList.scrollTo({ top: lines[idx].offsetTop - (lyricsList.clientHeight / 2) + (lines[idx].clientHeight / 2), behavior: 'smooth' });
       }
     });
 
-    function copyUser() {
-      navigator.clipboard.writeText('mrleadoxy');
-      const st = document.getElementById('dc-status');
-      const old = st.textContent;
-      st.textContent = 'copied to clipboard';
-      setTimeout(() => st.textContent = old, 1500);
-    }
+    function copyUser() { navigator.clipboard.writeText('mrleadoxy'); const st = document.getElementById('dc-status'); const old = st.textContent; st.textContent = 'copied to clipboard'; setTimeout(() => st.textContent = old, 1500); }
 
     let li = 0, ci = 0, del = false;
     function typeBio() {
-      const el = document.getElementById('bio-2');
-      const str = CONFIG.bioPart2Lines[li];
-      if (!del) {
-        el.textContent = str.slice(0, ++ci);
-        if (ci === str.length) { del = true; setTimeout(typeBio, 1800); return; }
-      } else {
-        el.textContent = str.slice(0, --ci);
-        if (ci === 0) { del = false; li = (li + 1) % CONFIG.bioPart2Lines.length; }
-      }
+      const el = document.getElementById('bio-2'); const str = CONFIG.bioPart2Lines[li];
+      if (!del) { el.textContent = str.slice(0, ++ci); if (ci === str.length) { del = true; setTimeout(typeBio, 1800); return; } }
+      else { el.textContent = str.slice(0, --ci); if (ci === 0) { del = false; li = (li + 1) % CONFIG.bioPart2Lines.length; } }
       setTimeout(typeBio, del ? 50 : 90);
     }
 
@@ -453,8 +294,7 @@
         const seen = localStorage.getItem('mrleadoxy_seen');
         const h = ['api', 'counterapi', 'dev'].join('.');
         const r = await fetch('https://' + h + '/v1/mrleadoxy-com/visits' + (seen ? '' : '/up'));
-        const d = await r.json();
-        document.getElementById('views').textContent = (d.count || 1).toLocaleString();
+        const d = await r.json(); document.getElementById('views').textContent = (d.count || 1).toLocaleString();
         localStorage.setItem('mrleadoxy_seen', '1');
       } catch {}
     }
@@ -464,63 +304,90 @@
       try {
         const h = ['api', 'lanyard', 'rest'].join('.');
         const r = await fetch('https://' + h + '/v1/users/' + CONFIG.discordId);
-        const { data } = await r.json();
-        if (!data) return;
-
+        const { data } = await r.json(); if (!data) return;
         const map = { online: '#22c55e', idle: '#eab308', dnd: '#ef4444', offline: '#71717a' };
-        const statusColor = map[data.discord_status] || '#71717a';
-        document.getElementById('dc-dot').style.background = statusColor;
-        document.getElementById('main-dot').style.background = statusColor;
-
+        const sc = map[data.discord_status] || '#71717a';
+        document.getElementById('dc-dot').style.background = sc; document.getElementById('main-dot').style.background = sc;
         const cdn = ['cdn', 'discordapp', 'com'].join('.');
         if (data.discord_user.avatar) {
           const ext = data.discord_user.avatar.startsWith('a_') ? 'gif' : 'png';
-          const pfpUrl = 'https://' + cdn + '/avatars/' + CONFIG.discordId + '/' + data.discord_user.avatar + '.' + ext + '?size=256';
-          const m = document.getElementById('main-pfp');
-          m.style.backgroundImage = `url('${pfpUrl}')`;
-          m.textContent = '';
-          document.getElementById('dc-pfp').style.backgroundImage = `url('${pfpUrl}')`;
+          const u = 'https://' + cdn + '/avatars/' + CONFIG.discordId + '/' + data.discord_user.avatar + '.' + ext + '?size=256';
+          const m = document.getElementById('main-pfp'); m.style.backgroundImage = `url('${u}')`; m.textContent = '';
+          document.getElementById('dc-pfp').style.backgroundImage = `url('${u}')`;
         }
-
         if (data.discord_user.avatar_decoration_data && data.discord_user.avatar_decoration_data.asset) {
           const deco = document.getElementById('main-deco');
           deco.src = 'https://' + cdn + '/avatar-decoration-presets/' + data.discord_user.avatar_decoration_data.asset + '.png?size=256';
           deco.style.display = 'block';
         }
-
-        const custom = data.activities.find(a => a.type === 4);
-        const game = data.activities.find(a => a.type === 0);
-        if (data.listening_to_spotify) {
-          document.getElementById('dc-status').textContent = `Listening to ${data.spotify.song}`;
-        } else if (game) {
-          document.getElementById('dc-status').textContent = `Playing ${game.name}`;
-        } else if (custom && custom.state) {
-          document.getElementById('dc-status').textContent = custom.state;
-        } else {
-          document.getElementById('dc-status').textContent = data.discord_status;
-        }
+        const custom = data.activities.find(a => a.type === 4), game = data.activities.find(a => a.type === 0);
+        if (data.listening_to_spotify) document.getElementById('dc-status').textContent = `Listening to ${data.spotify.song}`;
+        else if (game) document.getElementById('dc-status').textContent = `Playing ${game.name}`;
+        else if (custom && custom.state) document.getElementById('dc-status').textContent = custom.state;
+        else document.getElementById('dc-status').textContent = data.discord_status;
       } catch {}
     }
-    fetchDiscord();
-    setInterval(fetchDiscord, 15000);
+    fetchDiscord(); setInterval(fetchDiscord, 15000);
 
-    const rc = document.getElementById('rain-canvas');
-    const rctx = rc.getContext('2d');
+    const rc = document.getElementById('rain-canvas'); const rctx = rc.getContext('2d');
     let rw = rc.width = window.innerWidth, rh = rc.height = window.innerHeight;
     window.addEventListener('resize', () => { rw = rc.width = window.innerWidth; rh = rc.height = window.innerHeight; });
     const drops = Array.from({ length: 65 }, () => ({ x: Math.random() * rw, y: Math.random() * rh, l: Math.random() * 14 + 8, v: Math.random() * 4 + 3 }));
     function rainLoop() {
-      rctx.clearRect(0, 0, rw, rh);
-      rctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
-      rctx.lineWidth = 1;
-      drops.forEach(d => {
-        rctx.beginPath(); rctx.moveTo(d.x, d.y); rctx.lineTo(d.x, d.y + d.l); rctx.stroke();
-        d.y += d.v;
-        if (d.y > rh) { d.y = -20; d.x = Math.random() * rw; }
-      });
+      rctx.clearRect(0, 0, rw, rh); rctx.strokeStyle = 'rgba(255, 255, 255, 0.14)'; rctx.lineWidth = 1;
+      drops.forEach(d => { rctx.beginPath(); rctx.moveTo(d.x, d.y); rctx.lineTo(d.x, d.y + d.l); rctx.stroke(); d.y += d.v; if (d.y > rh) { d.y = -20; d.x = Math.random() * rw; } });
       requestAnimationFrame(rainLoop);
     }
     rainLoop();
   </script>
 </body>
 </html>
+window.SONG_DATA = {
+  title: "248",
+  artist: "Lil Durk",
+  cover: "cover.png",
+  lyrics: [
+    { time: 0, text: "♪" },
+    { time: 11.5, text: "Just stepped out the capsule, send her ass to Molly World" },
+    { time: 15.0, text: "I don't even drink for real, but I damn near fucked the bottle girl" },
+    { time: 18.0, text: "I just bought a bitch two pair of Chanels, I told her model for it" },
+    { time: 21.0, text: "When I'm in the club with niggas I don't like, we having bottle wars" },
+    { time: 24.0, text: "Send my man like we on that nigga ass, ain't no talking to us" },
+    { time: 27.0, text: "Give me compliments for my bitch for real, but ain't no talking to her" },
+    { time: 30.0, text: "Champagne back to back in the Gucci store when I walk through it" },
+    { time: 33.0, text: "Get high then I treat the mic like therapy 'cause I talk to it" },
+    { time: 36.5, text: "I sit back and ask myself why so many times" },
+    { time: 39.5, text: "They treating sports just like the streets, they tryna give 'em fines" },
+    { time: 42.5, text: "He in the trenches without a gun, I called and gave him mine" },
+    { time: 45.5, text: "Bumped heads with my day one yesterday, I say I'ma give him time" },
+    { time: 48.5, text: "Hope he ain't get right back off that time, they gave him fifty-five" },
+    { time: 51.5, text: "I hate Tay Keith gone forever, we locked in on fifty-nine" },
+    { time: 54.5, text: "He was my dawg, he was my round, he was like fifty twice" },
+    { time: 57.5, text: "I made it out, I beat the odds, you gotta be precise" },
+    { time: 60.5, text: "Me and my auntie had some words, that shit ate me alive" },
+    { time: 63.5, text: "See my lil' daughter bad as hell and she ain't even five" },
+    { time: 66.5, text: "He got the same time as a shooter and he ain't even drive" },
+    { time: 69.5, text: "A opp got hit in his top and he ain't even die" },
+    { time: 72.5, text: "I seen so many young niggas lose they life" },
+    { time: 75.5, text: "That's why when I go to a funeral today, I don't even cry" },
+    { time: 79.0, text: "And that real shit running in my veins" },
+    { time: 81.5, text: "Some niggas I don't fuck with for real, they just one of my stains" },
+    { time: 84.5, text: "I put ninety on your head, that's one of my chains" },
+    { time: 87.5, text: "And I can't cap, that nigga Von made me go to Johnny Dang" },
+    { time: 90.5, text: "I popped a pill and held my head down, I was feeling strange" },
+    { time: 93.5, text: "I'm swinging first whenever a nigga ask me what I bang" },
+    { time: 96.5, text: "When you lose five niggas in one summer, that's when you'll feel my pain" },
+    { time: 99.5, text: "You ain't gotta snatch it, they'll kill you, you can't feel my chain" },
+    { time: 102.5, text: "I'm the highest in the room, I feel just like La Flame" },
+    { time: 105.5, text: "They'll give you life, we change to a dub if you give 'em names" },
+    { time: 108.5, text: "Yeah, my life for real, for real, this not a movie" },
+    { time: 111.5, text: "If a nigga I know support my song, they'll call him groupie" },
+    { time: 114.5, text: "And they ain't even meet Lil Baby, they'll go post his music" },
+    { time: 117.5, text: "And that's my dawg for sho, yeah, that's my dawg for sho" },
+    { time: 120.5, text: "And I be stressed out with my kids, sometimes I don't call at all" },
+    { time: 123.5, text: "And you be acting like you off Percs, but you off Tylenol" },
+    { time: 126.5, text: "I done popped some X and I told my mama I was off Adderall" },
+    { time: 129.5, text: "I bought that Glock, I need that switch, I need that attachment on" },
+    { time: 133.0, text: "♪" }
+  ]
+};
