@@ -116,7 +116,14 @@
       <span class="copy-tag">COPY</span>
     </div>
 
-    <nav class="socials-row" id="socials"></nav>
+    <nav class="socials-row">
+      <a class="social-btn" data-icon="discord" href="https://discord.gg" target="_blank" rel="noopener" title="Discord"></a>
+      <a class="social-btn" data-icon="tiktok" href="https://tiktok.com" target="_blank" rel="noopener" title="TikTok"></a>
+      <a class="social-btn" data-icon="instagram" href="https://instagram.com" target="_blank" rel="noopener" title="Instagram"></a>
+      <a class="social-btn" data-icon="snapchat" href="https://snapchat.com" target="_blank" rel="noopener" title="Snapchat"></a>
+      <a class="social-btn" data-icon="youtube" href="https://youtube.com" target="_blank" rel="noopener" title="YouTube"></a>
+      <a class="social-btn" data-icon="spotify" href="https://spotify.com" target="_blank" rel="noopener" title="Spotify"></a>
+    </nav>
 
     <footer class="card-footer">
       <div class="footer-stat"><canvas id="eye-icon" width="14" height="14"></canvas><span id="views">1</span></div>
@@ -131,15 +138,7 @@
       discordId: "304018371509485568",
       handle: "mrleadoxy",
       movingBio: ["mrleadoxy.com", "indiana, usa"],
-      timezone: "America/Indiana/Indianapolis",
-      socials: [
-        { name: "discord", url: "https://discord.gg" },
-        { name: "tiktok", url: "https://tiktok.com" },
-        { name: "instagram", url: "https://instagram.com" },
-        { name: "snapchat", url: "https://www.snapchat.com/@mrleadoxy" },
-        { name: "youtube", url: "https://youtube.com" },
-        { name: "spotify", url: "https://spotify.com" }
-      ]
+      timezone: "America/Indiana/Indianapolis"
     };
 
     const card = document.getElementById("card"), spot = document.getElementById("spotlight");
@@ -176,11 +175,7 @@
       return c;
     }
 
-    const nav = document.getElementById("socials");
-    PROFILE.socials.forEach(s => {
-      const a = document.createElement("a"); a.className = "social-btn"; a.href = s.url; a.target = "_blank"; a.rel = "noopener"; a.title = s.name;
-      a.appendChild(drawIcon(s.name)); nav.appendChild(a);
-    });
+    document.querySelectorAll(".social-btn").forEach(btn => btn.appendChild(drawIcon(btn.dataset.icon)));
 
     const eye = document.getElementById("eye-icon").getContext("2d");
     eye.strokeStyle = "#8a8a94"; eye.lineWidth = 1.3;
