@@ -14,363 +14,100 @@
       --text-main: #f4f4f6;
       --text-muted: #8a8a94;
     }
-
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
-
+    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
-      background-color: var(--bg);
-      color: var(--text-main);
-      min-height: 100vh;
-      overflow: hidden;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      perspective: 1200px;
+      background-color: var(--bg); color: var(--text-main); min-height: 100vh; overflow: hidden;
+      display: flex; align-items: center; justify-content: center; perspective: 1200px;
     }
-
-    #bg-video {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      z-index: 0;
-      filter: brightness(0.36) contrast(1.06) saturate(0.9);
-    }
-
+    #bg-video { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; filter: brightness(0.36) contrast(1.06) saturate(0.9); }
     .ambient-backdrop {
-      position: fixed;
-      inset: 0;
-      z-index: -2;
-      background:
-        radial-gradient(ellipse 75% 50% at 50% 0%, rgba(255, 255, 255, 0.06), transparent 70%),
-        radial-gradient(ellipse 60% 45% at 80% 100%, rgba(120, 119, 198, 0.09), transparent 70%),
-        #060608;
+      position: fixed; inset: 0; z-index: -2;
+      background: radial-gradient(ellipse 75% 50% at 50% 0%, rgba(255, 255, 255, 0.06), transparent 70%), radial-gradient(ellipse 60% 45% at 80% 100%, rgba(120, 119, 198, 0.09), transparent 70%), #060608;
     }
-
-    #grain-canvas {
-      position: fixed;
-      inset: 0;
-      z-index: 1;
-      pointer-events: none;
-      opacity: 0.035;
-    }
-
-    #ambient-canvas {
-      position: fixed;
-      inset: 0;
-      z-index: 2;
-      pointer-events: none;
-    }
-
+    #grain-canvas { position: fixed; inset: 0; z-index: 1; pointer-events: none; opacity: 0.035; }
+    #ambient-canvas { position: fixed; inset: 0; z-index: 2; pointer-events: none; }
     #enter-overlay {
-      position: fixed;
-      inset: 0;
-      z-index: 100;
-      background: rgba(5, 5, 7, 0.94);
-      backdrop-filter: blur(28px);
-      -webkit-backdrop-filter: blur(28px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
+      position: fixed; inset: 0; z-index: 100; background: rgba(5, 5, 7, 0.94);
+      backdrop-filter: blur(28px); -webkit-backdrop-filter: blur(28px);
+      display: flex; align-items: center; justify-content: center; cursor: pointer;
       transition: opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1), visibility 0.5s;
     }
-
-    #enter-overlay.hidden {
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
-    }
-
-    .enter-label {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 0.85rem;
-      letter-spacing: 0.2em;
-      text-transform: lowercase;
-      color: rgba(255, 255, 255, 0.85);
-    }
-
+    #enter-overlay.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+    .enter-label { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.85rem; letter-spacing: 0.2em; text-transform: lowercase; color: rgba(255, 255, 255, 0.85); }
     .card-wrapper {
-      position: relative;
-      z-index: 10;
-      width: 92%;
-      max-width: 396px;
-      padding: 36px 22px 22px;
-      border-radius: 24px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      backdrop-filter: blur(26px) saturate(135%);
-      -webkit-backdrop-filter: blur(26px) saturate(135%);
+      position: relative; z-index: 10; width: 92%; max-width: 396px; padding: 36px 22px 22px;
+      border-radius: 24px; background: var(--surface); border: 1px solid var(--border);
+      backdrop-filter: blur(26px) saturate(135%); -webkit-backdrop-filter: blur(26px) saturate(135%);
       box-shadow: 0 30px 70px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-      text-align: center;
-      transform-style: preserve-3d;
-      opacity: 0;
-      transform: translateY(12px) scale(0.98);
+      text-align: center; transform-style: preserve-3d; opacity: 0; transform: translateY(12px) scale(0.98);
       transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1), transform 0.18s ease-out;
     }
-
-    .card-wrapper.active {
-      opacity: 1;
-      transform: translateY(0) scale(1);
-    }
-
-    .spotlight {
-      position: absolute;
-      inset: 0;
-      border-radius: 24px;
-      pointer-events: none;
-      opacity: 0;
-      transition: opacity 0.3s ease;
-    }
-
-    .avatar-container {
-      position: relative;
-      width: 92px;
-      height: 92px;
-      margin: 0 auto 15px;
-    }
-
+    .card-wrapper.active { opacity: 1; transform: translateY(0) scale(1); }
+    .spotlight { position: absolute; inset: 0; border-radius: 24px; pointer-events: none; opacity: 0; transition: opacity 0.3s ease; }
+    .avatar-container { position: relative; width: 92px; height: 92px; margin: 0 auto 15px; }
     .avatar-img {
-      width: 92px;
-      height: 92px;
-      border-radius: 50%;
-      background: #121216 center/cover no-repeat;
-      border: 1.5px solid var(--border-strong);
-      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.65);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.9rem;
-      font-weight: 700;
-      color: var(--text-main);
+      width: 92px; height: 92px; border-radius: 50%; background: #121216 center/cover no-repeat;
+      border: 1.5px solid var(--border-strong); box-shadow: 0 8px 28px rgba(0, 0, 0, 0.65);
+      display: flex; align-items: center; justify-content: center; font-size: 1.9rem; font-weight: 700; color: var(--text-main);
     }
-
-    .avatar-deco {
-      position: absolute;
-      top: -9px;
-      left: -9px;
-      width: 110px;
-      height: 110px;
-      pointer-events: none;
-      display: none;
-      z-index: 2;
-    }
-
-    .presence-badge {
-      position: absolute;
-      bottom: 2px;
-      right: 2px;
-      width: 18px;
-      height: 18px;
-      border-radius: 50%;
-      background: #63636e;
-      border: 3px solid #0c0c10;
-      z-index: 3;
-      transition: background-color 0.3s ease;
-    }
-
-    .profile-title {
-      font-size: 1.65rem;
-      font-weight: 700;
-      letter-spacing: -0.025em;
-      color: #ffffff;
-      text-shadow: 0 0 24px rgba(255, 255, 255, 0.25);
-      margin-bottom: 6px;
-    }
-
-    .bio-moving {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 0.78rem;
-      color: var(--text-muted);
-      min-height: 20px;
-      margin-bottom: 20px;
-    }
-
+    .avatar-deco { position: absolute; top: -9px; left: -9px; width: 110px; height: 110px; pointer-events: none; display: none; z-index: 2; }
+    .presence-badge { position: absolute; bottom: 2px; right: 2px; width: 18px; height: 18px; border-radius: 50%; background: #63636e; border: 3px solid #0c0c10; z-index: 3; transition: background-color 0.3s ease; }
+    .profile-title { font-size: 1.65rem; font-weight: 700; letter-spacing: -0.025em; color: #fff; text-shadow: 0 0 24px rgba(255, 255, 255, 0.25); margin-bottom: 6px; }
+    .bio-moving { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.78rem; color: var(--text-muted); min-height: 20px; margin-bottom: 20px; }
     .discord-pill {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 10px 14px;
-      border-radius: 15px;
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid var(--border);
-      margin-bottom: 20px;
-      text-align: left;
-      cursor: pointer;
-      transition: background 0.2s ease, border-color 0.2s ease;
+      display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; border-radius: 15px;
+      background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border); margin-bottom: 20px; text-align: left; cursor: pointer; transition: 0.2s ease;
     }
-
-    .discord-pill:hover {
-      background: var(--surface-hover);
-      border-color: var(--border-strong);
-    }
-
-    .dc-left {
-      display: flex;
-      align-items: center;
-      gap: 11px;
-      overflow: hidden;
-    }
-
-    .dc-thumb-wrap {
-      position: relative;
-      width: 38px;
-      height: 38px;
-      flex-shrink: 0;
-    }
-
-    .dc-thumb {
-      width: 38px;
-      height: 38px;
-      border-radius: 50%;
-      background: #18181f center/cover no-repeat;
-    }
-
-    .dc-mini-dot {
-      position: absolute;
-      bottom: -1px;
-      right: -1px;
-      width: 11px;
-      height: 11px;
-      border-radius: 50%;
-      background: #63636e;
-      border: 2px solid #0e0e12;
-    }
-
-    .dc-handle {
-      font-size: 0.86rem;
-      font-weight: 600;
-      color: var(--text-main);
-    }
-
-    .dc-sub {
-      font-size: 0.74rem;
-      color: var(--text-muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      max-width: 200px;
-    }
-
-    .copy-tag {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 0.66rem;
-      letter-spacing: 0.06em;
-      color: var(--text-muted);
-      padding: 4px 8px;
-      border-radius: 7px;
-      background: rgba(255, 255, 255, 0.04);
-    }
-
-    .socials-row {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 7px;
-      margin-bottom: 22px;
-    }
-
+    .discord-pill:hover { background: var(--surface-hover); border-color: var(--border-strong); }
+    .dc-left { display: flex; align-items: center; gap: 11px; overflow: hidden; }
+    .dc-thumb-wrap { position: relative; width: 38px; height: 38px; flex-shrink: 0; }
+    .dc-thumb { width: 38px; height: 38px; border-radius: 50%; background: #18181f center/cover no-repeat; }
+    .dc-mini-dot { position: absolute; bottom: -1px; right: -1px; width: 11px; height: 11px; border-radius: 50%; background: #63636e; border: 2px solid #0e0e12; }
+    .dc-handle { font-size: 0.86rem; font-weight: 600; color: var(--text-main); }
+    .dc-sub { font-size: 0.74rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 200px; }
+    .copy-tag { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.66rem; letter-spacing: 0.06em; color: var(--text-muted); padding: 4px 8px; border-radius: 7px; background: rgba(255, 255, 255, 0.04); }
+    .socials-row { display: flex; align-items: center; justify-content: center; gap: 7px; margin-bottom: 22px; }
     .social-btn {
-      width: 38px;
-      height: 38px;
-      border-radius: 11px;
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+      width: 38px; height: 38px; border-radius: 11px; background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: 0.2s ease;
     }
-
-    .social-btn:hover {
-      transform: translateY(-2px);
-      background: rgba(255, 255, 255, 0.08);
-      border-color: var(--border-strong);
-    }
-
+    .social-btn:hover { transform: translateY(-2px); background: rgba(255, 255, 255, 0.08); border-color: var(--border-strong); }
     .card-footer {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding-top: 14px;
-      border-top: 1px solid rgba(255, 255, 255, 0.06);
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 0.72rem;
-      color: var(--text-muted);
+      display: flex; align-items: center; justify-content: space-between; padding-top: 14px; border-top: 1px solid rgba(255, 255, 255, 0.06);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.72rem; color: var(--text-muted);
     }
-
-    .footer-stat {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
+    .footer-stat { display: flex; align-items: center; gap: 6px; }
     .toast {
-      position: fixed;
-      bottom: 24px;
-      left: 50%;
-      transform: translateX(-50%) translateY(16px);
-      padding: 8px 16px;
-      border-radius: 99px;
-      background: rgba(20, 20, 26, 0.92);
-      border: 1px solid var(--border-strong);
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 0.75rem;
-      color: #fff;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.25s ease, transform 0.25s ease;
-      z-index: 200;
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(16px); padding: 8px 16px; border-radius: 99px;
+      background: rgba(20, 20, 26, 0.92); border: 1px solid var(--border-strong); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.75rem; color: #fff; opacity: 0; pointer-events: none; transition: 0.25s ease; z-index: 200;
     }
-
-    .toast.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
-    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
   </style>
 </head>
 <body>
   <div class="ambient-backdrop"></div>
   <canvas id="grain-canvas"></canvas>
   <canvas id="ambient-canvas"></canvas>
-  <video id="bg-video" autoplay loop muted playsinline>
-    <source src="bg.mp4" type="video/mp4" />
-  </video>
+  <video id="bg-video" autoplay loop muted playsinline><source src="bg.mp4" type="video/mp4" /></video>
 
-  <div id="enter-overlay">
-    <div class="enter-label">[ click to enter ]</div>
-  </div>
+  <div id="enter-overlay"><div class="enter-label">[ click to enter ]</div></div>
 
   <main class="card-wrapper" id="card">
     <div class="spotlight" id="spotlight"></div>
-
     <div class="avatar-container">
       <div class="avatar-img" id="main-pfp">M</div>
       <img class="avatar-deco" id="main-deco" alt="" />
       <div class="presence-badge" id="main-dot"></div>
     </div>
-
     <h1 class="profile-title">MrLeadOxy</h1>
     <p class="bio-moving" id="bio-moving"></p>
 
     <div class="discord-pill" onclick="copyHandle()">
       <div class="dc-left">
-        <div class="dc-thumb-wrap">
-          <div class="dc-thumb" id="dc-pfp"></div>
-          <div class="dc-mini-dot" id="dc-dot"></div>
-        </div>
-        <div>
-          <div class="dc-handle">mrleadoxy</div>
-          <div class="dc-sub" id="dc-status">loading presence...</div>
-        </div>
+        <div class="dc-thumb-wrap"><div class="dc-thumb" id="dc-pfp"></div><div class="dc-mini-dot" id="dc-dot"></div></div>
+        <div><div class="dc-handle">mrleadoxy</div><div class="dc-sub" id="dc-status">loading presence...</div></div>
       </div>
       <span class="copy-tag">COPY</span>
     </div>
@@ -378,15 +115,21 @@
     <nav class="socials-row" id="socials"></nav>
 
     <footer class="card-footer">
-      <div class="footer-stat">
-        <canvas id="eye-icon" width="14" height="14"></canvas>
-        <span id="views">1</span>
-      </div>
+      <div class="footer-stat"><canvas id="eye-icon" width="14" height="14"></canvas><span id="views">1</span></div>
       <span id="local-clock">--:--:-- EST</span>
     </footer>
   </main>
 
   <div class="toast" id="toast">Copied @mrleadoxy</div>
+
+  <script>
+    // Isolated click-to-enter script so it can never be blocked
+    document.getElementById("enter-overlay").addEventListener("click", function () {
+      this.classList.add("hidden");
+      document.getElementById("card").classList.add("active");
+      if (typeof runTypewriter === "function") runTypewriter();
+    });
+  </script>
 
   <script>
     const PROFILE = {
@@ -405,299 +148,139 @@
       ]
     };
 
-    document.getElementById("enter-overlay").addEventListener("click", function () {
-      this.classList.add("hidden");
-      document.getElementById("card").classList.add("active");
-      runTypewriter();
-    });
-
-    const card = document.getElementById("card");
-    const spot = document.getElementById("spotlight");
-
+    const card = document.getElementById("card"), spot = document.getElementById("spotlight");
     function updateTilt(cx, cy) {
-      const r = card.getBoundingClientRect();
-      const x = (cx - r.left) / r.width;
-      const y = (cy - r.top) / r.height;
+      const r = card.getBoundingClientRect(), x = (cx - r.left) / r.width, y = (cy - r.top) / r.height;
       card.style.transform = `rotateY(${(x - 0.5) * 10}deg) rotateX(${(0.5 - y) * 10}deg)`;
       spot.style.opacity = "1";
       spot.style.background = `radial-gradient(circle at ${x * 100}% ${y * 100}%, rgba(255,255,255,0.09), transparent 60%)`;
     }
-
-    document.addEventListener("mousemove", (e) => updateTilt(e.clientX, e.clientY));
-    document.addEventListener("touchmove", (e) => {
-      if (e.touches[0]) updateTilt(e.touches[0].clientX, e.touches[0].clientY);
-    }, { passive: true });
-    document.addEventListener("mouseleave", () => {
-      card.style.transform = "rotateY(0deg) rotateX(0deg)";
-      spot.style.opacity = "0";
-    });
+    document.addEventListener("mousemove", e => updateTilt(e.clientX, e.clientY));
+    document.addEventListener("touchmove", e => { if (e.touches[0]) updateTilt(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+    document.addEventListener("mouseleave", () => { card.style.transform = "rotateY(0deg) rotateX(0deg)"; spot.style.opacity = "0"; });
 
     function drawIcon(type) {
-      const c = document.createElement("canvas");
-      c.width = 40;
-      c.height = 40;
-      c.style.width = "20px";
-      c.style.height = "20px";
-      const g = c.getContext("2d");
-      g.scale(2, 2);
-      g.strokeStyle = "#f4f4f6";
-      g.fillStyle = "#f4f4f6";
-      g.lineWidth = 1.65;
-      g.lineCap = "round";
-      g.lineJoin = "round";
-
+      const c = document.createElement("canvas"); c.width = 40; c.height = 40; c.style.width = "20px"; c.style.height = "20px";
+      const g = c.getContext("2d"); g.scale(2, 2); g.strokeStyle = "#f4f4f6"; g.fillStyle = "#f4f4f6"; g.lineWidth = 1.65; g.lineCap = "round"; g.lineJoin = "round";
       if (type === "discord") {
-        g.beginPath();
-        g.roundRect(2, 4.5, 16, 11, 3.5);
-        g.stroke();
-        g.beginPath();
-        g.arc(7.3, 10, 1.4, 0, 6.28);
-        g.fill();
-        g.beginPath();
-        g.arc(12.7, 10, 1.4, 0, 6.28);
-        g.fill();
+        g.beginPath(); g.roundRect(2, 4.5, 16, 11, 3.5); g.stroke();
+        g.beginPath(); g.arc(7.3, 10, 1.4, 0, 6.28); g.fill(); g.beginPath(); g.arc(12.7, 10, 1.4, 0, 6.28); g.fill();
       } else if (type === "tiktok") {
-        g.beginPath();
-        g.arc(8.5, 13.2, 3.2, 0.6, 5.0);
-        g.lineTo(11.7, 3.5);
-        g.quadraticCurveTo(12.7, 6.8, 16, 6.8);
-        g.stroke();
+        g.beginPath(); g.arc(8.5, 13.2, 3.2, 0.6, 5.0); g.lineTo(11.7, 3.5); g.quadraticCurveTo(12.7, 6.8, 16, 6.8); g.stroke();
       } else if (type === "instagram") {
-        g.beginPath();
-        g.roundRect(3, 3, 14, 14, 3.8);
-        g.stroke();
-        g.beginPath();
-        g.arc(10, 10, 3, 0, 6.28);
-        g.stroke();
-        g.beginPath();
-        g.arc(13.8, 6.2, 0.85, 0, 6.28);
-        g.fill();
+        g.beginPath(); g.roundRect(3, 3, 14, 14, 3.8); g.stroke();
+        g.beginPath(); g.arc(10, 10, 3, 0, 6.28); g.stroke(); g.beginPath(); g.arc(13.8, 6.2, 0.85, 0, 6.28); g.fill();
       } else if (type === "facebook") {
-        g.beginPath();
-        g.roundRect(3, 3, 14, 14, 3.8);
-        g.stroke();
-        g.beginPath();
-        g.moveTo(11.4, 17);
-        g.lineTo(11.4, 9.5);
-        g.quadraticCurveTo(11.4, 7.2, 13.6, 7.2);
-        g.moveTo(9, 11.2);
-        g.lineTo(13.5, 11.2);
-        g.stroke();
+        g.beginPath(); g.roundRect(3, 3, 14, 14, 3.8); g.stroke();
+        g.beginPath(); g.moveTo(11.4, 17); g.lineTo(11.4, 9.5); g.quadraticCurveTo(11.4, 7.2, 13.6, 7.2); g.moveTo(9, 11.2); g.lineTo(13.5, 11.2); g.stroke();
       } else if (type === "snapchat") {
-        g.beginPath();
-        g.arc(10, 7.8, 3.6, 3.14, 6.28);
-        g.lineTo(13.6, 11.8);
-        g.lineTo(16, 14.2);
-        g.lineTo(12.2, 15.2);
-        g.lineTo(10, 16.5);
-        g.lineTo(7.8, 15.2);
-        g.lineTo(4, 14.2);
-        g.lineTo(6.4, 11.8);
-        g.closePath();
-        g.stroke();
+        g.beginPath(); g.arc(10, 7.8, 3.6, 3.14, 6.28); g.lineTo(13.6, 11.8); g.lineTo(16, 14.2); g.lineTo(12.2, 15.2); g.lineTo(10, 16.5); g.lineTo(7.8, 15.2); g.lineTo(4, 14.2); g.lineTo(6.4, 11.8); g.closePath(); g.stroke();
       } else if (type === "youtube") {
-        g.beginPath();
-        g.roundRect(2, 4.5, 16, 11, 3.2);
-        g.stroke();
-        g.beginPath();
-        g.moveTo(8.5, 7.8);
-        g.lineTo(12.7, 10);
-        g.lineTo(8.5, 12.2);
-        g.closePath();
-        g.fill();
+        g.beginPath(); g.roundRect(2, 4.5, 16, 11, 3.2); g.stroke();
+        g.beginPath(); g.moveTo(8.5, 7.8); g.lineTo(12.7, 10); g.lineTo(8.5, 12.2); g.closePath(); g.fill();
       } else if (type === "spotify") {
-        g.beginPath();
-        g.arc(10, 10, 7.2, 0, 6.28);
-        g.stroke();
-        g.beginPath();
-        g.arc(10, 11.4, 4.5, 3.7, 5.7);
-        g.stroke();
-        g.beginPath();
-        g.arc(10, 12.8, 2.8, 3.7, 5.7);
-        g.stroke();
+        g.beginPath(); g.arc(10, 10, 7.2, 0, 6.28); g.stroke();
+        g.beginPath(); g.arc(10, 11.4, 4.5, 3.7, 5.7); g.stroke(); g.beginPath(); g.arc(10, 12.8, 2.8, 3.7, 5.7); g.stroke();
       }
       return c;
     }
 
     const nav = document.getElementById("socials");
-    PROFILE.socials.forEach((s) => {
-      const a = document.createElement("a");
-      a.className = "social-btn";
-      a.href = s.url;
-      a.target = "_blank";
-      a.rel = "noopener";
-      a.title = s.name;
-      a.appendChild(drawIcon(s.name));
-      nav.appendChild(a);
+    PROFILE.socials.forEach(s => {
+      const a = document.createElement("a"); a.className = "social-btn"; a.href = s.url; a.target = "_blank"; a.rel = "noopener"; a.title = s.name;
+      a.appendChild(drawIcon(s.name)); nav.appendChild(a);
     });
 
     const eye = document.getElementById("eye-icon").getContext("2d");
-    eye.strokeStyle = "#8a8a94";
-    eye.lineWidth = 1.3;
-    eye.beginPath();
-    eye.ellipse(7, 7, 5.5, 3.3, 0, 0, 6.28);
-    eye.stroke();
-    eye.beginPath();
-    eye.arc(7, 7, 1.5, 0, 6.28);
-    eye.stroke();
+    eye.strokeStyle = "#8a8a94"; eye.lineWidth = 1.3;
+    eye.beginPath(); eye.ellipse(7, 7, 5.5, 3.3, 0, 0, 6.28); eye.stroke(); eye.beginPath(); eye.arc(7, 7, 1.5, 0, 6.28); eye.stroke();
 
     function copyHandle() {
       navigator.clipboard.writeText(PROFILE.handle);
-      const t = document.getElementById("toast");
-      t.classList.add("show");
+      const t = document.getElementById("toast"); t.classList.add("show");
       setTimeout(() => t.classList.remove("show"), 1800);
     }
 
-    let lineIdx = 0;
-    let charIdx = 0;
-    let erasing = false;
-
+    let lineIdx = 0, charIdx = 0, erasing = false;
     function runTypewriter() {
-      const target = document.getElementById("bio-moving");
-      const text = PROFILE.movingBio[lineIdx];
+      const target = document.getElementById("bio-moving"), text = PROFILE.movingBio[lineIdx];
       if (!erasing) {
         target.textContent = text.slice(0, ++charIdx);
-        if (charIdx === text.length) {
-          erasing = true;
-          return setTimeout(runTypewriter, 2200);
-        }
+        if (charIdx === text.length) { erasing = true; return setTimeout(runTypewriter, 2200); }
       } else {
         target.textContent = text.slice(0, --charIdx);
-        if (charIdx === 0) {
-          erasing = false;
-          lineIdx = (lineIdx + 1) % PROFILE.movingBio.length;
-        }
+        if (charIdx === 0) { erasing = false; lineIdx = (lineIdx + 1) % PROFILE.movingBio.length; }
       }
       setTimeout(runTypewriter, erasing ? 40 : 80);
     }
 
     function updateClock() {
-      const fmt = new Intl.DateTimeFormat("en-US", {
-        timeZone: PROFILE.timezone,
-        hour: "numeric",
-        minute: "2-digit",
-        second: "2-digit",
-        timeZoneName: "short"
+      document.getElementById("local-clock").textContent = new Intl.DateTimeFormat("en-US", {
+        timeZone: PROFILE.timezone, hour: "numeric", minute: "2-digit", second: "2-digit", timeZoneName: "short"
       }).format(new Date());
-      document.getElementById("local-clock").textContent = fmt;
     }
-    updateClock();
-    setInterval(updateClock, 1000);
+    updateClock(); setInterval(updateClock, 1000);
 
     function isDeviceCounted() {
-      try {
-        if (localStorage.getItem("mrleadoxy_counted_v2") === "1") return true;
-      } catch {}
+      try { if (localStorage.getItem("mrleadoxy_counted_v2") === "1") return true; } catch {}
       return document.cookie.split("; ").includes("mrleadoxy_counted_v2=1");
     }
-
     function markDeviceCounted() {
-      try {
-        localStorage.setItem("mrleadoxy_counted_v2", "1");
-      } catch {}
+      try { localStorage.setItem("mrleadoxy_counted_v2", "1"); } catch {}
       document.cookie = "mrleadoxy_counted_v2=1; max-age=31536000; path=/; SameSite=Lax";
     }
-
     async function countUniqueDeviceVisit() {
-      const el = document.getElementById("views");
-      const counted = isDeviceCounted();
+      const el = document.getElementById("views"), counted = isDeviceCounted();
       const ep1 = "https://" + ["api", "counterapi", "dev"].join(".") + "/v1/mrleadoxy/unique-devices" + (counted ? "" : "/up");
       const ep2 = "https://" + ["abacus", "jasoncameron", "dev"].join(".") + (counted ? "/get/mrleadoxy.com/unique" : "/hit/mrleadoxy.com/unique");
-
       try {
-        const r = await fetch(ep1);
-        const d = await r.json();
-        if (typeof d.count === "number") {
-          el.textContent = d.count.toLocaleString();
-          markDeviceCounted();
-          return;
-        }
+        const d = await (await fetch(ep1)).json();
+        if (typeof d.count === "number") { el.textContent = d.count.toLocaleString(); markDeviceCounted(); return; }
       } catch {}
-
       try {
-        const r2 = await fetch(ep2);
-        const d2 = await r2.json();
-        if (typeof d2.value === "number") {
-          el.textContent = d2.value.toLocaleString();
-          markDeviceCounted();
-        }
+        const d2 = await (await fetch(ep2)).json();
+        if (typeof d2.value === "number") { el.textContent = d2.value.toLocaleString(); markDeviceCounted(); }
       } catch {}
     }
     countUniqueDeviceVisit();
 
     async function syncDiscord() {
       try {
-        const res = await fetch("https://" + ["api", "lanyard", "rest"].join(".") + "/v1/users/" + PROFILE.discordId);
-        const { data } = await res.json();
+        const { data } = await (await fetch("https://" + ["api", "lanyard", "rest"].join(".") + "/v1/users/" + PROFILE.discordId)).json();
         if (!data) return;
-
-        const color = {
-          online: "#22c55e",
-          idle: "#eab308",
-          dnd: "#ef4444",
-          offline: "#63636e"
-        }[data.discord_status] || "#63636e";
-
-        document.getElementById("main-dot").style.backgroundColor = color;
-        document.getElementById("dc-dot").style.backgroundColor = color;
-
+        const color = { online: "#22c55e", idle: "#eab308", dnd: "#ef4444", offline: "#63636e" }[data.discord_status] || "#63636e";
+        document.getElementById("main-dot").style.backgroundColor = document.getElementById("dc-dot").style.backgroundColor = color;
         const cdn = "https://" + ["cdn", "discordapp", "com"].join(".");
         if (data.discord_user.avatar) {
-          const ext = data.discord_user.avatar.startsWith("a_") ? "gif" : "png";
-          const url = `${cdn}/avatars/${PROFILE.discordId}/${data.discord_user.avatar}.${ext}?size=256`;
-          const mainAv = document.getElementById("main-pfp");
-          mainAv.style.backgroundImage = `url('${url}')`;
-          mainAv.textContent = "";
+          const url = `${cdn}/avatars/${PROFILE.discordId}/${data.discord_user.avatar}.${data.discord_user.avatar.startsWith("a_") ? "gif" : "png"}?size=256`;
+          const mainAv = document.getElementById("main-pfp"); mainAv.style.backgroundImage = `url('${url}')`; mainAv.textContent = "";
           document.getElementById("dc-pfp").style.backgroundImage = `url('${url}')`;
         }
-
         if (data.discord_user.avatar_decoration_data?.asset) {
           const deco = document.getElementById("main-deco");
           deco.src = `${cdn}/avatar-decoration-presets/${data.discord_user.avatar_decoration_data.asset}.png?size=256`;
           deco.style.display = "block";
         }
-
-        const custom = data.activities.find((a) => a.type === 4);
-        const game = data.activities.find((a) => a.type === 0);
-        document.getElementById("dc-status").textContent = data.listening_to_spotify
-          ? `Listening to ${data.spotify.song}`
-          : game
-          ? `Playing ${game.name}`
-          : custom?.state || data.discord_status;
+        const custom = data.activities.find(a => a.type === 4), game = data.activities.find(a => a.type === 0);
+        document.getElementById("dc-status").textContent = data.listening_to_spotify ? `Listening to ${data.spotify.song}` : game ? `Playing ${game.name}` : custom?.state || data.discord_status;
       } catch {}
     }
-    syncDiscord();
-    setInterval(syncDiscord, 15000);
+    syncDiscord(); setInterval(syncDiscord, 15000);
 
-    const gc = document.getElementById("grain-canvas");
-    const gx = gc.getContext("2d");
-    gc.width = 128;
-    gc.height = 128;
+    const gc = document.getElementById("grain-canvas"), gx = gc.getContext("2d"); gc.width = 128; gc.height = 128;
     const imgData = gx.createImageData(128, 128);
-    for (let i = 0; i < imgData.data.length; i += 4) {
-      const v = Math.random() * 255;
-      imgData.data[i] = imgData.data[i + 1] = imgData.data[i + 2] = v;
-      imgData.data[i + 3] = 255;
-    }
+    for (let i = 0; i < imgData.data.length; i += 4) { const v = Math.random() * 255; imgData.data[i] = imgData.data[i + 1] = imgData.data[i + 2] = v; imgData.data[i + 3] = 255; }
     gx.putImageData(imgData, 0, 0);
 
-    const ac = document.getElementById("ambient-canvas");
-    const ax = ac.getContext("2d");
-    let w = (ac.width = innerWidth);
-    let h = (ac.height = innerHeight);
-    onresize = () => {
-      w = ac.width = innerWidth;
-      h = ac.height = innerHeight;
-    };
-
-    const motes = Array.from({ length: 28 }, () => ({
-      x: Math.random() * w,
-      y: Math.random() * h,
-      r: Math.random() * 1.3 + 0.4,
-      vy: Math.random() * 0.35 + 0.12
-    }));
-
+    const ac = document.getElementById("ambient-canvas"), ax = ac.getContext("2d");
+    let w = ac.width = innerWidth, h = ac.height = innerHeight;
+    onresize = () => { w = ac.width = innerWidth; h = ac.height = innerHeight; };
+    const motes = Array.from({ length: 28 }, () => ({ x: Math.random() * w, y: Math.random() * h, r: Math.random() * 1.3 + 0.4, vy: Math.random() * 0.35 + 0.12 }));
     (function animate() {
-      ax.clearRect(0, 0, w, h);
-      ax.fillStyle = "rgba(255, 255, 255, 0.25)";
-    
+      ax.clearRect(0, 0, w, h); ax.fillStyle = "rgba(255, 255, 255, 0.25)";
+      motes.forEach(m => { ax.beginPath(); ax.arc(m.x, m.y, m.r, 0, 6.28); ax.fill(); m.y -= m.vy; if (m.y < -5) { m.y = h + 5; m.x = Math.random() * w; } });
+      requestAnimationFrame(animate);
+    })();
+  </script>
+</body>
+</html>
