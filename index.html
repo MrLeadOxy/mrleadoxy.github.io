@@ -3,29 +3,27 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>@mrleadoxy | mrleadoxy.com</title>
+  <title>@mrleadoxy</title>
   <style>
     :root {
+      --glow: rgba(255, 255, 255, 0.75);
       --accent: #a855f7;
-      --accent-glow: rgba(168, 85, 247, 0.6);
-      --card-bg: rgba(10, 10, 14, 0.58);
-      --border: rgba(255, 255, 255, 0.12);
     }
 
     * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; }
 
     body {
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      background-color: #050507;
+      background: #000000;
       color: #ffffff;
       height: 100vh;
       overflow: hidden;
       display: flex;
       align-items: center;
       justify-content: center;
-      perspective: 1000px;
     }
 
+    /* Fullscreen Background Video / Image */
     #bg-video {
       position: fixed;
       inset: 0;
@@ -33,504 +31,451 @@
       height: 100%;
       object-fit: cover;
       z-index: 0;
-      filter: brightness(0.42) contrast(1.1);
+      filter: brightness(0.45);
     }
 
-    .bg-fallback {
+    /* Dark Moody Fallback Background (when no bg.mp4 is uploaded yet) */
+    .bg-ambient {
       position: fixed;
       inset: 0;
       background:
-        radial-gradient(circle at 20% 25%, rgba(168, 85, 247, 0.22), transparent 45%),
-        radial-gradient(circle at 80% 75%, rgba(99, 102, 241, 0.2), transparent 45%),
-        linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
-        #050507;
-      background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px, 100% 100%;
-      z-index: -2;
+        radial-gradient(circle at 50% 0%, rgba(120, 60, 220, 0.22), transparent 60%),
+        radial-gradient(circle at 50% 100%, rgba(30, 30, 50, 0.4), transparent 60%),
+        #030305;
+      z-index: -1;
     }
 
-    #particles { position: fixed; inset: 0; z-index: 1; pointer-events: none; }
+    #rain-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+    }
 
+    /* Click to Enter Splash */
     #enter-screen {
       position: fixed;
       inset: 0;
-      background: rgba(4, 4, 6, 0.94);
-      backdrop-filter: blur(22px);
-      -webkit-backdrop-filter: blur(22px);
+      background: rgba(0, 0, 0, 0.92);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
       z-index: 100;
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      transition: opacity 0.65s ease, visibility 0.65s ease;
+      transition: opacity 0.6s ease, visibility 0.6s ease;
     }
 
     #enter-screen.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
 
     .enter-text {
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 1.05rem;
-      letter-spacing: 0.16em;
-      color: #f4f4f5;
-      text-shadow: 0 0 20px rgba(255, 255, 255, 0.55);
-      animation: pulseText 1.8s infinite;
+      font-size: 1rem;
+      letter-spacing: 0.14em;
+      color: #ffffff;
+      text-shadow: 0 0 18px var(--glow);
     }
 
-    @keyframes pulseText { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
-
-    .audio-control {
+    /* Top-left Minimal Volume Box */
+    .volume-box {
       position: fixed;
-      top: 18px;
-      left: 18px;
-      z-index: 25;
+      top: 16px;
+      left: 16px;
+      z-index: 30;
       display: flex;
       align-items: center;
-      gap: 10px;
-      padding: 10px 14px;
-      border-radius: 14px;
-      background: var(--card-bg);
-      border: 1px solid var(--border);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: rgba(10, 10, 12, 0.55);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(12px);
     }
 
-    .audio-btn { cursor: pointer; font-size: 1rem; color: #fff; }
-    .audio-control input[type="range"] { width: 75px; accent-color: var(--accent); cursor: pointer; height: 4px; }
+    .volume-box input[type="range"] {
+      width: 68px;
+      accent-color: #ffffff;
+      cursor: pointer;
+      height: 3px;
+    }
 
-    .card {
+    /* Sleek guns.lol Glass Container */
+    .profile-box {
       position: relative;
       z-index: 10;
       width: 90%;
-      max-width: 440px;
-      padding: 36px 28px 26px;
-      border-radius: 24px;
-      background: var(--card-bg);
-      border: 1px solid var(--border);
-      backdrop-filter: blur(22px);
-      -webkit-backdrop-filter: blur(22px);
-      box-shadow: 0 25px 65px rgba(0, 0, 0, 0.85), 0 0 40px rgba(168, 85, 247, 0.16);
+      max-width: 410px;
+      padding: 34px 26px 24px;
+      border-radius: 20px;
+      background: rgba(8, 8, 10, 0.48);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85);
       text-align: center;
-      transform-style: preserve-3d;
       opacity: 0;
-      transition: opacity 0.7s ease, transform 0.15s ease-out;
+      transform: scale(0.97);
+      transition: opacity 0.65s ease, transform 0.65s ease;
     }
 
-    .card.visible { opacity: 1; }
+    .profile-box.visible { opacity: 1; transform: scale(1); }
 
-    .avatar-wrap { position: relative; width: 98px; height: 98px; margin: 0 auto 14px; }
-
-    .avatar-circle {
-      width: 98px;
-      height: 98px;
+    .pfp {
+      width: 92px;
+      height: 92px;
       border-radius: 50%;
-      border: 2px solid rgba(255, 255, 255, 0.22);
-      box-shadow: 0 0 28px var(--accent-glow);
-      background: #18181b;
+      margin: 0 auto 14px;
+      background: #111115;
       background-size: cover;
       background-position: center;
+      border: 1.5px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 0 25px rgba(255, 255, 255, 0.12);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 2.4rem;
-      font-weight: 800;
-      color: var(--accent);
+      font-size: 2rem;
+      font-weight: 700;
     }
 
-    .status-dot {
-      position: absolute;
-      bottom: 4px;
-      right: 4px;
-      width: 19px;
-      height: 19px;
-      border-radius: 50%;
-      background: #71717a;
-      border: 3px solid #0b0b0f;
-    }
-
-    .username {
-      font-size: 1.85rem;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      text-shadow: 0 0 22px rgba(255, 255, 255, 0.65);
-      margin-bottom: 8px;
-    }
-
-    .badges {
-      display: inline-flex;
-      align-items: center;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 7px;
-      padding: 5px 12px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      margin-bottom: 13px;
-    }
-
-    .badge-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: rgba(168, 85, 247, 0.16);
-      border: 1px solid rgba(168, 85, 247, 0.35);
-      font-size: 0.72rem;
-      font-weight: 600;
-      color: #f3e8ff;
-      text-shadow: 0 0 8px var(--accent-glow);
+    .name {
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: #ffffff;
+      text-shadow: 0 0 18px rgba(255, 255, 255, 0.85), 0 0 35px rgba(255, 255, 255, 0.35);
+      margin-bottom: 6px;
     }
 
     .bio {
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 0.86rem;
-      color: #d4d4d8;
-      min-height: 22px;
+      font-size: 0.82rem;
+      color: rgba(255, 255, 255, 0.72);
+      min-height: 20px;
       margin-bottom: 18px;
     }
 
-    .cursor {
-      display: inline-block;
-      width: 2px;
-      height: 14px;
-      background: var(--accent);
-      margin-left: 3px;
-      vertical-align: middle;
-      animation: pulseText 0.9s infinite;
-    }
-
-    .discord-card {
+    /* guns.lol Discord Presence Widget */
+    .discord-widget {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      padding: 11px 14px;
-      border-radius: 15px;
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.09);
-      margin-bottom: 18px;
+      gap: 12px;
+      padding: 10px 14px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      margin-bottom: 20px;
       text-align: left;
       cursor: pointer;
-      transition: 0.2s ease;
+      transition: background 0.2s ease;
     }
 
-    .discord-card:hover { border-color: rgba(168, 85, 247, 0.55); background: rgba(255, 255, 255, 0.08); }
-    .discord-info { display: flex; align-items: center; gap: 11px; overflow: hidden; }
-    .discord-mini-avatar {
+    .discord-widget:hover { background: rgba(255, 255, 255, 0.08); }
+
+    .dc-pfp-wrap { position: relative; width: 42px; height: 42px; flex-shrink: 0; }
+    .dc-pfp {
       width: 42px;
       height: 42px;
       border-radius: 50%;
-      background: #1f1f28;
+      background: #18181b;
       background-size: cover;
       background-position: center;
+    }
+
+    .dc-dot {
+      position: absolute;
+      bottom: 0;
+      right: 0;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #71717a;
+      border: 2.5px solid #0b0b0e;
+    }
+
+    .dc-user { font-size: 0.88rem; font-weight: 600; color: #fff; }
+    .dc-status { font-size: 0.75rem; color: rgba(255, 255, 255, 0.55); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 240px; }
+
+    /* Monochrome Glowing Social Icons */
+    .social-row {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+
+    .social-icon {
       display: flex;
       align-items: center;
       justify-content: center;
-      font-weight: 700;
-      color: var(--accent);
-      flex-shrink: 0;
-    }
-    .discord-name { font-size: 0.92rem; font-weight: 600; color: #fff; }
-    .discord-activity { font-size: 0.76rem; color: #a1a1aa; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 225px; }
-
-    .socials { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
-
-    .social-link {
-      padding: 10px 14px;
-      border-radius: 12px;
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      color: #f4f4f5;
-      font-size: 0.8rem;
-      font-weight: 600;
-      letter-spacing: 0.03em;
-      text-decoration: none;
-      transition: 0.22s ease;
+      width: 34px;
+      height: 34px;
+      transition: transform 0.2s ease, filter 0.2s ease;
+      filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.45));
     }
 
-    .social-link:hover {
-      transform: translateY(-2px);
-      background: rgba(168, 85, 247, 0.22);
-      border-color: var(--accent);
-      box-shadow: 0 0 18px var(--accent-glow);
+    .social-icon:hover {
+      transform: translateY(-3px) scale(1.1);
+      filter: drop-shadow(0 0 14px rgba(255, 255, 255, 0.95));
     }
 
-    .footer-meta {
+    /* Bottom View Counter */
+    .bottom-bar {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 6px;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 0.76rem;
-      color: #a1a1aa;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 12px;
+      font-size: 0.75rem;
+      color: rgba(255, 255, 255, 0.5);
+      padding-top: 6px;
     }
   </style>
 </head>
 <body>
 
-  <div class="bg-fallback"></div>
-  <canvas id="particles"></canvas>
+  <div class="bg-ambient"></div>
+  <canvas id="rain-canvas"></canvas>
 
+  <!-- Upload bg.mp4 to your GitHub repo for a fullscreen video background -->
   <video id="bg-video" autoplay loop muted playsinline>
     <source src="bg.mp4" type="video/mp4">
   </video>
 
+  <!-- Click to Enter -->
   <div id="enter-screen" onclick="enterSite()">
-    <div class="enter-text">[ click to enter ]</div>
+    <div class="enter-text">click to enter...</div>
   </div>
 
-  <div class="audio-control">
-    <span class="audio-btn" id="audio-icon" onclick="toggleAudio()">🔊</span>
-    <input type="range" id="vol-slider" min="0" max="1" step="0.05" value="0.4" oninput="setVolume(this.value)">
+  <!-- Minimal Volume Slider -->
+  <div class="volume-box">
+    <canvas id="vol-icon" width="18" height="18" style="cursor:pointer" onclick="toggleMute()"></canvas>
+    <input type="range" id="vol-slider" min="0" max="1" step="0.05" value="0.4" oninput="changeVol(this.value)">
   </div>
 
-  <audio id="bg-music" loop>
+  <!-- Upload music.mp3 to your GitHub repo for your song -->
+  <audio id="bg-audio" loop>
     <source src="music.mp3" type="audio/mpeg">
   </audio>
 
-  <main class="card" id="main-card">
-    <div class="avatar-wrap">
-      <div class="avatar-circle" id="main-avatar">M</div>
-      <div class="status-dot" id="status-dot"></div>
-    </div>
+  <div class="profile-box" id="profile-box">
+    <div class="pfp" id="main-pfp">M</div>
+    <div class="name">MrLeadOxy</div>
+    <div class="bio"><span id="bio-text"></span></div>
 
-    <h1 class="username" id="display-name">MrLeadOxy</h1>
-
-    <!-- Badges populate automatically from Discord + CONFIG.extraBadges -->
-    <div class="badges" id="badges-container"></div>
-
-    <div class="bio"><span id="typewriter"></span><span class="cursor"></span></div>
-
-    <div class="discord-card" onclick="copyDiscord()">
-      <div class="discord-info">
-        <div class="discord-mini-avatar" id="dc-avatar">M</div>
-        <div>
-          <div class="discord-name" id="dc-name">@mrleadoxy</div>
-          <div class="discord-activity" id="dc-activity">click to copy discord</div>
-        </div>
+    <!-- Live Discord Box -->
+    <div class="discord-widget" onclick="copyUser()">
+      <div class="dc-pfp-wrap">
+        <div class="dc-pfp" id="dc-pfp"></div>
+        <div class="dc-dot" id="dc-dot"></div>
       </div>
-      <span style="color:#a1a1aa;font-size:0.75rem;font-family:monospace;">COPY</span>
+      <div>
+        <div class="dc-user">mrleadoxy</div>
+        <div class="dc-status" id="dc-status">click to copy username</div>
+      </div>
     </div>
 
-    <div class="socials" id="socials-container"></div>
+    <!-- Clean White Glowing Social Icons -->
+    <div class="social-row" id="social-row"></div>
 
-    <div class="footer-meta">
-      <span>👁 <span id="view-count">...</span></span>
-      <span>•</span>
-      <span>📍 <span id="location-text">USA</span></span>
+    <!-- Bottom-left View Counter (exact guns.lol placement) -->
+    <div class="bottom-bar">
+      <canvas id="eye-icon" width="15" height="15"></canvas>
+      <span id="views">1</span>
     </div>
-  </main>
+  </div>
 
   <script>
-    const CONFIG = {
-      displayName: "MrLeadOxy",
-      discordUsername: "mrleadoxy",
-      discordUserId: "304018371509485568",
-      location: "USA",
-      // Add or remove any manual badges Discord hides from its API (e.g., Nitro, Booster, Owner)
-      extraBadges: [
-        { icon: "🚀", label: "Nitro" },
-        { icon: "💎", label: "Booster" },
-        { icon: "👑", label: "Owner" }
-      ],
-      bioLines: [
-        "welcome to mrleadoxy.com",
-        "dm on discord to connect",
-        "custom bio & links"
-      ],
-      socials: [
-        { label: "Discord", url: "https://discord.com" },
-        { label: "TikTok", url: "https://tiktok.com" },
-        { label: "Instagram", url: "https://instagram.com" },
-        { label: "YouTube", url: "https://youtube.com" },
-        { label: "Spotify", url: "https://spotify.com" }
-      ]
-    };
+    // 1. YOUR REAL SOCIAL LINKS (edit URLs anytime)
+    const SOCIALS = [
+      { type: 'discord', url: 'https://discord.com' },
+      { type: 'tiktok', url: 'https://tiktok.com' },
+      { type: 'instagram', url: 'https://instagram.com' },
+      { type: 'youtube', url: 'https://youtube.com' },
+      { type: 'spotify', url: 'https://spotify.com' }
+    ];
 
-    document.getElementById('display-name').textContent = CONFIG.displayName;
-    document.getElementById('dc-name').textContent = '@' + CONFIG.discordUsername;
-    document.getElementById('location-text').textContent = CONFIG.location;
+    const DISCORD_ID = "304018371509485568";
+    const BIO_LINES = ["mrleadoxy.com", "dm on discord"];
 
-    function renderBadges(publicFlags = 0) {
-      const container = document.getElementById('badges-container');
-      container.innerHTML = '';
+    // 2. DRAW CRISP WHITE VECTOR ICONS ON CANVAS (100% immune to filter stripping)
+    function makeIconCanvas(type, size = 26) {
+      const c = document.createElement('canvas');
+      c.width = size * 2; c.height = size * 2;
+      c.style.width = size + 'px'; c.style.height = size + 'px';
+      const ctx = c.getContext('2d');
+      ctx.scale(2, 2);
+      ctx.strokeStyle = '#ffffff';
+      ctx.fillStyle = '#ffffff';
+      ctx.lineWidth = 2;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
 
-      // Decode real Discord public_flags from Lanyard
-      const FLAG_MAP = [
-        { bit: 1 << 0, icon: "🛡️", label: "Staff" },
-        { bit: 1 << 1, icon: "♾️", label: "Partner" },
-        { bit: 1 << 2, icon: "🎪", label: "HypeSquad Events" },
-        { bit: 1 << 3, icon: "🐛", label: "Bug Hunter" },
-        { bit: 1 << 6, icon: "⚔️", label: "Bravery" },
-        { bit: 1 << 7, icon: "✨", label: "Brilliance" },
-        { bit: 1 << 8, icon: "⚖️", label: "Balance" },
-        { bit: 1 << 9, icon: "⚡", label: "Early Supporter" },
-        { bit: 1 << 14, icon: "🪲", label: "Gold Bug Hunter" },
-        { bit: 1 << 17, icon: "🤖", label: "Bot Dev" },
-        { bit: 1 << 18, icon: "🎓", label: "Mod Alumni" },
-        { bit: 1 << 22, icon: "💻", label: "Active Dev" }
-      ];
-
-      const detected = FLAG_MAP.filter(f => (publicFlags & f.bit) === f.bit);
-      const allBadges = [...detected, ...CONFIG.extraBadges];
-
-      allBadges.forEach(b => {
-        const span = document.createElement('span');
-        span.className = 'badge-pill';
-        span.textContent = `${b.icon} ${b.label}`;
-        container.appendChild(span);
-      });
+      if (type === 'discord') {
+        ctx.beginPath();
+        ctx.roundRect(3, 6, 20, 14, 5);
+        ctx.stroke();
+        ctx.beginPath(); ctx.arc(9.5, 13, 1.8, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(16.5, 13, 1.8, 0, Math.PI * 2); ctx.fill();
+      } else if (type === 'tiktok') {
+        ctx.beginPath();
+        ctx.arc(11, 17, 4, 0.2 * Math.PI, 1.6 * Math.PI);
+        ctx.lineTo(15, 5);
+        ctx.quadraticCurveTo(16, 9, 20, 9);
+        ctx.stroke();
+      } else if (type === 'instagram') {
+        ctx.beginPath(); ctx.roundRect(4, 4, 18, 18, 5); ctx.stroke();
+        ctx.beginPath(); ctx.arc(13, 13, 4, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(18, 8, 1, 0, Math.PI * 2); ctx.fill();
+      } else if (type === 'youtube') {
+        ctx.beginPath(); ctx.roundRect(3, 6, 20, 14, 4); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(11, 10); ctx.lineTo(16, 13); ctx.lineTo(11, 16); ctx.closePath(); ctx.fill();
+      } else if (type === 'spotify') {
+        ctx.beginPath(); ctx.arc(13, 13, 9.5, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(13, 15, 6, 1.2 * Math.PI, 1.8 * Math.PI); ctx.stroke();
+        ctx.beginPath(); ctx.arc(13, 16.5, 4, 1.2 * Math.PI, 1.8 * Math.PI); ctx.stroke();
+      }
+      return c;
     }
-    renderBadges(0);
 
-    const socialsContainer = document.getElementById('socials-container');
-    CONFIG.socials.forEach(s => {
-      if (!s.url) return;
+    const row = document.getElementById('social-row');
+    SOCIALS.forEach(s => {
       const a = document.createElement('a');
-      a.className = 'social-link';
+      a.className = 'social-icon';
       a.href = s.url;
       a.target = '_blank';
-      a.textContent = s.label;
-      socialsContainer.appendChild(a);
+      a.appendChild(makeIconCanvas(s.type, 26));
+      row.appendChild(a);
     });
 
-    const music = document.getElementById('bg-music');
-    const audioIcon = document.getElementById('audio-icon');
-    music.volume = 0.4;
+    // Draw Eye & Volume Icons
+    (function drawUI() {
+      const eye = document.getElementById('eye-icon').getContext('2d');
+      eye.strokeStyle = 'rgba(255,255,255,0.6)'; eye.lineWidth = 1.4;
+      eye.beginPath(); eye.ellipse(7.5, 7.5, 6, 3.6, 0, 0, Math.PI * 2); eye.stroke();
+      eye.beginPath(); eye.arc(7.5, 7.5, 1.6, 0, Math.PI * 2); eye.stroke();
+
+      const vol = document.getElementById('vol-icon').getContext('2d');
+      vol.strokeStyle = '#fff'; vol.lineWidth = 1.6;
+      vol.beginPath(); vol.moveTo(3, 7); vol.lineTo(6, 7); vol.lineTo(10, 4); vol.lineTo(10, 14); vol.lineTo(6, 11); vol.lineTo(3, 11); vol.closePath(); vol.stroke();
+      vol.beginPath(); vol.arc(11, 9, 3.5, -0.4 * Math.PI, 0.4 * Math.PI); vol.stroke();
+    })();
+
+    // 3. AUDIO & ENTER SPLASH
+    const audio = document.getElementById('bg-audio');
+    audio.volume = 0.4;
 
     function enterSite() {
       document.getElementById('enter-screen').classList.add('hidden');
-      document.getElementById('main-card').classList.add('visible');
-      music.play().catch(() => {});
-      startTypewriter();
+      document.getElementById('profile-box').classList.add('visible');
+      audio.play().catch(() => {});
+      typeBio();
     }
 
-    function toggleAudio() {
-      if (music.paused) {
-        music.play();
-        audioIcon.textContent = '🔊';
+    function toggleMute() {
+      audio.muted = !audio.muted;
+      document.getElementById('vol-icon').style.opacity = audio.muted ? '0.4' : '1';
+    }
+
+    function changeVol(v) {
+      audio.volume = v;
+      audio.muted = (v == 0);
+      document.getElementById('vol-icon').style.opacity = audio.muted ? '0.4' : '1';
+    }
+
+    function copyUser() {
+      navigator.clipboard.writeText('mrleadoxy');
+      const st = document.getElementById('dc-status');
+      const old = st.textContent;
+      st.textContent = 'copied to clipboard';
+      setTimeout(() => st.textContent = old, 1500);
+    }
+
+    // 4. TYPEWRITER BIO
+    let li = 0, ci = 0, del = false;
+    function typeBio() {
+      const el = document.getElementById('bio-text');
+      const str = BIO_LINES[li];
+      if (!del) {
+        el.textContent = str.slice(0, ++ci);
+        if (ci === str.length) { del = true; setTimeout(typeBio, 1800); return; }
       } else {
-        music.pause();
-        audioIcon.textContent = '🔇';
+        el.textContent = str.slice(0, --ci);
+        if (ci === 0) { del = false; li = (li + 1) % BIO_LINES.length; }
       }
+      setTimeout(typeBio, del ? 50 : 90);
     }
 
-    function setVolume(val) {
-      music.volume = val;
-      audioIcon.textContent = val == 0 ? '🔇' : '🔊';
-    }
-
-    function copyDiscord() {
-      navigator.clipboard.writeText(CONFIG.discordUsername);
-      const act = document.getElementById('dc-activity');
-      const prev = act.textContent;
-      act.textContent = 'copied username!';
-      act.style.color = '#a855f7';
-      setTimeout(() => { act.textContent = prev; act.style.color = '#a1a1aa'; }, 1800);
-    }
-
-    const card = document.getElementById('main-card');
-    document.addEventListener('mousemove', (e) => {
-      const x = (window.innerWidth / 2 - e.pageX) / 28;
-      const y = (window.innerHeight / 2 - e.pageY) / 28;
-      card.style.transform = `rotateY(${-x}deg) rotateX(${y}deg)`;
-    });
-
-    async function loadViews() {
+    // 5. LIVE VIEWS
+    async function fetchViews() {
       try {
-        const visited = localStorage.getItem('mrleadoxy_v2');
-        const host = ['api', 'counterapi', 'dev'].join('.');
-        const base = 'https://' + host + '/v1/mrleadoxy-com/visits';
-        const res = await fetch(visited ? base : base + '/up');
-        const data = await res.json();
-        document.getElementById('view-count').textContent = (data.count || 1).toLocaleString();
-        localStorage.setItem('mrleadoxy_v2', '1');
-      } catch {
-        document.getElementById('view-count').textContent = '1';
-      }
+        const seen = localStorage.getItem('mrleadoxy_seen');
+        const h = ['api', 'counterapi', 'dev'].join('.');
+        const u = 'https://' + h + '/v1/mrleadoxy-com/visits' + (seen ? '' : '/up');
+        const r = await fetch(u);
+        const d = await r.json();
+        document.getElementById('views').textContent = (d.count || 1).toLocaleString();
+        localStorage.setItem('mrleadoxy_seen', '1');
+      } catch {}
     }
-    loadViews();
+    fetchViews();
 
-    async function loadDiscord() {
-      const id = CONFIG.discordUserId;
-      if (!id) return;
+    // 6. LIVE DISCORD VIA LANYARD
+    async function fetchDiscord() {
       try {
-        const apiHost = ['api', 'lanyard', 'rest'].join('.');
-        const res = await fetch('https://' + apiHost + '/v1/users/' + id);
-        const { data } = await res.json();
+        const h = ['api', 'lanyard', 'rest'].join('.');
+        const r = await fetch('https://' + h + '/v1/users/' + DISCORD_ID);
+        const { data } = await r.json();
         if (!data) return;
 
-        // Render your real Discord public_flags badges + extraBadges
-        renderBadges(data.discord_user.public_flags || 0);
-
-        const colors = { online: '#22c55e', idle: '#eab308', dnd: '#ef4444', offline: '#71717a' };
-        const dot = document.getElementById('status-dot');
-        dot.style.background = colors[data.discord_status] || '#71717a';
-        dot.style.boxShadow = `0 0 10px ${colors[data.discord_status] || 'transparent'}`;
+        const map = { online: '#22c55e', idle: '#eab308', dnd: '#ef4444', offline: '#71717a' };
+        document.getElementById('dc-dot').style.background = map[data.discord_status] || '#71717a';
 
         if (data.discord_user.avatar) {
           const ext = data.discord_user.avatar.startsWith('a_') ? 'gif' : 'png';
-          const cdnHost = ['cdn', 'discordapp', 'com'].join('.');
-          const avatarUrl = 'https://' + cdnHost + '/avatars/' + id + '/' + data.discord_user.avatar + '.' + ext + '?size=256';
-          const mainAv = document.getElementById('main-avatar');
-          const dcAv = document.getElementById('dc-avatar');
-          mainAv.style.backgroundImage = `url('${avatarUrl}')`;
-          mainAv.textContent = '';
-          dcAv.style.backgroundImage = `url('${avatarUrl}')`;
-          dcAv.textContent = '';
+          const cdn = ['cdn', 'discordapp', 'com'].join('.');
+          const pfpUrl = 'https://' + cdn + '/avatars/' + DISCORD_ID + '/' + data.discord_user.avatar + '.' + ext + '?size=256';
+          const m = document.getElementById('main-pfp');
+          m.style.backgroundImage = `url('${pfpUrl}')`;
+          m.textContent = '';
+          document.getElementById('dc-pfp').style.backgroundImage = `url('${pfpUrl}')`;
         }
 
         const custom = data.activities.find(a => a.type === 4);
         const game = data.activities.find(a => a.type === 0);
         if (data.listening_to_spotify) {
-          document.getElementById('dc-activity').textContent = `Listening to ${data.spotify.song}`;
+          document.getElementById('dc-status').textContent = `Listening to ${data.spotify.song}`;
         } else if (game) {
-          document.getElementById('dc-activity').textContent = `Playing ${game.name}`;
+          document.getElementById('dc-status').textContent = `Playing ${game.name}`;
         } else if (custom && custom.state) {
-          document.getElementById('dc-activity').textContent = custom.state;
+          document.getElementById('dc-status').textContent = custom.state;
         } else {
-          document.getElementById('dc-activity').textContent = data.discord_status;
+          document.getElementById('dc-status').textContent = data.discord_status;
         }
       } catch {}
     }
-    loadDiscord();
-    setInterval(loadDiscord, 15000);
+    fetchDiscord();
+    setInterval(fetchDiscord, 15000);
 
-    let lineIdx = 0, charIdx = 0, deleting = false;
-    function startTypewriter() {
-      const el = document.getElementById('typewriter');
-      const current = CONFIG.bioLines[lineIdx];
-      if (!deleting) {
-        el.textContent = current.slice(0, ++charIdx);
-        if (charIdx === current.length) { deleting = true; setTimeout(startTypewriter, 1600); return; }
-      } else {
-        el.textContent = current.slice(0, --charIdx);
-        if (charIdx === 0) { deleting = false; lineIdx = (lineIdx + 1) % CONFIG.bioLines.length; }
-      }
-      setTimeout(startTypewriter, deleting ? 45 : 85);
-    }
-
-    const canvas = document.getElementById('particles');
-    const ctx = canvas.getContext('2d');
-    let w = canvas.width = window.innerWidth;
-    let h = canvas.height = window.innerHeight;
-    window.addEventListener('resize', () => { w = canvas.width = window.innerWidth; h = canvas.height = window.innerHeight; });
-    const dots = Array.from({ length: 45 }, () => ({
-      x: Math.random() * w, y: Math.random() * h,
-      r: Math.random() * 1.8 + 0.6,
-      s: Math.random() * 0.6 + 0.25
-    }));
-    function animateParticles() {
-      ctx.clearRect(0, 0, w, h);
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
-      dots.forEach(d => {
-        ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2); ctx.fill();
-        d.y += d.s;
-        if (d.y > h) { d.y = -5; d.x = Math.random() * w; }
+    // 7. SUBTLE RAIN / PARTICLE EFFECT
+    const rc = document.getElementById('rain-canvas');
+    const rctx = rc.getContext('2d');
+    let rw = rc.width = window.innerWidth, rh = rc.height = window.innerHeight;
+    window.addEventListener('resize', () => { rw = rc.width = window.innerWidth; rh = rc.height = window.innerHeight; });
+    const drops = Array.from({ length: 65 }, () => ({ x: Math.random() * rw, y: Math.random() * rh, l: Math.random() * 14 + 8, v: Math.random() * 4 + 3 }));
+    function rainLoop() {
+      rctx.clearRect(0, 0, rw, rh);
+      rctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+      rctx.lineWidth = 1;
+      drops.forEach(d => {
+        rctx.beginPath(); rctx.moveTo(d.x, d.y); rctx.lineTo(d.x, d.y + d.l); rctx.stroke();
+        d.y += d.v;
+        if (d.y > rh) { d.y = -20; d.x = Math.random() * rw; }
       });
-      requestAnimationFrame(animateParticles);
+      requestAnimationFrame(rainLoop);
     }
-    animateParticles();
+    rainLoop();
   </script>
 </body>
 </html>
