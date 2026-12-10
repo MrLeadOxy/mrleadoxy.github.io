@@ -10,7 +10,7 @@
     (function() {
       const link = document.createElement("link");
       link.rel = "stylesheet";
-      link.href = ["https://", "fonts.", "googleapis.com", "/css2?family=JetBrains+Mono:wght@500;600&family=Space+Grotesk:wght@500;700&family=Syne:wght@800&display=swap"].join("");
+      link.href = ["https://", "fonts.", "googleapis.com", "/css2?family=JetBrains+Mono:wght@500;600&family=Space+Grotesk:wght@500;700&display=swap"].join("");
       document.head.appendChild(link);
     })();
   </script>
@@ -31,8 +31,7 @@
       --dnd: #ff4d6d;
       --offline: #727987;
       --radius: 26px;
-      --font-display: "Syne", ui-sans-serif, system-ui, sans-serif;
-      --font-body: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+      --font-body: "Space Grotesk", ui-sans-serif, system-ui, -apple-system, sans-serif;
       --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
     }
     * { box-sizing: border-box; }
@@ -92,7 +91,7 @@
 
     .profile-card {
       width: min(100%, 410px); position: relative; isolation: isolate; overflow: hidden;
-      padding: 34px 24px 20px; text-align: center; border-radius: var(--radius);
+      padding: 32px 24px 20px; text-align: center; border-radius: var(--radius);
       border: 1px solid var(--line);
       background: linear-gradient(145deg, rgba(18, 18, 22, .88), rgba(7, 7, 10, .86));
       box-shadow: 0 28px 90px rgba(0, 0, 0, .75), inset 0 1px 0 rgba(255, 140, 50, .14);
@@ -108,7 +107,7 @@
     }
     .topline {
       display: flex; align-items: center; justify-content: center; gap: 8px;
-      margin-bottom: 22px; color: #d4c8be; font: 600 .6rem var(--font-mono);
+      margin-bottom: 20px; color: #d4c8be; font: 600 .6rem var(--font-mono);
       letter-spacing: .22em; text-transform: uppercase;
     }
     .topline::before, .topline::after {
@@ -116,11 +115,11 @@
       background: linear-gradient(90deg, transparent, rgba(255, 107, 0, .6));
     }
     .topline::after { transform: rotate(180deg); }
-    .avatar-wrap { width: 106px; height: 106px; margin: 0 auto 17px; position: relative; }
+    .avatar-wrap { width: 102px; height: 102px; margin: 0 auto 16px; position: relative; }
     .avatar {
       width: 100%; height: 100%; border-radius: 50%; display: grid; place-items: center;
       background: linear-gradient(135deg, #1f1610, #0d0d10);
-      color: white; font: 800 2rem var(--font-display);
+      color: white; font: 700 2rem var(--font-body);
       background-position: center; background-size: cover; overflow: hidden;
     }
     .avatar-decoration {
@@ -134,21 +133,31 @@
     }
     h1 {
       margin: 0;
-      font-family: var(--font-display);
-      font-size: clamp(1.55rem, 6.8vw, 1.92rem);
-      font-weight: 800;
-      letter-spacing: -.03em;
-      background: linear-gradient(180deg, #ffffff 35%, #ffc799 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      filter: drop-shadow(0 4px 20px rgba(255, 107, 0, .25));
+      min-height: 2.3rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-body);
+      font-size: clamp(1.75rem, 7vw, 2.05rem);
+      font-weight: 700;
+      letter-spacing: -.04em;
+      color: #ffffff;
+      text-shadow: 0 2px 22px rgba(255, 107, 0, .28);
     }
+    .cursor {
+      display: inline-block;
+      width: 2px;
+      height: 1.05em;
+      margin-left: 3px;
+      background: var(--accent);
+      animation: blink .9s steps(1) infinite;
+    }
+    @keyframes blink { 50% { opacity: 0; } }
     .subtitle {
-      margin: 8px 0 19px;
+      margin: 6px 0 18px;
       color: var(--accent-2);
-      font: 500 .74rem var(--font-mono);
+      font: 500 .73rem var(--font-mono);
       letter-spacing: .04em;
-      min-height: 1.2em;
     }
     .divider { height: 1px; margin: 0 5px 18px; background: linear-gradient(90deg, transparent, rgba(255, 107, 0, .28), transparent); }
 
@@ -167,7 +176,7 @@
     .discord-avatar {
       width: 100%; height: 100%; border-radius: 50%;
       display: grid; place-items: center; background: linear-gradient(135deg, #1f1610, #0d0d10);
-      background-position: center; background-size: cover; font: 800 .95rem var(--font-display);
+      background-position: center; background-size: cover; font: 700 .95rem var(--font-body);
     }
     .discord-decoration {
       position: absolute; inset: -10%; width: 120%; height: 120%;
@@ -212,7 +221,7 @@
     .toast.show { opacity: 1; transform: translate(-50%, 0); }
     @media (max-width: 420px) {
       body { padding: 18px 13px; }
-      .profile-card { padding: 29px 19px 18px; }
+      .profile-card { padding: 28px 19px 18px; }
       .socials { gap: 8px; }
       .social { width: 41px; height: 41px; }
     }
@@ -241,8 +250,8 @@
       <img class="avatar-decoration" id="main-decoration" alt="" aria-hidden="true" hidden>
       <span class="presence" id="main-presence" title="Discord status: loading"></span>
     </div>
-    <h1>MrLeadOxy</h1>
-    <p class="subtitle" id="moving-bio">mrleadoxy.com</p>
+    <h1 aria-label="MrLeadOxy"><span id="typed-name">MrLeadOxy</span><span class="cursor" aria-hidden="true"></span></h1>
+    <p class="subtitle">mrleadoxy.com • indiana, usa</p>
     <div class="divider"></div>
 
     <button class="discord-card" id="copy-discord" type="button" aria-label="Copy Discord username mrleadoxy">
@@ -297,7 +306,7 @@
       discordId: "304018371509485568",
       discordHandle: "mrleadoxy",
       timezone: "America/Indiana/Indianapolis",
-      bioLines: ["mrleadoxy.com", "indiana, usa"],
+      nameLines: ["MrLeadOxy", "@mrleadoxy"],
       counterNamespace: "mrleadoxy-com",
       counterKey: "visits"
     };
@@ -329,21 +338,26 @@
       });
     }
 
+    // Typewriter effect on main MrLeadOxy heading
     if (!reducedMotion) {
-      let line = 0, index = 0, deleting = false;
-      const bio = $("moving-bio");
-      function typeBio() {
-        const value = CONFIG.bioLines[line];
+      let line = 0, index = CONFIG.nameLines[0].length, deleting = true;
+      const typedName = $("typed-name");
+      function typeName() {
+        const value = CONFIG.nameLines[line];
         index += deleting ? -1 : 1;
-        bio.textContent = value.slice(0, index);
-        let delay = deleting ? 38 : 76;
-        if (!deleting && index >= value.length) { deleting = true; delay = 1900; }
-        else if (deleting && index <= 0) { deleting = false; line = (line + 1) % CONFIG.bioLines.length; delay = 350; }
-        window.setTimeout(typeBio, delay);
+        typedName.textContent = value.slice(0, index);
+        let delay = deleting ? 55 : 95;
+        if (!deleting && index >= value.length) {
+          deleting = true;
+          delay = 2400;
+        } else if (deleting && index <= 0) {
+          deleting = false;
+          line = (line + 1) % CONFIG.nameLines.length;
+          delay = 350;
+        }
+        window.setTimeout(typeName, delay);
       }
-      window.setTimeout(typeBio, 500);
-    } else {
-      $("moving-bio").textContent = CONFIG.bioLines[0];
+      window.setTimeout(typeName, 2200);
     }
 
     function updateClock() {
