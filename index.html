@@ -10,96 +10,57 @@
     :root { color-scheme: dark; --bg:#050507; --accent:#ff6b00; --accent2:#fb923c; --ink:#f7f7f8; --muted:#9a9aa2; --line:rgba(255,130,46,.14); }
     * { box-sizing:border-box; }
     html { min-height:100%; background:var(--bg); scroll-behavior:smooth; }
-    body {
-      min-height:100svh; margin:0; overflow-x:hidden; color:var(--ink);
-      font-family:"Trebuchet MS",Arial,sans-serif;
-      background:radial-gradient(circle at 15% 12%,rgba(255,107,0,.16),transparent 36%),radial-gradient(circle at 88% 85%,rgba(234,88,12,.15),transparent 40%),linear-gradient(145deg,#050507,#0a0a0d 55%,#060608);
-    }
+    body { min-height:100svh; margin:0; overflow-x:hidden; color:var(--ink); font-family:"Trebuchet MS",Arial,sans-serif; background:radial-gradient(circle at 15% 12%,rgba(255,107,0,.16),transparent 36%),radial-gradient(circle at 88% 85%,rgba(234,88,12,.15),transparent 40%),linear-gradient(145deg,#050507,#0a0a0d 55%,#060608); }
     .backdrop { position:fixed; inset:0; pointer-events:none; background:linear-gradient(180deg,rgba(5,5,7,.45),rgba(5,5,7,.8)); }
     .orb { position:fixed; width:320px; height:320px; border-radius:50%; filter:blur(95px); opacity:.16; pointer-events:none; }
-    .orb.one { background:#ea580c; top:-150px; left:-120px; }
-    .orb.two { background:#ff6b00; right:-140px; bottom:-150px; }
+    .orb.one { background:#ea580c; top:-150px; left:-120px; } .orb.two { background:#ff6b00; right:-140px; bottom:-150px; }
     .page { min-height:100svh; padding:24px 16px; display:flex; align-items:center; justify-content:center; position:relative; }
     .card { width:min(100%,410px); position:relative; overflow:hidden; padding:26px 22px 22px; border-radius:26px; border:1px solid var(--line); background:linear-gradient(145deg,rgba(18,18,22,.92),rgba(7,7,10,.88)); box-shadow:0 28px 90px rgba(0,0,0,.75),inset 0 1px rgba(255,140,50,.12); backdrop-filter:blur(24px); }
     .topline { display:flex; align-items:center; justify-content:center; gap:8px; margin-bottom:18px; color:#d4c8be; font:600 .62rem ui-monospace,monospace; letter-spacing:.22em; text-transform:uppercase; }
-    .topline:before,.topline:after { content:""; width:22px; height:1px; background:linear-gradient(90deg,transparent,rgba(255,107,0,.6)); }
-    .topline:after { transform:rotate(180deg); }
+    .topline:before,.topline:after { content:""; width:22px; height:1px; background:linear-gradient(90deg,transparent,rgba(255,107,0,.6)); } .topline:after{transform:rotate(180deg)}
     .now-playing { display:flex; align-items:center; gap:13px; }
     .cover { width:56px; height:56px; flex:0 0 auto; border-radius:14px; display:grid; place-items:center; border:1px solid rgba(255,107,0,.42); background:linear-gradient(135deg,#24160d,#0d0d10); color:var(--accent2); font:700 1.2rem ui-monospace,monospace; }
-    .meta { min-width:0; flex:1; }
-    .title { margin:0; font-size:1.05rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-    .artist { margin:3px 0 0; color:var(--accent2); font:.72rem ui-monospace,monospace; }
+    .meta { min-width:0; flex:1; } .title { margin:0; font-size:1.05rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } .artist { margin:3px 0 0; color:var(--accent2); font:.72rem ui-monospace,monospace; }
     .play { width:42px; height:42px; border:1px solid rgba(255,107,0,.5); border-radius:50%; color:white; background:rgba(255,107,0,.16); cursor:pointer; font:600 .9rem ui-monospace,monospace; }
-    .progress { height:5px; margin:16px 0 6px; border-radius:999px; background:rgba(255,255,255,.08); cursor:pointer; overflow:hidden; }
-    .bar { width:0; height:100%; background:linear-gradient(90deg,var(--accent),var(--accent2)); }
+    .progress { height:5px; margin:16px 0 6px; border-radius:999px; background:rgba(255,255,255,.08); cursor:pointer; overflow:hidden; } .bar { width:0; height:100%; background:linear-gradient(90deg,var(--accent),var(--accent2)); }
     .times { display:flex; justify-content:space-between; color:var(--muted); font:.64rem ui-monospace,monospace; }
-    .lyrics { height:300px; margin-top:14px; padding:14px; overflow-y:auto; border:1px solid var(--line); border-radius:16px; background:rgba(5,5,8,.55); text-align:center; scrollbar-width:none; }
-    .lyrics::-webkit-scrollbar { display:none; }
-    .line { margin:9px 0; color:#707078; font-size:.84rem; line-height:1.4; transition:.25s ease; }
-    .line.active { color:white; font-weight:700; text-shadow:0 0 16px rgba(255,107,0,.45); transform:scale(1.03); }
+    .lyrics { height:300px; margin-top:14px; padding:14px; overflow-y:auto; border:1px solid var(--line); border-radius:16px; background:rgba(5,5,8,.55); text-align:center; scrollbar-width:none; } .lyrics::-webkit-scrollbar{display:none}
+    .line { margin:9px 0; color:#707078; font-size:.84rem; line-height:1.4; transition:.25s ease; } .line.active { color:white; font-weight:700; text-shadow:0 0 16px rgba(255,107,0,.45); transform:scale(1.03); }
     .track { margin-top:12px; width:100%; padding:12px; display:flex; align-items:center; gap:10px; border:1px solid rgba(255,107,0,.42); border-radius:13px; color:var(--ink); background:rgba(255,107,0,.12); }
-    .track-num { color:var(--accent2); font:.68rem ui-monospace,monospace; }
-    .track-info { text-align:left; flex:1; }
-    .track-name { font-size:.84rem; font-weight:700; }
-    .track-artist { color:var(--muted); font:.66rem ui-monospace,monospace; }
-    .state { color:var(--accent2); font:.62rem ui-monospace,monospace; }
-    @media(max-width:420px) { .page{padding:18px 13px}.card{padding:22px 18px 18px}.lyrics{height:270px} }
+    .track-num { color:var(--accent2); font:.68rem ui-monospace,monospace; } .track-info{text-align:left;flex:1}.track-name{font-size:.84rem;font-weight:700}.track-artist{color:var(--muted);font:.66rem ui-monospace,monospace}.state{color:var(--accent2);font:.62rem ui-monospace,monospace}
+    @media(max-width:420px){.page{padding:18px 13px}.card{padding:22px 18px 18px}.lyrics{height:270px}}
   </style>
 </head>
 <body>
   <div class="backdrop"></div><div class="orb one"></div><div class="orb two"></div>
-  <main class="page">
-    <section class="card" aria-label="Music player">
-      <div class="topline">audio player</div>
-      <div class="now-playing">
-        <div class="cover">248</div>
-        <div class="meta">
-          <h1 class="title" id="title">248</h1>
-          <p class="artist" id="artist">Lil Durk</p>
-        </div>
-        <button class="play" id="play" type="button" aria-label="Play or pause">▶</button>
-      </div>
-      <div class="progress" id="progress" role="slider" aria-label="Track progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="bar" id="bar"></div></div>
-      <div class="times"><span id="current">0:00</span><span id="duration">0:00</span></div>
-      <div class="lyrics" id="lyrics" aria-live="polite"></div>
-      <div class="track">
-        <span class="track-num">01</span>
-        <div class="track-info"><div class="track-name">248</div><div class="track-artist">Lil Durk</div></div>
-        <span class="state" id="state">PLAY</span>
-      </div>
-      <audio id="audio" src="248.mp3" preload="metadata"></audio>
-    </section>
-  </main>
+  <main class="page"><section class="card" aria-label="Music player">
+    <div class="topline">audio player</div>
+    <div class="now-playing"><div class="cover">248</div><div class="meta"><h1 class="title">248</h1><p class="artist">Lil Durk</p></div><button class="play" id="play" type="button" aria-label="Play or pause">▶</button></div>
+    <div class="progress" id="progress" role="slider" aria-label="Track progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="bar" id="bar"></div></div>
+    <div class="times"><span id="current">0:00</span><span id="duration">0:00</span></div>
+    <div class="lyrics" id="lyrics" aria-live="polite"></div>
+    <div class="track"><span class="track-num">01</span><div class="track-info"><div class="track-name">248</div><div class="track-artist">Lil Durk</div></div><span class="state" id="state">PLAY</span></div>
+    <audio id="audio" src="248.mp3" preload="metadata"></audio>
+  </section></main>
   <script>
-    const audio = document.getElementById("audio");
-    const play = document.getElementById("play");
-    const progress = document.getElementById("progress");
-    const bar = document.getElementById("bar");
-    const current = document.getElementById("current");
-    const duration = document.getElementById("duration");
-    const lyricsBox = document.getElementById("lyrics");
-    const state = document.getElementById("state");
-
-    const lyrics = [
+    const audio=document.getElementById("audio"), play=document.getElementById("play"), progress=document.getElementById("progress"), bar=document.getElementById("bar"), current=document.getElementById("current"), duration=document.getElementById("duration"), lyricsBox=document.getElementById("lyrics"), state=document.getElementById("state");
+    const lyrics=[
       {time:12.28,text:"Drugs straight out the capsule"},{time:14.25,text:"Send her ass to Molly world"},{time:16.22,text:"I don't even drink for real, but I damn near fucked a bottle girl"},{time:18.18,text:"I just bought a bitch two pair of Chanel's, I told her, \"Model for it\""},{time:21.18,text:"When I'm in the club with niggas I don't like, we havin' bottle wars"},{time:24.18,text:"Said to my man like, we on that nigga ass, ain't no talking to us"},{time:27.18,text:"Gimme compliments, my bitch for real but ain't no talking to her"},{time:30.18,text:"Champagne back to back in the Gucci store when I walk through it"},{time:33.18,text:"Get high then I treat the mic like therapy 'cause I talk to it"},{time:36.18,text:'I sit back and ask myself "Why?" so many times'},{time:37.08,text:"They treatin' sports just like the streets they tryna give 'em fines"},{time:40.92,text:"He in the trenches without a gun, I called and gave him mine"},{time:44.60,text:"Bump heads with my day one, yesterday I say I'ma give him time"},{time:47.24,text:"Hope BA get right back off that time, they gave him 55"},{time:49.85,text:"I hate Tayski gone forever, we locked in on 59th"},{time:52.52,text:"He was my dog, he was my round, he was like 50 twice"},{time:55.56,text:"I made it out, I beat the odds, you gotta be precise"},{time:58.92,text:"Me and my auntie had some words, that shit ate me alive"},{time:61.87,text:"See my lil' daughter, bad as hell and she ain't even five"},{time:66.21,text:"He got the same time as a shooter and he ain't even drive"},{time:69.43,text:"A O-P-P got hit in his T-O-P and he ain't even die"},{time:72.65,text:"I seen so many young niggas lose they lives"},{time:74.92,text:"That's why when I go to a funeral today, I don't even cry"},{time:77.19,text:"And that real shit run in my veins"},{time:81.31,text:"Some niggas I don't fuck with for real, they just one of my stains"},{time:84.59,text:"I put 90 on your head, that's one of my chains"},{time:86.66,text:"And I can't cap, that nigga Von made me go to Johnny Dang"},{time:91.66,text:"I popped a pill and had my head down, I was feeling strange"},{time:94.66,text:"I'm swinging first whenever a nigga ask me what I bang"},{time:96.66,text:"When you lose five niggas in one summer, that's when you will feel me pain"},{time:98.66,text:"You ain't gotta snatch it, they'll kill you, you can't feel my chain"},{time:101.66,text:"I'm the highest in the room, I feel just like La Flame"},{time:104.66,text:"They'll give you life but change to a dub if you give them names"},{time:107.66,text:"Yeah, my life for real for real, this not a movie"},{time:111.55,text:"If a nigga I know support my song they call him groupies"},{time:114.27,text:"And they ain't even meet Lil Baby but they'll go post his music"},{time:117.31,text:"And that's my dawg fasho, yeah, that's my dawg fasho"},{time:120.51,text:"And I be stressed out with my kids, sometimes I don't call it all"},{time:123.41,text:"And you be acting like you off Percs, but you off Tylenol"},{time:126.25,text:"I done popped some X and told my mom I was off Adderall"},{time:129.05,text:"I buy that Glock, I need that switch, I need that to 'tatch me off"}
     ];
-
-    lyricsBox.innerHTML = lyrics.map((line,i)=>`<p class="line${i===0?" active":""}" data-time="${line.time}">${line.text}</p>`).join("");
-
-    function formatTime(sec) { if(!Number.isFinite(sec)||sec<0)return "0:00"; const m=Math.floor(sec/60), s=Math.floor(sec%60); return `${m}:${s<10?"0":""}${s}`; }
-    function updateState(){ const playing=!audio.paused; play.textContent=playing?"❚❚":"▶"; state.textContent=playing?"PLAYING":"PAUSED"; }
-
-    play.addEventListener("click",()=>{ if(audio.paused){audio.play().catch(()=>{});}else{audio.pause();} updateState(); });
-    audio.addEventListener("play",updateState); audio.addEventListener("pause",updateState); audio.addEventListener("ended",updateState);
+    lyricsBox.innerHTML=lyrics.map((line,i)=>`<p class="line${i===0?" active":""}" data-time="${line.time}">${line.text}</p>`).join("");
+    function formatTime(sec){if(!Number.isFinite(sec)||sec<0)return "0:00";const m=Math.floor(sec/60),s=Math.floor(sec%60);return`${m}:${s<10?"0":""}${s}`}
+    function updateState(){const playing=!audio.paused;play.textContent=playing?"❚❚":"▶";state.textContent=playing?"PLAYING":"PAUSED"}
+    play.addEventListener("click",()=>{if(audio.paused)audio.play().catch(()=>{});else audio.pause();updateState()});
+    audio.addEventListener("play",updateState);audio.addEventListener("pause",updateState);audio.addEventListener("ended",updateState);
     audio.addEventListener("loadedmetadata",()=>duration.textContent=formatTime(audio.duration));
     audio.addEventListener("timeupdate",()=>{
       current.textContent=formatTime(audio.currentTime);
-      if(audio.duration){ const percent=audio.currentTime/audio.duration*100; bar.style.width=percent+"%"; progress.setAttribute("aria-valuenow",String(Math.round(percent))); }
-      let active=0; lyrics.forEach((line,i)=>{if(audio.currentTime>=line.time)active=i});
-      const lines=lyricsBox.queryAll?[]:lyricsBox.querySelectorAll(".line");
-      lines.forEach((el,i)=>{const was=el.classList.contains("active"); el.classList.toggle("active",i===active); if(i===active&&!was)el.scrollIntoView({behavior:"smooth",block:"center"});});
+      if(audio.duration){const percent=audio.currentTime/audio.duration*100;bar.style.width=percent+"%";progress.setAttribute("aria-valuenow",String(Math.round(percent)))}
+      let active=0;lyrics.forEach((line,i)=>{if(audio.currentTime>=line.time)active=i});
+      const lines=lyricsBox.querySelectorAll(".line");
+      lines.forEach((el,i)=>{const wasActive=el.classList.contains("active");el.classList.toggle("active",i===active);if(i===active&&!wasActive)el.scrollIntoView({behavior:"smooth",block:"center"})});
     });
-    progress.addEventListener("click",e=>{const rect=progress.getBoundingClientRect(); if(audio.duration)audio.currentTime=Math.max(0,Math.min(1,(e.clientX-rect.left)/rect.width))*audio.duration;});
+    progress.addEventListener("click",e=>{const rect=progress.getBoundingClientRect();if(audio.duration)audio.currentTime=Math.max(0,Math.min(1,(e.clientX-rect.left)/rect.width))*audio.duration});
   </script>
 </body>
 </html>
