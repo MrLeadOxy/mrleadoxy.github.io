@@ -94,7 +94,7 @@
       -webkit-backdrop-filter: blur(14px);
     }
 
-    .audio-control i { cursor: pointer; font-size: 1rem; width: 18px; text-align: center; }
+    .audio-btn { cursor: pointer; display: flex; align-items: center; color: #fff; }
     .audio-control input[type="range"] { width: 75px; accent-color: var(--accent); cursor: pointer; height: 4px; }
 
     .card {
@@ -136,9 +136,8 @@
       width: 19px;
       height: 19px;
       border-radius: 50%;
-      background: #22c55e;
+      background: #71717a;
       border: 3px solid #0b0b0f;
-      box-shadow: 0 0 10px rgba(34, 197, 94, 0.7);
     }
 
     .username {
@@ -151,15 +150,14 @@
 
     .badges {
       display: inline-flex;
+      align-items: center;
       gap: 11px;
-      padding: 5px 15px;
+      padding: 6px 15px;
       border-radius: 999px;
       background: rgba(255, 255, 255, 0.06);
       border: 1px solid rgba(255, 255, 255, 0.1);
       margin-bottom: 13px;
-      font-size: 0.85rem;
       color: #e9d5ff;
-      text-shadow: 0 0 10px var(--accent-glow);
     }
 
     .bio {
@@ -209,7 +207,6 @@
       background: rgba(255, 255, 255, 0.05);
       border: 1px solid rgba(255, 255, 255, 0.1);
       color: #f4f4f5;
-      font-size: 1.25rem;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -251,7 +248,7 @@
   </div>
 
   <div class="audio-control">
-    <i class="fa-solid fa-volume-high" id="audio-icon" onclick="toggleAudio()"></i>
+    <span class="audio-btn" id="audio-icon" onclick="toggleAudio()"></span>
     <input type="range" id="vol-slider" min="0" max="1" step="0.05" value="0.4" oninput="setVolume(this.value)">
   </div>
 
@@ -267,12 +264,7 @@
 
     <h1 class="username" id="display-name">MrLeadOxy</h1>
 
-    <div class="badges">
-      <i class="fa-solid fa-crown" title="Owner"></i>
-      <i class="fa-solid fa-bolt" title="OG"></i>
-      <i class="fa-solid fa-gem" title="Verified"></i>
-      <i class="fa-solid fa-code" title="Developer"></i>
-    </div>
+    <div class="badges" id="badges-box"></div>
 
     <div class="bio"><span id="typewriter"></span><span class="cursor"></span></div>
 
@@ -284,36 +276,51 @@
           <div class="discord-activity" id="dc-activity">click to copy discord</div>
         </div>
       </div>
-      <i class="fa-regular fa-copy" style="color:#a1a1aa;font-size:0.9rem;"></i>
+      <span id="copy-icon" style="color:#a1a1aa;display:flex;"></span>
     </div>
 
     <div class="socials" id="socials-container"></div>
 
     <div class="footer-meta">
       <div class="footer-item">
-        <i class="fa-regular fa-eye"></i>
+        <span id="eye-icon" style="display:flex;"></span>
         <span id="view-count">...</span>
       </div>
       <span>•</span>
       <div class="footer-item">
-        <i class="fa-solid fa-location-dot"></i>
+        <span id="pin-icon" style="display:flex;"></span>
         <span id="location-text">USA</span>
       </div>
     </div>
   </main>
 
   <script>
-    // Load Font Awesome icons cleanly
-    const fa = document.createElement('link');
-    fa.rel = 'stylesheet';
-    fa.href = 'https://' + 'cloudflare.com';
-    document.head.appendChild(fa);
+    // Built-in crisp SVG icons (zero external dependencies)
+    const ICONS = {
+      discord: `<svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994.021-.041.001-.09-.041-.106a13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg>`,
+      tiktok: `<svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor"><path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/></svg>`,
+      instagram: `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2.163c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/></svg>`,
+      youtube: `<svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>`,
+      spotify: `<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg>`,
+      volOn: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>`,
+      volOff: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>`,
+      copy: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`,
+      eye: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`,
+      pin: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>`,
+      badges: `<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M2 19h20v2H2v-2zm2-11l5 4 3-7 3 7 5-4-2 9H6L4 8z"/></svg><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 3 18 3 22 9 12 22 2 9 6 3"/></svg>`
+    };
 
-    // Fallback default avatar SVG
+    document.getElementById('audio-icon').innerHTML = ICONS.volOn;
+    document.getElementById('copy-icon').innerHTML = ICONS.copy;
+    document.getElementById('eye-icon').innerHTML = ICONS.eye;
+    document.getElementById('pin-icon').innerHTML = ICONS.pin;
+    document.getElementById('badges-box').innerHTML = ICONS.badges;
+
     const fallbackPfp = "data:image/svg+xml,%3Csvg xmlns='http://w3.org' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%2318181b'/%3E%3Ctext x='50' y='62' font-size='44' font-family='sans-serif' font-weight='bold' fill='%23a855f7' text-anchor='middle'%3EM%3C/text%3E%3C/svg%3E";
     document.getElementById('main-avatar').onerror = function() { this.src = fallbackPfp; };
     document.getElementById('dc-avatar').src = fallbackPfp;
 
+    // EDIT YOUR LINKS & DETAILS RIGHT HERE
     const CONFIG = {
       displayName: "MrLeadOxy",
       discordUsername: "mrleadoxy",
@@ -325,11 +332,11 @@
         "custom bio & links"
       ],
       socials: [
-        { icon: "fa-brands fa-discord", url: "https://discord.com" },
-        { icon: "fa-brands fa-tiktok", url: "https://tiktok.com" },
-        { icon: "fa-brands fa-instagram", url: "https://instagram.com" },
-        { icon: "fa-brands fa-youtube", url: "https://youtube.com" },
-        { icon: "fa-brands fa-spotify", url: "https://spotify.com" }
+        { icon: "discord", url: "https://discord.com" },
+        { icon: "tiktok", url: "https://tiktok.com" },
+        { icon: "instagram", url: "https://instagram.com" },
+        { icon: "youtube", url: "https://youtube.com" },
+        { icon: "spotify", url: "https://spotify.com" }
       ]
     };
 
@@ -344,7 +351,7 @@
       a.className = 'social-link';
       a.href = s.url;
       a.target = '_blank';
-      a.innerHTML = `<i class="${s.icon}"></i>`;
+      a.innerHTML = ICONS[s.icon] || '';
       socialsContainer.appendChild(a);
     });
 
@@ -362,16 +369,16 @@
     function toggleAudio() {
       if (music.paused) {
         music.play();
-        audioIcon.className = 'fa-solid fa-volume-high';
+        audioIcon.innerHTML = ICONS.volOn;
       } else {
         music.pause();
-        audioIcon.className = 'fa-solid fa-volume-xmark';
+        audioIcon.innerHTML = ICONS.volOff;
       }
     }
 
     function setVolume(val) {
       music.volume = val;
-      audioIcon.className = val == 0 ? 'fa-solid fa-volume-xmark' : 'fa-solid fa-volume-high';
+      audioIcon.innerHTML = val == 0 ? ICONS.volOff : ICONS.volOn;
     }
 
     function copyDiscord() {
@@ -390,7 +397,6 @@
       card.style.transform = `rotateY(${-x}deg) rotateX(${y}deg)`;
     });
 
-    // Live Visitor Counter
     async function loadViews() {
       try {
         const visited = localStorage.getItem('mrleadoxy_v2');
@@ -405,7 +411,6 @@
     }
     loadViews();
 
-    // Live Discord Status via Lanyard
     async function loadDiscord() {
       const id = CONFIG.discordUserId;
       if (!id) return;
@@ -444,39 +449,4 @@
 
     let lineIdx = 0, charIdx = 0, deleting = false;
     function startTypewriter() {
-      const el = document.getElementById('typewriter');
-      const current = CONFIG.bioLines[lineIdx];
-      if (!deleting) {
-        el.textContent = current.slice(0, ++charIdx);
-        if (charIdx === current.length) { deleting = true; setTimeout(startTypewriter, 1600); return; }
-      } else {
-        el.textContent = current.slice(0, --charIdx);
-        if (charIdx === 0) { deleting = false; lineIdx = (lineIdx + 1) % CONFIG.bioLines.length; }
-      }
-      setTimeout(startTypewriter, deleting ? 45 : 85);
-    }
-
-    const canvas = document.getElementById('particles');
-    const ctx = canvas.getContext('2d');
-    let w = canvas.width = window.innerWidth;
-    let h = canvas.height = window.innerHeight;
-    window.addEventListener('resize', () => { w = canvas.width = window.innerWidth; h = canvas.height = window.innerHeight; });
-    const dots = Array.from({ length: 45 }, () => ({
-      x: Math.random() * w, y: Math.random() * h,
-      r: Math.random() * 1.8 + 0.6,
-      s: Math.random() * 0.6 + 0.25
-    }));
-    function animateParticles() {
-      ctx.clearRect(0, 0, w, h);
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
-      dots.forEach(d => {
-        ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2); ctx.fill();
-        d.y += d.s;
-        if (d.y > h) { d.y = -5; d.x = Math.random() * w; }
-      });
-      requestAnimationFrame(animateParticles);
-    }
-    animateParticles();
-  </script>
-</body>
-</html>
+      const el = document.getElementById('typ
