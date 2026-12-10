@@ -133,7 +133,7 @@
     }
     h1 {
       margin: 0;
-      min-height: 2.3rem;
+      min-height: 2.35rem;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -155,9 +155,18 @@
     @keyframes blink { 50% { opacity: 0; } }
     .subtitle {
       margin: 6px 0 18px;
+      min-height: 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       color: var(--accent-2);
-      font: 500 .73rem var(--font-mono);
+      font: 500 .74rem var(--font-mono);
       letter-spacing: .04em;
+      transition: opacity .35s ease, transform .35s ease;
+    }
+    .subtitle.is-fading {
+      opacity: 0;
+      transform: translateY(3px);
     }
     .divider { height: 1px; margin: 0 5px 18px; background: linear-gradient(90deg, transparent, rgba(255, 107, 0, .28), transparent); }
 
@@ -251,7 +260,7 @@
       <span class="presence" id="main-presence" title="Discord status: loading"></span>
     </div>
     <h1 aria-label="MrLeadOxy"><span id="typed-name">MrLeadOxy</span><span class="cursor" aria-hidden="true"></span></h1>
-    <p class="subtitle">mrleadoxy.com • indiana, usa</p>
+    <p class="subtitle" id="moving-bio">mrleadoxy.com</p>
     <div class="divider"></div>
 
     <button class="discord-card" id="copy-discord" type="button" aria-label="Copy Discord username mrleadoxy">
@@ -306,7 +315,8 @@
       discordId: "304018371509485568",
       discordHandle: "mrleadoxy",
       timezone: "America/Indiana/Indianapolis",
-      nameLines: ["MrLeadOxy", "@mrleadoxy"],
+      displayName: "MrLeadOxy",
+      bioLines: ["mrleadoxy.com", "indiana, usa"],
       counterNamespace: "mrleadoxy-com",
       counterKey: "visits"
     };
@@ -338,26 +348,39 @@
       });
     }
 
-    // Typewriter effect on main MrLeadOxy heading
+    // Typewriter effect on MrLeadOxy only
     if (!reducedMotion) {
-      let line = 0, index = CONFIG.nameLines[0].length, deleting = true;
+      let index = CONFIG.displayName.length;
+      let deleting = true;
       const typedName = $("typed-name");
       function typeName() {
-        const value = CONFIG.nameLines[line];
         index += deleting ? -1 : 1;
-        typedName.textContent = value.slice(0, index);
-        let delay = deleting ? 55 : 95;
-        if (!deleting && index >= value.length) {
+        typedName.textContent = CONFIG.displayName.slice(0, index);
+        let delay = deleting ? 65 : 105;
+        if (!deleting && index >= CONFIG.displayName.length) {
           deleting = true;
-          delay = 2400;
+          delay = 2800;
         } else if (deleting && index <= 0) {
           deleting = false;
-          line = (line + 1) % CONFIG.nameLines.length;
-          delay = 350;
+          delay = 400;
         }
         window.setTimeout(typeName, delay);
       }
-      window.setTimeout(typeName, 2200);
+      window.setTimeout(typeName, 2400);
+    }
+
+    // Smooth rotating bio underneath
+    if (!reducedMotion && CONFIG.bioLines.length > 1) {
+      let bioIndex = 0;
+      const bioEl = $("moving-bio");
+      window.setInterval(() => {
+        bioEl.classList.add("is-fading");
+        window.setTimeout(() => {
+          bioIndex = (bioIndex + 1) % CONFIG.bioLines.length;
+          bioEl.textContent = CONFIG.bioLines[bioIndex];
+          bioEl.classList.remove("is-fading");
+        }, 350);
+      }, 3600);
     }
 
     function updateClock() {
