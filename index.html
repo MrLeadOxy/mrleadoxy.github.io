@@ -5,8 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>@mrleadoxy</title>
   <style>
-    :root { --glow: rgba(255, 255, 255, 0.75); }
+    :root { --glow: rgba(255, 255, 255, 0.85); --accent: #a855f7; }
     * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; }
+    html { scroll-behavior: smooth; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       background: #000;
@@ -14,14 +15,15 @@
       min-height: 100vh;
       overflow-x: hidden;
       display: flex;
+      flex-direction: column;
       align-items: center;
-      justify-content: center;
-      padding: 24px 0;
+      padding: 64px 0 48px;
+      gap: 18px;
     }
     #bg-video { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; filter: brightness(0.45); }
     .bg-ambient {
       position: fixed; inset: 0; z-index: -1;
-      background: radial-gradient(circle at 50% 0%, rgba(120, 60, 220, 0.22), transparent 60%), radial-gradient(circle at 50% 100%, rgba(30, 30, 50, 0.4), transparent 60%), #030305;
+      background: radial-gradient(circle at 50% 0%, rgba(120, 60, 220, 0.24), transparent 60%), radial-gradient(circle at 50% 100%, rgba(25, 25, 45, 0.45), transparent 60%), #030305;
     }
     #rain-canvas { position: fixed; inset: 0; z-index: 1; pointer-events: none; }
     #enter-screen {
@@ -39,64 +41,115 @@
       border-radius: 12px; background: rgba(10, 10, 12, 0.55); border: 1px solid rgba(255, 255, 255, 0.08); backdrop-filter: blur(12px);
     }
     .volume-box input[type="range"] { width: 68px; accent-color: #fff; cursor: pointer; height: 3px; }
-    .profile-box {
-      position: relative; z-index: 10; width: 90%; max-width: 420px; padding: 32px 24px 22px;
-      border-radius: 20px; background: rgba(8, 8, 10, 0.52); border: 1px solid rgba(255, 255, 255, 0.09);
+
+    /* Shared Glass Card Style */
+    .glass-box {
+      position: relative; z-index: 10; width: 92%; max-width: 420px;
+      border-radius: 22px; background: rgba(8, 8, 10, 0.52); border: 1px solid rgba(255, 255, 255, 0.09);
       backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85); text-align: center;
-      opacity: 0; transform: scale(0.97); transition: opacity 0.6s ease, transform 0.6s ease;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85);
+      opacity: 0; transform: translateY(14px);
+      transition: opacity 0.65s ease, transform 0.65s ease;
     }
-    .profile-box.visible { opacity: 1; transform: scale(1); }
-    .pfp-wrap { position: relative; width: 92px; height: 92px; margin: 0 auto 14px; }
+    .glass-box.visible { opacity: 1; transform: translateY(0); }
+
+    .profile-box { padding: 30px 22px 20px; text-align: center; }
+    .pfp-wrap { position: relative; width: 90px; height: 90px; margin: 0 auto 12px; }
     .pfp {
-      width: 92px; height: 92px; border-radius: 50%; background: #111115; background-size: cover; background-position: center;
+      width: 90px; height: 90px; border-radius: 50%; background: #111115; background-size: cover; background-position: center;
       border: 1.5px solid rgba(255, 255, 255, 0.16); box-shadow: 0 0 25px rgba(255, 255, 255, 0.12);
       display: flex; align-items: center; justify-content: center; font-size: 2rem; font-weight: 700;
     }
-    .pfp-deco { position: absolute; top: -9px; left: -9px; width: 110px; height: 110px; pointer-events: none; display: none; }
+    .pfp-deco { position: absolute; top: -9px; left: -9px; width: 108px; height: 108px; pointer-events: none; display: none; }
     .main-dot { position: absolute; bottom: 3px; right: 3px; width: 18px; height: 18px; border-radius: 50%; background: #71717a; border: 3px solid #0b0b0e; z-index: 2; }
-    .name { font-size: 1.75rem; font-weight: 700; color: #fff; text-shadow: 0 0 18px rgba(255, 255, 255, 0.85), 0 0 35px rgba(255, 255, 255, 0.35); margin-bottom: 6px; }
-    .bio-part-1 { font-size: 0.88rem; font-weight: 500; color: rgba(255, 255, 255, 0.9); margin-bottom: 4px; }
-    .bio-part-2 { font-family: monospace; font-size: 0.78rem; color: rgba(255, 255, 255, 0.58); min-height: 18px; margin-bottom: 16px; }
+    .name { font-size: 1.75rem; font-weight: 700; color: #fff; text-shadow: 0 0 18px rgba(255, 255, 255, 0.85), 0 0 35px rgba(255, 255, 255, 0.35); margin-bottom: 5px; }
+    .bio-part-1 { font-size: 0.88rem; font-weight: 500; color: rgba(255, 255, 255, 0.9); margin-bottom: 3px; }
+    .bio-part-2 { font-family: monospace; font-size: 0.78rem; color: rgba(255, 255, 255, 0.55); min-height: 18px; margin-bottom: 14px; }
+
     .discord-widget {
       display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-radius: 14px;
       background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.07);
-      margin-bottom: 14px; text-align: left; cursor: pointer;
+      margin-bottom: 12px; text-align: left; cursor: pointer;
     }
-    .dc-pfp-wrap { position: relative; width: 42px; height: 42px; flex-shrink: 0; }
-    .dc-pfp { width: 42px; height: 42px; border-radius: 50%; background: #18181b; background-size: cover; background-position: center; }
+    .dc-pfp-wrap { position: relative; width: 40px; height: 40px; flex-shrink: 0; }
+    .dc-pfp { width: 40px; height: 40px; border-radius: 50%; background: #18181b; background-size: cover; background-position: center; }
     .dc-dot { position: absolute; bottom: 0; right: 0; width: 12px; height: 12px; border-radius: 50%; background: #71717a; border: 2.5px solid #0b0b0e; }
     .dc-user { font-size: 0.88rem; font-weight: 600; color: #fff; }
-    .dc-status { font-size: 0.75rem; color: rgba(255, 255, 255, 0.55); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 240px; }
+    .dc-status { font-size: 0.74rem; color: rgba(255, 255, 255, 0.55); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 240px; }
+
+    /* Clean Compact Music Bar in Top Card (No Lyrics Here) */
     .music-card {
-      padding: 12px 14px; border-radius: 14px; background: rgba(255, 255, 255, 0.04);
-      border: 1px solid rgba(255, 255, 255, 0.07); margin-bottom: 18px; text-align: left;
+      padding: 12px 14px; border-radius: 15px; background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08); margin-bottom: 18px; text-align: left;
     }
     .music-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
-    .music-left { display: flex; align-items: center; gap: 10px; overflow: hidden; }
+    .music-left { display: flex; align-items: center; gap: 11px; overflow: hidden; }
     .song-art {
-      width: 40px; height: 40px; border-radius: 9px; background: linear-gradient(135deg, #27272a, #09090b);
-      background-size: cover; background-position: center; display: flex; align-items: center; justify-content: center;
-      font-size: 1rem; flex-shrink: 0; border: 1px solid rgba(255, 255, 255, 0.1);
+      width: 46px; height: 46px; border-radius: 11px;
+      background-size: cover; background-position: center;
+      flex-shrink: 0; border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.6);
     }
-    .song-title { font-size: 0.85rem; font-weight: 600; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .song-artist { font-size: 0.72rem; color: rgba(255, 255, 255, 0.5); }
+    .song-title { font-size: 0.92rem; font-weight: 700; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .song-artist { font-size: 0.75rem; color: rgba(255, 255, 255, 0.55); }
     .play-btn {
-      width: 32px; height: 32px; border-radius: 50%; background: rgba(255, 255, 255, 0.1);
-      border: 1px solid rgba(255, 255, 255, 0.15); color: #fff; font-size: 0.75rem;
+      width: 34px; height: 34px; border-radius: 50%; background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.18); color: #fff; font-size: 0.78rem;
       display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0;
     }
-    .progress-wrap { width: 100%; height: 4px; border-radius: 99px; background: rgba(255, 255, 255, 0.1); overflow: hidden; margin-bottom: 10px; cursor: pointer; }
-    .progress-fill { height: 100%; width: 0%; background: #fff; box-shadow: 0 0 10px rgba(255, 255, 255, 0.8); transition: width 0.15s linear; }
-    .lyrics-box {
-      padding: 8px 10px; border-radius: 10px; background: rgba(0, 0, 0, 0.35); border: 1px solid rgba(255, 255, 255, 0.05);
-      text-align: center; min-height: 44px; display: flex; flex-direction: column; justify-content: center; gap: 2px;
-    }
-    .lyric-active { font-size: 0.8rem; font-weight: 600; color: #fff; text-shadow: 0 0 12px rgba(255, 255, 255, 0.65); }
-    .lyric-next { font-size: 0.7rem; color: rgba(255, 255, 255, 0.38); }
-    .social-row { display: flex; justify-content: center; align-items: center; gap: 18px; margin-bottom: 18px; }
+    .time-row { display: flex; align-items: center; gap: 8px; font-family: monospace; font-size: 0.68rem; color: rgba(255,255,255,0.45); }
+    .progress-wrap { flex: 1; height: 4px; border-radius: 99px; background: rgba(255, 255, 255, 0.12); overflow: hidden; cursor: pointer; }
+    .progress-fill { height: 100%; width: 0%; background: #fff; box-shadow: 0 0 10px rgba(255, 255, 255, 0.9); transition: width 0.15s linear; }
+
+    .social-row { display: flex; justify-content: center; align-items: center; gap: 18px; margin-bottom: 16px; }
     .social-icon { display: flex; align-items: center; justify-content: center; width: 34px; height: 34px; filter: drop-shadow(0 0 8px rgba(255, 255, 255, 0.45)); }
-    .bottom-bar { display: flex; align-items: center; gap: 6px; font-family: monospace; font-size: 0.75rem; color: rgba(255, 255, 255, 0.5); padding-top: 4px; }
+    .bottom-bar { display: flex; align-items: center; justify-content: space-between; font-family: monospace; font-size: 0.75rem; color: rgba(255, 255, 255, 0.5); padding-top: 2px; }
+    .views-left { display: flex; align-items: center; gap: 6px; }
+    .scroll-hint { color: rgba(255, 255, 255, 0.4); text-decoration: none; font-size: 0.72rem; }
+
+    /* Dedicated Separate Lyrics Container Below (Scroll Down to View) */
+    .lyrics-container {
+      padding: 22px 20px 24px;
+      text-align: center;
+      transition-delay: 0.15s;
+    }
+    .lyrics-header {
+      font-family: monospace;
+      font-size: 0.72rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.45);
+      margin-bottom: 14px;
+    }
+    .lyrics-scroll {
+      max-height: 290px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding: 18px 8px;
+      scroll-behavior: smooth;
+      mask-image: linear-gradient(to bottom, transparent, black 14%, black 86%, transparent);
+      -webkit-mask-image: linear-gradient(to bottom, transparent, black 14%, black 86%, transparent);
+    }
+    .lyrics-scroll::-webkit-scrollbar { display: none; }
+    .lyric-line {
+      font-size: 1.05rem;
+      font-weight: 700;
+      line-height: 1.35;
+      color: rgba(255, 255, 255, 0.28);
+      transform: scale(0.95);
+      transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      cursor: pointer;
+    }
+    .lyric-line:hover { color: rgba(255, 255, 255, 0.65); }
+    .lyric-line.active {
+      font-size: 1.28rem;
+      font-weight: 800;
+      color: #ffffff;
+      transform: scale(1.03);
+      text-shadow: 0 0 18px rgba(255, 255, 255, 0.85), 0 0 32px rgba(168, 85, 247, 0.5);
+    }
   </style>
 </head>
 <body>
@@ -116,7 +169,8 @@
 
   <audio id="bg-audio" loop><source src="music.mp3" type="audio/mpeg"></audio>
 
-  <div class="profile-box" id="profile-box">
+  <!-- BOX 1: Main Profile Card -->
+  <div class="glass-box profile-box" id="profile-box">
     <div class="pfp-wrap">
       <div class="pfp" id="main-pfp">M</div>
       <img class="pfp-deco" id="main-deco" alt="">
@@ -141,7 +195,7 @@
     <div class="music-card">
       <div class="music-top">
         <div class="music-left">
-          <div class="song-art" id="song-art">♪</div>
+          <div class="song-art" id="song-art"></div>
           <div style="overflow:hidden;">
             <div class="song-title" id="song-title">248</div>
             <div class="song-artist" id="song-artist">Lil Durk</div>
@@ -149,28 +203,37 @@
         </div>
         <button class="play-btn" id="play-btn" onclick="togglePlay()">▶</button>
       </div>
-      <div class="progress-wrap" onclick="seekAudio(event)">
-        <div class="progress-fill" id="progress-fill"></div>
-      </div>
-      <div class="lyrics-box">
-        <div class="lyric-active" id="lyric-now">...</div>
-        <div class="lyric-next" id="lyric-next"></div>
+      <div class="time-row">
+        <span id="cur-time">0:00</span>
+        <div class="progress-wrap" onclick="seekAudio(event)">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+        <span id="dur-time">2:36</span>
       </div>
     </div>
 
     <div class="social-row" id="social-row"></div>
 
     <div class="bottom-bar">
-      <canvas id="eye-icon" width="15" height="15"></canvas>
-      <span id="views">1</span>
+      <div class="views-left">
+        <canvas id="eye-icon" width="15" height="15"></canvas>
+        <span id="views">1</span>
+      </div>
+      <a href="#lyrics-section" class="scroll-hint">lyrics ↓</a>
     </div>
   </div>
 
+  <!-- BOX 2: Separate Scroll-Down Lyrics Card -->
+  <div class="glass-box lyrics-container" id="lyrics-section">
+    <div class="lyrics-header">Lyrics • 248</div>
+    <div class="lyrics-scroll" id="lyrics-list"></div>
+  </div>
+
   <script>
-    // Guaranteed enter handler
     document.getElementById('enter-screen').addEventListener('click', function() {
       this.classList.add('hidden');
       document.getElementById('profile-box').classList.add('visible');
+      document.getElementById('lyrics-section').classList.add('visible');
       const a = document.getElementById('bg-audio');
       a.volume = 0.4;
       a.play().then(() => { document.getElementById('play-btn').textContent = '❚❚'; }).catch(() => {});
@@ -187,13 +250,32 @@
       songArtist: "Lil Durk",
       coverFile: "cover.png",
       lyrics: [
-        { time: 0, text: "♪ instrumental intro ♪" },
-        { time: 11, text: "just stepped out the capsule..." },
+        { time: 0, text: "♪" },
+        { time: 11.5, text: "just stepped out the capsule..." },
+        { time: 15, text: "don't even drink for real..." },
+        { time: 18, text: "bought two pair of Chanels..." },
+        { time: 21, text: "in the club having bottle wars..." },
+        { time: 27, text: "give me compliments for real..." },
         { time: 30, text: "champagne back to back in the store..." },
+        { time: 33, text: "treat the mic like therapy..." },
+        { time: 36, text: "ask myself why so many times..." },
+        { time: 42, text: "in the trenches without a gun..." },
+        { time: 48, text: "hope he get right back off that time..." },
+        { time: 54, text: "he was my dawg, he was my round..." },
         { time: 57, text: "I made it out, I beat the odds..." },
+        { time: 60, text: "me and my auntie had some words..." },
+        { time: 66, text: "same time as a shooter..." },
+        { time: 72, text: "seen so many lose they lives..." },
         { time: 79, text: "that real shit running in my veins..." },
+        { time: 84, text: "put ninety on your head..." },
+        { time: 90, text: "popped a pill and held my head down..." },
+        { time: 96, text: "when you lose five in one summer..." },
         { time: 102, text: "I'm the highest in the room..." },
-        { time: 129, text: "♪ instrumental outro ♪" }
+        { time: 109, text: "my life for real, this not a movie..." },
+        { time: 115, text: "that's my dawg for sho..." },
+        { time: 120, text: "stressed out with my kids..." },
+        { time: 126, text: "popped some X, told my mama Adderall..." },
+        { time: 132, text: "♪" }
       ],
       socials: [
         { type: 'discord', url: 'https://discord.com' },
@@ -208,12 +290,36 @@
     document.getElementById('song-title').textContent = CONFIG.songTitle;
     document.getElementById('song-artist').textContent = CONFIG.songArtist;
 
+    // Build all lyric lines inside the separate Lyrics Card
+    const lyricsList = document.getElementById('lyrics-list');
+    CONFIG.lyrics.forEach((line, idx) => {
+      const div = document.createElement('div');
+      div.className = 'lyric-line' + (idx === 0 ? ' active' : '');
+      div.textContent = line.text;
+      div.onclick = () => {
+        audio.currentTime = line.time;
+        if (audio.paused) { audio.play(); playBtn.textContent = '❚❚'; }
+      };
+      lyricsList.appendChild(div);
+    });
+
+    function makeDefaultCover() {
+      const c = document.createElement('canvas');
+      c.width = 160; c.height = 160;
+      const g = c.getContext('2d');
+      const grad = g.createLinearGradient(0, 0, 160, 160);
+      grad.addColorStop(0, '#3b0764'); grad.addColorStop(0.5, '#18181b'); grad.addColorStop(1, '#09090b');
+      g.fillStyle = grad; g.fillRect(0, 0, 160, 160);
+      g.strokeStyle = 'rgba(255,255,255,0.15)'; g.lineWidth = 4; g.strokeRect(8, 8, 144, 144);
+      g.fillStyle = '#ffffff'; g.font = '800 42px sans-serif'; g.textAlign = 'center'; g.fillText('248', 80, 86);
+      g.fillStyle = 'rgba(255,255,255,0.65)'; g.font = '600 15px monospace'; g.fillText('LIL DURK', 80, 114);
+      return c.toDataURL();
+    }
+
+    const artEl = document.getElementById('song-art');
+    artEl.style.backgroundImage = `url('${makeDefaultCover()}')`;
     const testCover = new Image();
-    testCover.onload = () => {
-      const art = document.getElementById('song-art');
-      art.style.backgroundImage = `url('${CONFIG.coverFile}')`;
-      art.textContent = '';
-    };
+    testCover.onload = () => { artEl.style.backgroundImage = `url('${CONFIG.coverFile}')`; };
     testCover.src = CONFIG.coverFile;
 
     function makeIconCanvas(type, size = 26) {
@@ -268,6 +374,13 @@
     const audio = document.getElementById('bg-audio');
     const playBtn = document.getElementById('play-btn');
 
+    function fmtTime(sec) {
+      if (!sec || isNaN(sec)) return '0:00';
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return m + ':' + (s < 10 ? '0' + s : s);
+    }
+
     function togglePlay() {
       if (audio.paused) { audio.play(); playBtn.textContent = '❚❚'; }
       else { audio.pause(); playBtn.textContent = '▶'; }
@@ -286,17 +399,31 @@
       document.getElementById('vol-icon').style.opacity = audio.muted ? '0.4' : '1';
     }
 
+    let lastLyricIdx = -1;
     audio.addEventListener('timeupdate', () => {
       if (audio.duration) {
         document.getElementById('progress-fill').style.width = ((audio.currentTime / audio.duration) * 100) + '%';
+        document.getElementById('cur-time').textContent = fmtTime(audio.currentTime);
+        document.getElementById('dur-time').textContent = fmtTime(audio.duration);
       }
       const t = audio.currentTime;
       let idx = 0;
       for (let i = 0; i < CONFIG.lyrics.length; i++) {
         if (t >= CONFIG.lyrics[i].time) idx = i;
       }
-      document.getElementById('lyric-now').textContent = CONFIG.lyrics[idx] ? CONFIG.lyrics[idx].text : '';
-      document.getElementById('lyric-next').textContent = CONFIG.lyrics[idx + 1] ? CONFIG.lyrics[idx + 1].text : '';
+      if (idx !== lastLyricIdx) {
+        lastLyricIdx = idx;
+        const lines = lyricsList.children;
+        for (let i = 0; i < lines.length; i++) {
+          lines[i].classList.toggle('active', i === idx);
+        }
+        if (lines[idx]) {
+          lyricsList.scrollTo({
+            top: lines[idx].offsetTop - (lyricsList.clientHeight / 2) + (lines[idx].clientHeight / 2),
+            behavior: 'smooth'
+          });
+        }
+      }
     });
 
     function copyUser() {
