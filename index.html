@@ -1,273 +1,423 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#08090d">
+  <meta name="description" content="MrLeadOxy — links, socials, and Discord presence.">
   <title>MrLeadOxy</title>
   <style>
     :root {
-      --bg: #060608;
-      --surface: rgba(13, 13, 17, 0.72);
-      --surface-hover: rgba(255, 255, 255, 0.07);
-      --border: rgba(255, 255, 255, 0.08);
-      --border-strong: rgba(255, 255, 255, 0.16);
-      --text-main: #f4f4f6;
-      --text-muted: #8a8a94;
+      color-scheme: dark;
+      --bg: #08090d;
+      --panel: rgba(14, 16, 23, .76);
+      --panel-2: rgba(255,255,255,.045);
+      --line: rgba(255,255,255,.105);
+      --line-hot: rgba(255,255,255,.22);
+      --ink: #f5f7fb;
+      --muted: #969baa;
+      --accent: #a78bfa;
+      --accent-2: #67e8f9;
+      --online: #39d98a;
+      --idle: #f5bd4f;
+      --dnd: #ff647c;
+      --offline: #727987;
+      --radius: 26px;
     }
-    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    * { box-sizing: border-box; }
+    html { min-height: 100%; background: var(--bg); }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
-      background-color: var(--bg); color: var(--text-main); min-height: 100vh; overflow: hidden;
-      display: flex; align-items: center; justify-content: center; perspective: 1200px;
+      min-height: 100svh; margin: 0; padding: 28px 16px;
+      display: grid; place-items: center; overflow-x: hidden;
+      color: var(--ink);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(ellipse at 15% 12%, rgba(103,232,249,.12), transparent 34%),
+        radial-gradient(ellipse at 88% 85%, rgba(167,139,250,.16), transparent 38%),
+        linear-gradient(145deg, #08090d, #0c0d14 55%, #090a10);
     }
-    #bg-video { position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; filter: brightness(0.36) contrast(1.06) saturate(0.9); }
-    .ambient-backdrop {
-      position: fixed; inset: 0; z-index: -2;
-      background: radial-gradient(ellipse 75% 50% at 50% 0%, rgba(255, 255, 255, 0.06), transparent 70%), radial-gradient(ellipse 60% 45% at 80% 100%, rgba(120, 119, 198, 0.09), transparent 70%), #060608;
+    #bg-video {
+      position: fixed; inset: 0; width: 100%; height: 100%; object-fit: cover;
+      z-index: -3; opacity: .32; filter: brightness(.52) saturate(.75);
     }
-    #grain-canvas { position: fixed; inset: 0; z-index: 1; pointer-events: none; opacity: 0.035; }
-    #ambient-canvas { position: fixed; inset: 0; z-index: 2; pointer-events: none; }
+    .backdrop {
+      position: fixed; inset: 0; z-index: -2; pointer-events: none;
+      background: linear-gradient(180deg, rgba(5,6,10,.55), rgba(5,6,10,.84));
+    }
+    .grain {
+      position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: .13;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.24'/%3E%3C/svg%3E");
+    }
+    .orb {
+      position: fixed; width: 300px; height: 300px; border-radius: 50%;
+      filter: blur(90px); opacity: .15; pointer-events: none; z-index: -1;
+      animation: drift 13s ease-in-out infinite alternate;
+    }
+    .orb.one { background: #7c3aed; top: -130px; left: -100px; }
+    .orb.two { background: #0891b2; right: -130px; bottom: -140px; animation-delay: -5s; }
+    @keyframes drift { to { transform: translate(45px, 35px) scale(1.16); } }
 
-    #enter-toggle { display: none; }
-    .enter-overlay {
-      position: fixed; inset: 0; z-index: 100; background: rgba(5, 5, 7, 0.94);
-      backdrop-filter: blur(28px); -webkit-backdrop-filter: blur(28px);
-      display: flex; align-items: center; justify-content: center; cursor: pointer;
-      transition: opacity 0.5s ease, visibility 0.5s ease;
+    .enter-screen {
+      position: fixed; inset: 0; z-index: 20; display: grid; place-items: center;
+      padding: 24px; background: rgba(5,6,10,.88); backdrop-filter: blur(22px);
+      transition: opacity .55s ease, visibility .55s ease;
     }
-    #enter-toggle:checked ~ .enter-overlay { opacity: 0; visibility: hidden; pointer-events: none; }
-    #enter-toggle:checked ~ .card-wrapper { opacity: 1; transform: translateY(0) scale(1); }
+    .enter-screen.is-hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+    .enter-button {
+      border: 1px solid rgba(255,255,255,.2); color: white; background: rgba(255,255,255,.055);
+      border-radius: 999px; padding: 16px 23px; cursor: pointer; letter-spacing: .18em;
+      text-transform: uppercase; font: 600 .72rem ui-monospace, SFMono-Regular, Menlo, monospace;
+      box-shadow: 0 0 45px rgba(167,139,250,.14), inset 0 1px rgba(255,255,255,.12);
+      transition: transform .2s ease, background .2s ease, border-color .2s ease;
+    }
+    .enter-button:hover { transform: translateY(-3px); background: rgba(255,255,255,.1); border-color: var(--line-hot); }
+    .enter-button:focus-visible, a:focus-visible, button:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 4px; }
 
-    .enter-label { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.85rem; letter-spacing: 0.2em; text-transform: lowercase; color: rgba(255, 255, 255, 0.85); }
-    .card-wrapper {
-      position: relative; z-index: 10; width: 92%; max-width: 396px; padding: 36px 22px 22px;
-      border-radius: 24px; background: var(--surface); border: 1px solid var(--border);
-      backdrop-filter: blur(26px) saturate(135%); -webkit-backdrop-filter: blur(26px) saturate(135%);
-      box-shadow: 0 30px 70px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-      text-align: center; transform-style: preserve-3d; opacity: 0; transform: translateY(12px) scale(0.98);
-      transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1), transform 0.18s ease-out;
+    .profile-card {
+      width: min(100%, 410px); position: relative; isolation: isolate; overflow: hidden;
+      padding: 34px 24px 20px; text-align: center; border-radius: var(--radius);
+      border: 1px solid var(--line);
+      background: linear-gradient(145deg, rgba(23,25,35,.84), rgba(10,11,17,.78));
+      box-shadow: 0 28px 90px rgba(0,0,0,.58), inset 0 1px 0 rgba(255,255,255,.1);
+      backdrop-filter: blur(24px) saturate(135%);
+      opacity: 0; transform: translateY(18px) scale(.985);
+      transition: opacity .65s cubic-bezier(.2,.8,.2,1), transform .65s cubic-bezier(.2,.8,.2,1);
+      --mx: 50%; --my: 0%;
     }
-    .spotlight { position: absolute; inset: 0; border-radius: 24px; pointer-events: none; opacity: 0; transition: opacity 0.3s ease; }
-    .avatar-container { position: relative; width: 92px; height: 92px; margin: 0 auto 15px; }
-    .avatar-img {
-      width: 92px; height: 92px; border-radius: 50%; background: #121216 center/cover no-repeat;
-      border: 1.5px solid var(--border-strong); box-shadow: 0 8px 28px rgba(0, 0, 0, 0.65);
-      display: flex; align-items: center; justify-content: center; font-size: 1.9rem; font-weight: 700; color: var(--text-main);
+    .profile-card.is-visible { opacity: 1; transform: translateY(0) scale(1); }
+    .profile-card::before {
+      content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+      background: radial-gradient(420px circle at var(--mx) var(--my), rgba(167,139,250,.15), transparent 42%);
     }
-    .avatar-deco { position: absolute; top: -9px; left: -9px; width: 110px; height: 110px; pointer-events: none; display: none; z-index: 2; }
-    .presence-badge { position: absolute; bottom: 2px; right: 2px; width: 18px; height: 18px; border-radius: 50%; background: #63636e; border: 3px solid #0c0c10; z-index: 3; transition: background-color 0.3s ease; }
-    .profile-title { font-size: 1.65rem; font-weight: 700; letter-spacing: -0.025em; color: #fff; text-shadow: 0 0 24px rgba(255, 255, 255, 0.25); margin-bottom: 6px; }
-    .bio-moving { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.78rem; color: var(--text-muted); min-height: 20px; margin-bottom: 20px; }
-    .discord-pill {
-      display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; border-radius: 15px;
-      background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border); margin-bottom: 20px; text-align: left; cursor: pointer; transition: 0.2s ease;
+    .topline {
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      margin-bottom: 22px; color: #c5c8d2; font: 600 .62rem ui-monospace, monospace;
+      letter-spacing: .19em; text-transform: uppercase;
     }
-    .discord-pill:hover { background: var(--surface-hover); border-color: var(--border-strong); }
-    .dc-left { display: flex; align-items: center; gap: 11px; overflow: hidden; }
-    .dc-thumb-wrap { position: relative; width: 38px; height: 38px; flex-shrink: 0; }
-    .dc-thumb { width: 38px; height: 38px; border-radius: 50%; background: #18181f center/cover no-repeat; }
-    .dc-mini-dot { position: absolute; bottom: -1px; right: -1px; width: 11px; height: 11px; border-radius: 50%; background: #63636e; border: 2px solid #0e0e12; }
-    .dc-handle { font-size: 0.86rem; font-weight: 600; color: var(--text-main); }
-    .dc-sub { font-size: 0.74rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 200px; }
-    .copy-tag { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.66rem; letter-spacing: 0.06em; color: var(--text-muted); padding: 4px 8px; border-radius: 7px; background: rgba(255, 255, 255, 0.04); }
-    .socials-row { display: flex; align-items: center; justify-content: center; gap: 9px; margin-bottom: 22px; }
-    .social-btn {
-      width: 40px; height: 40px; border-radius: 12px; background: rgba(255, 255, 255, 0.03); border: 1px solid var(--border);
-      display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: 0.2s ease;
+    .topline::before, .topline::after { content: ""; width: 22px; height: 1px; background: linear-gradient(90deg, transparent, rgba(255,255,255,.4)); }
+    .topline::after { transform: rotate(180deg); }
+    .avatar-wrap { width: 106px; height: 106px; margin: 0 auto 17px; position: relative; }
+    .avatar {
+      width: 100%; height: 100%; border-radius: 50%; display: grid; place-items: center;
+      background: linear-gradient(135deg, #28213d, #111923); border: 1px solid rgba(255,255,255,.24);
+      box-shadow: 0 0 0 7px rgba(255,255,255,.025), 0 12px 35px rgba(0,0,0,.55);
+      color: white; font-size: 2.1rem; font-weight: 800; letter-spacing: -.08em;
+      background-position: center; background-size: cover; overflow: hidden;
     }
-    .social-btn:hover { transform: translateY(-2px); background: rgba(255, 255, 255, 0.08); border-color: var(--border-strong); }
-    .card-footer {
-      display: flex; align-items: center; justify-content: space-between; padding-top: 14px; border-top: 1px solid rgba(255, 255, 255, 0.06);
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.72rem; color: var(--text-muted);
+    .avatar-ring {
+      position: absolute; inset: -7px; border: 1px solid transparent; border-radius: 50%;
+      background: linear-gradient(135deg, rgba(103,232,249,.8), rgba(167,139,250,.1), rgba(103,232,249,.55)) border-box;
+      -webkit-mask: linear-gradient(#000 0 0) padding-box, linear-gradient(#000 0 0);
+      -webkit-mask-composite: xor; mask-composite: exclude; pointer-events: none;
+      animation: ring-spin 9s linear infinite;
     }
-    .footer-stat { display: flex; align-items: center; gap: 6px; }
+    @keyframes ring-spin { to { transform: rotate(360deg); } }
+    .presence {
+      position: absolute; width: 19px; height: 19px; right: 1px; bottom: 4px;
+      border: 4px solid #11131a; border-radius: 50%; background: var(--offline);
+      box-shadow: 0 0 0 1px rgba(255,255,255,.08); transition: background .25s ease;
+    }
+    h1 { margin: 0; font-size: clamp(1.65rem, 7vw, 2rem); font-weight: 800; letter-spacing: -.055em; }
+    .subtitle { margin: 7px 0 19px; color: var(--muted); font: .76rem ui-monospace, SFMono-Regular, Menlo, monospace; min-height: 1.2em; }
+    .divider { height: 1px; margin: 0 5px 18px; background: linear-gradient(90deg, transparent, rgba(255,255,255,.15), transparent); }
+
+    .discord-card {
+      width: 100%; display: flex; align-items: center; gap: 12px; padding: 12px;
+      border: 1px solid var(--line); border-radius: 17px; color: inherit; text-align: left;
+      background: rgba(255,255,255,.035); cursor: pointer; transition: .22s ease;
+    }
+    .discord-card:hover { transform: translateY(-2px); border-color: var(--line-hot); background: rgba(255,255,255,.065); }
+    .discord-avatar {
+      width: 42px; height: 42px; flex: 0 0 auto; border-radius: 50%;
+      display: grid; place-items: center; background: linear-gradient(135deg,#25203b,#14212b);
+      background-position: center; background-size: cover; font-weight: 800;
+    }
+    .discord-copy { min-width: 0; flex: 1; }
+    .discord-name { font-size: .84rem; font-weight: 750; }
+    .discord-status { margin-top: 4px; color: var(--muted); font-size: .7rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .copy-label {
+      padding: 6px 9px; border: 1px solid var(--line); border-radius: 8px;
+      color: #d8d9e2; background: rgba(255,255,255,.045);
+      font: 600 .61rem ui-monospace, monospace; letter-spacing: .08em;
+    }
+    .socials { display: flex; justify-content: center; flex-wrap: wrap; gap: 9px; margin: 19px 0 21px; }
+    .social {
+      width: 43px; height: 43px; display: grid; place-items: center; border-radius: 13px;
+      color: #e8e9ef; background: rgba(255,255,255,.035); border: 1px solid var(--line);
+      transition: transform .2s ease, background .2s ease, border-color .2s ease, color .2s ease;
+    }
+    .social:hover { transform: translateY(-4px); color: white; background: rgba(167,139,250,.13); border-color: rgba(167,139,250,.42); }
+    .social svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+    .footer {
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      border-top: 1px solid rgba(255,255,255,.075); padding-top: 15px;
+      color: #858b9a; font: .67rem ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .view-count { display: flex; align-items: center; gap: 6px; }
+    .view-count svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 1.5; }
     .toast {
-      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(16px); padding: 8px 16px; border-radius: 99px;
-      background: rgba(20, 20, 26, 0.92); border: 1px solid var(--border-strong); font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 0.75rem; color: #fff; opacity: 0; pointer-events: none; transition: 0.25s ease; z-index: 200;
+      position: fixed; left: 50%; bottom: max(22px, env(safe-area-inset-bottom));
+      transform: translate(-50%, 12px); opacity: 0; pointer-events: none;
+      padding: 10px 15px; border-radius: 999px; color: white; background: rgba(24,26,35,.94);
+      border: 1px solid var(--line-hot); box-shadow: 0 10px 30px rgba(0,0,0,.35);
+      font: .72rem ui-monospace, monospace; transition: .22s ease; z-index: 30;
     }
-    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+    .hint { margin: 13px 0 0; color: rgba(160,165,180,.58); font-size: .62rem; }
+    @media (max-width: 420px) {
+      body { padding: 18px 13px; }
+      .profile-card { padding: 29px 19px 18px; }
+      .socials { gap: 8px; }
+      .social { width: 41px; height: 41px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+    }
   </style>
 </head>
 <body>
-  <div class="ambient-backdrop"></div>
-  <canvas id="grain-canvas"></canvas>
-  <canvas id="ambient-canvas"></canvas>
-  <video id="bg-video" autoplay loop muted playsinline><source src="bg.mp4" type="video/mp4" /></video>
+  <!-- Optional background video: put bg.mp4 beside this file, or remove this element. -->
+  <video id="bg-video" autoplay loop muted playsinline preload="metadata" aria-hidden="true">
+    <source src="bg.mp4" type="video/mp4">
+  </video>
+  <div class="backdrop" aria-hidden="true"></div>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="orb one" aria-hidden="true"></div>
+  <div class="orb two" aria-hidden="true"></div>
 
-  <input type="checkbox" id="enter-toggle" />
-  <label for="enter-toggle" class="enter-overlay"><span class="enter-label">[ click to enter ]</span></label>
+  <div class="enter-screen" id="enter-screen">
+    <button class="enter-button" id="enter-button" type="button">✦ &nbsp; click to enter &nbsp; ✦</button>
+  </div>
 
-  <main class="card-wrapper" id="card">
-    <div class="spotlight" id="spotlight"></div>
-    <div class="avatar-container">
-      <div class="avatar-img" id="main-pfp">M</div>
-      <img class="avatar-deco" id="main-deco" alt="" />
-      <div class="presence-badge" id="main-dot"></div>
+  <main class="profile-card" id="profile-card">
+    <div class="topline">digital presence</div>
+    <div class="avatar-wrap">
+      <div class="avatar" id="main-avatar" aria-label="MrLeadOxy profile picture">M</div>
+      <div class="avatar-ring" aria-hidden="true"></div>
+      <span class="presence" id="main-presence" title="Discord status: loading"></span>
     </div>
-    <h1 class="profile-title">MrLeadOxy</h1>
-    <p class="bio-moving" id="bio-moving"></p>
+    <h1>MrLeadOxy</h1>
+    <p class="subtitle" id="moving-bio">mrleadoxy.com</p>
+    <div class="divider"></div>
 
-    <div class="discord-pill" onclick="copyHandle()">
-      <div class="dc-left">
-        <div class="dc-thumb-wrap"><div class="dc-thumb" id="dc-pfp"></div><div class="dc-mini-dot" id="dc-dot"></div></div>
-        <div><div class="dc-handle">mrleadoxy</div><div class="dc-sub" id="dc-status">loading presence...</div></div>
+    <button class="discord-card" id="copy-discord" type="button" aria-label="Copy Discord username mrleadoxy">
+      <div class="discord-avatar" id="discord-avatar" aria-hidden="true">M</div>
+      <div class="discord-copy">
+        <div class="discord-name">mrleadoxy</div>
+        <div class="discord-status" id="discord-status" aria-live="polite">Connecting to Discord…</div>
       </div>
-      <span class="copy-tag">COPY</span>
-    </div>
+      <span class="copy-label" id="copy-label">COPY</span>
+    </button>
 
-    <nav class="socials-row">
-      <a class="social-btn" data-icon="discord" href="https://discord.gg" target="_blank" rel="noopener" title="Discord"></a>
-      <a class="social-btn" data-icon="tiktok" href="https://tiktok.com" target="_blank" rel="noopener" title="TikTok"></a>
-      <a class="social-btn" data-icon="instagram" href="https://instagram.com" target="_blank" rel="noopener" title="Instagram"></a>
-      <a class="social-btn" data-icon="snapchat" href="https://snapchat.com" target="_blank" rel="noopener" title="Snapchat"></a>
-      <a class="social-btn" data-icon="youtube" href="https://youtube.com" target="_blank" rel="noopener" title="YouTube"></a>
-      <a class="social-btn" data-icon="spotify" href="https://spotify.com" target="_blank" rel="noopener" title="Spotify"></a>
+    <nav class="socials" aria-label="Social links">
+      <!-- Replace the placeholder destinations below with your actual profile URLs. -->
+      <a class="social" href="https://discord.com" target="_blank" rel="noopener noreferrer" aria-label="Discord" title="Discord">
+        <svg viewBox="0 0 24 24"><path d="M7 7.5c3.2-1.5 6.8-1.5 10 0 1.4 2 2.1 4.2 2.3 6.6-1.5 1.7-3.2 2.5-5 2.9l-.8-1.3M7 7.5c-1.4 2-2.1 4.2-2.3 6.6 1.5 1.7 3.2 2.5 5 2.9l.8-1.3M8.5 14h.01M15.5 14h.01M9 10.5c2-.8 4-.8 6 0"/></svg>
+      </a>
+      <a class="social" href="https://www.tiktok.com" target="_blank" rel="noopener noreferrer" aria-label="TikTok" title="TikTok">
+        <svg viewBox="0 0 24 24"><path d="M14 4v10.2a4 4 0 1 1-3.5-4M14 4c.6 2.5 2.2 4 5 4.2"/></svg>
+      </a>
+      <a class="social" href="https://www.instagram.com" target="_blank" rel="noopener noreferrer" aria-label="Instagram" title="Instagram">
+        <svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.6 6.7h.01"/></svg>
+      </a>
+      <a class="social" href="https://www.snapchat.com" target="_blank" rel="noopener noreferrer" aria-label="Snapchat" title="Snapchat">
+        <svg viewBox="0 0 24 24"><path d="M12 4.2c-2.5 0-3.8 1.8-3.8 4.3 0 1.1.2 2.1-.5 2.8-.6.6-1.6 1-2.5 1.2.3.7 1.3 1 2.1 1.1.4 1.4 1.7 2.5 3 2.7.6.1 1 .8 1.7.8s1.1-.7 1.7-.8c1.3-.2 2.6-1.3 3-2.7.8-.1 1.8-.4 2.1-1.1-.9-.2-1.9-.6-2.5-1.2-.7-.7-.5-1.7-.5-2.8 0-2.5-1.3-4.3-3.8-4.3Z"/></svg>
+      </a>
+      <a class="social" href="https://www.youtube.com" target="_blank" rel="noopener noreferrer" aria-label="YouTube" title="YouTube">
+        <svg viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="4"/><path d="m10 9 5 3-5 3z"/></svg>
+      </a>
+      <a class="social" href="https://open.spotify.com" target="_blank" rel="noopener noreferrer" aria-label="Spotify" title="Spotify">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M7 9.2c3.5-1 7.2-.6 10.2 1.2M8 12.2c2.8-.7 5.8-.3 8.2 1.1M9 15.1c2.1-.5 4.2-.2 6 .8"/></svg>
+      </a>
     </nav>
 
-    <footer class="card-footer">
-      <div class="footer-stat"><canvas id="eye-icon" width="14" height="14"></canvas><span id="views">1</span></div>
-      <span id="local-clock">--:--:-- EST</span>
+    <footer class="footer">
+      <div class="view-count">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/></svg>
+        <span id="views">—</span>
+        <span>visits</span>
+      </div>
+      <span id="local-clock">--:--:--</span>
     </footer>
+    <p class="hint">made with intention ✦</p>
   </main>
 
-  <div class="toast" id="toast">Copied @mrleadoxy</div>
+  <div class="toast" id="toast" role="status" aria-live="polite">Copied to clipboard</div>
 
   <script>
-    const PROFILE = {
+    "use strict";
+
+    // Personalize these settings and replace the social URLs in the HTML above.
+    const CONFIG = {
       discordId: "304018371509485568",
-      handle: "mrleadoxy",
-      movingBio: ["mrleadoxy.com", "indiana, usa"],
-      timezone: "America/Indiana/Indianapolis"
+      discordHandle: "mrleadoxy",
+      timezone: "America/Indiana/Indianapolis",
+      bioLines: ["mrleadoxy.com", "indiana, usa"],
+      counterNamespace: "mrleadoxy",
+      counterKey: "unique-devices"
     };
 
-    const card = document.getElementById("card"), spot = document.getElementById("spotlight");
-    function updateTilt(cx, cy) {
-      const r = card.getBoundingClientRect(), x = (cx - r.left) / r.width, y = (cy - r.top) / r.height;
-      card.style.transform = `rotateY(${(x - 0.5) * 10}deg) rotateX(${(0.5 - y) * 10}deg)`;
-      spot.style.opacity = "1";
-      spot.style.background = `radial-gradient(circle at ${x * 100}% ${y * 100}%, rgba(255,255,255,0.09), transparent 60%)`;
-    }
-    document.addEventListener("mousemove", e => updateTilt(e.clientX, e.clientY));
-    document.addEventListener("touchmove", e => { if (e.touches[0]) updateTilt(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
-    document.addEventListener("mouseleave", () => { card.style.transform = "rotateY(0deg) rotateX(0deg)"; spot.style.opacity = "0"; });
+    const $ = (id) => document.getElementById(id);
+    const card = $("profile-card");
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    function drawIcon(type) {
-      const c = document.createElement("canvas"); c.width = 40; c.height = 40; c.style.width = "20px"; c.style.height = "20px";
-      const g = c.getContext("2d"); g.scale(2, 2); g.strokeStyle = "#f4f4f6"; g.fillStyle = "#f4f4f6"; g.lineWidth = 1.65; g.lineCap = "round"; g.lineJoin = "round";
-      if (type === "discord") {
-        g.beginPath(); g.roundRect(2, 4.5, 16, 11, 3.5); g.stroke();
-        g.beginPath(); g.arc(7.3, 10, 1.4, 0, 6.28); g.fill(); g.beginPath(); g.arc(12.7, 10, 1.4, 0, 6.28); g.fill();
-      } else if (type === "tiktok") {
-        g.beginPath(); g.arc(8.5, 13.2, 3.2, 0.6, 5.0); g.lineTo(11.7, 3.5); g.quadraticCurveTo(12.7, 6.8, 16, 6.8); g.stroke();
-      } else if (type === "instagram") {
-        g.beginPath(); g.roundRect(3, 3, 14, 14, 3.8); g.stroke();
-        g.beginPath(); g.arc(10, 10, 3, 0, 6.28); g.stroke(); g.beginPath(); g.arc(13.8, 6.2, 0.85, 0, 6.28); g.fill();
-      } else if (type === "snapchat") {
-        g.beginPath(); g.arc(10, 7.8, 3.6, 3.14, 6.28); g.lineTo(13.6, 11.8); g.lineTo(16, 14.2); g.lineTo(12.2, 15.2); g.lineTo(10, 16.5); g.lineTo(7.8, 15.2); g.lineTo(4, 14.2); g.lineTo(6.4, 11.8); g.closePath(); g.stroke();
-      } else if (type === "youtube") {
-        g.beginPath(); g.roundRect(2, 4.5, 16, 11, 3.2); g.stroke();
-        g.beginPath(); g.moveTo(8.5, 7.8); g.lineTo(12.7, 10); g.lineTo(8.5, 12.2); g.closePath(); g.fill();
-      } else if (type === "spotify") {
-        g.beginPath(); g.arc(10, 10, 7.2, 0, 6.28); g.stroke();
-        g.beginPath(); g.arc(10, 11.4, 4.5, 3.7, 5.7); g.stroke(); g.beginPath(); g.arc(10, 12.8, 2.8, 3.7, 5.7); g.stroke();
+    // Enter screen
+    $("enter-button").addEventListener("click", () => {
+      $("enter-screen").classList.add("is-hidden");
+      card.classList.add("is-visible");
+      const video = $("bg-video");
+      if (video) video.play().catch(() => {});
+    });
+
+    // Subtle cursor lighting and tilt; disabled on touch and reduced-motion devices.
+    if (!reducedMotion && window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+      card.addEventListener("pointermove", (event) => {
+        const rect = card.getBoundingClientRect();
+        const x = (event.clientX - rect.left) / rect.width;
+        const y = (event.clientY - rect.top) / rect.height;
+        card.style.setProperty("--mx", `${x * 100}%`);
+        card.style.setProperty("--my", `${y * 100}%`);
+        card.style.transform = `perspective(1000px) rotateX(${(0.5 - y) * 3}deg) rotateY(${(x - 0.5) * 3}deg) translateY(0)`;
+      });
+      card.addEventListener("pointerleave", () => {
+        card.style.transform = "";
+        card.style.setProperty("--mx", "50%");
+        card.style.setProperty("--my", "0%");
+      });
+    }
+
+    // Typewriter bio
+    if (!reducedMotion) {
+      let line = 0, index = 0, deleting = false;
+      const bio = $("moving-bio");
+      function typeBio() {
+        const value = CONFIG.bioLines[line];
+        index += deleting ? -1 : 1;
+        bio.textContent = value.slice(0, index);
+        let delay = deleting ? 38 : 76;
+        if (!deleting && index >= value.length) { deleting = true; delay = 1900; }
+        else if (deleting && index <= 0) { deleting = false; line = (line + 1) % CONFIG.bioLines.length; delay = 350; }
+        window.setTimeout(typeBio, delay);
       }
-      return c;
+      window.setTimeout(typeBio, 500);
+    } else {
+      $("moving-bio").textContent = CONFIG.bioLines[0];
     }
 
-    document.querySelectorAll(".social-btn").forEach(btn => btn.appendChild(drawIcon(btn.dataset.icon)));
-
-    const eye = document.getElementById("eye-icon").getContext("2d");
-    eye.strokeStyle = "#8a8a94"; eye.lineWidth = 1.3;
-    eye.beginPath(); eye.ellipse(7, 7, 5.5, 3.3, 0, 0, 6.28); eye.stroke(); eye.beginPath(); eye.arc(7, 7, 1.5, 0, 6.28); eye.stroke();
-
-    function copyHandle() {
-      navigator.clipboard.writeText(PROFILE.handle);
-      const t = document.getElementById("toast"); t.classList.add("show");
-      setTimeout(() => t.classList.remove("show"), 1800);
-    }
-
-    let lineIdx = 0, charIdx = 0, erasing = false;
-    function runTypewriter() {
-      const target = document.getElementById("bio-moving"), text = PROFILE.movingBio[lineIdx];
-      if (!erasing) {
-        target.textContent = text.slice(0, ++charIdx);
-        if (charIdx === text.length) { erasing = true; return setTimeout(runTypewriter, 2200); }
-      } else {
-        target.textContent = text.slice(0, --charIdx);
-        if (charIdx === 0) { erasing = false; lineIdx = (lineIdx + 1) % PROFILE.movingBio.length; }
-      }
-      setTimeout(runTypewriter, erasing ? 40 : 80);
-    }
-    runTypewriter();
-
+    // Clock in the configured timezone.
     function updateClock() {
-      document.getElementById("local-clock").textContent = new Intl.DateTimeFormat("en-US", {
-        timeZone: PROFILE.timezone, hour: "numeric", minute: "2-digit", second: "2-digit", timeZoneName: "short"
-      }).format(new Date());
-    }
-    updateClock(); setInterval(updateClock, 1000);
-
-    function isDeviceCounted() {
-      try { if (localStorage.getItem("mrleadoxy_counted_v2") === "1") return true; } catch {}
-      return document.cookie.split("; ").includes("mrleadoxy_counted_v2=1");
-    }
-    function markDeviceCounted() {
-      try { localStorage.setItem("mrleadoxy_counted_v2", "1"); } catch {}
-      document.cookie = "mrleadoxy_counted_v2=1; max-age=31536000; path=/; SameSite=Lax";
-    }
-    async function countUniqueDeviceVisit() {
-      const el = document.getElementById("views"), counted = isDeviceCounted();
-      const ep1 = "https://" + ["api", "counterapi", "dev"].join(".") + "/v1/mrleadoxy/unique-devices" + (counted ? "" : "/up");
-      const ep2 = "https://" + ["abacus", "jasoncameron", "dev"].join(".") + (counted ? "/get/mrleadoxy.com/unique" : "/hit/mrleadoxy.com/unique");
       try {
-        const d = await (await fetch(ep1)).json();
-        if (typeof d.count === "number") { el.textContent = d.count.toLocaleString(); markDeviceCounted(); return; }
-      } catch {}
-      try {
-        const d2 = await (await fetch(ep2)).json();
-        if (typeof d2.value === "number") { el.textContent = d2.value.toLocaleString(); markDeviceCounted(); }
-      } catch {}
+        $("local-clock").textContent = new Intl.DateTimeFormat("en-US", {
+          timeZone: CONFIG.timezone, hour: "numeric", minute: "2-digit", second: "2-digit", timeZoneName: "short"
+        }).format(new Date());
+      } catch {
+        $("local-clock").textContent = new Date().toLocaleTimeString();
+      }
     }
-    countUniqueDeviceVisit();
+    updateClock();
+    window.setInterval(updateClock, 1000);
 
+    // Copy Discord handle, with a fallback for browsers without Clipboard API access.
+    async function copyText(value) {
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(value);
+        } else {
+          const field = document.createElement("textarea");
+          field.value = value;
+          field.setAttribute("readonly", "");
+          field.style.position = "fixed";
+          field.style.opacity = "0";
+          document.body.appendChild(field);
+          field.select();
+          const ok = document.execCommand("copy");
+          field.remove();
+          if (!ok) throw new Error("Copy command failed");
+        }
+        showToast(`Copied @${value}`);
+        $("copy-label").textContent = "COPIED";
+        window.setTimeout(() => $("copy-label").textContent = "COPY", 1500);
+      } catch {
+        showToast("Copy failed — select @mrleadoxy manually");
+      }
+    }
+    function showToast(message) {
+      const toast = $("toast");
+      toast.textContent = message;
+      toast.classList.add("show");
+      window.clearTimeout(showToast.timer);
+      showToast.timer = window.setTimeout(() => toast.classList.remove("show"), 1900);
+    }
+    $("copy-discord").addEventListener("click", () => copyText(CONFIG.discordHandle));
+
+    // Live Discord presence through Lanyard. The account must be present in its Discord server.
     async function syncDiscord() {
+      const dot = $("main-presence");
+      const statusText = $("discord-status");
       try {
-        const { data } = await (await fetch("https://" + ["api", "lanyard", "rest"].join(".") + "/v1/users/" + PROFILE.discordId)).json();
-        if (!data) return;
-        const color = { online: "#22c55e", idle: "#eab308", dnd: "#ef4444", offline: "#63636e" }[data.discord_status] || "#63636e";
-        document.getElementById("main-dot").style.backgroundColor = document.getElementById("dc-dot").style.backgroundColor = color;
-        const cdn = "https://" + ["cdn", "discordapp", "com"].join(".");
-        if (data.discord_user.avatar) {
-          const url = `${cdn}/avatars/${PROFILE.discordId}/${data.discord_user.avatar}.${data.discord_user.avatar.startsWith("a_") ? "gif" : "png"}?size=256`;
-          const mainAv = document.getElementById("main-pfp"); mainAv.style.backgroundImage = `url('${url}')`; mainAv.textContent = "";
-          document.getElementById("dc-pfp").style.backgroundImage = `url('${url}')`;
+        const response = await fetch(`https://api.lanyard.rest/v1/users/${encodeURIComponent(CONFIG.discordId)}`, {
+          headers: { "Accept": "application/json" },
+          signal: AbortSignal.timeout ? AbortSignal.timeout(7000) : undefined
+        });
+        if (!response.ok) throw new Error(`Presence request failed (${response.status})`);
+        const payload = await response.json();
+        if (!payload.success || !payload.data) throw new Error("No presence data");
+        const data = payload.data;
+        const colors = { online: "var(--online)", idle: "var(--idle)", dnd: "var(--dnd)", offline: "var(--offline)" };
+        const status = data.discord_status || "offline";
+        dot.style.background = colors[status] || colors.offline;
+        dot.title = `Discord status: ${status}`;
+        const user = data.discord_user || {};
+        if (user.avatar) {
+          const ext = user.avatar.startsWith("a_") ? "gif" : "png";
+          const avatarUrl = `https://cdn.discordapp.com/avatars/${CONFIG.discordId}/${user.avatar}.${ext}?size=256`;
+          $("main-avatar").style.backgroundImage = `url("${avatarUrl}")`;
+          $("main-avatar").textContent = "";
+          $("discord-avatar").style.backgroundImage = `url("${avatarUrl}")`;
+          $("discord-avatar").textContent = "";
         }
-        if (data.discord_user.avatar_decoration_data?.asset) {
-          const deco = document.getElementById("main-deco");
-          deco.src = `${cdn}/avatar-decoration-presets/${data.discord_user.avatar_decoration_data.asset}.png?size=256`;
-          deco.style.display = "block";
-        }
-        const custom = data.activities.find(a => a.type === 4), game = data.activities.find(a => a.type === 0);
-        document.getElementById("dc-status").textContent = data.listening_to_spotify ? `Listening to ${data.spotify.song}` : game ? `Playing ${game.name}` : custom?.state || data.discord_status;
-      } catch {}
+        const custom = (data.activities || []).find(a => a.type === 4);
+        const game = (data.activities || []).find(a => a.type === 0);
+        let message = status.charAt(0).toUpperCase() + status.slice(1);
+        if (data.listening_to_spotify && data.spotify) message = `Listening to ${data.spotify.song}`;
+        else if (game) message = `Playing ${game.name}`;
+        else if (custom && custom.state) message = custom.state;
+        statusText.textContent = message;
+      } catch {
+        dot.style.background = "var(--offline)";
+        dot.title = "Discord status unavailable";
+        statusText.textContent = "Discord presence unavailable";
+      }
     }
-    syncDiscord(); setInterval(syncDiscord, 15000);
+    syncDiscord();
+    window.setInterval(syncDiscord, 30000);
 
-    const gc = document.getElementById("grain-canvas"), gx = gc.getContext("2d"); gc.width = 128; gc.height = 128;
-    const imgData = gx.createImageData(128, 128);
-    for (let i = 0; i < imgData.data.length; i += 4) { const v = Math.random() * 255; imgData.data[i] = imgData.data[i + 1] = imgData.data[i + 2] = v; imgData.data[i + 3] = 255; }
-    gx.putImageData(imgData, 0, 0);
+    // Optional public counter. If the service is unavailable, the page remains fully usable.
+    async function loadVisitCount() {
+      const output = $("views");
+      const storageKey = "mrleadoxy_counter_seen_v1";
+      let seen = false;
+      try { seen = localStorage.getItem(storageKey) === "1"; } catch {}
+      const base = `https://api.counterapi.dev/v1/${encodeURIComponent(CONFIG.counterNamespace)}/${encodeURIComponent(CONFIG.counterKey)}`;
+      try {
+        const response = await fetch(`${base}${seen ? "" : "/up"}`, {
+          cache: "no-store",
+          signal: AbortSignal.timeout ? AbortSignal.timeout(7000) : undefined
+        });
+        if (!response.ok) throw new Error("Counter unavailable");
+        const result = await response.json();
+        const count = result.count ?? result.value;
+        if (typeof count !== "number") throw new Error("Unexpected counter response");
+        output.textContent = count.toLocaleString();
+        try { localStorage.setItem(storageKey, "1"); } catch {}
+      } catch {
+        output.textContent = "—";
+      }
+    }
+    loadVisitCount();
 
-    const ac = document.getElementById("ambient-canvas"), ax = ac.getContext("2d");
-    let w = ac.width = innerWidth, h = ac.height = innerHeight;
-    onresize = () => { w = ac.width = innerWidth; h = ac.height = innerHeight; };
-    const motes = Array.from({ length: 28 }, () => ({ x: Math.random() * w, y: Math.random() * h, r: Math.random() * 1.3 + 0.4, vy: Math.random() * 0.35 + 0.12 }));
-    (function animate() {
-      ax.clearRect(0, 0, w, h); ax.fillStyle = "rgba(255, 255, 255, 0.25)";
-      motes.forEach(m => { ax.beginPath(); ax.arc(m.x, m.y, m.r, 0, 6.28); ax.fill(); m.y -= m.vy; if (m.y < -5) { m.y = h + 5; m.x = Math.random() * w; } });
-      requestAnimationFrame(animate);
-    })();
+    // Hide a missing optional background video without affecting the page.
+    $("bg-video").addEventListener("error", () => { $("bg-video").style.display = "none"; });
   </script>
 </body>
 </html>
