@@ -507,6 +507,17 @@
         height: 44px;
         margin-top: 14px;
       }
+      .song-select {
+        width: 100%;
+        margin-top: 14px;
+        padding: 11px 12px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        color: var(--ink);
+        background: rgba(5, 5, 8, 0.82);
+        font: 600 0.72rem var(--mono);
+        outline: none;
+      }
       .lyrics-header {
         display: flex;
         justify-content: space-between;
@@ -803,6 +814,14 @@
           loading="lazy"
           referrerpolicy="strict-origin-when-cross-origin"
         ></iframe>
+        <select
+          class="song-select"
+          id="song-select"
+          aria-label="Choose song"
+        >
+          <option value="248">Lil Durk — 248</option>
+          <option value="pelle-coat">Lil Durk — Pelle Coat</option>
+        </select>
         <audio
           class="song-player"
           id="song-player"
@@ -837,6 +856,16 @@
         bioLines: ["mrleadoxy.com", "indiana, usa"],
         counterNamespace: "mrleadoxy-com",
         counterKey: "visits",
+        songs: {
+          "248": {
+            title: "248",
+            file: "248.mp3",
+          },
+          "pelle-coat": {
+            title: "Pelle Coat",
+            file: "pelle-coat.mp3",
+          },
+        },
       };
 
       const $ = (id) => document.getElementById(id);
@@ -845,6 +874,8 @@
         lyricsBox = $("lyrics-box"),
         lyricsStatus = $("lyrics-status"),
         songPlayer = $("song-player"),
+        songSelect = $("song-select"),
+        lyricsHeader = document.querySelector(".lyrics-header span"),
         reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
       let lyricLines = [];
@@ -896,11 +927,14 @@
         lyricsStatus.textContent = synced ? "Synced by LRCLIB" : "Unsynced lyrics";
       }
 
-      async function loadLyrics() {
+      async function loadLyrics(song) {
         const params = new URLSearchParams({
           artist_name: "Lil Durk",
-          track_name: "248",
+          track_name: song.title,
         });
+        lyricsHeader.textContent = `Lyrics — ${song.title}`;
+        lyricsStatus.textContent = "Loading LRCLIB…";
+        lyricsBox.textContent = "";
 
         try {
           const response = await fetch(`https://lrclib.net/api/get?${params}`);
@@ -955,7 +989,14 @@
 
       songPlayer.addEventListener("timeupdate", updateSyncedLyrics);
       songPlayer.addEventListener("seeked", updateSyncedLyrics);
-      loadLyrics();
+      songSelect.addEventListener("change", () => {
+        const song = CONFIG.songs[songSelect.value];
+        songPlayer.pause();
+        songPlayer.src = song.file;
+        songPlayer.load();
+        loadLyrics(song);
+      });
+      loadLyrics(CONFIG.songs["248"]);
 
       $("enter-button").addEventListener("click", () => {
         $("enter-screen").classList.add("is-hidden");
