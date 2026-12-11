@@ -509,7 +509,7 @@
         transform: translateY(2px);
       }
 
-      /* Custom Dark Glassmorphism Audio Player */
+      /* Song Selector & Live Bass Waveform Progress */
       .song-select {
         width: 100%;
         padding: 11px 12px;
@@ -525,116 +525,57 @@
       .song-select:hover {
         border-color: var(--line-hot);
       }
-      .custom-player {
+      .bass-visualizer-box {
         margin-top: 12px;
-        padding: 13px 14px;
+        padding: 12px 14px 10px;
         border: 1px solid var(--line);
         border-radius: 16px;
         background: rgba(255, 255, 255, 0.025);
       }
-      .player-controls {
+      .wave-wrap {
         display: flex;
-        align-items: center;
+        align-items: flex-end;
         justify-content: space-between;
-        gap: 10px;
-      }
-      .player-btns {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-      }
-      .ctrl-btn {
-        display: grid;
-        place-items: center;
-        width: 34px;
-        height: 34px;
-        border: 1px solid var(--line);
-        border-radius: 11px;
-        color: var(--ink);
-        background: rgba(255, 255, 255, 0.03);
-        cursor: pointer;
-        transition:
-          transform 0.18s,
-          border-color 0.18s,
-          background 0.18s,
-          color 0.18s;
-      }
-      .ctrl-btn:hover {
-        transform: translateY(-1px);
-        border-color: var(--accent);
-        background: rgba(255, 107, 0, 0.15);
-        color: white;
-      }
-      .ctrl-btn.play-main {
-        width: 40px;
-        height: 40px;
-        border-radius: 50%;
-        border-color: rgba(255, 107, 0, 0.55);
-        background: linear-gradient(135deg, var(--accent), #ea580c);
-        color: #050507;
-        box-shadow: 0 4px 18px rgba(255, 107, 0, 0.35);
-      }
-      .ctrl-btn.play-main:hover {
-        transform: scale(1.05);
-        color: #050507;
-      }
-      .ctrl-btn svg {
-        width: 15px;
-        height: 15px;
-        fill: currentColor;
-      }
-      .player-meta {
-        flex: 1;
-        min-width: 0;
-        text-align: right;
-      }
-      .player-title {
-        font-size: 0.84rem;
-        font-weight: 700;
-        color: white;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-      }
-      .player-time {
-        margin-top: 2px;
-        font: 500 0.65rem var(--mono);
-        color: var(--muted);
-      }
-      .progress-wrap {
-        margin-top: 12px;
-        padding: 6px 0;
+        gap: 3px;
+        height: 44px;
+        width: 100%;
         cursor: pointer;
         touch-action: none;
+        user-select: none;
       }
-      .progress-track {
-        position: relative;
-        height: 5px;
-        width: 100%;
+      .wave-bar {
+        flex: 1;
+        min-width: 2px;
+        height: 18%;
         border-radius: 999px;
-        background: rgba(255, 255, 255, 0.09);
-        overflow: visible;
+        background: rgba(255, 255, 255, 0.14);
+        transition:
+          background-color 0.12s ease,
+          box-shadow 0.12s ease;
+        will-change: height;
       }
-      .progress-fill {
-        position: relative;
-        height: 100%;
-        width: 0%;
-        border-radius: 999px;
-        background: linear-gradient(90deg, var(--accent), var(--accent-2));
-        box-shadow: 0 0 12px rgba(255, 107, 0, 0.55);
-        transition: width 0.08s linear;
+      .wave-bar.is-played {
+        background: linear-gradient(180deg, var(--accent-2), var(--accent));
+        box-shadow: 0 0 10px rgba(255, 107, 0, 0.35);
       }
-      .progress-fill::after {
-        content: "";
-        position: absolute;
-        right: -5px;
-        top: 50%;
-        width: 11px;
-        height: 11px;
-        border-radius: 50%;
-        background: white;
-        box-shadow: 0 0 10px var(--accent);
-        transform: translateY(-50%);
+      .wave-bar.is-head {
+        background: #ffffff;
+        box-shadow: 0 0 12px var(--accent);
+      }
+      .wave-times {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 8px;
+        font: 500 0.62rem var(--mono);
+        color: var(--muted);
+      }
+      .wave-times .bass-tag {
+        color: var(--accent-2);
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        font-size: 0.56rem;
+        font-weight: 600;
       }
 
       .lyrics-header {
@@ -868,30 +809,21 @@
 
         <audio id="song-player" src="248.mp3" preload="auto"></audio>
 
-        <div class="custom-player">
-          <div class="player-controls">
-            <div class="player-btns">
-              <button class="ctrl-btn" id="prev-btn" type="button" aria-label="Previous track" title="Previous track">
-                <svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg>
-              </button>
-              <button class="ctrl-btn play-main" id="play-btn" type="button" aria-label="Play or pause" title="Play / Pause">
-                <svg id="play-icon" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-              </button>
-              <button class="ctrl-btn" id="next-btn" type="button" aria-label="Next track" title="Next track">
-                <svg viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
-              </button>
-            </div>
-            <div class="player-meta">
-              <div class="player-title" id="player-title">Lil Durk — 248</div>
-              <div class="player-time">
-                <span id="time-current">0:00</span> / <span id="time-total">0:00</span>
-              </div>
-            </div>
-          </div>
-          <div class="progress-wrap" id="progress-wrap" role="slider" aria-label="Seek audio" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">
-            <div class="progress-track">
-              <div class="progress-fill" id="progress-fill"></div>
-            </div>
+        <div class="bass-visualizer-box">
+          <div
+            class="wave-wrap"
+            id="wave-wrap"
+            role="slider"
+            aria-label="Bass waveform progress"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-valuenow="0"
+            tabindex="0"
+          ></div>
+          <div class="wave-times">
+            <span id="time-current">0:00</span>
+            <span class="bass-tag" id="bass-level">bass response</span>
+            <span id="time-total">0:00</span>
           </div>
         </div>
 
@@ -924,7 +856,6 @@
         return ["ht", "tps://", hostParts.join("."), path || ""].join("");
       }
 
-      // Load Google Fonts dynamically so URLs stay intact
       const fontLink = document.createElement("link");
       fontLink.rel = "stylesheet";
       fontLink.href = buildUrl(
@@ -1001,15 +932,9 @@
         lyricsStatus = $("lyrics-status"),
         songPlayer = $("song-player"),
         songSelect = $("song-select"),
-        playBtn = $("play-btn"),
-        playIcon = $("play-icon"),
-        prevBtn = $("prev-btn"),
-        nextBtn = $("next-btn"),
-        playerTitle = $("player-title"),
+        waveWrap = $("wave-wrap"),
         timeCurrent = $("time-current"),
         timeTotal = $("time-total"),
-        progressWrap = $("progress-wrap"),
-        progressFill = $("progress-fill"),
         muteBtn = $("mute-btn"),
         muteIcon = $("mute-icon"),
         lyricsHeader = document.querySelector(".lyrics-header span"),
@@ -1028,10 +953,51 @@
         socialsNav.appendChild(a);
       });
 
-      let lyricLines = [];
-      let hasEntered = false;
-      let userPaused = false;
-      let primingAudio = false;
+      // Build 44 waveform bars for bass visualization across song progress
+      const BAR_COUNT = 44;
+      const waveBars = [];
+      const baseContour = [];
+      for (let i = 0; i < BAR_COUNT; i += 1) {
+        const bar = document.createElement("div");
+        bar.className = "wave-bar";
+        // Natural contour shape across the track
+        const shape =
+          0.26 +
+          0.24 * Math.abs(Math.sin(i * 0.42 + 0.7)) +
+          0.16 * Math.abs(Math.cos(i * 0.85));
+        baseContour.push(shape);
+        bar.style.height = `${Math.round(shape * 100)}%`;
+        waveWrap.appendChild(bar);
+        waveBars.push(bar);
+      }
+
+      let audioCtx = null;
+      let analyser = null;
+      let freqData = null;
+
+      function initBassAnalyser() {
+        if (audioCtx) {
+          if (audioCtx.state === "suspended") {
+            audioCtx.resume().catch(() => {});
+          }
+          return;
+        }
+        try {
+          const AudioContextClass =
+            window.AudioContext || window.webkitAudioContext;
+          if (!AudioContextClass) return;
+          audioCtx = new AudioContextClass();
+          const source = audioCtx.createMediaElementSource(songPlayer);
+          analyser = audioCtx.createAnalyser();
+          analyser.fftSize = 256;
+          analyser.smoothingTimeConstant = 0.78;
+          source.connect(analyser);
+          analyser.connect(audioCtx.destination);
+          freqData = new Uint8Array(analyser.frequencyBinCount);
+        } catch {
+          analyser = null;
+        }
+      }
 
       function formatTime(sec) {
         if (!Number.isFinite(sec) || sec < 0) return "0:00";
@@ -1040,22 +1006,94 @@
         return `${mins}:${secs < 10 ? "0" : ""}${secs}`;
       }
 
-      function syncPlayIcon() {
-        const paused = songPlayer.paused;
-        playIcon.innerHTML = paused
-          ? '<path d="M8 5v14l11-7z"/>'
-          : '<path d="M6 5h4v14H6zm8 0h4v14h-4z"/>';
+      function updateProgressUI(bassEnergy = 0) {
+        const cur = songPlayer.currentTime || 0;
+        const dur = songPlayer.duration || 0;
+        timeCurrent.textContent = formatTime(cur);
+        timeTotal.textContent = formatTime(dur);
+
+        const ratio = dur > 0 ? Math.min(1, Math.max(0, cur / dur)) : 0;
+        const activeBarIndex = Math.floor(ratio * BAR_COUNT);
+        waveWrap.setAttribute("aria-valuenow", String(Math.round(ratio * 100)));
+
+        const isPlaying = !songPlayer.paused && !songPlayer.ended;
+        const now = performance.now() * 0.008;
+
+        for (let i = 0; i < BAR_COUNT; i += 1) {
+          const bar = waveBars[i];
+          const isPlayed = i < activeBarIndex;
+          const isHead = i === activeBarIndex && ratio > 0;
+          bar.classList.toggle("is-played", isPlayed);
+          bar.classList.toggle("is-head", isHead);
+
+          if (isPlaying) {
+            const distFromHead = Math.abs(i - activeBarIndex);
+            const ripple = Math.max(0, 1 - distFromHead / 10);
+            const waveRipple =
+              0.5 + 0.5 * Math.sin(now - i * 0.45);
+            const boost =
+              bassEnergy * (0.35 + 0.65 * ripple) * (0.65 + 0.35 * waveRipple);
+            const heightPct = Math.min(
+              100,
+              Math.max(16, Math.round((baseContour[i] * 0.6 + boost * 0.85) * 100)),
+            );
+            bar.style.height = `${heightPct}%`;
+          } else {
+            bar.style.height = `${Math.round(baseContour[i] * 75)}%`;
+          }
+        }
       }
 
-      playBtn.addEventListener("click", () => {
-        if (songPlayer.paused) {
-          userPaused = false;
-          songPlayer.play().catch(() => {});
-        } else {
-          userPaused = true;
-          songPlayer.pause();
+      // Animation loop reading real-time sub-bass & kick frequencies (bins 0..6)
+      function renderBassLoop() {
+        let bassEnergy = 0;
+        if (!songPlayer.paused && !songPlayer.ended) {
+          if (analyser && freqData) {
+            analyser.getByteFrequencyData(freqData);
+            let sum = 0;
+            const bassBins = 7;
+            for (let b = 0; b < bassBins; b += 1) {
+              sum += freqData[b];
+            }
+            bassEnergy = Math.pow(sum / (bassBins * 255), 1.25);
+          } else {
+            // Smooth rhythmic fallback if Web Audio API is restricted
+            const t = performance.now() * 0.006;
+            bassEnergy = 0.35 + 0.3 * Math.abs(Math.sin(t) * Math.cos(t * 0.5));
+          }
         }
+        updateProgressUI(bassEnergy);
+        requestAnimationFrame(renderBassLoop);
+      }
+      requestAnimationFrame(renderBassLoop);
+
+      // Click or drag anywhere along the bass waveform to scrub through the song
+      function seekFromPointer(clientX) {
+        if (!Number.isFinite(songPlayer.duration) || songPlayer.duration <= 0)
+          return;
+        const rect = waveWrap.getBoundingClientRect();
+        const ratio = Math.min(1, Math.max(0, (clientX - rect.left) / rect.width));
+        songPlayer.currentTime = ratio * songPlayer.duration;
+        updateProgressUI(0.4);
+      }
+
+      let isSeeking = false;
+      waveWrap.addEventListener("pointerdown", (e) => {
+        isSeeking = true;
+        waveWrap.setPointerCapture(e.pointerId);
+        seekFromPointer(e.clientX);
       });
+      waveWrap.addEventListener("pointermove", (e) => {
+        if (isSeeking) seekFromPointer(e.clientX);
+      });
+      waveWrap.addEventListener("pointerup", () => {
+        isSeeking = false;
+      });
+
+      let lyricLines = [];
+      let hasEntered = false;
+      let userPaused = false;
+      let primingAudio = false;
 
       function stepTrack(delta) {
         const keys = Object.keys(CONFIG.songs);
@@ -1063,46 +1101,7 @@
         const nextIndex = (currentIndex + delta + keys.length) % keys.length;
         selectSong(keys[nextIndex], true);
       }
-
-      prevBtn.addEventListener("click", () => stepTrack(-1));
-      nextBtn.addEventListener("click", () => stepTrack(1));
       songPlayer.addEventListener("ended", () => stepTrack(1));
-
-      // Click or drag progress bar to seek
-      function seekFromPointer(clientX) {
-        if (!Number.isFinite(songPlayer.duration) || songPlayer.duration <= 0)
-          return;
-        const rect = progressWrap.getBoundingClientRect();
-        const ratio = Math.min(1, Math.max(0, (clientX - rect.left) / rect.width));
-        songPlayer.currentTime = ratio * songPlayer.duration;
-        updateProgressUI();
-      }
-
-      let isSeeking = false;
-      progressWrap.addEventListener("pointerdown", (e) => {
-        isSeeking = true;
-        progressWrap.setPointerCapture(e.pointerId);
-        seekFromPointer(e.clientX);
-      });
-      progressWrap.addEventListener("pointermove", (e) => {
-        if (isSeeking) seekFromPointer(e.clientX);
-      });
-      progressWrap.addEventListener("pointerup", () => {
-        isSeeking = false;
-      });
-
-      function updateProgressUI() {
-        const cur = songPlayer.currentTime || 0;
-        const dur = songPlayer.duration || 0;
-        timeCurrent.textContent = formatTime(cur);
-        timeTotal.textContent = formatTime(dur);
-        const pct = dur > 0 ? (cur / dur) * 100 : 0;
-        progressFill.style.width = `${pct}%`;
-        progressWrap.setAttribute("aria-valuenow", String(Math.round(pct)));
-      }
-
-      songPlayer.addEventListener("loadedmetadata", updateProgressUI);
-      songPlayer.addEventListener("durationchange", updateProgressUI);
 
       // Top-left mute button toggle (guns.lol style)
       function syncMuteIcon() {
@@ -1125,14 +1124,13 @@
       songPlayer.addEventListener("volumechange", syncMuteIcon);
 
       songPlayer.addEventListener("pause", () => {
-        syncPlayIcon();
         if (!songPlayer.ended && hasEntered && !primingAudio) {
           userPaused = true;
         }
       });
       songPlayer.addEventListener("play", () => {
-        syncPlayIcon();
         if (!primingAudio) {
+          initBassAnalyser();
           userPaused = false;
         }
       });
@@ -1239,7 +1237,6 @@
       }
 
       function updateSyncedLyrics() {
-        updateProgressUI();
         if (!lyricLines.length || lyricLines[0].time == null) return;
 
         let activeIndex = -1;
@@ -1269,11 +1266,9 @@
       function selectSong(songKey, autoplay = false) {
         const song = CONFIG.songs[songKey];
         songSelect.value = songKey;
-        playerTitle.textContent = `${song.artist} — ${song.title}`;
         songPlayer.pause();
         songPlayer.src = song.file;
         songPlayer.load();
-        updateProgressUI();
         loadLyrics(song);
         if (autoplay) {
           userPaused = false;
@@ -1285,17 +1280,16 @@
         selectSong(songSelect.value, true);
       });
 
-      // Pick a random song up front without playing yet
       const initialSongs = Object.keys(CONFIG.songs);
       const initialRandomKey =
         initialSongs[Math.floor(Math.random() * initialSongs.length)];
       selectSong(initialRandomKey, false);
 
-      // Start on profile card; prime audio element so scroll-down autoplay always works
       $("enter-button").addEventListener("click", () => {
         window.scrollTo({ top: 0, behavior: "instant" });
         $("enter-screen").classList.add("is-hidden");
         card.classList.add("is-visible");
+        initBassAnalyser();
 
         primingAudio = true;
         const wasMuted = songPlayer.muted;
