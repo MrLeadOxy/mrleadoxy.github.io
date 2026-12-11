@@ -195,7 +195,8 @@
         border-color: var(--accent);
       }
       button:focus-visible,
-      a:focus-visible {
+      a:focus-visible,
+      select:focus-visible {
         outline: 2px solid var(--accent);
         outline-offset: 4px;
       }
@@ -507,26 +508,140 @@
         color: var(--accent-2);
         transform: translateY(2px);
       }
-      .song-player {
-        width: 100%;
-        height: 44px;
-        margin-top: 14px;
-      }
+
+      /* Custom Dark Glassmorphism Audio Player */
       .song-select {
         width: 100%;
         padding: 11px 12px;
         border: 1px solid var(--line);
-        border-radius: 12px;
+        border-radius: 13px;
         color: var(--ink);
-        background: rgba(5, 5, 8, 0.82);
+        background: rgba(8, 8, 12, 0.85);
         font: 600 0.72rem var(--mono);
         outline: none;
+        cursor: pointer;
+        transition: border-color 0.2s;
       }
+      .song-select:hover {
+        border-color: var(--line-hot);
+      }
+      .custom-player {
+        margin-top: 12px;
+        padding: 13px 14px;
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        background: rgba(255, 255, 255, 0.025);
+      }
+      .player-controls {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+      .player-btns {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .ctrl-btn {
+        display: grid;
+        place-items: center;
+        width: 34px;
+        height: 34px;
+        border: 1px solid var(--line);
+        border-radius: 11px;
+        color: var(--ink);
+        background: rgba(255, 255, 255, 0.03);
+        cursor: pointer;
+        transition:
+          transform 0.18s,
+          border-color 0.18s,
+          background 0.18s,
+          color 0.18s;
+      }
+      .ctrl-btn:hover {
+        transform: translateY(-1px);
+        border-color: var(--accent);
+        background: rgba(255, 107, 0, 0.15);
+        color: white;
+      }
+      .ctrl-btn.play-main {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        border-color: rgba(255, 107, 0, 0.55);
+        background: linear-gradient(135deg, var(--accent), #ea580c);
+        color: #050507;
+        box-shadow: 0 4px 18px rgba(255, 107, 0, 0.35);
+      }
+      .ctrl-btn.play-main:hover {
+        transform: scale(1.05);
+        color: #050507;
+      }
+      .ctrl-btn svg {
+        width: 15px;
+        height: 15px;
+        fill: currentColor;
+      }
+      .player-meta {
+        flex: 1;
+        min-width: 0;
+        text-align: right;
+      }
+      .player-title {
+        font-size: 0.84rem;
+        font-weight: 700;
+        color: white;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .player-time {
+        margin-top: 2px;
+        font: 500 0.65rem var(--mono);
+        color: var(--muted);
+      }
+      .progress-wrap {
+        margin-top: 12px;
+        padding: 6px 0;
+        cursor: pointer;
+        touch-action: none;
+      }
+      .progress-track {
+        position: relative;
+        height: 5px;
+        width: 100%;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.09);
+        overflow: visible;
+      }
+      .progress-fill {
+        position: relative;
+        height: 100%;
+        width: 0%;
+        border-radius: 999px;
+        background: linear-gradient(90deg, var(--accent), var(--accent-2));
+        box-shadow: 0 0 12px rgba(255, 107, 0, 0.55);
+        transition: width 0.08s linear;
+      }
+      .progress-fill::after {
+        content: "";
+        position: absolute;
+        right: -5px;
+        top: 50%;
+        width: 11px;
+        height: 11px;
+        border-radius: 50%;
+        background: white;
+        box-shadow: 0 0 10px var(--accent);
+        transform: translateY(-50%);
+      }
+
       .lyrics-header {
         display: flex;
         justify-content: space-between;
         align-items: center;
-        margin: 16px 2px 7px;
+        margin: 15px 2px 7px;
         color: #d7d1cc;
         font: 600 0.58rem var(--mono);
         letter-spacing: 0.14em;
@@ -539,8 +654,8 @@
       }
       .lyrics-box {
         overflow-y: auto;
-        height: min(42vh, 360px);
-        min-height: 230px;
+        height: min(40vh, 340px);
+        min-height: 215px;
         padding: 14px 18px;
         border: 1px solid var(--line);
         border-radius: 17px;
@@ -614,7 +729,7 @@
           height: 41px;
         }
         .lyrics-box {
-          min-height: 205px;
+          min-height: 195px;
           padding: 12px 14px;
         }
       }
@@ -736,7 +851,7 @@
           <span id="local-clock">--:-- EST</span>
         </div>
       </main>
-      <a class="scroll-cue" href="#music-section">↓ &nbsp; music &amp; lyrics</a>
+      <a class="scroll-cue" id="to-music-cue" href="#music-section">↓ &nbsp; music &amp; lyrics</a>
     </section>
 
     <section class="page-section" id="music-section">
@@ -750,13 +865,36 @@
           <option value="248">Lil Durk — 248</option>
           <option value="pelle-coat">Lil Durk — Pelle Coat</option>
         </select>
-        <audio
-          class="song-player"
-          id="song-player"
-          src="248.mp3"
-          controls
-          preload="metadata"
-        ></audio>
+
+        <audio id="song-player" src="248.mp3" preload="auto"></audio>
+
+        <div class="custom-player">
+          <div class="player-controls">
+            <div class="player-btns">
+              <button class="ctrl-btn" id="prev-btn" type="button" aria-label="Previous track" title="Previous track">
+                <svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg>
+              </button>
+              <button class="ctrl-btn play-main" id="play-btn" type="button" aria-label="Play or pause" title="Play / Pause">
+                <svg id="play-icon" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+              </button>
+              <button class="ctrl-btn" id="next-btn" type="button" aria-label="Next track" title="Next track">
+                <svg viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+              </button>
+            </div>
+            <div class="player-meta">
+              <div class="player-title" id="player-title">Lil Durk — 248</div>
+              <div class="player-time">
+                <span id="time-current">0:00</span> / <span id="time-total">0:00</span>
+              </div>
+            </div>
+          </div>
+          <div class="progress-wrap" id="progress-wrap" role="slider" aria-label="Seek audio" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0">
+            <div class="progress-track">
+              <div class="progress-fill" id="progress-fill"></div>
+            </div>
+          </div>
+        </div>
+
         <div class="lyrics-header">
           <span>Lyrics — 248</span>
           <span id="lyrics-status">Loading LRCLIB…</span>
@@ -844,10 +982,12 @@
         songs: {
           "248": {
             title: "248",
+            artist: "Lil Durk",
             file: "248.mp3",
           },
           "pelle-coat": {
             title: "Pelle Coat",
+            artist: "Lil Durk",
             file: "pelle-coat.mp3",
           },
         },
@@ -861,6 +1001,15 @@
         lyricsStatus = $("lyrics-status"),
         songPlayer = $("song-player"),
         songSelect = $("song-select"),
+        playBtn = $("play-btn"),
+        playIcon = $("play-icon"),
+        prevBtn = $("prev-btn"),
+        nextBtn = $("next-btn"),
+        playerTitle = $("player-title"),
+        timeCurrent = $("time-current"),
+        timeTotal = $("time-total"),
+        progressWrap = $("progress-wrap"),
+        progressFill = $("progress-fill"),
         muteBtn = $("mute-btn"),
         muteIcon = $("mute-icon"),
         lyricsHeader = document.querySelector(".lyrics-header span"),
@@ -882,6 +1031,78 @@
       let lyricLines = [];
       let hasEntered = false;
       let userPaused = false;
+      let primingAudio = false;
+
+      function formatTime(sec) {
+        if (!Number.isFinite(sec) || sec < 0) return "0:00";
+        const mins = Math.floor(sec / 60);
+        const secs = Math.floor(sec % 60);
+        return `${mins}:${secs < 10 ? "0" : ""}${secs}`;
+      }
+
+      function syncPlayIcon() {
+        const paused = songPlayer.paused;
+        playIcon.innerHTML = paused
+          ? '<path d="M8 5v14l11-7z"/>'
+          : '<path d="M6 5h4v14H6zm8 0h4v14h-4z"/>';
+      }
+
+      playBtn.addEventListener("click", () => {
+        if (songPlayer.paused) {
+          userPaused = false;
+          songPlayer.play().catch(() => {});
+        } else {
+          userPaused = true;
+          songPlayer.pause();
+        }
+      });
+
+      function stepTrack(delta) {
+        const keys = Object.keys(CONFIG.songs);
+        const currentIndex = keys.indexOf(songSelect.value);
+        const nextIndex = (currentIndex + delta + keys.length) % keys.length;
+        selectSong(keys[nextIndex], true);
+      }
+
+      prevBtn.addEventListener("click", () => stepTrack(-1));
+      nextBtn.addEventListener("click", () => stepTrack(1));
+      songPlayer.addEventListener("ended", () => stepTrack(1));
+
+      // Click or drag progress bar to seek
+      function seekFromPointer(clientX) {
+        if (!Number.isFinite(songPlayer.duration) || songPlayer.duration <= 0)
+          return;
+        const rect = progressWrap.getBoundingClientRect();
+        const ratio = Math.min(1, Math.max(0, (clientX - rect.left) / rect.width));
+        songPlayer.currentTime = ratio * songPlayer.duration;
+        updateProgressUI();
+      }
+
+      let isSeeking = false;
+      progressWrap.addEventListener("pointerdown", (e) => {
+        isSeeking = true;
+        progressWrap.setPointerCapture(e.pointerId);
+        seekFromPointer(e.clientX);
+      });
+      progressWrap.addEventListener("pointermove", (e) => {
+        if (isSeeking) seekFromPointer(e.clientX);
+      });
+      progressWrap.addEventListener("pointerup", () => {
+        isSeeking = false;
+      });
+
+      function updateProgressUI() {
+        const cur = songPlayer.currentTime || 0;
+        const dur = songPlayer.duration || 0;
+        timeCurrent.textContent = formatTime(cur);
+        timeTotal.textContent = formatTime(dur);
+        const pct = dur > 0 ? (cur / dur) * 100 : 0;
+        progressFill.style.width = `${pct}%`;
+        progressWrap.setAttribute("aria-valuenow", String(Math.round(pct)));
+      }
+
+      songPlayer.addEventListener("loadedmetadata", updateProgressUI);
+      songPlayer.addEventListener("durationchange", updateProgressUI);
 
       // Top-left mute button toggle (guns.lol style)
       function syncMuteIcon() {
@@ -904,12 +1125,16 @@
       songPlayer.addEventListener("volumechange", syncMuteIcon);
 
       songPlayer.addEventListener("pause", () => {
-        if (!songPlayer.ended && hasEntered) {
+        syncPlayIcon();
+        if (!songPlayer.ended && hasEntered && !primingAudio) {
           userPaused = true;
         }
       });
       songPlayer.addEventListener("play", () => {
-        userPaused = false;
+        syncPlayIcon();
+        if (!primingAudio) {
+          userPaused = false;
+        }
       });
 
       function parseLrc(lrc) {
@@ -951,6 +1176,7 @@
           element.textContent = line.text;
           if (synced) {
             element.addEventListener("click", () => {
+              userPaused = false;
               songPlayer.currentTime = line.time;
               songPlayer.play().catch(() => {});
             });
@@ -966,7 +1192,7 @@
 
       async function loadLyrics(song) {
         const params = new URLSearchParams({
-          artist_name: "Lil Durk",
+          artist_name: song.artist || "Lil Durk",
           track_name: song.title,
         });
         lyricsHeader.textContent = `Lyrics — ${song.title}`;
@@ -1013,6 +1239,7 @@
       }
 
       function updateSyncedLyrics() {
+        updateProgressUI();
         if (!lyricLines.length || lyricLines[0].time == null) return;
 
         let activeIndex = -1;
@@ -1042,9 +1269,11 @@
       function selectSong(songKey, autoplay = false) {
         const song = CONFIG.songs[songKey];
         songSelect.value = songKey;
+        playerTitle.textContent = `${song.artist} — ${song.title}`;
         songPlayer.pause();
         songPlayer.src = song.file;
         songPlayer.load();
+        updateProgressUI();
         loadLyrics(song);
         if (autoplay) {
           userPaused = false;
@@ -1062,13 +1291,13 @@
         initialSongs[Math.floor(Math.random() * initialSongs.length)];
       selectSong(initialRandomKey, false);
 
-      // Start on profile card; unlock audio element so scroll-down autoplay works cleanly
+      // Start on profile card; prime audio element so scroll-down autoplay always works
       $("enter-button").addEventListener("click", () => {
         window.scrollTo({ top: 0, behavior: "instant" });
         $("enter-screen").classList.add("is-hidden");
         card.classList.add("is-visible");
-        hasEntered = true;
 
+        primingAudio = true;
         const wasMuted = songPlayer.muted;
         songPlayer.muted = true;
         songPlayer
@@ -1077,10 +1306,16 @@
             songPlayer.pause();
             songPlayer.currentTime = 0;
             songPlayer.muted = wasMuted;
+            primingAudio = false;
+            hasEntered = true;
             userPaused = false;
+            checkMusicAutoplay();
           })
           .catch(() => {
             songPlayer.muted = wasMuted;
+            primingAudio = false;
+            hasEntered = true;
+            userPaused = false;
           });
 
         $("bg-video")
@@ -1088,21 +1323,33 @@
           .catch(() => {});
       });
 
-      // Autoplay music when scrolling down to the music card
+      function checkMusicAutoplay() {
+        if (!hasEntered || !songPlayer.paused || userPaused) return;
+        const rect = musicSection.getBoundingClientRect();
+        if (rect.top < window.innerHeight * 0.65 && rect.bottom > 100) {
+          songPlayer.play().catch(() => {});
+        }
+      }
+
+      window.addEventListener("scroll", checkMusicAutoplay, { passive: true });
+      $("to-music-cue").addEventListener("click", () => {
+        userPaused = false;
+        setTimeout(() => {
+          if (hasEntered && songPlayer.paused && !userPaused) {
+            songPlayer.play().catch(() => {});
+          }
+        }, 120);
+      });
+
       const musicObserver = new IntersectionObserver(
         (entries) => {
           entries.forEach((entry) => {
-            if (
-              entry.isIntersecting &&
-              hasEntered &&
-              songPlayer.paused &&
-              !userPaused
-            ) {
-              songPlayer.play().catch(() => {});
+            if (entry.isIntersecting) {
+              checkMusicAutoplay();
             }
           });
         },
-        { threshold: 0.45 },
+        { threshold: 0.25 },
       );
       musicObserver.observe(musicSection);
 
