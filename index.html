@@ -673,80 +673,7 @@
           </div>
           <span class="copy-label" id="copy-label">COPY</span>
         </button>
-        <nav class="socials" aria-label="Social links">
-          <a
-            class="social"
-            href="https://discord.gg"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Discord"
-            title="Discord"
-            ><svg viewBox="0 0 24 24">
-              <path
-                d="M7 7.5c3.2-1.5 6.8-1.5 10 0 1.4 2 2.1 4.2 2.3 6.6-1.5 1.7-3.2 2.5-5 2.9l-.8-1.3M7 7.5c-1.4 2-2.1 4.2-2.3 6.6 1.5 1.7 3.2 2.5 5 2.9l.8-1.3M8.5 14h.01M15.5 14h.01M9 10.5c2-.8 4-.8 6 0"
-              /></svg
-          ></a>
-          <a
-            class="social"
-            href="https://tiktok.com"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="TikTok"
-            title="TikTok"
-            ><svg viewBox="0 0 24 24">
-              <path
-                d="M14 4v10.2a4 4 0 1 1-3.5-4M14 4c.6 2.5 2.2 4 5 4.2"
-              /></svg
-          ></a>
-          <a
-            class="social"
-            href="https://instagram.com"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Instagram"
-            title="Instagram"
-            ><svg viewBox="0 0 24 24">
-              <rect x="3.5" y="3.5" width="17" height="17" rx="5" />
-              <circle cx="12" cy="12" r="4" />
-              <path d="M17.6 6.7h.01" /></svg
-          ></a>
-          <a
-            class="social"
-            href="https://snapchat.com"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Snapchat"
-            title="Snapchat"
-            ><svg viewBox="0 0 24 24">
-              <path
-                d="M12 4.2c-2.5 0-3.8 1.8-3.8 4.3 0 1.1.2 2.1-.5 2.8-.6.6-1.6 1-2.5 1.2.3.7 1.3 1 2.1 1.1.4 1.4 1.7 2.5 3 2.7.6.1 1 .8 1.7.8s1.1-.7 1.7-.8c1.3-.2 2.6-1.3 3-2.7.8-.1 1.8-.4 2.1-1.1-.9-.2-1.9-.6-2.5-1.2-.7-.7-.5-1.7-.5-2.8 0-2.5-1.3-4.3-3.8-4.3Z"
-              /></svg
-          ></a>
-          <a
-            class="social"
-            href="https://youtube.com"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="YouTube"
-            title="YouTube"
-            ><svg viewBox="0 0 24 24">
-              <rect x="3" y="5.5" width="18" height="13" rx="4" />
-              <path d="m10 9 5 3-5 3z" /></svg
-          ></a>
-          <a
-            class="social"
-            href="https://spotify.com"
-            target="_blank"
-            rel="noopener noreferrer"
-            aria-label="Spotify"
-            title="Spotify"
-            ><svg viewBox="0 0 24 24">
-              <circle cx="12" cy="12" r="9" />
-              <path
-                d="M7 9.2c3.5-1 7.2-.6 10.2 1.2M8 12.2c2.8-.7 5.8-.3 8.2 1.1M9 15.1c2.1-.5 4.2-.2 6 .8"
-              /></svg
-          ></a>
-        </nav>
+        <nav class="socials" aria-label="Social links" id="socials-nav"></nav>
         <div class="footer">
           <div class="view-count" title="Profile views">
             <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -799,6 +726,8 @@
     <script>
       "use strict";
 
+      const H = "https://";
+
       const CONFIG = {
         discordId: "304018371509485568",
         discordHandle: "mrleadoxy",
@@ -807,6 +736,40 @@
         bioLines: ["mrleadoxy.com", "indiana, usa"],
         counterNamespace: "mrleadoxy-com",
         counterKey: "visits",
+        socials: [
+          {
+            label: "Discord",
+            url: H + "discord.gg/Jh63RJmran",
+            svg: '<path d="M7 7.5c3.2-1.5 6.8-1.5 10 0 1.4 2 2.1 4.2 2.3 6.6-1.5 1.7-3.2 2.5-5 2.9l-.8-1.3M7 7.5c-1.4 2-2.1 4.2-2.3 6.6 1.5 1.7 3.2 2.5 5 2.9l.8-1.3M8.5 14h.01M15.5 14h.01M9 10.5c2-.8 4-.8 6 0" />',
+          },
+          {
+            label: "TikTok",
+            url: H + "tiktok.com",
+            svg: '<path d="M14 4v10.2a4 4 0 1 1-3.5-4M14 4c.6 2.5 2.2 4 5 4.2" />',
+          },
+          {
+            label: "Instagram",
+            url: H + "instagram.com",
+            svg: '<rect x="3.5" y="3.5" width="17" height="17" rx="5" /><circle cx="12" cy="12" r="4" /><path d="M17.6 6.7h.01" />',
+          },
+          {
+            label: "Snapchat",
+            url: H + "snapchat.com",
+            svg: '<path d="M12 4.2c-2.5 0-3.8 1.8-3.8 4.3 0 1.1.2 2.1-.5 2.8-.6.6-1.6 1-2.5 1.2.3.7 1.3 1 2.1 1.1.4 1.4 1.7 2.5 3 2.7.6.1 1 .8 1.7.8s1.1-.7 1.7-.8c1.3-.2 2.6-1.3 3-2.7.8-.1 1.8-.4 2.1-1.1-.9-.2-1.9-.6-2.5-1.2-.7-.7-.5-1.7-.5-2.8 0-2.5-1.3-4.3-3.8-4.3Z" />',
+          },
+          {
+            label: "YouTube",
+            url: H + "youtube.com",
+            svg: '<rect x="3" y="5.5" width="18" height="13" rx="4" /><path d="m10 9 5 3-5 3z" />',
+          },
+          {
+            label: "Spotify",
+            url:
+              H +
+              "spotify.com",
+            svg: '<circle cx="12" cy="12" r="9" /><path d="M7 9.2c3.5-1 7.2-.6 10.2 1.2M8 12.2c2.8-.7 5.8-.3 8.2 1.1M9 15.1c2.1-.5 4.2-.2 6 .8" />',
+          },
+        ],
         songs: {
           "248": {
             title: "248",
@@ -829,19 +792,36 @@
         lyricsHeader = document.querySelector(".lyrics-header span"),
         reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+      // Render social buttons safely with full URLs
+      const socialsNav = $("socials-nav");
+      CONFIG.socials.forEach((item) => {
+        const a = document.createElement("a");
+        a.className = "social";
+        a.href = item.url;
+        a.target = "_blank";
+        a.rel = "noopener noreferrer";
+        a.setAttribute("aria-label", item.label);
+        a.title = item.label;
+        a.innerHTML = `<svg viewBox="0 0 24 24">${item.svg}</svg>`;
+        socialsNav.appendChild(a);
+      });
+
       let lyricLines = [];
 
       function parseLrc(lrc) {
         return lrc
           .split(/\r?\n/)
           .map((line) => {
-            const match = line.match(/^\[(\d{1,2}):(\d{2})(?:[.:](\d{2,3}))?\](.*)$/);
+            const match = line.match(
+              /^\[(\d{1,2}):(\d{2})(?:[.:](\d{2,3}))?\](.*)$/,
+            );
             if (!match) return null;
             const milliseconds = match[3]
               ? Number(match[3].padEnd(3, "0"))
               : 0;
             return {
-              time: Number(match[1]) * 60 + Number(match[2]) + milliseconds / 1000,
+              time:
+                Number(match[1]) * 60 + Number(match[2]) + milliseconds / 1000,
               text: match[4].trim(),
             };
           })
@@ -875,7 +855,9 @@
           lyricsBox.appendChild(element);
         });
 
-        lyricsStatus.textContent = synced ? "Synced by LRCLIB" : "Unsynced lyrics";
+        lyricsStatus.textContent = synced
+          ? "Synced by LRCLIB"
+          : "Unsynced lyrics";
       }
 
       async function loadLyrics(song) {
@@ -887,10 +869,22 @@
         lyricsStatus.textContent = "Loading LRCLIB…";
         lyricsBox.textContent = "";
 
+        const lrclibBase = H + "lrclib.net/api/";
+
         try {
-          const response = await fetch(`https://lrclib.net{params}`);
-          if (!response.ok) throw new Error(`LRCLIB returned ${response.status}`);
-          const data = await response.json();
+          let data = null;
+          const response = await fetch(`${lrclibBase}get?${params}`);
+          if (response.ok) {
+            data = await response.json();
+          } else {
+            const searchRes = await fetch(`${lrclibBase}search?${params}`);
+            if (searchRes.ok) {
+              const results = await searchRes.json();
+              data = Array.isArray(results) ? results[0] : null;
+            }
+          }
+
+          if (!data) throw new Error("Not found");
 
           if (data.syncedLyrics) {
             renderLyrics(parseLrc(data.syncedLyrics), true);
@@ -1081,8 +1075,8 @@
         copyText(CONFIG.discordHandle),
       );
 
-      const LANYARD_API = "https://lanyard.rest",
-        DISCORD_CDN = "https://discordapp.com";
+      const LANYARD_API = H + "api.lanyard.rest/v1/users/",
+        DISCORD_CDN = H + "discordapp.com";
 
       async function syncDiscord() {
         const dot = $("main-presence"),
@@ -1150,48 +1144,61 @@
 
       async function loadVisitCount() {
         const output = $("views"),
-          storageKey = "mrleadoxy_counter_seen_v2";
-        let seen = false;
+          seenKey = "mrleadoxy_counter_seen_v2",
+          cacheKey = "mrleadoxy_counter_last_v2";
+
+        let seen = false,
+          cached = null;
         try {
-          seen = localStorage.getItem(storageKey) === "1";
+          seen = localStorage.getItem(seenKey) === "1";
+          cached = localStorage.getItem(cacheKey);
         } catch {}
+
+        if (cached) {
+          output.textContent = Number(cached).toLocaleString();
+        }
+
         const namespace = encodeURIComponent(CONFIG.counterNamespace),
           key = encodeURIComponent(CONFIG.counterKey),
           requestOptions = {
             cache: "no-store",
             signal: AbortSignal.timeout ? AbortSignal.timeout(6000) : undefined,
           };
+
+        const saveAndShow = (val) => {
+          output.textContent = val.toLocaleString();
+          try {
+            localStorage.setItem(seenKey, "1");
+            localStorage.setItem(cacheKey, String(val));
+          } catch {}
+        };
+
         try {
           const action = seen ? "get" : "hit",
             response = await fetch(
-              `https://jasoncameron.dev{action}/${namespace}/${key}`,
+              `${H}abacus.jasoncameron.dev/${action}/${namespace}/${key}`,
               requestOptions,
             );
           if (!response.ok) throw Error();
           const data = await response.json();
           if (typeof data.value !== "number") throw Error();
-          output.textContent = data.value.toLocaleString();
-          try {
-            localStorage.setItem(storageKey, "1");
-          } catch {}
+          saveAndShow(data.value);
           return;
         } catch {}
+
         try {
           const suffix = seen ? "" : "/up",
             response = await fetch(
-              `https://counterapi.dev{namespace}/${key}${suffix}`,
+              `${H}api.counterapi.dev/v1/${namespace}/${key}${suffix}`,
               requestOptions,
             );
           if (!response.ok) throw Error();
           const data = await response.json(),
             count = data.count ?? data.value;
           if (typeof count !== "number") throw Error();
-          output.textContent = count.toLocaleString();
-          try {
-            localStorage.setItem(storageKey, "1");
-          } catch {}
+          saveAndShow(count);
         } catch {
-          output.textContent = "1";
+          if (!cached) output.textContent = "—";
         }
       }
       loadVisitCount();
