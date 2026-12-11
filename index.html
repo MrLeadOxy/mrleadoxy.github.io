@@ -9,7 +9,7 @@
     <meta name="theme-color" content="#050507" />
     <meta
       name="description"
-      content="MrLeadOxy — links, socials, music, and Discord presence."
+      content="MrLeadOxy — links, socials, Spotify, lyrics, and Discord presence."
     />
     <title>MrLeadOxy</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -471,210 +471,36 @@
         transform: translateY(2px);
       }
 
-      /* Music player: one large, focused section without changing the profile area. */
-      .music-card {
+      /* Spotify and lyrics: one focused section without changing the profile area. */
+      .spotify-card {
         width: min(100%, 560px);
         padding: 24px 26px 22px;
         text-align: left;
       }
-      .music-heading {
+      .spotify-heading {
         display: flex;
         align-items: center;
         justify-content: space-between;
         gap: 12px;
         margin-bottom: 16px;
       }
-      .music-heading .topline {
+      .spotify-heading .topline {
         margin: 0;
       }
-      .playing-indicator {
-        display: flex;
-        align-items: center;
-        gap: 7px;
-        color: var(--muted);
-        font: 500 0.58rem var(--mono);
-        letter-spacing: 0.1em;
-        text-transform: uppercase;
-      }
-      .playing-dot {
-        width: 7px;
-        height: 7px;
-        border-radius: 50%;
-        background: var(--muted);
-      }
-      .music-card.is-playing .playing-dot {
-        background: var(--online);
-        box-shadow: 0 0 10px var(--online);
-      }
-      .now-playing {
-        display: flex;
-        align-items: center;
-        gap: 15px;
-      }
-      .track-cover-wrap {
-        position: relative;
-        display: grid;
-        place-items: center;
-        overflow: hidden;
-        flex: 0 0 auto;
-        width: 72px;
-        height: 72px;
-        border: 1px solid var(--line-hot);
-        border-radius: 17px;
+      .spotify-open {
         color: var(--accent-2);
-        background:
-          radial-gradient(
-            circle at 30% 25%,
-            rgba(255, 146, 60, 0.35),
-            transparent 46%
-          ),
-          linear-gradient(145deg, #321b10, #0d0d10 72%);
-        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.32);
-        font: 700 1.4rem var(--mono);
+        font: 500 0.62rem var(--mono);
+        text-decoration: none;
       }
-      .track-cover-wrap img {
-        position: absolute;
-        inset: 0;
+      .spotify-open:hover {
+        color: white;
+      }
+      .spotify-embed {
         display: block;
         width: 100%;
-        height: 100%;
-        object-fit: cover;
-      }
-      .track-meta {
-        min-width: 0;
-        flex: 1;
-      }
-      .track-kicker {
-        margin: 0 0 4px;
-        color: var(--muted);
-        font: 500 0.58rem var(--mono);
-        letter-spacing: 0.12em;
-        text-transform: uppercase;
-      }
-      .track-title {
-        overflow: hidden;
-        margin: 0;
-        color: white;
-        font-size: clamp(1.12rem, 3vw, 1.42rem);
-        font-weight: 700;
-        letter-spacing: -0.03em;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-      }
-      .track-artist {
-        overflow: hidden;
-        margin: 3px 0 0;
-        color: var(--accent-2);
-        font: 500 0.72rem var(--mono);
-        text-overflow: ellipsis;
-        white-space: nowrap;
-      }
-      .equalizer {
-        display: flex;
-        align-items: center;
-        gap: 3px;
-        height: 15px;
-        margin-top: 7px;
-        color: var(--accent);
-      }
-      .equalizer span {
-        width: 3px;
-        height: 4px;
-        border-radius: 99px;
-        background: currentColor;
-        opacity: 0.65;
-      }
-      .music-card.is-playing .equalizer span {
-        animation: eq 0.65s ease-in-out infinite alternate;
-        opacity: 1;
-      }
-      .equalizer span:nth-child(2) {
-        animation-delay: 0.12s;
-      }
-      .equalizer span:nth-child(3) {
-        animation-delay: 0.28s;
-      }
-      .equalizer span:nth-child(4) {
-        animation-delay: 0.08s;
-      }
-      .equalizer span:nth-child(5) {
-        animation-delay: 0.2s;
-      }
-      .equalizer span:nth-child(6) {
-        animation-delay: 0.36s;
-      }
-      .equalizer span:nth-child(7) {
-        animation-delay: 0.16s;
-      }
-      .equalizer span:nth-child(8) {
-        animation-delay: 0.3s;
-      }
-      .equalizer span:nth-child(9) {
-        animation-delay: 0.05s;
-      }
-      .equalizer span:nth-child(10) {
-        animation-delay: 0.25s;
-      }
-      .equalizer span:nth-child(11) {
-        animation-delay: 0.1s;
-      }
-      .equalizer span:nth-child(12) {
-        animation-delay: 0.32s;
-      }
-      @keyframes eq {
-        to {
-          height: 14px;
-        }
-      }
-      .play-btn {
-        display: grid;
-        place-items: center;
-        flex: 0 0 auto;
-        width: 46px;
-        height: 46px;
-        border: 1px solid rgba(255, 107, 0, 0.58);
-        border-radius: 50%;
-        color: white;
-        background: rgba(255, 107, 0, 0.16);
-        box-shadow: 0 0 20px rgba(255, 107, 0, 0.1);
-        cursor: pointer;
-        font: 600 0.9rem var(--mono);
-        transition:
-          transform 0.18s,
-          background 0.18s,
-          box-shadow 0.18s;
-      }
-      .play-btn:hover {
-        transform: scale(1.05);
-        color: #050507;
-        background: var(--accent);
-        box-shadow: 0 0 24px rgba(255, 107, 0, 0.3);
-      }
-      .progress-row {
-        margin: 18px 0 14px;
-      }
-      .progress-wrap {
-        overflow: hidden;
-        width: 100%;
-        height: 5px;
-        border-radius: 999px;
-        background: rgba(255, 255, 255, 0.09);
-        cursor: pointer;
-        touch-action: pan-y;
-      }
-      .progress-bar {
-        width: 0;
-        height: 100%;
-        border-radius: inherit;
-        background: linear-gradient(90deg, var(--accent), var(--accent-2));
-        transition: width 0.12s linear;
-      }
-      .time-row {
-        display: flex;
-        justify-content: space-between;
-        margin-top: 7px;
-        color: var(--muted);
-        font: 500 0.62rem var(--mono);
+        height: 352px;
+        border: 0;
+        border-radius: 12px;
       }
       .lyrics-header {
         display: flex;
@@ -694,8 +520,9 @@
       .lyrics-box {
         position: relative;
         overflow-y: auto;
-        height: 230px;
-        padding: 56px 18px;
+        height: min(42vh, 360px);
+        min-height: 230px;
+        padding: 14px 18px;
         border: 1px solid var(--line);
         border-radius: 17px;
         background: linear-gradient(
@@ -703,114 +530,21 @@
           rgba(5, 5, 8, 0.8),
           rgba(12, 9, 8, 0.72)
         );
-        text-align: center;
+        text-align: left;
         scrollbar-width: none;
         overscroll-behavior: contain;
-        scroll-behavior: auto;
-        mask-image: linear-gradient(
-          transparent,
-          #000 17%,
-          #000 83%,
-          transparent
-        );
-        -webkit-mask-image: linear-gradient(
-          transparent,
-          #000 17%,
-          #000 83%,
-          transparent
-        );
       }
       .lyrics-box::-webkit-scrollbar {
         display: none;
       }
       .lyric-line {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        min-height: 2.3em;
-        margin: 10px 0;
-        color: rgba(235, 232, 230, 0.38);
+        margin: 0;
+        padding: 8px 0;
+        color: rgba(235, 232, 230, 0.8);
         font-size: clamp(0.98rem, 3.5vw, 1.15rem);
         font-weight: 600;
         line-height: 1.45;
         letter-spacing: -0.02em;
-        opacity: 0.58;
-        transform: scale(0.95);
-        filter: blur(0.15px);
-        transition:
-          color 0.38s,
-          opacity 0.38s,
-          transform 0.38s,
-          filter 0.38s,
-          text-shadow 0.38s;
-      }
-      .lyric-line.active {
-        color: #fff;
-        opacity: 1;
-        transform: scale(1);
-        filter: none;
-        text-shadow: 0 0 20px rgba(255, 107, 0, 0.28);
-      }
-      .tracklist {
-        display: flex;
-        flex-direction: column;
-        gap: 7px;
-        max-height: 150px;
-        margin-top: 11px;
-        overflow-y: auto;
-        scrollbar-width: thin;
-        scrollbar-color: rgba(255, 107, 0, 0.32) transparent;
-      }
-      .track-btn {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        width: 100%;
-        padding: 9px 11px;
-        border: 1px solid var(--line);
-        border-radius: 12px;
-        color: var(--ink);
-        background: rgba(255, 255, 255, 0.025);
-        cursor: pointer;
-        text-align: left;
-        font-family: var(--body);
-        transition:
-          transform 0.18s,
-          border-color 0.18s,
-          background 0.18s;
-      }
-      .track-btn:hover {
-        transform: translateY(-1px);
-        border-color: var(--line-hot);
-        background: rgba(255, 107, 0, 0.07);
-      }
-      .track-btn.active {
-        border-color: var(--accent);
-        background: rgba(255, 107, 0, 0.12);
-      }
-      .track-num {
-        color: var(--accent-2);
-        font: 600 0.64rem var(--mono);
-      }
-      .track-btn-info {
-        min-width: 0;
-        flex: 1;
-      }
-      .track-btn-title {
-        overflow: hidden;
-        font-size: 0.8rem;
-        font-weight: 700;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-      }
-      .track-btn-artist {
-        color: var(--muted);
-        font: 500 0.62rem var(--mono);
-      }
-      .track-state {
-        color: var(--accent-2);
-        font: 600 0.56rem var(--mono);
-        letter-spacing: 0.05em;
       }
 
       .toast {
@@ -834,7 +568,7 @@
         transform: translate(-50%, 0);
       }
       @media (max-width: 600px) {
-        .music-card {
+        .spotify-card {
           width: min(100%, 500px);
         }
       }
@@ -845,7 +579,7 @@
         .profile-card {
           padding: 28px 19px 18px;
         }
-        .music-card {
+        .spotify-card {
           padding: 21px 17px 17px;
         }
         .socials {
@@ -855,23 +589,9 @@
           width: 41px;
           height: 41px;
         }
-        .track-cover-wrap {
-          width: 64px;
-          height: 64px;
-          border-radius: 15px;
-        }
-        .play-btn {
-          width: 44px;
-          height: 44px;
-        }
         .lyrics-box {
-          height: 205px;
-          padding: 48px 14px;
-        }
-        .lyric-line {
-          min-height: 2.4em;
-          margin: 9px 0;
-          font-size: 1rem;
+          min-height: 205px;
+          padding: 12px 14px;
         }
       }
       @media (prefers-reduced-motion: reduce) {
@@ -1049,64 +769,39 @@
           <span id="local-clock">--:--</span>
         </footer>
       </main>
-      <a class="scroll-cue" href="#music-section"
-        >↓ &nbsp; music &amp; lyrics</a
+      <a class="scroll-cue" href="#spotify-section"
+        >↓ &nbsp; spotify &amp; lyrics</a
       >
     </section>
 
-    <section class="page-section" id="music-section">
-      <div class="glass-card music-card" id="music-card">
-        <div class="music-heading">
-          <div class="topline">audio rotation</div>
-          <div class="playing-indicator">
-            <span class="playing-dot"></span
-            ><span id="playback-status">READY TO PLAY</span>
-          </div>
-        </div>
-        <div class="now-playing">
-          <div class="track-cover-wrap" id="track-cover-wrap">♪</div>
-          <div class="track-meta">
-            <p class="track-kicker">SELECTED TRACK</p>
-            <h2 class="track-title" id="track-title"></h2>
-            <p class="track-artist" id="track-artist"></p>
-            <div class="equalizer" aria-hidden="true">
-              <span></span><span></span><span></span><span></span><span></span
-              ><span></span><span></span><span></span><span></span><span></span
-              ><span></span><span></span>
-            </div>
-          </div>
-          <button
-            class="play-btn"
-            id="play-pause-btn"
-            type="button"
-            aria-label="Play music"
+    <section class="page-section" id="spotify-section">
+      <div class="glass-card spotify-card" id="spotify-card">
+        <div class="spotify-heading">
+          <div class="topline">spotify playlist</div>
+          <a
+            class="spotify-open"
+            href="https://open.spotify.com/playlist/76UMcsnK0KzDY5qIxkocOK"
+            target="_blank"
+            rel="noopener noreferrer"
+            >OPEN IN SPOTIFY ↗</a
           >
-            ▶
-          </button>
         </div>
-        <div class="progress-row">
-          <div
-            class="progress-wrap"
-            id="progress-container"
-            role="slider"
-            tabindex="0"
-            aria-label="Seek track"
-            aria-valuemin="0"
-            aria-valuemax="100"
-            aria-valuenow="0"
-          >
-            <div class="progress-bar" id="progress-bar"></div>
-          </div>
-          <div class="time-row">
-            <span id="time-current">0:00</span><span id="time-total">0:00</span>
-          </div>
-        </div>
+        <iframe
+          class="spotify-embed"
+          title="Spotify playlist"
+          src="https://open.spotify.com/embed/playlist/76UMcsnK0KzDY5qIxkocOK?utm_source=generator&amp;theme=0"
+          allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+          loading="lazy"
+          referrerpolicy="strict-origin-when-cross-origin"
+        ></iframe>
         <div class="lyrics-header">
-          <span>Lyrics</span><span id="lyric-counter">SYNCED</span>
+          <span>Lyrics — 248</span><span>LIL DURK · NOT SYNCED</span>
         </div>
-        <div class="lyrics-box" id="lyrics-box" aria-live="polite"></div>
-        <div class="tracklist" id="tracklist" aria-label="Song list"></div>
-        <audio id="audio-player" preload="metadata"></audio>
+        <div
+          class="lyrics-box"
+          id="lyrics-box"
+          aria-label="Lyrics for 248 by Lil Durk"
+        ></div>
       </div>
       <a class="scroll-cue" href="#profile-section">↑ &nbsp; back to profile</a>
     </section>
@@ -1129,8 +824,6 @@
           {
             title: "248",
             artist: "Lil Durk",
-            src: "248.mp3",
-            cover: "",
             lyrics: [
               { time: 12.28, text: "Drugs straight out the capsule" },
               { time: 14.25, text: "Send her ass to Molly world" },
@@ -1294,61 +987,9 @@
 
       const $ = (id) => document.getElementById(id);
       const card = $("profile-card"),
-        musicCard = $("music-card"),
-        audio = $("audio-player"),
-        playButton = $("play-pause-btn"),
+        spotifyCard = $("spotify-card"),
         lyricsBox = $("lyrics-box"),
-        tracklist = $("tracklist"),
-        progressBar = $("progress-bar"),
-        progressContainer = $("progress-container"),
-        currentTimeLabel = $("time-current"),
-        totalTimeLabel = $("time-total"),
-        titleLabel = $("track-title"),
-        artistLabel = $("track-artist"),
-        coverWrap = $("track-cover-wrap"),
-        playbackStatus = $("playback-status"),
-        lyricCounter = $("lyric-counter"),
         reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
-      let currentTrackIndex = 0,
-        activeLyricIndex = -1,
-        lyricAnimationFrame = 0,
-        lyricAnimationToken = 0,
-        startedFromEnter = false;
-
-      function formatTime(seconds) {
-        if (!Number.isFinite(seconds) || seconds < 0) return "0:00";
-        const minutes = Math.floor(seconds / 60),
-          remainder = Math.floor(seconds % 60);
-        return `${minutes}:${remainder < 10 ? "0" : ""}${remainder}`;
-      }
-      function updateTracklistState() {
-        tracklist.querySelectorAll(".track-btn").forEach((button, index) => {
-          const selected = index === currentTrackIndex;
-          button.classList.toggle("active", selected);
-          button.querySelector(".track-state").textContent = selected
-            ? audio.paused
-              ? "PAUSED"
-              : "PLAYING"
-            : "PLAY";
-        });
-      }
-      function renderTracklist() {
-        tracklist.replaceChildren();
-        CONFIG.songs.forEach((song, index) => {
-          const button = document.createElement("button");
-          button.type = "button";
-          button.className = "track-btn";
-          button.innerHTML = `<span class="track-num"></span><span class="track-btn-info"><span class="track-btn-title"></span><br><span class="track-btn-artist"></span></span><span class="track-state"></span>`;
-          button.querySelector(".track-num").textContent = String(
-            index + 1,
-          ).padStart(2, "0");
-          button.querySelector(".track-btn-title").textContent = song.title;
-          button.querySelector(".track-btn-artist").textContent = song.artist;
-          button.addEventListener("click", () => loadSong(index, true));
-          tracklist.appendChild(button);
-        });
-        updateTracklistState();
-      }
       function renderLyrics(song) {
         lyricsBox.replaceChildren();
         song.lyrics.forEach((lyric) => {
@@ -1357,164 +998,15 @@
           line.textContent = lyric.text;
           lyricsBox.appendChild(line);
         });
-        activeLyricIndex = -1;
-        lyricsBox.scrollTop = 0;
-        lyricAnimationToken++;
-        cancelAnimationFrame(lyricAnimationFrame);
-        lyricCounter.textContent = `${song.lyrics.length} LINES`;
-      }
-      function loadSong(index, shouldPlay) {
-        currentTrackIndex = index;
-        const song = CONFIG.songs[index];
-        audio.pause();
-        audio.src = song.src;
-        audio.load();
-        titleLabel.textContent = song.title;
-        artistLabel.textContent = song.artist;
-        currentTimeLabel.textContent = "0:00";
-        totalTimeLabel.textContent = "0:00";
-        progressBar.style.width = "0%";
-        coverWrap.replaceChildren();
-        if (song.cover) {
-          const image = new Image();
-          image.alt = `${song.title} cover`;
-          image.onerror = () => {
-            coverWrap.textContent = "♪";
-          };
-          image.src = song.cover;
-          coverWrap.appendChild(image);
-        } else coverWrap.textContent = "♪";
-        renderLyrics(song);
-        updatePlaybackUI();
-        if (shouldPlay) audio.play().catch(updatePlaybackUI);
-      }
-      function updateLyrics() {
-        const song = CONFIG.songs[currentTrackIndex],
-          lines = lyricsBox.querySelectorAll(".lyric-line");
-        let nextIndex = -1;
-        for (
-          let index = 0;
-          index < song.lyrics.length &&
-          audio.currentTime >= song.lyrics[index].time;
-          index++
-        )
-          nextIndex = index;
-        if (nextIndex === activeLyricIndex) return;
-        activeLyricIndex = nextIndex;
-        lines.forEach((line, index) =>
-          line.classList.toggle("active", index === nextIndex),
-        );
-        lyricCounter.textContent =
-          nextIndex < 0
-            ? "INTRO"
-            : `${String(nextIndex + 1).padStart(2, "0")} / ${String(song.lyrics.length).padStart(2, "0")}`;
-        if (nextIndex < 0 || reducedMotion) return;
-        const token = ++lyricAnimationToken;
-        cancelAnimationFrame(lyricAnimationFrame);
-        const start = lyricsBox.scrollTop,
-          line = lines[nextIndex],
-          target =
-            line.offsetTop - (lyricsBox.clientHeight - line.offsetHeight) / 2,
-          distance = target - start;
-        if (Math.abs(distance) < 2) return;
-        const startedAt = performance.now(),
-          duration = Math.min(620, Math.max(300, Math.abs(distance) * 1.2));
-        function animateScroll(now) {
-          if (token !== lyricAnimationToken) return;
-          const progress = Math.min(1, (now - startedAt) / duration),
-            eased = 1 - Math.pow(1 - progress, 3);
-          lyricsBox.scrollTop = start + distance * eased;
-          if (progress < 1)
-            lyricAnimationFrame = requestAnimationFrame(animateScroll);
-        }
-        lyricAnimationFrame = requestAnimationFrame(animateScroll);
-      }
-      function updatePlaybackUI() {
-        const isPlaying = !audio.paused;
-        playButton.textContent = isPlaying ? "❚❚" : "▶";
-        playButton.setAttribute(
-          "aria-label",
-          isPlaying ? "Pause music" : "Play music",
-        );
-        playbackStatus.textContent = isPlaying ? "NOW PLAYING" : "PAUSED";
-        musicCard.classList.toggle("is-playing", isPlaying);
-        updateTracklistState();
       }
 
-      renderTracklist();
-      loadSong(Math.floor(Math.random() * CONFIG.songs.length), false);
-      audio.addEventListener("play", updatePlaybackUI);
-      audio.addEventListener("pause", updatePlaybackUI);
-      audio.addEventListener("ended", () => {
-        if (CONFIG.songs.length > 1)
-          loadSong((currentTrackIndex + 1) % CONFIG.songs.length, true);
-        else updatePlaybackUI();
-      });
-      audio.addEventListener("loadedmetadata", () => {
-        totalTimeLabel.textContent = formatTime(audio.duration);
-      });
-      audio.addEventListener("timeupdate", () => {
-        currentTimeLabel.textContent = formatTime(audio.currentTime);
-        if (Number.isFinite(audio.duration) && audio.duration > 0)
-          progressBar.style.width = `${(audio.currentTime / audio.duration) * 100}%`;
-        updateLyrics();
-      });
-      audio.addEventListener("seeked", updateLyrics);
-      audio.addEventListener("error", () => {
-        titleLabel.textContent = `${CONFIG.songs[currentTrackIndex].title} (audio unavailable)`;
-        playbackStatus.textContent = "AUDIO UNAVAILABLE";
-      });
-      playButton.addEventListener("click", async () => {
-        if (audio.paused) {
-          try {
-            await audio.play();
-          } catch {
-            updatePlaybackUI;
-          }
-        } else audio.pause();
-      });
-      progressContainer.addEventListener("click", (event) => {
-        if (!Number.isFinite(audio.duration) || audio.duration <= 0) return;
-        const rect = progressContainer.getBoundingClientRect(),
-          fraction = Math.max(
-            0,
-            Math.min(1, (event.clientX - rect.left) / rect.width),
-          );
-        audio.currentTime = fraction * audio.duration;
-      });
-      progressContainer.addEventListener("keydown", (event) => {
-        if (
-          !["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key) ||
-          !Number.isFinite(audio.duration)
-        )
-          return;
-        event.preventDefault();
-        if (event.key === "Home") audio.currentTime = 0;
-        else if (event.key === "End") audio.currentTime = audio.duration;
-        else
-          audio.currentTime = Math.max(
-            0,
-            Math.min(
-              audio.duration,
-              audio.currentTime + (event.key === "ArrowRight" ? 5 : -5),
-            ),
-          );
-      });
-      $("enter-button").addEventListener("click", async () => {
+      renderLyrics(CONFIG.songs[0]);
+      $("enter-button").addEventListener("click", () => {
         $("enter-screen").classList.add("is-hidden");
         card.classList.add("is-visible");
         $("bg-video")
           .play()
           .catch(() => {});
-        if (!startedFromEnter) {
-          startedFromEnter = true;
-          loadSong(Math.floor(Math.random() * CONFIG.songs.length), false);
-        }
-        try {
-          await audio.play();
-        } catch {
-          updatePlaybackUI;
-        }
       });
 
       function updateClock() {
@@ -1566,7 +1058,7 @@
         !reducedMotion &&
         matchMedia("(hover: hover) and (pointer:fine)").matches
       ) {
-        [card, musicCard].forEach((target) => {
+        [card, spotifyCard].forEach((target) => {
           target.addEventListener("pointermove", (event) => {
             const rect = target.getBoundingClientRect();
             target.style.setProperty(
