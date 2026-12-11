@@ -989,18 +989,29 @@
 
       songPlayer.addEventListener("timeupdate", updateSyncedLyrics);
       songPlayer.addEventListener("seeked", updateSyncedLyrics);
-      songSelect.addEventListener("change", () => {
-        const song = CONFIG.songs[songSelect.value];
+      function selectSong(songKey, autoplay = false) {
+        const song = CONFIG.songs[songKey];
+        songSelect.value = songKey;
         songPlayer.pause();
         songPlayer.src = song.file;
         songPlayer.load();
         loadLyrics(song);
+        if (autoplay) {
+          songPlayer.play().catch(() => {});
+        }
+      }
+
+      songSelect.addEventListener("change", () => {
+        selectSong(songSelect.value);
       });
       loadLyrics(CONFIG.songs["248"]);
 
       $("enter-button").addEventListener("click", () => {
         $("enter-screen").classList.add("is-hidden");
         card.classList.add("is-visible");
+        const songs = Object.keys(CONFIG.songs);
+        const randomKey = songs[Math.floor(Math.random() * songs.length)];
+        selectSong(randomKey, true);
         $("bg-video")
           .play()
           .catch(() => {});
