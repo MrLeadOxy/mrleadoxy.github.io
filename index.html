@@ -509,7 +509,7 @@
         transform: translateY(2px);
       }
 
-      /* Song Selector & Live Bass Waveform Progress */
+      /* Song Selector & Real Pre-Decoded Bass Waveform */
       .song-select {
         width: 100%;
         padding: 11px 12px;
@@ -527,7 +527,7 @@
       }
       .bass-visualizer-box {
         margin-top: 12px;
-        padding: 12px 14px 10px;
+        padding: 14px 14px 10px;
         border: 1px solid var(--line);
         border-radius: 16px;
         background: rgba(255, 255, 255, 0.025);
@@ -536,8 +536,8 @@
         display: flex;
         align-items: flex-end;
         justify-content: space-between;
-        gap: 3px;
-        height: 44px;
+        gap: 2.5px;
+        height: 48px;
         width: 100%;
         cursor: pointer;
         touch-action: none;
@@ -546,17 +546,17 @@
       .wave-bar {
         flex: 1;
         min-width: 2px;
-        height: 18%;
+        height: 15%;
         border-radius: 999px;
-        background: rgba(255, 255, 255, 0.14);
+        background: rgba(255, 255, 255, 0.16);
         transition:
-          background-color 0.12s ease,
-          box-shadow 0.12s ease;
-        will-change: height;
+          height 0.18s ease,
+          background-color 0.1s ease,
+          box-shadow 0.1s ease;
       }
       .wave-bar.is-played {
         background: linear-gradient(180deg, var(--accent-2), var(--accent));
-        box-shadow: 0 0 10px rgba(255, 107, 0, 0.35);
+        box-shadow: 0 0 8px rgba(255, 107, 0, 0.35);
       }
       .wave-bar.is-head {
         background: #ffffff;
@@ -814,7 +814,7 @@
             class="wave-wrap"
             id="wave-wrap"
             role="slider"
-            aria-label="Bass waveform progress"
+            aria-label="Song bass intensity timeline"
             aria-valuemin="0"
             aria-valuemax="100"
             aria-valuenow="0"
@@ -822,7 +822,7 @@
           ></div>
           <div class="wave-times">
             <span id="time-current">0:00</span>
-            <span class="bass-tag" id="bass-level">bass response</span>
+            <span class="bass-tag" id="bass-tag">bass intensity</span>
             <span id="time-total">0:00</span>
           </div>
         </div>
@@ -953,49 +953,82 @@
         socialsNav.appendChild(a);
       });
 
-      // Build 44 waveform bars for bass visualization across song progress
-      const BAR_COUNT = 44;
+      // Build 52 bars showing the actual low-end bass map across the entire song
+      const BAR_COUNT = 52;
       const waveBars = [];
-      const baseContour = [];
+      let bassMap = new Array(BAR_COUNT).fill(0.28);
+      const bassCache = {};
+
       for (let i = 0; i < BAR_COUNT; i += 1) {
         const bar = document.createElement("div");
         bar.className = "wave-bar";
-        // Natural contour shape across the track
-        const shape =
-          0.26 +
-          0.24 * Math.abs(Math.sin(i * 0.42 + 0.7)) +
-          0.16 * Math.abs(Math.cos(i * 0.85));
-        baseContour.push(shape);
-        bar.style.height = `${Math.round(shape * 100)}%`;
+        bar.style.height = "28%";
         waveWrap.appendChild(bar);
         waveBars.push(bar);
       }
 
-      let audioCtx = null;
-      let analyser = null;
-      let freqData = null;
-
-      function initBassAnalyser() {
-        if (audioCtx) {
-          if (audioCtx.state === "suspended") {
-            audioCtx.resume().catch(() => {});
-          }
+      // Decode the MP3 file and extract the actual low-pass bass intensity per slice
+      async function computeRealBassMap(fileUrl) {
+        if (bassCache[fileUrl]) {
+          bassMap = bassCache[fileUrl];
+          updateProgressUI();
           return;
         }
         try {
-          const AudioContextClass =
-            window.AudioContext || window.webkitAudioContext;
-          if (!AudioContextClass) return;
-          audioCtx = new AudioContextClass();
-          const source = audioCtx.createMediaElementSource(songPlayer);
-          analyser = audioCtx.createAnalyser();
-          analyser.fftSize = 256;
-          analyser.smoothingTimeConstant = 0.78;
-          source.connect(analyser);
-          analyser.connect(audioCtx.destination);
-          freqData = new Uint8Array(analyser.frequencyBinCount);
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          const res = await fetch(fileUrl);
+          if (!res.ok) return;
+          const arrayBuf = await res.arrayBuffer();
+          const tempCtx = new AudioCtx();
+          const audioBuf = await tempCtx.decodeAudioData(arrayBuf);
+          tempCtx.close().catch(() => {});
+
+          const channelData = audioBuf.getChannelData(0);
+          const sampleRate = audioBuf.sampleRate;
+          const blockSize = Math.floor(channelData.length / BAR_COUNT);
+          if (blockSize <= 0) return;
+
+          // Single-pole low-pass filter around ~150Hz to isolate true 808s & sub-bass
+          const rc = 1 / (2 * Math.PI * 150);
+          const dt = 1 / sampleRate;
+          const alpha = dt / (rc + dt);
+
+          const rawPeaks = [];
+          let lp = 0;
+
+          for (let i = 0; i < BAR_COUNT; i += 1) {
+            const start = i * blockSize;
+            const end = Math.min(channelData.length, start + blockSize);
+            let sumSq = 0;
+            let count = 0;
+            // Step by 4 samples for fast decoding while preserving sub-bass accuracy
+            for (let s = start; s < end; s += 4) {
+              lp = lp + alpha * (channelData[s] - lp);
+              sumSq += lp * lp;
+              count += 1;
+            }
+            const rms = count > 0 ? Math.sqrt(sumSq / count) : 0;
+            rawPeaks.push(rms);
+          }
+
+          const minVal = Math.min(...rawPeaks);
+          const maxVal = Math.max(...rawPeaks);
+          const range = maxVal - minVal || 1;
+
+          // Normalize contrast so quiet intros are short and heavy bass drops hit 100%
+          const normalized = rawPeaks.map((val) => {
+            const norm = (val - minVal) / range;
+            return Math.min(1, Math.max(0.14, 0.14 + Math.pow(norm, 1.35) * 0.86));
+          });
+
+          bassCache[fileUrl] = normalized;
+          if (songPlayer.src.endsWith(fileUrl)) {
+            bassMap = normalized;
+            updateProgressUI();
+          }
         } catch {
-          analyser = null;
+          // Keep default heights if file fetch is blocked
         }
       }
 
@@ -1006,7 +1039,7 @@
         return `${mins}:${secs < 10 ? "0" : ""}${secs}`;
       }
 
-      function updateProgressUI(bassEnergy = 0) {
+      function updateProgressUI() {
         const cur = songPlayer.currentTime || 0;
         const dur = songPlayer.duration || 0;
         timeCurrent.textContent = formatTime(cur);
@@ -1017,7 +1050,7 @@
         waveWrap.setAttribute("aria-valuenow", String(Math.round(ratio * 100)));
 
         const isPlaying = !songPlayer.paused && !songPlayer.ended;
-        const now = performance.now() * 0.008;
+        const pulse = isPlaying ? 1 + 0.08 * Math.sin(cur * 14) : 1;
 
         for (let i = 0; i < BAR_COUNT; i += 1) {
           const bar = waveBars[i];
@@ -1026,55 +1059,22 @@
           bar.classList.toggle("is-played", isPlayed);
           bar.classList.toggle("is-head", isHead);
 
-          if (isPlaying) {
-            const distFromHead = Math.abs(i - activeBarIndex);
-            const ripple = Math.max(0, 1 - distFromHead / 10);
-            const waveRipple =
-              0.5 + 0.5 * Math.sin(now - i * 0.45);
-            const boost =
-              bassEnergy * (0.35 + 0.65 * ripple) * (0.65 + 0.35 * waveRipple);
-            const heightPct = Math.min(
-              100,
-              Math.max(16, Math.round((baseContour[i] * 0.6 + boost * 0.85) * 100)),
-            );
-            bar.style.height = `${heightPct}%`;
-          } else {
-            bar.style.height = `${Math.round(baseContour[i] * 75)}%`;
+          let heightVal = bassMap[i] || 0.25;
+          if (isHead) {
+            heightVal = Math.min(1, heightVal * pulse);
           }
+          bar.style.height = `${Math.round(heightVal * 100)}%`;
         }
       }
 
-      // Animation loop reading real-time sub-bass & kick frequencies (bins 0..6)
-      function renderBassLoop() {
-        let bassEnergy = 0;
-        if (!songPlayer.paused && !songPlayer.ended) {
-          if (analyser && freqData) {
-            analyser.getByteFrequencyData(freqData);
-            let sum = 0;
-            const bassBins = 7;
-            for (let b = 0; b < bassBins; b += 1) {
-              sum += freqData[b];
-            }
-            bassEnergy = Math.pow(sum / (bassBins * 255), 1.25);
-          } else {
-            // Smooth rhythmic fallback if Web Audio API is restricted
-            const t = performance.now() * 0.006;
-            bassEnergy = 0.35 + 0.3 * Math.abs(Math.sin(t) * Math.cos(t * 0.5));
-          }
-        }
-        updateProgressUI(bassEnergy);
-        requestAnimationFrame(renderBassLoop);
-      }
-      requestAnimationFrame(renderBassLoop);
-
-      // Click or drag anywhere along the bass waveform to scrub through the song
+      // Click or drag anywhere along the bass map to seek
       function seekFromPointer(clientX) {
         if (!Number.isFinite(songPlayer.duration) || songPlayer.duration <= 0)
           return;
         const rect = waveWrap.getBoundingClientRect();
         const ratio = Math.min(1, Math.max(0, (clientX - rect.left) / rect.width));
         songPlayer.currentTime = ratio * songPlayer.duration;
-        updateProgressUI(0.4);
+        updateProgressUI();
       }
 
       let isSeeking = false;
@@ -1092,8 +1092,7 @@
 
       let lyricLines = [];
       let hasEntered = false;
-      let userPaused = false;
-      let primingAudio = false;
+      let autoplayTriggered = false;
 
       function stepTrack(delta) {
         const keys = Object.keys(CONFIG.songs);
@@ -1122,18 +1121,6 @@
         syncMuteIcon();
       });
       songPlayer.addEventListener("volumechange", syncMuteIcon);
-
-      songPlayer.addEventListener("pause", () => {
-        if (!songPlayer.ended && hasEntered && !primingAudio) {
-          userPaused = true;
-        }
-      });
-      songPlayer.addEventListener("play", () => {
-        if (!primingAudio) {
-          initBassAnalyser();
-          userPaused = false;
-        }
-      });
 
       function parseLrc(lrc) {
         return lrc
@@ -1174,7 +1161,6 @@
           element.textContent = line.text;
           if (synced) {
             element.addEventListener("click", () => {
-              userPaused = false;
               songPlayer.currentTime = line.time;
               songPlayer.play().catch(() => {});
             });
@@ -1237,6 +1223,7 @@
       }
 
       function updateSyncedLyrics() {
+        updateProgressUI();
         if (!lyricLines.length || lyricLines[0].time == null) return;
 
         let activeIndex = -1;
@@ -1262,6 +1249,7 @@
 
       songPlayer.addEventListener("timeupdate", updateSyncedLyrics);
       songPlayer.addEventListener("seeked", updateSyncedLyrics);
+      songPlayer.addEventListener("loadedmetadata", updateProgressUI);
 
       function selectSong(songKey, autoplay = false) {
         const song = CONFIG.songs[songKey];
@@ -1269,14 +1257,15 @@
         songPlayer.pause();
         songPlayer.src = song.file;
         songPlayer.load();
+        computeRealBassMap(song.file);
         loadLyrics(song);
         if (autoplay) {
-          userPaused = false;
           songPlayer.play().catch(() => {});
         }
       }
 
       songSelect.addEventListener("change", () => {
+        autoplayTriggered = true;
         selectSong(songSelect.value, true);
       });
 
@@ -1285,54 +1274,39 @@
         initialSongs[Math.floor(Math.random() * initialSongs.length)];
       selectSong(initialRandomKey, false);
 
+      function startMusicNow() {
+        if (!songPlayer.paused) return;
+        songPlayer.play().catch(() => {});
+      }
+
       $("enter-button").addEventListener("click", () => {
         window.scrollTo({ top: 0, behavior: "instant" });
         $("enter-screen").classList.add("is-hidden");
         card.classList.add("is-visible");
-        initBassAnalyser();
-
-        primingAudio = true;
-        const wasMuted = songPlayer.muted;
-        songPlayer.muted = true;
-        songPlayer
-          .play()
-          .then(() => {
-            songPlayer.pause();
-            songPlayer.currentTime = 0;
-            songPlayer.muted = wasMuted;
-            primingAudio = false;
-            hasEntered = true;
-            userPaused = false;
-            checkMusicAutoplay();
-          })
-          .catch(() => {
-            songPlayer.muted = wasMuted;
-            primingAudio = false;
-            hasEntered = true;
-            userPaused = false;
-          });
-
+        hasEntered = true;
         $("bg-video")
           .play()
           .catch(() => {});
       });
 
       function checkMusicAutoplay() {
-        if (!hasEntered || !songPlayer.paused || userPaused) return;
+        if (!hasEntered || autoplayTriggered) return;
         const rect = musicSection.getBoundingClientRect();
-        if (rect.top < window.innerHeight * 0.65 && rect.bottom > 100) {
-          songPlayer.play().catch(() => {});
+        if (rect.top < window.innerHeight * 0.85 && rect.bottom > 80) {
+          autoplayTriggered = true;
+          startMusicNow();
         }
       }
 
+      // Listen to scroll, wheel, touch, and click on the scroll cue
       window.addEventListener("scroll", checkMusicAutoplay, { passive: true });
+      window.addEventListener("wheel", checkMusicAutoplay, { passive: true });
+      window.addEventListener("touchmove", checkMusicAutoplay, { passive: true });
+
       $("to-music-cue").addEventListener("click", () => {
-        userPaused = false;
-        setTimeout(() => {
-          if (hasEntered && songPlayer.paused && !userPaused) {
-            songPlayer.play().catch(() => {});
-          }
-        }, 120);
+        hasEntered = true;
+        autoplayTriggered = true;
+        startMusicNow();
       });
 
       const musicObserver = new IntersectionObserver(
@@ -1343,7 +1317,7 @@
             }
           });
         },
-        { threshold: 0.25 },
+        { threshold: 0.1 },
       );
       musicObserver.observe(musicSection);
 
