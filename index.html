@@ -9,7 +9,7 @@
     <meta name="theme-color" content="#050507" />
     <meta
       name="description"
-      content="MrLeadOxy — links, socials, Spotify, lyrics, and Discord presence."
+      content="MrLeadOxy — links, socials, Spotify, and Discord presence."
     />
     <title>MrLeadOxy</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -471,7 +471,7 @@
         transform: translateY(2px);
       }
 
-      /* Spotify and lyrics: one focused section without changing the profile area. */
+      /* Spotify playlist: one focused section without changing the profile area. */
       .spotify-card {
         width: min(100%, 560px);
         padding: 24px 26px 22px;
@@ -502,51 +502,6 @@
         border: 0;
         border-radius: 12px;
       }
-      .lyrics-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin: 16px 2px 7px;
-        color: #d7d1cc;
-        font: 600 0.58rem var(--mono);
-        letter-spacing: 0.14em;
-        text-transform: uppercase;
-      }
-      .lyrics-header span:last-child {
-        color: var(--muted);
-        font-weight: 500;
-        letter-spacing: 0.05em;
-      }
-      .lyrics-box {
-        position: relative;
-        overflow-y: auto;
-        height: min(42vh, 360px);
-        min-height: 230px;
-        padding: 14px 18px;
-        border: 1px solid var(--line);
-        border-radius: 17px;
-        background: linear-gradient(
-          180deg,
-          rgba(5, 5, 8, 0.8),
-          rgba(12, 9, 8, 0.72)
-        );
-        text-align: left;
-        scrollbar-width: none;
-        overscroll-behavior: contain;
-      }
-      .lyrics-box::-webkit-scrollbar {
-        display: none;
-      }
-      .lyric-line {
-        margin: 0;
-        padding: 8px 0;
-        color: rgba(235, 232, 230, 0.8);
-        font-size: clamp(0.98rem, 3.5vw, 1.15rem);
-        font-weight: 600;
-        line-height: 1.45;
-        letter-spacing: -0.02em;
-      }
-
       .toast {
         position: fixed;
         bottom: max(22px, env(safe-area-inset-bottom));
@@ -588,10 +543,6 @@
         .social {
           width: 41px;
           height: 41px;
-        }
-        .lyrics-box {
-          min-height: 205px;
-          padding: 12px 14px;
         }
       }
       @media (prefers-reduced-motion: reduce) {
@@ -770,7 +721,7 @@
         </footer>
       </main>
       <a class="scroll-cue" href="#spotify-section"
-        >↓ &nbsp; spotify &amp; lyrics</a
+        >↓ &nbsp; spotify</a
       >
     </section>
 
@@ -794,14 +745,6 @@
           loading="lazy"
           referrerpolicy="strict-origin-when-cross-origin"
         ></iframe>
-        <div class="lyrics-header">
-          <span>Lyrics — 248</span><span>LIL DURK · NOT SYNCED</span>
-        </div>
-        <div
-          class="lyrics-box"
-          id="lyrics-box"
-          aria-label="Lyrics for 248 by Lil Durk"
-        ></div>
       </div>
       <a class="scroll-cue" href="#profile-section">↑ &nbsp; back to profile</a>
     </section>
@@ -820,187 +763,13 @@
         bioLines: ["mrleadoxy.com", "indiana, usa"],
         counterNamespace: "mrleadoxy-com",
         counterKey: "visits",
-        songs: [
-          {
-            title: "248",
-            artist: "Lil Durk",
-            lyrics: [
-              { time: 12.28, text: "Drugs straight out the capsule" },
-              { time: 14.25, text: "Send her ass to Molly world" },
-              {
-                time: 16.22,
-                text: "I don't even drink for real, but I damn near fucked a bottle girl",
-              },
-              {
-                time: 18.18,
-                text: 'I just bought a bitch two pair of Chanel\'s, I told her, "Model for it"',
-              },
-              {
-                time: 21.18,
-                text: "When I'm in the club with niggas I don't like, we havin' bottle wars",
-              },
-              {
-                time: 24.18,
-                text: "Said to my man like, we on that nigga ass, ain't no talking to us",
-              },
-              {
-                time: 27.18,
-                text: "Gimme compliments, my bitch for real but ain't no talking to her",
-              },
-              {
-                time: 30.18,
-                text: "Champagne back to back in the Gucci store when I walk through it",
-              },
-              {
-                time: 33.18,
-                text: "Get high then I treat the mic like therapy 'cause I talk to it",
-              },
-              {
-                time: 36.18,
-                text: 'I sit back and ask myself "Why?" so many times',
-              },
-              {
-                time: 37.08,
-                text: "They treatin' sports just like the streets they tryna give 'em fines",
-              },
-              {
-                time: 40.92,
-                text: "He in the trenches without a gun, I called and gave him mine",
-              },
-              {
-                time: 44.6,
-                text: "Bump heads with my day one, yesterday I say I'ma give him time",
-              },
-              {
-                time: 47.24,
-                text: "Hope BA get right back off that time, they gave him 55",
-              },
-              {
-                time: 49.85,
-                text: "I hate Tayski gone forever, we locked in on 59th",
-              },
-              {
-                time: 52.52,
-                text: "He was my dog, he was my round, he was like 50 twice",
-              },
-              {
-                time: 55.56,
-                text: "I made it out, I beat the odds, you gotta be precise",
-              },
-              {
-                time: 58.92,
-                text: "Me and my auntie had some words, that shit ate me alive",
-              },
-              {
-                time: 61.87,
-                text: "See my lil' daughter, bad as hell and she ain't even five",
-              },
-              {
-                time: 66.21,
-                text: "He got the same time as a shooter and he ain't even drive",
-              },
-              {
-                time: 69.43,
-                text: "A O-P-P got hit in his T-O-P and he ain't even die",
-              },
-              {
-                time: 72.65,
-                text: "I seen so many young niggas lose they lives",
-              },
-              {
-                time: 74.92,
-                text: "That's why when I go to a funeral today, I don't even cry",
-              },
-              { time: 77.19, text: "And that real shit run in my veins" },
-              {
-                time: 81.31,
-                text: "Some niggas I don't fuck with for real, they just one of my stains",
-              },
-              {
-                time: 84.59,
-                text: "I put 90 on your head, that's one of my chains",
-              },
-              {
-                time: 86.66,
-                text: "And I can't cap, that nigga Von made me go to Johnny Dang",
-              },
-              {
-                time: 91.66,
-                text: "I popped a pill and had my head down, I was feeling strange",
-              },
-              {
-                time: 94.66,
-                text: "I'm swinging first whenever a nigga ask me what I bang",
-              },
-              {
-                time: 96.66,
-                text: "When you lose five niggas in one summer, that's when you will feel me pain",
-              },
-              {
-                time: 98.66,
-                text: "You ain't gotta snatch it, they'll kill you, you can't feel my chain",
-              },
-              {
-                time: 101.66,
-                text: "I'm the highest in the room, I feel just like La Flame",
-              },
-              {
-                time: 104.66,
-                text: "They'll give you life but change to a dub if you give them names",
-              },
-              {
-                time: 107.66,
-                text: "Yeah, my life for real for real, this not a movie",
-              },
-              {
-                time: 111.55,
-                text: "If a nigga I know support my song they call him groupies",
-              },
-              {
-                time: 114.27,
-                text: "And they ain't even meet Lil Baby but they'll go post his music",
-              },
-              {
-                time: 117.31,
-                text: "And that's my dawg fasho, yeah, that's my dawg fasho",
-              },
-              {
-                time: 120.51,
-                text: "And I be stressed out with my kids, sometimes I don't call it all",
-              },
-              {
-                time: 123.41,
-                text: "And you be acting like you off Percs, but you off Tylenol",
-              },
-              {
-                time: 126.25,
-                text: "I done popped some X and told my mom I was off Adderall",
-              },
-              {
-                time: 129.05,
-                text: "I buy that Glock, I need that switch, I need that to 'tatch me off",
-              },
-            ],
-          },
-        ],
       };
 
       const $ = (id) => document.getElementById(id);
       const card = $("profile-card"),
         spotifyCard = $("spotify-card"),
-        lyricsBox = $("lyrics-box"),
         reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
-      function renderLyrics(song) {
-        lyricsBox.replaceChildren();
-        song.lyrics.forEach((lyric) => {
-          const line = document.createElement("p");
-          line.className = "lyric-line";
-          line.textContent = lyric.text;
-          lyricsBox.appendChild(line);
-        });
-      }
 
-      renderLyrics(CONFIG.songs[0]);
       $("enter-button").addEventListener("click", () => {
         $("enter-screen").classList.add("is-hidden");
         card.classList.add("is-visible");
