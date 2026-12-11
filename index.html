@@ -118,6 +118,46 @@
           transform: translate(45px, 35px) scale(1.16);
         }
       }
+      .mute-button {
+        position: fixed;
+        top: max(18px, env(safe-area-inset-top));
+        left: max(18px, env(safe-area-inset-left));
+        z-index: 15;
+        display: grid;
+        place-items: center;
+        width: 42px;
+        height: 42px;
+        border: 1px solid var(--line);
+        border-radius: 13px;
+        color: var(--ink);
+        background: rgba(14, 14, 18, 0.78);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+        backdrop-filter: blur(18px) saturate(135%);
+        cursor: pointer;
+        transition:
+          transform 0.2s,
+          border-color 0.2s,
+          background 0.2s,
+          color 0.2s;
+      }
+      .mute-button:hover {
+        transform: translateY(-2px);
+        border-color: var(--accent);
+        background: rgba(255, 107, 0, 0.15);
+        color: white;
+      }
+      .mute-button.is-muted {
+        color: var(--muted);
+      }
+      .mute-button svg {
+        width: 18px;
+        height: 18px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
       .enter-screen {
         position: fixed;
         inset: 0;
@@ -606,6 +646,21 @@
     <div class="grain" aria-hidden="true"></div>
     <div class="orb orb-one" aria-hidden="true"></div>
     <div class="orb orb-two" aria-hidden="true"></div>
+
+    <button
+      class="mute-button"
+      id="mute-btn"
+      type="button"
+      aria-label="Mute music"
+      title="Mute music"
+    >
+      <svg id="mute-icon" viewBox="0 0 24 24">
+        <path d="M11 5 6 9H3v6h3l5 4V5Z" />
+        <path d="M15.5 8.5a5 5 0 0 1 0 7" />
+        <path d="M18.5 5.5a9 9 0 0 1 0 13" />
+      </svg>
+    </button>
+
     <div class="enter-screen" id="enter-screen">
       <button class="enter-button" id="enter-button" type="button">
         ✦ &nbsp; click to enter &nbsp; ✦
@@ -722,6 +777,11 @@
     <script>
       "use strict";
 
+      if ("scrollRestoration" in history) {
+        history.scrollRestoration = "manual";
+      }
+      window.scrollTo(0, 0);
+
       function buildUrl(hostParts, path) {
         return ["ht", "tps://", hostParts.join("."), path || ""].join("");
       }
@@ -796,10 +856,13 @@
       const $ = (id) => document.getElementById(id);
       const card = $("profile-card"),
         spotifyCard = $("spotify-card"),
+        musicSection = $("music-section"),
         lyricsBox = $("lyrics-box"),
         lyricsStatus = $("lyrics-status"),
         songPlayer = $("song-player"),
         songSelect = $("song-select"),
+        muteBtn = $("mute-btn"),
+        muteIcon = $("mute-icon"),
         lyricsHeader = document.querySelector(".lyrics-header span"),
         reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -817,6 +880,37 @@
       });
 
       let lyricLines = [];
+      let hasEntered = false;
+      let userPaused = false;
+
+      // Top-left mute button toggle (guns.lol style)
+      function syncMuteIcon() {
+        const muted = songPlayer.muted || songPlayer.volume === 0;
+        muteBtn.classList.toggle("is-muted", muted);
+        muteBtn.setAttribute("aria-label", muted ? "Unmute music" : "Mute music");
+        muteBtn.title = muted ? "Unmute music" : "Mute music";
+        muteIcon.innerHTML = muted
+          ? '<path d="M11 5 6 9H3v6h3l5 4V5Z" /><path d="m22 9-6 6" /><path d="m16 9 6 6" />'
+          : '<path d="M11 5 6 9H3v6h3l5 4V5Z" /><path d="M15.5 8.5a5 5 0 0 1 0 7" /><path d="M18.5 5.5a9 9 0 0 1 0 13" />';
+      }
+
+      muteBtn.addEventListener("click", () => {
+        songPlayer.muted = !songPlayer.muted;
+        if (!songPlayer.muted && songPlayer.volume === 0) {
+          songPlayer.volume = 1;
+        }
+        syncMuteIcon();
+      });
+      songPlayer.addEventListener("volumechange", syncMuteIcon);
+
+      songPlayer.addEventListener("pause", () => {
+        if (!songPlayer.ended && hasEntered) {
+          userPaused = true;
+        }
+      });
+      songPlayer.addEventListener("play", () => {
+        userPaused = false;
+      });
 
       function parseLrc(lrc) {
         return lrc
@@ -953,25 +1047,64 @@
         songPlayer.load();
         loadLyrics(song);
         if (autoplay) {
+          userPaused = false;
           songPlayer.play().catch(() => {});
         }
       }
 
       songSelect.addEventListener("change", () => {
-        selectSong(songSelect.value);
+        selectSong(songSelect.value, true);
       });
-      loadLyrics(CONFIG.songs["248"]);
 
+      // Pick a random song up front without playing yet
+      const initialSongs = Object.keys(CONFIG.songs);
+      const initialRandomKey =
+        initialSongs[Math.floor(Math.random() * initialSongs.length)];
+      selectSong(initialRandomKey, false);
+
+      // Start on profile card; unlock audio element so scroll-down autoplay works cleanly
       $("enter-button").addEventListener("click", () => {
+        window.scrollTo({ top: 0, behavior: "instant" });
         $("enter-screen").classList.add("is-hidden");
         card.classList.add("is-visible");
-        const songs = Object.keys(CONFIG.songs);
-        const randomKey = songs[Math.floor(Math.random() * songs.length)];
-        selectSong(randomKey, true);
+        hasEntered = true;
+
+        const wasMuted = songPlayer.muted;
+        songPlayer.muted = true;
+        songPlayer
+          .play()
+          .then(() => {
+            songPlayer.pause();
+            songPlayer.currentTime = 0;
+            songPlayer.muted = wasMuted;
+            userPaused = false;
+          })
+          .catch(() => {
+            songPlayer.muted = wasMuted;
+          });
+
         $("bg-video")
           .play()
           .catch(() => {});
       });
+
+      // Autoplay music when scrolling down to the music card
+      const musicObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (
+              entry.isIntersecting &&
+              hasEntered &&
+              songPlayer.paused &&
+              !userPaused
+            ) {
+              songPlayer.play().catch(() => {});
+            }
+          });
+        },
+        { threshold: 0.45 },
+      );
+      musicObserver.observe(musicSection);
 
       function updateClock() {
         try {
