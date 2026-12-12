@@ -28,9 +28,9 @@
         --track-accent: #ea580c;
         --track-deep: #7c2d12;
         --track-glow: rgba(234, 88, 12, 0.45);
-        --lyric-dim: rgba(154, 52, 18, 0.48);
-        --lyric-mid: rgba(234, 88, 12, 0.86);
-        --lyric-sung: #ffedd5;
+        --lyric-dim: rgba(154, 52, 18, 0.45);
+        --lyric-mid: rgba(234, 88, 12, 0.85);
+        --lyric-sung: #ffffff;
         --energy: 0.15;
         --low-energy: 0;
         --vocal-energy: 0;
@@ -237,10 +237,10 @@
         backdrop-filter: blur(10px);
         cursor: pointer;
         transition:
-          transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
-          border-color 0.2s,
-          background 0.2s,
-          color 0.2s;
+          transform 0.16s cubic-bezier(0.22, 1, 0.36, 1),
+          border-color 0.16s,
+          background 0.16s,
+          color 0.16s;
       }
 
       @media (min-width: 1440px) {
@@ -320,8 +320,8 @@
         color: var(--muted);
         text-decoration: none;
         transition:
-          color 0.2s cubic-bezier(0.22, 1, 0.36, 1),
-          background 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+          color 0.16s cubic-bezier(0.22, 1, 0.36, 1),
+          background 0.16s cubic-bezier(0.22, 1, 0.36, 1);
       }
 
       .rail-dot::before {
@@ -331,8 +331,8 @@
         background: currentColor;
         content: "";
         transition:
-          transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
-          box-shadow 0.22s ease;
+          transform 0.16s cubic-bezier(0.22, 1, 0.36, 1),
+          box-shadow 0.16s ease;
       }
 
       .rail-dot:hover,
@@ -363,8 +363,8 @@
           rgba(5, 5, 8, 0.94);
         backdrop-filter: blur(12px);
         transition:
-          opacity 0.38s cubic-bezier(0.22, 1, 0.36, 1),
-          visibility 0.38s ease;
+          opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+          visibility 0.28s ease;
       }
 
       .enter-screen.is-hidden {
@@ -391,7 +391,7 @@
         letter-spacing: 0.24em;
         text-transform: uppercase;
         font: 600 clamp(0.74rem, 0.85vw, 0.86rem) var(--mono);
-        transition: 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+        transition: 0.18s cubic-bezier(0.22, 1, 0.36, 1);
       }
 
       .enter-button:hover {
@@ -443,8 +443,8 @@
           inset 0 1px rgba(234, 88, 12, 0.24);
         transform: translate3d(0, 0, 0);
         transition:
-          border-color 0.22s ease,
-          box-shadow 0.22s ease;
+          border-color 0.18s ease,
+          box-shadow 0.18s ease;
       }
 
       .glass-card:hover {
@@ -454,10 +454,10 @@
       .profile-card {
         text-align: center;
         opacity: 0;
-        transform: translate3d(0, 16px, 0);
+        transform: translate3d(0, 14px, 0);
         transition:
-          opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1),
-          transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+          opacity 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+          transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
       }
 
       .profile-card.is-visible {
@@ -572,7 +572,7 @@
         border: 4px solid #0c0c10;
         border-radius: 50%;
         background: var(--offline);
-        transition: background 0.25s ease;
+        transition: background 0.2s ease;
       }
 
       h1 {
@@ -614,8 +614,8 @@
         font: 500 clamp(0.75rem, 0.85vw, 0.88rem) var(--mono);
         letter-spacing: 0.06em;
         transition:
-          opacity 0.3s cubic-bezier(0.22, 1, 0.36, 1),
-          transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+          opacity 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+          transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
       }
 
       .subtitle.is-fading {
@@ -651,9 +651,9 @@
         cursor: pointer;
         text-align: left;
         transition:
-          transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
-          border-color 0.2s,
-          background 0.2s;
+          transform 0.16s cubic-bezier(0.22, 1, 0.36, 1),
+          border-color 0.16s,
+          background 0.16s;
         font-family: var(--body);
       }
 
@@ -718,8 +718,8 @@
         font: 600 clamp(0.6rem, 0.72vw, 0.72rem) var(--mono);
         letter-spacing: 0.06em;
         transition:
-          background 0.2s,
-          border-color 0.2s;
+          background 0.16s,
+          border-color 0.16s;
       }
 
       .discord-card:hover .copy-label {
@@ -749,9 +749,9 @@
           rgba(234, 88, 12, 0.03)
         );
         transition:
-          transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
-          background 0.2s,
-          border-color 0.2s;
+          transform 0.16s cubic-bezier(0.22, 1, 0.36, 1),
+          background 0.16s,
+          border-color 0.16s;
       }
 
       .social:hover {
@@ -827,8 +827,8 @@
         text-transform: uppercase;
         opacity: 0.9;
         transition:
-          color 0.2s,
-          transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+          color 0.16s,
+          transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
       }
 
       .scroll-cue:hover {
@@ -875,7 +875,7 @@
         box-shadow: 0 0 14px var(--track-glow), 0 6px 16px rgba(0, 0, 0, 0.55);
         transform: scale(calc(1 + var(--low-energy) * 0.03));
         will-change: transform;
-        transition: border-color 0.22s ease, box-shadow 0.22s ease;
+        transition: border-color 0.18s ease, box-shadow 0.18s ease;
       }
 
       .vinyl-disc.is-spinning {
@@ -927,7 +927,7 @@
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
-        transition: color 0.22s ease;
+        transition: color 0.18s ease;
       }
 
       .track-album-pill {
@@ -968,8 +968,8 @@
         cursor: pointer;
         white-space: nowrap;
         transition:
-          border-color 0.2s,
-          background 0.2s;
+          border-color 0.16s,
+          background 0.16s;
       }
 
       .song-select-btn:hover,
@@ -990,7 +990,7 @@
         stroke: var(--accent);
         fill: none;
         stroke-width: 2;
-        transition: transform 0.2s ease;
+        transition: transform 0.16s ease;
       }
 
       .song-select-btn[aria-expanded="true"] .song-select-caret {
@@ -1033,7 +1033,7 @@
         font: 600 0.7rem var(--mono);
         text-align: left;
         cursor: pointer;
-        transition: background 0.15s ease, color 0.15s ease;
+        transition: background 0.12s ease, color 0.12s ease;
       }
 
       .song-option:hover {
@@ -1083,7 +1083,7 @@
         cursor: pointer;
         touch-action: none;
         user-select: none;
-        transition: height 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+        transition: height 0.12s cubic-bezier(0.22, 1, 0.36, 1);
       }
 
       .scrubber-track:hover,
@@ -1112,7 +1112,7 @@
         transform: translate3d(-50%, -50%, 0);
         pointer-events: none;
         will-change: transform;
-        transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+        transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1);
       }
 
       .scrubber-track:hover .scrubber-thumb,
@@ -1166,7 +1166,7 @@
         text-transform: uppercase;
         color: var(--accent);
         text-align: left;
-        transition: color 0.22s ease;
+        transition: color 0.16s ease;
       }
 
       .energy-canvas {
@@ -1201,10 +1201,10 @@
         background: rgba(255, 255, 255, 0.04);
         cursor: pointer;
         transition:
-          transform 0.16s cubic-bezier(0.22, 1, 0.36, 1),
-          color 0.16s ease,
-          background 0.16s ease,
-          border-color 0.16s ease;
+          transform 0.12s cubic-bezier(0.22, 1, 0.36, 1),
+          color 0.12s ease,
+          background 0.12s ease,
+          border-color 0.12s ease;
       }
 
       .transport-btn:hover {
@@ -1241,10 +1241,10 @@
         letter-spacing: 0.06em;
         cursor: pointer;
         transition:
-          color 0.16s ease,
-          border-color 0.16s ease,
-          background 0.16s ease,
-          transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+          color 0.12s ease,
+          border-color 0.12s ease,
+          background 0.12s ease,
+          transform 0.12s cubic-bezier(0.22, 1, 0.36, 1);
       }
 
       .deck-chip-btn:hover {
@@ -1275,8 +1275,8 @@
         box-shadow: 0 0 12px var(--track-glow), 0 6px 16px rgba(0, 0, 0, 0.45);
         cursor: pointer;
         transition:
-          transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
-          filter 0.18s ease;
+          transform 0.14s cubic-bezier(0.22, 1, 0.36, 1),
+          filter 0.14s ease;
       }
 
       .play-toggle-btn:hover {
@@ -1304,7 +1304,7 @@
         font: 600 clamp(0.58rem, 0.68vw, 0.68rem) var(--mono);
         letter-spacing: 0.15em;
         text-transform: uppercase;
-        transition: color 0.22s ease;
+        transition: color 0.16s ease;
       }
 
       .lyrics-era {
@@ -1366,20 +1366,21 @@
         border-color: var(--track-accent);
       }
 
+      /* Apple-Music-inspired crisp lyric stage: tight mask, immediate line punch, zero float */
       .lyrics-box {
         position: relative;
         overflow-y: auto;
         height: min(44vh, 390px);
         min-height: 220px;
-        padding: 76px 16px 88px;
+        padding: 82px 16px 92px;
         border: 1px solid rgba(234, 88, 12, 0.32);
         border-radius: 20px;
         background:
           linear-gradient(
             180deg,
-            rgba(9, 8, 12, 0.97),
-            rgba(18, 12, 9, 0.96) 50%,
-            rgba(9, 8, 12, 0.97)
+            rgba(8, 7, 11, 0.98),
+            rgba(16, 11, 8, 0.97) 50%,
+            rgba(8, 7, 11, 0.98)
           );
         box-shadow: inset 0 1px rgba(234, 88, 12, 0.18);
         text-align: center;
@@ -1390,15 +1391,15 @@
         -webkit-mask-image: linear-gradient(
           to bottom,
           transparent 0%,
-          #000 12%,
-          #000 88%,
+          #000 10%,
+          #000 90%,
           transparent 100%
         );
         mask-image: linear-gradient(
           to bottom,
           transparent 0%,
-          #000 12%,
-          #000 88%,
+          #000 10%,
+          #000 90%,
           transparent 100%
         );
       }
@@ -1413,7 +1414,7 @@
       @media (min-width: 1440px) {
         .lyrics-box {
           height: min(44vh, 420px);
-          padding: 112px 28px 124px;
+          padding: 116px 28px 128px;
         }
       }
 
@@ -1428,15 +1429,15 @@
         margin: 0 auto;
         max-width: 100%;
         padding: 10px 6px;
-        font-size: clamp(1.06rem, 1.35vw, 1.48rem);
+        font-size: clamp(1.1rem, 1.38vw, 1.52rem);
         font-weight: 700;
-        line-height: 1.45;
-        letter-spacing: -0.025em;
-        opacity: 0.72;
+        line-height: 1.38;
+        letter-spacing: -0.028em;
+        opacity: 0.58;
         transform: translate3d(0, 0, 0);
         contain: layout style;
         will-change: opacity;
-        transition: opacity 0.14s ease-out;
+        transition: opacity 0.055s linear;
         cursor: pointer;
         user-select: none;
       }
@@ -1455,15 +1456,15 @@
       }
 
       .lyric-line.is-near {
-        opacity: 0.88;
-      }
-
-      .lyric-line.is-past {
         opacity: 0.78;
       }
 
+      .lyric-line.is-past {
+        opacity: 0.64;
+      }
+
       .lyric-line.is-far {
-        opacity: 0.62;
+        opacity: 0.42;
       }
 
       .lyric-line.is-active,
@@ -1476,13 +1477,13 @@
       .lyric-line.is-adlib-stack {
         padding-top: 2px;
         padding-bottom: 10px;
-        font-size: clamp(0.95rem, 1.14vw, 1.24rem);
+        font-size: clamp(0.96rem, 1.15vw, 1.25rem);
         font-style: italic;
       }
 
       .lyric-word {
         --wipe-stop: 0%;
-        --soft-band: 2.2%;
+        --soft-band: 0.55%;
         position: relative;
         display: inline;
         padding-right: 0.05em;
@@ -1560,9 +1561,9 @@
         font: 600 0.52rem var(--mono);
         cursor: pointer;
         transition:
-          color 0.15s ease,
-          border-color 0.15s ease,
-          background 0.15s ease;
+          color 0.12s ease,
+          border-color 0.12s ease,
+          background 0.12s ease;
       }
 
       .nudge-btn:hover {
@@ -1589,7 +1590,7 @@
       .jump-link {
         color: #e4d8ce;
         text-decoration: none;
-        transition: color 0.2s;
+        transition: color 0.16s;
       }
 
       .jump-link:hover {
@@ -1615,7 +1616,7 @@
         opacity: 0;
         pointer-events: none;
         transform: translate3d(-50%, 12px, 0);
-        transition: 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+        transition: 0.18s cubic-bezier(0.22, 1, 0.36, 1);
       }
 
       .toast.show {
@@ -2036,7 +2037,7 @@
               title="Volume"
             />
           </div>
-          <span id="sync-mode-label">DP ONSET · READY</span>
+          <span id="sync-mode-label">APPLE SNAP · READY</span>
         </div>
       </div>
     </section>
@@ -2068,60 +2069,60 @@
       const ARTIST_PALETTES = {
         "Lil Durk": {
           swatch: "#ea580c",
-          dim: "rgba(154, 52, 18, 0.48)",
-          mid: "rgba(234, 88, 12, 0.88)",
-          sung: "#ffedd5",
+          dim: "rgba(154, 52, 18, 0.45)",
+          mid: "rgba(251, 146, 60, 0.85)",
+          sung: "#ffffff",
         },
         "Vonoff1700": {
           swatch: "#38bdf8",
-          dim: "rgba(56, 189, 248, 0.44)",
-          mid: "rgba(125, 211, 252, 0.88)",
-          sung: "#e0f2fe",
+          dim: "rgba(56, 189, 248, 0.42)",
+          mid: "rgba(125, 211, 252, 0.86)",
+          sung: "#ffffff",
         },
         "Polo G": {
           swatch: "#c084fc",
-          dim: "rgba(192, 132, 252, 0.44)",
-          mid: "rgba(216, 180, 254, 0.88)",
-          sung: "#f3e8ff",
+          dim: "rgba(192, 132, 252, 0.42)",
+          mid: "rgba(216, 180, 254, 0.86)",
+          sung: "#ffffff",
         },
         "GloRilla": {
           swatch: "#f472b6",
-          dim: "rgba(244, 114, 182, 0.44)",
-          mid: "rgba(249, 168, 212, 0.88)",
-          sung: "#fce7f3",
+          dim: "rgba(244, 114, 182, 0.42)",
+          mid: "rgba(249, 168, 212, 0.86)",
+          sung: "#ffffff",
         },
       };
 
       const FALLBACK_ARTIST_PALETTES = [
         {
           swatch: "#ea580c",
-          dim: "rgba(154, 52, 18, 0.48)",
-          mid: "rgba(234, 88, 12, 0.88)",
-          sung: "#ffedd5",
+          dim: "rgba(154, 52, 18, 0.45)",
+          mid: "rgba(251, 146, 60, 0.85)",
+          sung: "#ffffff",
         },
         {
           swatch: "#38bdf8",
-          dim: "rgba(56, 189, 248, 0.44)",
-          mid: "rgba(125, 211, 252, 0.88)",
-          sung: "#e0f2fe",
+          dim: "rgba(56, 189, 248, 0.42)",
+          mid: "rgba(125, 211, 252, 0.86)",
+          sung: "#ffffff",
         },
         {
           swatch: "#c084fc",
-          dim: "rgba(192, 132, 252, 0.44)",
-          mid: "rgba(216, 180, 254, 0.88)",
-          sung: "#f3e8ff",
+          dim: "rgba(192, 132, 252, 0.42)",
+          mid: "rgba(216, 180, 254, 0.86)",
+          sung: "#ffffff",
         },
         {
           swatch: "#f472b6",
-          dim: "rgba(244, 114, 182, 0.44)",
-          mid: "rgba(249, 168, 212, 0.88)",
-          sung: "#fce7f3",
+          dim: "rgba(244, 114, 182, 0.42)",
+          mid: "rgba(249, 168, 212, 0.86)",
+          sung: "#ffffff",
         },
         {
           swatch: "#facc15",
-          dim: "rgba(250, 204, 21, 0.44)",
-          mid: "rgba(253, 224, 71, 0.88)",
-          sung: "#fef9c3",
+          dim: "rgba(250, 204, 21, 0.42)",
+          mid: "rgba(253, 224, 71, 0.86)",
+          sung: "#ffffff",
         },
       ];
 
@@ -2231,7 +2232,7 @@
         ],
         counterNamespace: "mrleadoxy-com",
         counterKey: "visits",
-        lyricLeadInSec: 0.08,
+        lyricLeadInSec: 0.04,
         simultaneousAdlibEps: 0.05,
         playbackRates: [1.0, 1.15, 0.85],
         socials: [
@@ -2281,7 +2282,7 @@
             meta: "2020 · STREET / PAIN",
             pacingStyle: "rap-fast",
             beatSensitivity: 1.0,
-            scrollLerp: 22,
+            scrollLerp: 40,
             lyricOffsetSec: 0,
           },
           "pelle-coat": {
@@ -2292,7 +2293,7 @@
             meta: "2023 · MELODIC PAIN",
             pacingStyle: "rap-fast",
             beatSensitivity: 0.96,
-            scrollLerp: 22,
+            scrollLerp: 38,
             lyricOffsetSec: 0,
           },
           "opps-on-deck": {
@@ -2303,7 +2304,7 @@
             meta: "2024 · CHICAGO DRILL",
             pacingStyle: "rap-fast",
             beatSensitivity: 1.02,
-            scrollLerp: 22,
+            scrollLerp: 42,
             lyricOffsetSec: 0,
           },
           "bad-kids": {
@@ -2316,8 +2317,8 @@
             pacingStyle: "anthem",
             artistWindows: [],
             beatSensitivity: 1.0,
-            scrollLerp: 22,
-            lyricOffsetSec: 0.08,
+            scrollLerp: 40,
+            lyricOffsetSec: 0.04,
           },
         },
         wordTimings: {},
@@ -2392,7 +2393,7 @@
         clearTimeout(showToast.timer);
         showToast.timer = setTimeout(
           () => toast.classList.remove("show"),
-          2100,
+          1800,
         );
       }
 
@@ -2876,7 +2877,7 @@
           let bestOffset = minOff;
           let bestScore = -Infinity;
 
-          for (let off = minOff; off <= 0.28; off += 0.02) {
+          for (let off = minOff; off <= 0.24; off += 0.02) {
             let score = 0;
             for (let i = 0; i < validLines.length; i += 1) {
               const t = validLines[i].time + off;
@@ -2899,14 +2900,14 @@
               );
               score += (at - pre * 0.7) * 1.45 + flux * 1.25;
             }
-            score -= Math.abs(off - minOff) * 0.1;
+            score -= Math.abs(off - minOff) * 0.12;
             if (score > bestScore) {
               bestScore = score;
               bestOffset = off;
             }
           }
 
-          return Number(Math.max(minOff, Math.min(0.28, bestOffset)).toFixed(3));
+          return Number(Math.max(minOff, Math.min(0.24, bestOffset)).toFixed(3));
         },
 
         computeLocalDriftOffset(lines, centerIdx, baseOffset, env) {
@@ -2924,7 +2925,7 @@
 
           let bestDelta = 0;
           let bestScore = -Infinity;
-          for (let d = 0; d <= 0.16; d += 0.04) {
+          for (let d = 0; d <= 0.14; d += 0.035) {
             let score = 0;
             const totalOff = baseOffset + d;
             for (let i = 0; i < sample.length; i += 1) {
@@ -2936,13 +2937,13 @@
               const flux = Math.max(env.onsetFlux[f], env.onsetFlux[f + 1]);
               score += (at - pre * 0.7) * 1.35 + flux * 1.2;
             }
-            score -= Math.abs(d) * 0.2;
+            score -= Math.abs(d) * 0.22;
             if (score > bestScore) {
               bestScore = score;
               bestDelta = d;
             }
           }
-          return Number(Math.max(0, Math.min(0.16, bestDelta)).toFixed(3));
+          return Number(Math.max(0, Math.min(0.14, bestDelta)).toFixed(3));
         },
 
         buildDpSyllableWarpLUT(line, lineStart, lineEnd, env, profile = null) {
@@ -2958,7 +2959,7 @@
           const localPeaks = [];
           for (let i = 0; i < env.onsetTimes.length; i += 1) {
             const ot = env.onsetTimes[i];
-            if (ot >= lineStart - 0.14 && ot <= lineEnd + 0.14) {
+            if (ot >= lineStart - 0.12 && ot <= lineEnd + 0.12) {
               const clamped = Math.min(lineEnd, Math.max(lineStart, ot));
               const f = Math.min(
                 env.onsetFlux.length - 1,
@@ -3029,7 +3030,7 @@
             matchedU[k] = localPeaks[Math.max(0, curM)].u;
             curM = parent[k][curM];
           }
-          matchedU[0] = Math.min(matchedU[0], 0.02);
+          matchedU[0] = Math.min(matchedU[0], 0.015);
           matchedU[K - 1] = Math.max(matchedU[K - 1], 0.96);
           for (let k = 1; k < K; k += 1) {
             if (matchedU[k] < matchedU[k - 1] + 0.012) {
@@ -3174,7 +3175,7 @@
         airEnergy: 0,
         history: new Float32Array(24).fill(0.08),
         bandsScratch: { overall: 0, low: 0, vocal: 0, air: 0 },
-        pacingScratch: { progress: 0, modeTag: "RAP LOCK" },
+        pacingScratch: { progress: 0, modeTag: "APPLE SNAP" },
 
         init() {
           purgeSongSavedData("bad-kids");
@@ -3190,16 +3191,21 @@
 
         nudgeOffset(deltaSec) {
           this.activeOffsetSec = Number(
-            Math.max(-0.3, Math.min(0.45, (this.activeOffsetSec || 0) + deltaSec)).toFixed(3),
+            Math.max(
+              -0.3,
+              Math.min(0.45, (this.activeOffsetSec || 0) + deltaSec),
+            ).toFixed(3),
           );
           this.autoOffsetApplied = true;
           this.persistTrackCalibration(this.currentKey);
           this.rebuildLineWarpLUTs();
           this.linePacer.clear();
+          this.lastStateKey = "";
+          this.lastCenteredAnchor = -1;
           this.lastCadenceText = "";
           this.syncLyrics(true, this.getExactTime(), 0);
           const sign = this.activeOffsetSec >= 0 ? "+" : "";
-          showToast(`Sync trim: ${sign}${this.activeOffsetSec.toFixed(2)}s`);
+          showToast(`Sync: ${sign}${this.activeOffsetSec.toFixed(2)}s`);
         },
 
         scheduleIdlePrecache() {
@@ -3712,7 +3718,7 @@
             this.audioCtx = new AudioCtx();
             this.analyser = this.audioCtx.createAnalyser();
             this.analyser.fftSize = 1024;
-            this.analyser.smoothingTimeConstant = 0.06;
+            this.analyser.smoothingTimeConstant = 0.04;
             const src = this.audioCtx.createMediaElementSource(songPlayer);
             src.connect(this.analyser);
             this.analyser.connect(this.audioCtx.destination);
@@ -3812,8 +3818,8 @@
         renderMeter(bands, force = false) {
           const attack = (cur, target) =>
             target < cur
-              ? cur + (target - cur) * 0.88
-              : cur + (target - cur) * 0.7;
+              ? cur + (target - cur) * 0.92
+              : cur + (target - cur) * 0.8;
 
           this.overallEnergy = attack(this.overallEnergy, bands.overall);
           this.lowEnergy = attack(this.lowEnergy, bands.low);
@@ -3864,7 +3870,7 @@
           }
 
           const now = performance.now();
-          if (!force && now - this.lastMeterMs < 28) return;
+          if (!force && now - this.lastMeterMs < 24) return;
           this.lastMeterMs = now;
 
           if (!energyCanvas || !energyCtx) return;
@@ -4194,7 +4200,7 @@
                 if (typeof autoOff === "number" && Number.isFinite(autoOff)) {
                   this.activeOffsetSec = Math.max(
                     floorOff,
-                    Math.min(0.28, autoOff),
+                    Math.min(0.24, autoOff),
                   );
                   this.autoOffsetApplied = true;
                   this.persistTrackCalibration(key);
@@ -4218,7 +4224,7 @@
           if (Date.now() <= this.programmaticScrollUntil) return;
           this.hasTargetScroll = false;
           this.scrollVel = 0;
-          this.manualScrollUntil = Date.now() + 2600;
+          this.manualScrollUntil = Date.now() + 1400;
           lyricsBox.classList.add("is-user-scrolling");
           if (this.autoLock && !this.tagMode) {
             syncModeLabel.textContent = "MANUAL SCROLL · PAUSED";
@@ -4231,7 +4237,7 @@
             if (this.autoLock && !this.tagMode) {
               this.syncLyrics(true, this.getExactTime(), 0);
             }
-          }, 2600);
+          }, 1400);
         },
 
         clearManualScroll() {
@@ -4470,7 +4476,7 @@
             out.progress = nextProg;
             out.modeTag = isPlaying
               ? isAnthem
-                ? "ANTHEM SNAP"
+                ? "APPLE SNAP"
                 : "RAP SNAP"
               : "READY";
             return out;
@@ -4588,7 +4594,7 @@
           const normVocal = this.updateVocalEnvelope(dtSec);
 
           let primaryLine = null;
-          let primaryTag = this.trackEnvelope ? "DP ONSET" : "AUTO PACE";
+          let primaryTag = this.trackEnvelope ? "APPLE SNAP" : "AUTO PACE";
 
           for (let a = 0; a < activeIndices.length; a += 1) {
             const idx = activeIndices[a];
@@ -4701,7 +4707,7 @@
           this.targetScrollTop = nextTop;
 
           if (snap || reducedMotion) {
-            this.programmaticScrollUntil = Date.now() + 140;
+            this.programmaticScrollUntil = Date.now() + 90;
             lyricsBox.scrollTop = this.targetScrollTop;
             this.scrollVel = 0;
             this.hasTargetScroll = false;
@@ -4722,14 +4728,14 @@
           }
           const h = Math.min(0.05, Math.max(0.002, dtSec));
           const omega =
-            (this.currentSong && this.currentSong.scrollLerp) || 22;
+            (this.currentSong && this.currentSong.scrollLerp) || 40;
           const disp = lyricsBox.scrollTop - this.targetScrollTop;
 
           if (
             reducedMotion ||
-            (Math.abs(disp) < 0.25 && Math.abs(this.scrollVel) < 0.5)
+            (Math.abs(disp) < 0.35 && Math.abs(this.scrollVel) < 0.8)
           ) {
-            this.programmaticScrollUntil = Date.now() + 100;
+            this.programmaticScrollUntil = Date.now() + 80;
             lyricsBox.scrollTop = this.targetScrollTop;
             this.scrollVel = 0;
             this.hasTargetScroll = false;
@@ -4743,7 +4749,7 @@
             (this.scrollVel - omega * (this.scrollVel + omega * disp) * h) *
             expTerm;
 
-          this.programmaticScrollUntil = Date.now() + 100;
+          this.programmaticScrollUntil = Date.now() + 80;
           lyricsBox.scrollTop = this.targetScrollTop + nextDisp;
           this.scrollVel = nextVel;
         },
@@ -4779,7 +4785,7 @@
               if (typeof autoOff === "number" && Number.isFinite(autoOff)) {
                 this.activeOffsetSec = Math.max(
                   floorOff,
-                  Math.min(0.28, autoOff),
+                  Math.min(0.24, autoOff),
                 );
                 this.autoOffsetApplied = true;
                 this.persistTrackCalibration(this.currentKey);
@@ -4863,7 +4869,7 @@
                 this.lastStateKey = "";
                 this.clearManualScroll();
                 this.lastCenteredAnchor = -1;
-                this.programmaticScrollUntil = Date.now() + 180;
+                this.programmaticScrollUntil = Date.now() + 120;
                 this.lastPct = -1;
                 songPlayer.currentTime = seekTarget;
                 this.play();
@@ -4880,10 +4886,10 @@
           lyricsBox.replaceChildren(frag);
 
           if (this.tagMode) {
-            this.programmaticScrollUntil = Date.now() + 150;
+            this.programmaticScrollUntil = Date.now() + 120;
             lyricsBox.scrollTop = prevScroll;
           } else {
-            this.programmaticScrollUntil = Date.now() + 150;
+            this.programmaticScrollUntil = Date.now() + 120;
             lyricsBox.scrollTop = 0;
             this.syncLyrics(true, this.getExactTime(), 0);
           }
@@ -5515,7 +5521,7 @@
 
       function jumpToSection(targetEl, mode) {
         if (!targetEl) return;
-        programmaticNavUntil = Date.now() + 900;
+        programmaticNavUntil = Date.now() + 700;
         targetEl.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth" });
         if (mode === "music") {
           setActiveRailDot("music-section");
@@ -5653,7 +5659,7 @@
             bioIndex = (bioIndex + 1) % CONFIG.bioLines.length;
             bio.textContent = CONFIG.bioLines[bioIndex];
             bio.classList.remove("is-fading");
-          }, 320);
+          }, 220);
         }, 4000);
       }
 
