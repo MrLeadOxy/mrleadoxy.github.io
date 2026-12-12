@@ -1324,39 +1324,40 @@
         font-weight: 700;
         line-height: 1.44;
         letter-spacing: -0.025em;
-        opacity: 0.48;
+        opacity: 0.45;
         transform: translate3d(0, 0, 0) scale(0.985);
         filter: blur(0px);
         transition:
-          opacity 0.52s cubic-bezier(0.22, 1, 0.36, 1),
-          transform 0.52s cubic-bezier(0.22, 1, 0.36, 1),
-          filter 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+          opacity 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+          transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+          filter 0.25s cubic-bezier(0.22, 1, 0.36, 1);
         cursor: pointer;
         user-select: none;
       }
 
       .lyric-line.is-near {
-        opacity: 0.76;
+        opacity: 0.72;
         transform: translate3d(0, 0, 0) scale(0.995);
         filter: blur(0px);
       }
 
       .lyric-line.is-past {
-        opacity: 0.64;
+        opacity: 0.56;
         transform: translate3d(0, 0, 0) scale(0.99);
         filter: blur(0px);
       }
 
       .lyric-line.is-far {
-        opacity: 0.36;
+        opacity: 0.32;
         transform: translate3d(0, 0, 0) scale(0.975);
         filter: blur(0.6px);
       }
 
       .lyric-line.is-active {
         opacity: 1;
-        transform: translate3d(0, 0, 0) scale(1.025);
+        transform: translate3d(0, 0, 0) scale(1.04);
         filter: blur(0px);
+        text-shadow: 0 0 22px color-mix(in srgb, var(--lyric-sung) 35%, transparent);
       }
 
       .lyric-line.is-adlib-stack {
@@ -1372,7 +1373,11 @@
         display: inline-block;
         padding-right: 0.06em;
         color: var(--lyric-dim);
-        transition: color 0.35s ease;
+        transition: color 0.2s ease;
+      }
+
+      .lyric-line.is-active .lyric-word {
+        color: var(--lyric-mid);
       }
 
       .lyric-word::after {
@@ -1390,9 +1395,7 @@
         color: var(--lyric-mid);
       }
 
-      .lyric-line.is-near .lyric-word::after,
-      .lyric-line.is-past .lyric-word::after,
-      .lyric-line.is-far .lyric-word::after {
+      .lyric-line:not(.is-active) .lyric-word::after {
         display: none;
       }
 
@@ -1944,7 +1947,7 @@
             glow: "rgba(234, 88, 12, 0.55)",
             lyricColor: {
               dim: "rgba(234, 88, 12, 0.44)",
-              mid: "rgba(251, 146, 60, 0.76)",
+              mid: "rgba(251, 146, 60, 0.78)",
               sung: "#ffba75",
             },
             beatSensitivity: 1.18,
@@ -1968,7 +1971,7 @@
             glow: "rgba(255, 107, 0, 0.52)",
             lyricColor: {
               dim: "rgba(217, 119, 6, 0.44)",
-              mid: "rgba(252, 211, 77, 0.76)",
+              mid: "rgba(252, 211, 77, 0.78)",
               sung: "#fde68a",
             },
             beatSensitivity: 1.05,
@@ -1992,7 +1995,7 @@
             glow: "rgba(249, 115, 22, 0.54)",
             lyricColor: {
               dim: "rgba(225, 29, 72, 0.45)",
-              mid: "rgba(251, 113, 133, 0.78)",
+              mid: "rgba(251, 113, 133, 0.8)",
               sung: "#fecdd3",
             },
             beatSensitivity: 1.24,
@@ -2017,7 +2020,7 @@
             glow: "rgba(251, 146, 60, 0.54)",
             lyricColor: {
               dim: "rgba(45, 212, 191, 0.42)",
-              mid: "rgba(94, 234, 212, 0.76)",
+              mid: "rgba(94, 234, 212, 0.78)",
               sung: "#99f6e4",
             },
             beatSensitivity: 1.18,
@@ -2043,8 +2046,8 @@
             glow: "rgba(249, 115, 22, 0.55)",
             lyricColor: {
               dim: "rgba(192, 132, 252, 0.44)",
-              mid: "rgba(216, 180, 254, 0.78)",
-              sung: "#f3e8ff",
+              mid: "rgba(216, 180, 254, 0.8)",
+              sung: "#ffffff",
             },
             beatSensitivity: 1.22,
             scrollLerp: 5.5,
@@ -2111,7 +2114,7 @@
         const rootStyle = document.documentElement.style;
         const p = song.lyricColor || {
           dim: "rgba(190, 92, 32, 0.44)",
-          mid: "rgba(238, 126, 56, 0.72)",
+          mid: "rgba(238, 126, 56, 0.78)",
           sung: "#ffba75",
         };
         rootStyle.setProperty("--lyric-dim", p.dim);
@@ -2136,18 +2139,18 @@
       function nudgeOffset(deltaSec) {
         const cur = Number(currentSongConfig.lyricOffsetSec || 0);
         const next = Math.max(
-          -5,
-          Math.min(5, Math.round((cur + deltaSec) * 10) / 10),
+          -60,
+          Math.min(60, Math.round((cur + deltaSec) * 10) / 10),
         );
         currentSongConfig.lyricOffsetSec = next;
         updateOffsetUI();
         lastActiveGroupKey = "";
-        updateSyncedLyrics(false);
+        updateSyncedLyrics(true);
         showToast(`Lyric offset: ${offsetReadout.textContent}`);
       }
 
-      offsetMinus.addEventListener("click", () => nudgeOffset(-0.1));
-      offsetPlus.addEventListener("click", () => nudgeOffset(0.1));
+      offsetMinus.addEventListener("click", () => nudgeOffset(-0.5));
+      offsetPlus.addEventListener("click", () => nudgeOffset(0.5));
 
       const AudioAnalyzer = {
         ctx: null,
@@ -3011,7 +3014,7 @@
 
       function getActiveIndicesAtTime(effectiveTime) {
         if (!lyricLines.length || lyricLines[0].time == null) return [];
-        if (effectiveTime < lyricLines[0].time) return [];
+        if (effectiveTime < lyricLines[0].time) return [0];
 
         const sameTimeEps = CONFIG.simultaneousAdlibEps || 0.05;
         let lo = 0;
@@ -3028,9 +3031,12 @@
           }
         }
 
-        if (anchorIndex < 0) return [];
+        if (anchorIndex < 0) return [0];
         const anchor = lyricLines[anchorIndex];
-        if (effectiveTime >= anchor.endTime) return [];
+        if (effectiveTime >= anchor.endTime) {
+          const nextIdx = Math.min(lyricLines.length - 1, anchorIndex + 1);
+          return [nextIdx];
+        }
 
         const active = [anchorIndex];
         for (let i = anchorIndex - 1; i >= 0; i -= 1) {
@@ -3099,10 +3105,13 @@
           if (!lineData || lineData.time == null || !spans.length) continue;
 
           const elapsed = Math.max(0, currentTime - lineData.time);
-          const prog = Math.max(
-            0,
-            Math.min(1, elapsed / Math.max(0.35, lineData.windowSec)),
-          );
+          const prog =
+            elapsed <= 0
+              ? 0.18
+              : Math.max(
+                  0.18,
+                  Math.min(1, elapsed / Math.max(0.45, lineData.windowSec)),
+                );
           const plan = lineData.wordPlan || [];
 
           for (let w = 0; w < spans.length; w += 1) {
