@@ -28,7 +28,7 @@
         --track-accent: #ff6b00;
         --track-deep: #9a3412;
         --track-glow: rgba(255, 107, 0, 0.48);
-        --lyric-dim: rgba(52, 211, 153, 0.48);
+        --lyric-dim: rgba(52, 211, 153, 0.45);
         --lyric-mid: rgba(110, 231, 183, 0.88);
         --lyric-sung: #d1fae5;
         --energy: 0.15;
@@ -1327,13 +1327,15 @@
       }
 
       .artist-legend-item {
+        --artist-swatch: var(--track-accent);
         display: inline-flex;
         align-items: center;
         gap: 5px;
         padding: 2px 7px;
         border-radius: 999px;
-        background: rgba(255, 107, 0, 0.12);
-        color: var(--accent-3);
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        color: var(--artist-swatch);
       }
 
       .artist-legend-swatch {
@@ -1341,7 +1343,7 @@
         height: 7px;
         border-radius: 50%;
         flex: 0 0 auto;
-        background: var(--track-accent);
+        background: var(--artist-swatch);
       }
 
       .reset-tags-btn {
@@ -1442,12 +1444,12 @@
         transform: translate3d(0, 0, 0);
         border-radius: 10px;
         margin-bottom: 4px;
-        border: 1px dashed rgba(52, 211, 153, 0.25);
+        border: 1px dashed var(--line-mid);
       }
 
       .lyrics-box.is-tag-mode .lyric-line:hover {
         border-color: var(--line-sung);
-        background: rgba(52, 211, 153, 0.06);
+        background: rgba(255, 255, 255, 0.04);
       }
 
       .lyric-line.is-near {
@@ -1984,13 +1986,91 @@
       );
       document.head.appendChild(fontLink);
 
-      // Green lyric palette across all songs; everything else stays orange
-      const GREEN_LYRIC_PALETTE = {
-        swatch: "#34d399",
-        dim: "rgba(52, 211, 153, 0.48)",
-        mid: "rgba(110, 231, 183, 0.88)",
-        sung: "#d1fae5",
+      // Distinct per-artist lyric palettes; everything else stays orange
+      const ARTIST_PALETTES = {
+        "Lil Durk": {
+          swatch: "#34d399",
+          dim: "rgba(52, 211, 153, 0.44)",
+          mid: "rgba(110, 231, 183, 0.88)",
+          sung: "#d1fae5",
+        },
+        "Vonoff1700": {
+          swatch: "#38bdf8",
+          dim: "rgba(56, 189, 248, 0.44)",
+          mid: "rgba(125, 211, 252, 0.88)",
+          sung: "#e0f2fe",
+        },
+        "Polo G": {
+          swatch: "#c084fc",
+          dim: "rgba(192, 132, 252, 0.44)",
+          mid: "rgba(216, 180, 254, 0.88)",
+          sung: "#f3e8ff",
+        },
+        "GloRilla": {
+          swatch: "#f472b6",
+          dim: "rgba(244, 114, 182, 0.44)",
+          mid: "rgba(249, 168, 212, 0.88)",
+          sung: "#fce7f3",
+        },
+        "EST Gee": {
+          swatch: "#facc15",
+          dim: "rgba(250, 204, 21, 0.44)",
+          mid: "rgba(253, 224, 71, 0.88)",
+          sung: "#fef9c3",
+        },
+        "Bloodhound Q50": {
+          swatch: "#fb7185",
+          dim: "rgba(251, 113, 133, 0.44)",
+          mid: "rgba(253, 164, 175, 0.88)",
+          sung: "#ffe4e6",
+        },
       };
+
+      const FALLBACK_ARTIST_PALETTES = [
+        {
+          swatch: "#34d399",
+          dim: "rgba(52, 211, 153, 0.44)",
+          mid: "rgba(110, 231, 183, 0.88)",
+          sung: "#d1fae5",
+        },
+        {
+          swatch: "#38bdf8",
+          dim: "rgba(56, 189, 248, 0.44)",
+          mid: "rgba(125, 211, 252, 0.88)",
+          sung: "#e0f2fe",
+        },
+        {
+          swatch: "#c084fc",
+          dim: "rgba(192, 132, 252, 0.44)",
+          mid: "rgba(216, 180, 254, 0.88)",
+          sung: "#f3e8ff",
+        },
+        {
+          swatch: "#f472b6",
+          dim: "rgba(244, 114, 182, 0.44)",
+          mid: "rgba(249, 168, 212, 0.88)",
+          sung: "#fce7f3",
+        },
+        {
+          swatch: "#facc15",
+          dim: "rgba(250, 204, 21, 0.44)",
+          mid: "rgba(253, 224, 71, 0.88)",
+          sung: "#fef9c3",
+        },
+      ];
+
+      function getArtistPalette(artistName, roster = []) {
+        if (artistName && ARTIST_PALETTES[artistName]) {
+          return ARTIST_PALETTES[artistName];
+        }
+        const idx = Math.max(
+          0,
+          roster.findIndex(
+            (a) => a.toLowerCase() === String(artistName || "").toLowerCase(),
+          ),
+        );
+        return FALLBACK_ARTIST_PALETTES[idx % FALLBACK_ARTIST_PALETTES.length];
+      }
 
       const BASE_SITE_ACCENT = "#ff6b00";
       const BASE_SITE_DEEP = "#9a3412";
@@ -2278,9 +2358,9 @@
           const clean = token.toLowerCase().replace(/[^a-z0-9'*∗＊#]/g, "");
           const weight = Math.max(0.85, clean.length * 0.09 + syl * 0.42 + 0.35);
           const pauseAfterSec = /[.!?…]+$/.test(token)
-            ? 0.4
+            ? 0.35
             : /[,;—–]+$/.test(token)
-              ? 0.24
+              ? 0.2
               : 0;
           const pair =
             Array.isArray(customPairs) && Array.isArray(customPairs[idx])
@@ -2313,8 +2393,8 @@
             return {
               token: it.token,
               startSec: it.exactStart,
-              endSec: it.exactEnd,
-              holdUntilSec: it.exactEnd,
+              endSec: Math.max(it.exactStart + 0.08, it.exactEnd),
+              holdUntilSec: Math.max(it.exactStart + 0.08, it.exactEnd),
             };
           }
 
@@ -2323,7 +2403,7 @@
               ? (it.weight / totalVocalWeight) * vocalBudget
               : effectiveSpan / items.length;
           const startSec = cursor;
-          const endSec = startSec + segDur;
+          const endSec = startSec + Math.max(0.08, segDur);
           const holdUntilSec = endSec + it.pauseAfterSec;
           cursor = holdUntilSec;
 
@@ -2368,11 +2448,7 @@
         smoothTimeSec: 0,
         lastAudioSampleSec: -1,
 
-        cueTimeSec: 0,
-        prevEffectiveClock: null,
-        peakVocalRef: 0.24,
         vocalAction: "ACTIVE",
-        lockedActiveIndices: null,
         targetScrollTop: 0,
         scrollVel: 0,
         hasTargetScroll: false,
@@ -2477,9 +2553,11 @@
           style.setProperty("--track-deep", BASE_SITE_DEEP);
           style.setProperty("--track-glow", BASE_SITE_GLOW);
 
-          style.setProperty("--lyric-dim", GREEN_LYRIC_PALETTE.dim);
-          style.setProperty("--lyric-mid", GREEN_LYRIC_PALETTE.mid);
-          style.setProperty("--lyric-sung", GREEN_LYRIC_PALETTE.sung);
+          const roster = getRosterForSong(song);
+          const primaryPalette = getArtistPalette(roster[0], roster);
+          style.setProperty("--lyric-dim", primaryPalette.dim);
+          style.setProperty("--lyric-mid", primaryPalette.mid);
+          style.setProperty("--lyric-sung", primaryPalette.sung);
 
           trackTitle.textContent = song.title;
           trackArtist.textContent = song.artist;
@@ -2494,8 +2572,10 @@
           const roster = getRosterForSong(song);
           const frag = document.createDocumentFragment();
           roster.forEach((artistName) => {
+            const pal = getArtistPalette(artistName, roster);
             const item = document.createElement("span");
             item.className = "artist-legend-item";
+            item.style.setProperty("--artist-swatch", pal.swatch);
 
             const swatch = document.createElement("span");
             swatch.className = "artist-legend-swatch";
@@ -2639,7 +2719,7 @@
               ...line,
               text: cleanText,
               artist: currentArtist,
-              palette: GREEN_LYRIC_PALETTE,
+              palette: getArtistPalette(currentArtist, roster),
               isTagHit,
               vocalSpan,
               wordPlan: buildBurstWordPlan(
@@ -2821,10 +2901,6 @@
           energyReadout.textContent = `${pct}%`;
 
           if (pct === 0) energyLabel.textContent = "BAR GAIN";
-          else if (this.vocalAction === "STOPPED")
-            energyLabel.textContent = "PAUSED / STOP";
-          else if (this.vocalAction === "SLOW")
-            energyLabel.textContent = "SLOW FLOW";
           else if (this.lowEnergy >= 0.65) energyLabel.textContent = "LOW / 808";
           else if (this.vocalEnergy >= 0.52)
             energyLabel.textContent = "VOCAL HEAT";
@@ -2898,86 +2974,12 @@
             }
           } else if (dtSec > 0) {
             this.smoothTimeSec = Math.min(
-              raw + 0.06,
+              raw + 0.04,
               this.smoothTimeSec + dtSec * (songPlayer.playbackRate || 1),
             );
           }
 
           return Math.max(0, this.smoothTimeSec);
-        },
-
-        computeVocalCueTime(rawEffectiveTime, snap = false) {
-          if (snap || this.prevEffectiveClock === null) {
-            this.prevEffectiveClock = rawEffectiveTime;
-            this.cueTimeSec = rawEffectiveTime;
-            this.vocalAction = "ACTIVE";
-            this.lockedActiveIndices = null;
-            return this.cueTimeSec;
-          }
-
-          const delta = rawEffectiveTime - this.prevEffectiveClock;
-          this.prevEffectiveClock = rawEffectiveTime;
-
-          if (delta < -0.05 || delta > 0.6) {
-            this.cueTimeSec = rawEffectiveTime;
-            this.vocalAction = "ACTIVE";
-            this.lockedActiveIndices = null;
-            return this.cueTimeSec;
-          }
-
-          if (delta <= 0) {
-            return this.cueTimeSec;
-          }
-
-          if (this.audioGraphReady && !songPlayer.paused) {
-            if (this.vocalEnergy > this.peakVocalRef) {
-              this.peakVocalRef += (this.vocalEnergy - this.peakVocalRef) * 0.5;
-            } else {
-              this.peakVocalRef = Math.max(
-                0.15,
-                this.peakVocalRef - delta * 0.08,
-              );
-            }
-
-            const relVocal =
-              this.vocalEnergy / Math.max(0.15, this.peakVocalRef);
-            const vocalOverBeat = this.vocalEnergy - this.lowEnergy * 0.72;
-
-            if (
-              this.vocalEnergy < 0.13 ||
-              relVocal < 0.44 ||
-              vocalOverBeat < 0.015
-            ) {
-              this.vocalAction = "STOPPED";
-              if (!this.lockedActiveIndices && this.lines.length) {
-                this.lockedActiveIndices = this.getActiveIndices(this.cueTimeSec);
-              }
-              return this.cueTimeSec;
-            }
-
-            if (relVocal < 0.66 || this.vocalEnergy < 0.22) {
-              this.vocalAction = "SLOW";
-              this.lockedActiveIndices = null;
-              this.cueTimeSec = Math.min(
-                rawEffectiveTime,
-                this.cueTimeSec + delta * 0.5,
-              );
-              return this.cueTimeSec;
-            }
-
-            this.vocalAction = "ACTIVE";
-            this.lockedActiveIndices = null;
-            this.cueTimeSec = Math.min(
-              rawEffectiveTime,
-              this.cueTimeSec + delta * 1.0,
-            );
-            return this.cueTimeSec;
-          }
-
-          this.vocalAction = "ACTIVE";
-          this.lockedActiveIndices = null;
-          this.cueTimeSec = rawEffectiveTime;
-          return this.cueTimeSec;
         },
 
         syncPlayIcon() {
@@ -3076,7 +3078,6 @@
           }
           this.lastTickMs = null;
           this.vocalAction = "ACTIVE";
-          this.lockedActiveIndices = null;
           this.renderMeter({ overall: 0, low: 0, vocal: 0 }, true);
         },
 
@@ -3089,7 +3090,6 @@
               this.rafId = null;
               this.lastTickMs = null;
               this.vocalAction = "ACTIVE";
-              this.lockedActiveIndices = null;
               this.renderMeter({ overall: 0, low: 0, vocal: 0 }, true);
               return;
             }
@@ -3152,9 +3152,6 @@
           const targetTime = clamped * songPlayer.duration;
           songPlayer.currentTime = targetTime;
           this.getExactTime(0, true);
-          this.prevEffectiveClock = null;
-          this.peakVocalRef = 0.24;
-          this.lockedActiveIndices = null;
           this.clearManualScroll();
           this.lastCenteredAnchor = -1;
           this.lastPct = -1;
@@ -3170,9 +3167,6 @@
           );
           songPlayer.currentTime = next;
           this.getExactTime(0, true);
-          this.prevEffectiveClock = null;
-          this.peakVocalRef = 0.24;
-          this.lockedActiveIndices = null;
           this.clearManualScroll();
           this.lastCenteredAnchor = -1;
           this.lastPct = -1;
@@ -3204,11 +3198,7 @@
           this.lastCenteredAnchor = -1;
           this.smoothTimeSec = 0;
           this.lastAudioSampleSec = -1;
-          this.cueTimeSec = 0;
-          this.prevEffectiveClock = null;
-          this.peakVocalRef = 0.24;
           this.vocalAction = "ACTIVE";
-          this.lockedActiveIndices = null;
           this.lastSec = -1;
           this.lastPct = -1;
           this.lastCadenceText = "";
@@ -3261,11 +3251,8 @@
 
         getActiveIndices(effectiveTime) {
           if (!this.lines.length) return [];
-          if (this.lockedActiveIndices && this.lockedActiveIndices.length) {
-            return this.lockedActiveIndices;
-          }
           if (this.lines[0].time == null || effectiveTime < this.lines[0].time)
-            return [0];
+            return [];
 
           const eps = CONFIG.simultaneousAdlibEps || 0.05;
           let lo = 0;
@@ -3300,8 +3287,6 @@
           const hasActive = activeIndices.length > 0;
           const minA = hasActive ? activeIndices[0] : 9999;
           const maxA = hasActive ? activeIndices[activeIndices.length - 1] : -1;
-          const isHolding =
-            this.vocalAction === "STOPPED" || this.vocalAction === "SLOW";
 
           for (let i = 0; i < this.lineEls.length; i += 1) {
             const el = this.lineEls[i];
@@ -3323,7 +3308,7 @@
             const isFar = !isActive && hasActive && dist >= 3;
 
             el.classList.toggle("is-active", isActive);
-            el.classList.toggle("is-vocal-hold", isActive && isHolding);
+            el.classList.toggle("is-vocal-hold", false);
             el.classList.toggle("is-past", isPast);
             el.classList.toggle("is-near", isNear);
             el.classList.toggle("is-far", isFar);
@@ -3332,7 +3317,7 @@
             if (!isActive && this.wordSpans[i]) {
               const filled = hasActive && i < minA;
               for (const span of this.wordSpans[i]) {
-                span.style.setProperty("--wipe-stop", filled ? "128%" : "0%");
+                span.style.setProperty("--wipe-stop", filled ? "105%" : "0%");
                 span.style.setProperty("--word-lift", "0px");
               }
             }
@@ -3351,7 +3336,7 @@
 
             if (line && line.isTagHit) {
               for (const span of spans) {
-                span.style.setProperty("--wipe-stop", "128%");
+                span.style.setProperty("--wipe-stop", "105%");
                 span.style.setProperty("--word-lift", "0px");
               }
               continue;
@@ -3362,13 +3347,13 @@
               const span = spans[w];
               const wp = plan[w];
               if (!wp) continue;
-              span.style.setProperty("--soft-band", "8%");
+              span.style.setProperty("--soft-band", "5%");
               span.style.setProperty("--word-lift", "0px");
 
               if (currentTime <= wp.startSec) {
                 span.style.setProperty("--wipe-stop", "0%");
               } else if (currentTime >= wp.endSec) {
-                span.style.setProperty("--wipe-stop", "128%");
+                span.style.setProperty("--wipe-stop", "105%");
               } else {
                 const dur = Math.max(0.08, wp.endSec - wp.startSec);
                 const localProg = Math.max(
@@ -3377,24 +3362,17 @@
                 );
                 span.style.setProperty(
                   "--wipe-stop",
-                  `${(localProg * 128).toFixed(1)}%`,
+                  `${(localProg * 105).toFixed(1)}%`,
                 );
               }
             }
           }
 
-          if (
-            primaryLine &&
-            !this.tagMode &&
-            Date.now() > this.manualScrollUntil
-          ) {
-            const label = primaryLine.isTagHit
-              ? "PRODUCER TAG · HIGHLIGHTED"
-              : this.vocalAction === "STOPPED"
-                ? "FROZEN · VOCAL STOP"
-                : this.vocalAction === "SLOW"
-                  ? "SLOWED · HOLDING"
-                  : "ACTIVE · VOCAL SYNC";
+          if (!this.tagMode && Date.now() > this.manualScrollUntil) {
+            const label =
+              primaryLine && primaryLine.artist
+                ? `${primaryLine.artist.toUpperCase()} · SYNCED`
+                : "ACTIVE · VOCAL SYNC";
             if (label !== this.lastCadenceText) {
               this.lastCadenceText = label;
               syncModeLabel.textContent = label;
@@ -3502,6 +3480,7 @@
           const frag = document.createDocumentFragment();
 
           lines.forEach((line, index) => {
+            const pal = line.palette || getArtistPalette(line.artist, roster);
             const el = document.createElement("p");
             el.className = line.isAdlibStack
               ? "lyric-line is-adlib-stack"
@@ -3509,9 +3488,9 @@
             if (line.isTagHit) {
               el.classList.add("is-tag-hit");
             }
-            el.style.setProperty("--line-dim", GREEN_LYRIC_PALETTE.dim);
-            el.style.setProperty("--line-mid", GREEN_LYRIC_PALETTE.mid);
-            el.style.setProperty("--line-sung", GREEN_LYRIC_PALETTE.sung);
+            el.style.setProperty("--line-dim", pal.dim);
+            el.style.setProperty("--line-mid", pal.mid);
+            el.style.setProperty("--line-sung", pal.sung);
 
             const plan =
               line.wordPlan ||
@@ -3561,9 +3540,6 @@
                 const seekTarget = Math.max(0, line.time - offset);
                 this.clearManualScroll();
                 this.lastCenteredAnchor = -1;
-                this.prevEffectiveClock = null;
-                this.peakVocalRef = 0.24;
-                this.lockedActiveIndices = null;
                 this.programmaticScrollUntil = Date.now() + 180;
                 this.lastPct = -1;
                 songPlayer.currentTime = seekTarget;
@@ -3714,17 +3690,15 @@
             0,
             t + (CONFIG.lyricLeadInSec || 0) + offset,
           );
-          const cueEffective = this.computeVocalCueTime(rawEffective, snap);
-          const activeIndices = this.getActiveIndices(cueEffective);
+          const activeIndices = this.getActiveIndices(rawEffective);
 
-          this.applyWordSweep(activeIndices, cueEffective);
+          this.applyWordSweep(activeIndices, rawEffective);
 
           if (
             !this.tagMode &&
             activeIndices.length > 0 &&
             this.autoLock &&
-            Date.now() > this.manualScrollUntil &&
-            this.vocalAction === "ACTIVE"
+            Date.now() > this.manualScrollUntil
           ) {
             this.queueCenterScroll(activeIndices, snap);
           }
@@ -3795,9 +3769,6 @@
             if (songPlayer.currentTime > 3) {
               songPlayer.currentTime = 0;
               this.getExactTime(0, true);
-              this.prevEffectiveClock = null;
-              this.peakVocalRef = 0.24;
-              this.lockedActiveIndices = null;
               this.clearManualScroll();
               this.lastCenteredAnchor = -1;
               this.lastPct = -1;
@@ -3959,9 +3930,6 @@
             if (this.loop) {
               songPlayer.currentTime = 0;
               this.getExactTime(0, true);
-              this.prevEffectiveClock = null;
-              this.peakVocalRef = 0.24;
-              this.lockedActiveIndices = null;
               this.clearManualScroll();
               this.lastCenteredAnchor = -1;
               this.play();
@@ -3976,9 +3944,6 @@
 
           songPlayer.addEventListener("seeked", () => {
             const t = this.getExactTime(0, true);
-            this.prevEffectiveClock = null;
-            this.peakVocalRef = 0.24;
-            this.lockedActiveIndices = null;
             this.clearManualScroll();
             this.lastCenteredAnchor = -1;
             this.lastPct = -1;
