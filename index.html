@@ -2376,7 +2376,7 @@
         reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
       const OVERRIDE_STORAGE_KEY = "mrleadoxy_artist_overrides_v1";
-      const CALIBRATION_STORAGE_KEY = "mrleadoxy_track_calibration_v10";
+      const CALIBRATION_STORAGE_KEY = "mrleadoxy_track_calibration_v11";
       const ENVELOPE_FPS = 50;
 
       function setDeckStatus(text) {
@@ -2451,6 +2451,44 @@
             JSON.stringify(trackCalibrationBySong),
           );
         } catch {}
+      }
+
+      function purgeSongSavedData(songKey) {
+        if (!songKey) return;
+
+        if (
+          trackCalibrationBySong &&
+          Object.prototype.hasOwnProperty.call(trackCalibrationBySong, songKey)
+        ) {
+          delete trackCalibrationBySong[songKey];
+          saveTrackCalibrationStore();
+        }
+
+        try {
+          const v10Raw = localStorage.getItem("mrleadoxy_track_calibration_v10");
+          if (v10Raw) {
+            const v10Parsed = JSON.parse(v10Raw);
+            if (
+              v10Parsed &&
+              typeof v10Parsed === "object" &&
+              Object.prototype.hasOwnProperty.call(v10Parsed, songKey)
+            ) {
+              delete v10Parsed[songKey];
+              localStorage.setItem(
+                "mrleadoxy_track_calibration_v10",
+                JSON.stringify(v10Parsed),
+              );
+            }
+          }
+        } catch {}
+
+        if (
+          artistOverridesBySong &&
+          Object.prototype.hasOwnProperty.call(artistOverridesBySong, songKey)
+        ) {
+          delete artistOverridesBySong[songKey];
+          saveArtistOverrides();
+        }
       }
 
       function buildAudioFingerprint(env) {
@@ -3139,6 +3177,7 @@
         pacingScratch: { progress: 0, modeTag: "RAP LOCK" },
 
         init() {
+          purgeSongSavedData("bad-kids");
           this.buildDropdown();
           this.bindEvents();
           this.syncMuteIcon();
