@@ -2027,7 +2027,7 @@
               title="Volume"
             />
           </div>
-          <span id="sync-mode-label">AUTO PAUSE · READY</span>
+          <span id="sync-mode-label">AUTO PACE · READY</span>
         </div>
       </div>
     </section>
@@ -2418,65 +2418,37 @@
         return Math.max(1, groups ? groups.length : 1);
       }
 
-      function buildBurstWordPlan(
-        text,
-        lineStartSec,
-        vocalSpanSec,
-        customPairs = null,
-      ) {
+      function buildWordWeights(text, customPairs = null) {
         const tokens = text.trim().split(/\s+/).filter(Boolean);
-        if (!tokens.length) return [];
+        if (!tokens.length) return { tokens: [], weights: [], totalWeight: 1, pairs: null };
 
-        const items = tokens.map((token, idx) => {
+        const weights = new Array(tokens.length);
+        let totalWeight = 0;
+
+        for (let idx = 0; idx < tokens.length; idx += 1) {
+          const token = tokens[idx];
           const syl = countWordSyllables(token);
           const clean = token.toLowerCase().replace(/[^a-z0-9'*∗＊#]/g, "");
-          const weight = Math.max(0.85, clean.length * 0.09 + syl * 0.42 + 0.35);
-          const pair =
-            Array.isArray(customPairs) && Array.isArray(customPairs[idx])
-              ? customPairs[idx]
-              : null;
-
-          return {
-            token,
-            weight,
-            idx,
-            exactStart: pair && typeof pair[0] === "number" ? pair[0] : null,
-            exactEnd: pair && typeof pair[1] === "number" ? pair[1] : null,
-          };
-        });
-
-        let totalVocalWeight = 0;
-        for (let i = 0; i < items.length; i += 1) {
-          totalVocalWeight += items[i].weight;
+          const hasPausePunct = /[,;—–…:]$/.test(token);
+          const hasEndPunct = /[.!?]+$/.test(token);
+          let w = Math.max(0.75, clean.length * 0.085 + syl * 0.48 + 0.3);
+          if (hasPausePunct) w += 0.28;
+          if (hasEndPunct && idx < tokens.length - 1) w += 0.35;
+          weights[idx] = w;
+          totalWeight += w;
         }
 
-        const effectiveSpan = Math.max(0.6, vocalSpanSec);
-        let cursor = lineStartSec;
-        return items.map((it) => {
-          if (it.exactStart !== null && it.exactEnd !== null) {
-            return {
-              token: it.token,
-              startSec: it.exactStart,
-              endSec: Math.max(it.exactStart + 0.08, it.exactEnd),
-              holdUntilSec: Math.max(it.exactStart + 0.08, it.exactEnd),
-            };
-          }
+        const pairs =
+          Array.isArray(customPairs) && customPairs.length === tokens.length
+            ? customPairs
+            : null;
 
-          const segDur =
-            totalVocalWeight > 0
-              ? (it.weight / totalVocalWeight) * effectiveSpan
-              : effectiveSpan / items.length;
-          const startSec = cursor;
-          const endSec = startSec + Math.max(0.08, segDur);
-          cursor = endSec;
-
-          return {
-            token: it.token,
-            startSec,
-            endSec,
-            holdUntilSec: endSec,
-          };
-        });
+        return {
+          tokens,
+          weights,
+          totalWeight: Math.max(0.5, totalWeight),
+          pairs,
+        };
       }
 
       function formatTime(sec) {
@@ -2517,12 +2489,11 @@
         meterH: 0,
         meterDpr: 0,
 
-        // Automatic vocal-pause & cadence learning state
-        linePauseClock: new Map(),
-        vocalBaseline: 0.35,
-        vocalEnv: 0,
-        learnedCadenceRatio: 1.0,
-        lastObservedVocal: 0,
+        // Self-adapting lyric pacing state per active line
+        linePacer: new Map(),
+        vocalFloor: 0.14,
+        vocalCeiling: 0.65,
+        vocalSmooth: 0,
 
         targetScrollTop: 0,
         scrollVel: 0,
@@ -2541,7 +2512,7 @@
         vocalEnergy: 0,
         history: new Float32Array(24).fill(0.08),
         bandsScratch: { overall: 0, low: 0, vocal: 0 },
-        learnerScratch: { isStopped: true, paceRatio: 0, stateTag: "READY" },
+        pacingScratch: { modeTag: "AUTO PACE", speedFactor: 1.0, activeVocal: true },
 
         init() {
           this.buildDropdown();
@@ -2553,12 +2524,11 @@
           this.loadTrack(this.pickRandomKey(), { autoplay: false });
         },
 
-        resetAutoLearner() {
-          this.linePauseClock.clear();
-          this.vocalBaseline = 0.35;
-          this.vocalEnv = 0;
-          this.learnedCadenceRatio = 1.0;
-          this.lastObservedVocal = 0;
+        resetAutoPacer() {
+          this.linePacer.clear();
+          this.vocalFloor = 0.14;
+          this.vocalCeiling = 0.65;
+          this.vocalSmooth = 0;
           this.lastStateKey = "";
         },
 
@@ -2812,12 +2782,8 @@
               palette: getArtistPalette(currentArtist, roster),
               isTagHit,
               vocalSpan,
-              wordPlan: buildBurstWordPlan(
-                cleanText,
-                line.time,
-                vocalSpan,
-                line.customPairs,
-              ),
+              wordModel:
+                line.wordModel || buildWordWeights(cleanText, line.customPairs),
             };
           });
         },
@@ -2851,9 +2817,9 @@
             const words = line.text.trim().split(/\s+/).filter(Boolean);
             const lineEnd =
               nextStart != null
-                ? Math.max(line.time + 0.6, nextStart - 0.08)
-                : line.time + Math.max(2.0, words.length * 0.45);
-            const vocalSpan = Math.max(0.5, lineEnd - line.time);
+                ? Math.max(line.time + 0.65, nextStart - 0.08)
+                : line.time + Math.max(2.0, words.length * 0.42);
+            const vocalSpan = Math.max(0.55, lineEnd - line.time);
             const isAdlibStack =
               i > 0 && Math.abs(line.time - raw[i - 1].time) <= eps;
             const customPairs =
@@ -2884,7 +2850,7 @@
             this.audioCtx = new AudioCtx();
             this.analyser = this.audioCtx.createAnalyser();
             this.analyser.fftSize = 512;
-            this.analyser.smoothingTimeConstant = 0.05;
+            this.analyser.smoothingTimeConstant = 0.08;
             const src = this.audioCtx.createMediaElementSource(songPlayer);
             src.connect(this.analyser);
             this.analyser.connect(this.audioCtx.destination);
@@ -2927,10 +2893,11 @@
                 (lowSum / 255 / Math.max(1, lowEnd - 1)) * 0.92 * sens,
               );
 
+              // Vocal presence band (roughly ~350Hz - 3.6kHz on 512 FFT / 44.1kHz)
               let vocalSum = 0;
               let vocalPeak = 0;
-              const vStart = len - 1 < 14 ? len - 1 : 14;
-              const vEnd = len < 96 ? len : 96;
+              const vStart = len - 1 < 12 ? len - 1 : 12;
+              const vEnd = len < 88 ? len : 88;
               const vCount = Math.max(1, vEnd - vStart);
               for (let i = vStart; i < vEnd; i += 1) {
                 const v = this.freqData[i] / 255;
@@ -2940,7 +2907,7 @@
               const vocalAvg = vocalSum / vCount;
               const vocal = Math.min(
                 1,
-                (vocalAvg * 0.55 + vocalPeak * 0.55) * 1.25 * sens,
+                (vocalAvg * 0.62 + vocalPeak * 0.45) * 1.2 * sens,
               );
 
               out.overall = Math.min(1, low * 0.4 + vocal * 0.7);
@@ -2956,8 +2923,8 @@
             Math.min(0.85, (0.45 + 0.35 * Math.sin(t * 2.1)) * sens),
           );
           const vocal = Math.max(
-            0.1,
-            Math.min(0.85, (0.42 + 0.28 * Math.cos(t * 3.7)) * sens),
+            0.12,
+            Math.min(0.85, (0.46 + 0.26 * Math.cos(t * 3.1)) * sens),
           );
           out.overall = Math.min(1, low * 0.4 + vocal * 0.7);
           out.low = low;
@@ -3027,7 +2994,6 @@
           }
           this.history[histLen - 1] = this.overallEnergy;
 
-          // Skip canvas drawing if music section is completely off-screen unless forced
           if (!force && !this.inSection) return;
 
           const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -3251,7 +3217,7 @@
             return;
           const clamped = Math.min(1, Math.max(0, ratio));
           const targetTime = clamped * songPlayer.duration;
-          this.linePauseClock.clear();
+          this.linePacer.clear();
           this.lastStateKey = "";
           songPlayer.currentTime = targetTime;
           this.clearManualScroll();
@@ -3267,7 +3233,7 @@
             songPlayer.duration,
             Math.max(0, songPlayer.currentTime + deltaSec),
           );
-          this.linePauseClock.clear();
+          this.linePacer.clear();
           this.lastStateKey = "";
           songPlayer.currentTime = next;
           this.clearManualScroll();
@@ -3296,7 +3262,7 @@
           this.currentSong = song;
           this.stopLoop();
           this.clearManualScroll();
-          this.resetAutoLearner();
+          this.resetAutoPacer();
           this.hasTargetScroll = false;
           this.scrollVel = 0;
           this.lastCenteredAnchor = -1;
@@ -3440,79 +3406,161 @@
           }
         },
 
-        updateAutoVocalLearner(currentTime, dtSec = 0) {
-          const out = this.learnerScratch;
+        updateVocalEnvelope(dtSec) {
           const isPlaying = !songPlayer.paused && !songPlayer.ended;
-          const rawVocal = isPlaying ? this.vocalEnergy : 0;
+          if (!isPlaying) {
+            this.vocalSmooth = 0;
+            return 0;
+          }
+          const h = Math.min(0.05, Math.max(0.002, dtSec || 1 / 60));
+          const raw = this.vocalEnergy;
+          const alpha = 1 - Math.exp(-22 * h);
+          this.vocalSmooth += (raw - this.vocalSmooth) * alpha;
+
+          if (raw < this.vocalFloor + 0.08) {
+            this.vocalFloor +=
+              (Math.max(0.05, raw) - this.vocalFloor) * (1 - Math.exp(-0.9 * h));
+          } else {
+            this.vocalFloor +=
+              (Math.max(0.05, this.vocalFloor) - this.vocalFloor) *
+              (1 - Math.exp(-0.2 * h));
+          }
+
+          if (raw > this.vocalCeiling) {
+            this.vocalCeiling +=
+              (raw - this.vocalCeiling) * (1 - Math.exp(-3.5 * h));
+          } else {
+            this.vocalCeiling +=
+              (Math.max(0.45, this.vocalCeiling) - this.vocalCeiling) *
+              (1 - Math.exp(-0.3 * h));
+          }
+
+          const span = Math.max(0.18, this.vocalCeiling - this.vocalFloor);
+          return Math.min(1, Math.max(0, (this.vocalSmooth - this.vocalFloor) / span));
+        },
+
+        computeLineProgress(line, lineIdx, currentTime, dtSec, normVocal) {
+          const out = this.pacingScratch;
+          const model = line && line.wordModel;
+          const totalWeight = model ? model.totalWeight : 1;
+          const lineStart = line && typeof line.time === "number" ? line.time : 0;
+          const lineSpan = Math.max(
+            0.55,
+            (line && (line.vocalSpan || (line.endTime ? line.endTime - lineStart : 2.2))) ||
+              2.2,
+          );
+
+          const isPlaying = !songPlayer.paused && !songPlayer.ended;
+          const elapsedInLine = Math.max(0, currentTime - lineStart);
+          const naturalProgress = Math.min(1, elapsedInLine / lineSpan);
+
+          // If exact word timing pairs are provided, map directly from time
+          if (model && model.pairs) {
+            let wAccum = 0;
+            for (let i = 0; i < model.pairs.length; i += 1) {
+              const pair = model.pairs[i];
+              const w = model.weights[i] || 1;
+              const s = pair[0];
+              const e = Math.max(s + 0.05, pair[1]);
+              if (currentTime <= s) {
+                out.progress = wAccum / totalWeight;
+                out.modeTag = "AUTO SYNC";
+                return out;
+              }
+              if (currentTime < e) {
+                const frac = (currentTime - s) / (e - s);
+                out.progress = (wAccum + frac * w) / totalWeight;
+                out.modeTag = "AUTO SYNC";
+                return out;
+              }
+              wAccum += w;
+            }
+            out.progress = 1;
+            out.modeTag = "AUTO SYNC";
+            return out;
+          }
+
+          let state = this.linePacer.get(lineIdx);
+          if (!state) {
+            // Seed close to naturalProgress so seeking or starting mid-line never lags
+            const seed = Math.min(1, Math.max(0, naturalProgress));
+            state = {
+              progress: seed,
+              lastTime: currentTime,
+            };
+            this.linePacer.set(lineIdx, state);
+          }
+
+          // Detect backward seek or jump
+          if (currentTime + 0.08 < state.lastTime) {
+            state.progress = naturalProgress;
+          }
+
+          const dtAudio = Math.max(0, currentTime - state.lastTime);
+          state.lastTime = currentTime;
 
           if (!isPlaying) {
-            this.vocalEnv = 0;
-            out.isStopped = true;
-            out.paceRatio = 0;
-            out.stateTag = "READY";
+            state.progress = naturalProgress;
+            out.progress = state.progress;
+            out.modeTag = "READY";
             return out;
           }
 
-          const h = Math.min(0.05, Math.max(0.002, dtSec || 1 / 60));
-          const envAlpha = 1 - Math.exp(-26 * h);
-          this.vocalEnv += (rawVocal - this.vocalEnv) * envAlpha;
+          // Expected weight per second across this line's window
+          const baseWeightRate = totalWeight / lineSpan;
 
-          if (rawVocal > this.vocalBaseline * 0.65) {
-            const baseAlpha = 1 - Math.exp(-1.4 * h);
-            this.vocalBaseline += (rawVocal - this.vocalBaseline) * baseAlpha;
+          // Vocal activity gating: if there is a genuine vocal gap/pause mid-line,
+          // hold back slightly unless naturalProgress is already falling behind
+          const hasVocal = normVocal > 0.14 || this.vocalEnergy > 0.1;
+          const lagBehind = naturalProgress - state.progress;
+          const leadAhead = state.progress - naturalProgress;
+
+          let rateMult = 1.0;
+          let modeTag = "AUTO PACE";
+
+          if (!hasVocal && lagBehind < 0.06) {
+            // Quiet / breath / beat gap while still on schedule -> pause sweep cleanly
+            rateMult = 0.08;
+            modeTag = "AUTO PAUSE";
+          } else if (lagBehind > 0.14) {
+            // Vocal is ahead of sweep (fast flow / rapid bars) -> accelerate smoothly
+            rateMult = Math.min(2.2, 1.25 + lagBehind * 4.2);
+            modeTag = "AUTO CATCH-UP";
+          } else if (lagBehind > 0.035) {
+            rateMult = 1.0 + lagBehind * 2.8;
+            modeTag = "AUTO FLOW";
+          } else if (leadAhead > 0.12 && !hasVocal) {
+            // Sweep got ahead during a quiet/drawn-out tail -> ease back smoothly
+            rateMult = Math.max(0.35, 1.0 - leadAhead * 2.6);
+            modeTag = "AUTO STRETCH";
+          } else if (leadAhead > 0.05 && normVocal < 0.35) {
+            rateMult = Math.max(0.6, 1.0 - leadAhead * 1.8);
+            modeTag = "AUTO STRETCH";
           } else {
-            const floorAlpha = 1 - Math.exp(-0.25 * h);
-            this.vocalBaseline +=
-              (Math.max(0.16, rawVocal) - this.vocalBaseline) * floorAlpha;
+            // Subtle vocal-energy modulation around 1.0x so fast/emphatic delivery feels alive
+            rateMult = 0.88 + normVocal * 0.28;
+            modeTag = normVocal > 0.65 ? "AUTO FLOW" : "AUTO PACE";
           }
 
-          const vocalFlux = Math.abs(rawVocal - this.lastObservedVocal);
-          this.lastObservedVocal = rawVocal;
-          if (rawVocal > 0.12) {
-            const targetCadence = Math.min(
-              1.25,
-              Math.max(0.55, 0.72 + vocalFlux * 4.5 + this.vocalEnv * 0.35),
-            );
-            const cadAlpha = 1 - Math.exp(-3.0 * h);
-            this.learnedCadenceRatio +=
-              (targetCadence - this.learnedCadenceRatio) * cadAlpha;
+          const stepSec = dtAudio > 0 ? dtAudio : Math.min(0.05, dtSec || 1 / 60);
+          const weightDelta = baseWeightRate * rateMult * stepSec;
+          state.progress = Math.min(1, state.progress + weightDelta / totalWeight);
+
+          // Never let a line finish noticeably later than its lineSpan if time has passed it
+          if (naturalProgress >= 0.995 && state.progress < 1) {
+            state.progress = Math.min(1, state.progress + 0.18);
           }
 
-          const adaptivePauseThreshold = Math.max(
-            0.1,
-            Math.min(0.28, this.vocalBaseline * 0.42),
-          );
-          const isStopped = this.vocalEnv < adaptivePauseThreshold;
-
-          if (isStopped) {
-            out.isStopped = true;
-            out.paceRatio = 0;
-            out.stateTag = "AUTO PAUSE";
-            return out;
-          }
-
-          const relativeStrength =
-            this.vocalBaseline > 0.05
-              ? Math.min(1.15, this.vocalEnv / (this.vocalBaseline * 0.72))
-              : 1.0;
-          const paceRatio = Math.max(
-            0.35,
-            Math.min(
-              1.15,
-              relativeStrength * (0.75 + this.learnedCadenceRatio * 0.25),
-            ),
-          );
-
-          out.isStopped = false;
-          out.paceRatio = paceRatio;
-          out.stateTag = paceRatio < 0.78 ? "AUTO SLOW" : "AUTO SYNC";
+          out.progress = state.progress;
+          out.modeTag = modeTag;
           return out;
         },
 
         applyWordSweep(activeIndices, currentTime, dtSec = 0) {
           this.setLineStates(activeIndices);
+          const normVocal = this.updateVocalEnvelope(dtSec);
           let primaryLine = null;
-          const learner = this.updateAutoVocalLearner(currentTime, dtSec);
+          let primaryTag = "AUTO PACE";
 
           for (let a = 0; a < activeIndices.length; a += 1) {
             const idx = activeIndices[a];
@@ -3532,50 +3580,39 @@
               continue;
             }
 
-            let clock = this.linePauseClock.get(idx);
-            if (!clock) {
-              clock = { pausedOffset: 0, lastAudioTime: currentTime };
-              this.linePauseClock.set(idx, clock);
-            }
-
-            if (currentTime + 0.05 < clock.lastAudioTime) {
-              clock.pausedOffset = 0;
-            }
-
-            const audioDelta = Math.max(0, currentTime - clock.lastAudioTime);
-            clock.lastAudioTime = currentTime;
-
-            if (learner.isStopped && audioDelta > 0) {
-              clock.pausedOffset += audioDelta;
-            } else if (
-              !learner.isStopped &&
-              learner.paceRatio < 1.0 &&
-              audioDelta > 0
-            ) {
-              clock.pausedOffset += audioDelta * (1 - learner.paceRatio);
-            }
-
-            const adjustedTime = Math.max(
-              line ? line.time || 0 : 0,
-              currentTime - clock.pausedOffset,
+            const paced = this.computeLineProgress(
+              line,
+              idx,
+              currentTime,
+              dtSec,
+              normVocal,
             );
+            if (a === 0) {
+              primaryTag = paced.modeTag;
+            }
 
-            const plan = (line && line.wordPlan) || [];
+            const model = line && line.wordModel;
+            const weights = model && model.weights;
+            const totalWeight = (model && model.totalWeight) || spans.length;
+            const targetWeightPos = paced.progress * totalWeight;
+
+            let accum = 0;
             for (let w = 0; w < spans.length; w += 1) {
               const span = spans[w];
-              const wp = plan[w];
-              if (!wp) continue;
+              const wordW = weights && weights[w] != null ? weights[w] : 1;
+              const startW = accum;
+              const endW = accum + wordW;
+              accum = endW;
 
-              const dur = Math.max(0.08, wp.endSec - wp.startSec);
               let frac = 0;
-              if (adjustedTime <= wp.startSec) {
+              if (targetWeightPos <= startW) {
                 frac = 0;
-              } else if (adjustedTime >= wp.endSec) {
+              } else if (targetWeightPos >= endW) {
                 frac = 1;
               } else {
                 frac = Math.min(
                   1,
-                  Math.max(0, (adjustedTime - wp.startSec) / dur),
+                  Math.max(0, (targetWeightPos - startW) / Math.max(0.05, wordW)),
                 );
               }
 
@@ -3592,7 +3629,7 @@
               primaryLine && primaryLine.artist
                 ? primaryLine.artist.toUpperCase()
                 : "VOCAL";
-            const label = `${artistTag} · ${learner.stateTag}`;
+            const label = `${artistTag} · ${primaryTag}`;
             if (label !== this.lastCadenceText) {
               this.lastCadenceText = label;
               syncModeLabel.textContent = label;
@@ -3683,7 +3720,7 @@
           this.lines = lines;
           this.lineEls = [];
           this.wordSpans = [];
-          this.linePauseClock.clear();
+          this.linePacer.clear();
           this.lastStateKey = "";
           this.hasTargetScroll = false;
           this.scrollVel = 0;
@@ -3714,22 +3751,17 @@
             el.style.setProperty("--line-mid", pal.mid);
             el.style.setProperty("--line-sung", pal.sung);
 
-            const plan =
-              line.wordPlan ||
-              buildBurstWordPlan(
-                line.text,
-                line.time || 0,
-                line.vocalSpan || 2.1,
-                null,
-              );
+            const model = line.wordModel || buildWordWeights(line.text, null);
+            line.wordModel = model;
+            const tokens = model.tokens;
             const spans = [];
 
-            for (let wIdx = 0; wIdx < plan.length; wIdx += 1) {
+            for (let wIdx = 0; wIdx < tokens.length; wIdx += 1) {
               if (wIdx > 0) el.appendChild(document.createTextNode(" "));
               const span = document.createElement("span");
               span.className = "lyric-word";
               span._lastWipe = "0%";
-              span.textContent = plan[wIdx].token;
+              span.textContent = tokens[wIdx];
               el.appendChild(span);
               spans.push(span);
             }
@@ -3761,7 +3793,7 @@
                   (this.currentSong && this.currentSong.lyricOffsetSec) || 0,
                 );
                 const seekTarget = Math.max(0, line.time - offset);
-                this.linePauseClock.clear();
+                this.linePacer.clear();
                 this.lastStateKey = "";
                 this.clearManualScroll();
                 this.lastCenteredAnchor = -1;
@@ -3999,7 +4031,7 @@
           prevBtn.addEventListener("click", () => {
             this.wakeAudioContext();
             if (songPlayer.currentTime > 3) {
-              this.linePauseClock.clear();
+              this.linePacer.clear();
               this.lastStateKey = "";
               songPlayer.currentTime = 0;
               this.clearManualScroll();
@@ -4183,7 +4215,7 @@
             this.stopLoop();
             this.syncPlayIcon();
             if (this.loop) {
-              this.linePauseClock.clear();
+              this.linePacer.clear();
               this.lastStateKey = "";
               songPlayer.currentTime = 0;
               this.clearManualScroll();
@@ -4204,7 +4236,7 @@
 
           songPlayer.addEventListener("seeked", () => {
             const t = this.getExactTime();
-            this.linePauseClock.clear();
+            this.linePacer.clear();
             this.lastStateKey = "";
             this.clearManualScroll();
             this.lastCenteredAnchor = -1;
