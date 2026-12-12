@@ -1158,7 +1158,7 @@
       }
 
       /* =========================================================
-         ORANGE APPLE MUSIC SWEEP + OVERLAPPING / ADLIB LINES
+         SMOOTH HELD-WORD ORANGE SWEEP + ADLIB SYNC
          ========================================================= */
       .lyrics-box {
         position: relative;
@@ -1224,8 +1224,8 @@
         transform: translate3d(0, 0, 0) scale(0.95);
         opacity: 0.56;
         transition:
-          transform 0.36s cubic-bezier(0.22, 1, 0.36, 1),
-          opacity 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+          transform 0.46s cubic-bezier(0.16, 1, 0.3, 1),
+          opacity 0.46s cubic-bezier(0.16, 1, 0.3, 1);
         cursor: pointer;
         user-select: none;
       }
@@ -1264,9 +1264,9 @@
         background-image: linear-gradient(
           90deg,
           var(--lyric-sung) 0%,
-          var(--lyric-sung) calc(var(--word-fill) - 10%),
-          var(--lyric-sweep) calc(var(--word-fill) - 1.5%),
-          var(--lyric-dim) calc(var(--word-fill) + 7%),
+          var(--lyric-sung) calc(var(--word-fill) - 8%),
+          var(--lyric-sweep) calc(var(--word-fill) - 1%),
+          var(--lyric-dim) calc(var(--word-fill) + 6%),
           var(--lyric-dim) 100%
         );
         background-size: 100% 100%;
@@ -1275,7 +1275,9 @@
         color: transparent;
         -webkit-text-fill-color: transparent;
         transform: translate3d(0, 0, 0) scale(1);
-        transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+        transition:
+          transform 0.32s cubic-bezier(0.16, 1, 0.3, 1),
+          filter 0.28s ease;
       }
 
       .lyric-line.is-near .lyric-word {
@@ -1306,18 +1308,18 @@
         background-image: linear-gradient(
           90deg,
           var(--lyric-sung) 0%,
-          var(--lyric-sung) calc(var(--word-fill) - 10%),
-          var(--lyric-sweep) calc(var(--word-fill) - 1.5%),
-          var(--lyric-dim) calc(var(--word-fill) + 7%),
+          var(--lyric-sung) calc(var(--word-fill) - 8%),
+          var(--lyric-sweep) calc(var(--word-fill) - 1%),
+          var(--lyric-dim) calc(var(--word-fill) + 6%),
           var(--lyric-dim) 100%
         );
       }
 
       .lyric-line.is-active .lyric-word.is-sweeping {
         transform: translate3d(0, -1.5px, 0)
-          scale(calc(1.02 + var(--energy) * 0.05));
+          scale(calc(1.02 + var(--energy) * 0.045));
         filter: drop-shadow(
-          0 0 calc(7px + var(--energy) * 10px) var(--lyric-glow)
+          0 0 calc(6px + var(--energy) * 10px) var(--lyric-glow)
         );
       }
 
@@ -1682,7 +1684,7 @@
           <a class="jump-link" id="back-to-profile-link" href="#profile-section"
             >↑ profile</a
           >
-          <span id="sync-mode-label">adlib sync · reactive bar gain</span>
+          <span id="sync-mode-label">held-word sweep · adlib sync</span>
         </div>
       </div>
     </section>
@@ -1857,7 +1859,6 @@
         }
         if (audioGraphReady && analyser && freqData) {
           analyser.getByteFrequencyData(freqData);
-          // Focus on vocal presence + mid-high punch (bins ~6 to ~68)
           const startBin = 6;
           const endBin = Math.min(freqData.length - 1, 68);
           let sum = 0;
@@ -1870,7 +1871,6 @@
           const rms = Math.sqrt(sum / Math.max(1, endBin - startBin + 1));
           return Math.min(1, rms * 1.15 + peak * 0.25);
         }
-        // Fallback if Web Audio source is blocked by browser media restrictions
         const t = nowMs * 0.0042;
         const wave =
           0.45 +
@@ -2306,11 +2306,26 @@
         return Math.max(1, count - (clean.endsWith("e") && count > 1 ? 1 : 0));
       }
 
+      function computeHoldWeight(token) {
+        const clean = token.toLowerCase().replace(/[^a-z0-9']/g, "");
+        if (!clean) return 1;
+        const syllables = countWordSyllables(token);
+        const vowels = (clean.match(/[aeiouy]/g) || []).length;
+        const elongated = (clean.match(/([a-z])\1+/g) || []).length;
+        return (
+          syllables * 0.72 +
+          clean.length * 0.08 +
+          vowels * 0.16 +
+          elongated * 0.55 +
+          0.25
+        );
+      }
+
       function buildWordPlan(text) {
         const tokens = text.trim().split(/\s+/).filter(Boolean);
         let totalWeight = 0;
         const words = tokens.map((token) => {
-          const weight = countWordSyllables(token) + 0.25;
+          const weight = computeHoldWeight(token);
           totalWeight += weight;
           return { token, weight };
         });
@@ -2321,6 +2336,10 @@
           const endRatio = totalWeight > 0 ? acc / totalWeight : 1;
           return { ...w, startRatio, endRatio };
         });
+      }
+
+      function easeOutQuad(t) {
+        return 1 - (1 - t) * (1 - t);
       }
 
       function parseLrc(lrc) {
@@ -2344,7 +2363,6 @@
           .filter((line) => line && line.text);
 
         return raw.map((line, i) => {
-          // Find next line with a distinctly later start time so overlapping adlibs share the same phrase window
           let nextDistinctTime = null;
           for (let j = i + 1; j < raw.length; j += 1) {
             if (raw[j].time - line.time > overlapEps) {
@@ -2354,8 +2372,8 @@
           }
           const windowSec =
             nextDistinctTime != null
-              ? Math.max(0.45, Math.min(7.5, nextDistinctTime - line.time))
-              : 3.0;
+              ? Math.max(0.5, Math.min(8.5, nextDistinctTime - line.time))
+              : 3.4;
           const isAdlibStack =
             (i > 0 && Math.abs(line.time - raw[i - 1].time) <= overlapEps) ||
             (i + 1 < raw.length &&
@@ -2406,14 +2424,18 @@
 
         const anchorTime = lyricLines[anchorIndex].time;
         const activeSet = new Set();
-        // Include any concurrent lines starting within overlapEps of the anchor or still inside their window
         for (let i = 0; i < lyricLines.length; i += 1) {
           const line = lyricLines[i];
           const nearAnchor = Math.abs(line.time - anchorTime) <= overlapEps;
           const currentlyInWindow =
             line.time <= effectiveTime &&
             effectiveTime <= line.time + Math.max(1.2, line.windowSec);
-          if (nearAnchor || (line.time <= effectiveTime && currentlyInWindow && Math.abs(i - anchorIndex) <= 2)) {
+          if (
+            nearAnchor ||
+            (line.time <= effectiveTime &&
+              currentlyInWindow &&
+              Math.abs(i - anchorIndex) <= 2)
+          ) {
             activeSet.add(i);
           }
         }
@@ -2459,7 +2481,7 @@
       function finalizeLineSpans(lineIdx, completed) {
         const spans = lyricWordSpans[lineIdx];
         if (!spans) return;
-        const fill = completed ? "115%" : "0%";
+        const fill = completed ? "100%" : "0%";
         for (let w = 0; w < spans.length; w += 1) {
           spans[w].style.setProperty("--word-fill", fill);
           spans[w].classList.remove("is-sweeping");
@@ -2489,7 +2511,7 @@
           const elapsed = Math.max(0, currentTime - lineData.time);
           const prog = Math.max(
             0,
-            Math.min(1, elapsed / Math.max(0.2, lineData.windowSec || 3)),
+            Math.min(1, elapsed / Math.max(0.25, lineData.windowSec || 3.2)),
           );
           const plan = lineData.wordPlan || [];
 
@@ -2497,18 +2519,19 @@
             const span = spans[w];
             const wp = plan[w];
             if (!wp) continue;
-            const spanLen = Math.max(0.04, wp.endRatio - wp.startRatio);
+            const spanLen = Math.max(0.05, wp.endRatio - wp.startRatio);
             let localProg = 0;
             let isSweeping = false;
 
             if (prog >= wp.endRatio) {
               localProg = 1;
             } else if (prog > wp.startRatio) {
-              localProg = (prog - wp.startRatio) / spanLen;
+              const rawSpanProg = (prog - wp.startRatio) / spanLen;
+              localProg = easeOutQuad(rawSpanProg);
               isSweeping = true;
             }
 
-            const fillPct = `${(localProg * 115).toFixed(1)}%`;
+            const fillPct = `${(localProg * 100).toFixed(2)}%`;
             span.style.setProperty("--word-fill", fillPct);
             span.classList.toggle("is-sweeping", isSweeping);
           }
@@ -2644,7 +2667,7 @@
                 return {
                   time: null,
                   text: trimmed,
-                  windowSec: 3,
+                  windowSec: 3.4,
                   isAdlibStack: false,
                   wordPlan: buildWordPlan(trimmed),
                 };
