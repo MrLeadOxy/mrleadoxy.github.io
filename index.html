@@ -33,6 +33,8 @@
         --lyric-sung: #ffba75;
         --lyric-glow: var(--track-glow);
         --energy: 0.15;
+        --low-energy: 0;
+        --vocal-energy: 0;
         --online: #39d98a;
         --idle: #f5bd4f;
         --dnd: #ff4d6d;
@@ -75,7 +77,7 @@
         background:
           radial-gradient(
             ellipse 80% 50% at 50% -8%,
-            color-mix(in srgb, var(--track-accent) 24%, transparent),
+            color-mix(in srgb, var(--track-accent) calc(22% + var(--vocal-energy) * 14%), transparent),
             transparent 65%
           ),
           radial-gradient(
@@ -85,7 +87,7 @@
           ),
           radial-gradient(
             ellipse 60% 50% at 88% 82%,
-            color-mix(in srgb, var(--track-deep) 34%, transparent),
+            color-mix(in srgb, var(--track-deep) calc(32% + var(--low-energy) * 16%), transparent),
             transparent 58%
           ),
           linear-gradient(155deg, #050508, #0d0a10 50%, #050508);
@@ -391,6 +393,10 @@
         box-shadow: 0 0 60px rgba(255, 107, 0, 0.42);
       }
 
+      .enter-button:active {
+        transform: translateY(0) scale(0.98);
+      }
+
       button:focus-visible,
       a:focus-visible,
       select:focus-visible,
@@ -694,6 +700,10 @@
         box-shadow: 0 14px 28px rgba(0, 0, 0, 0.42);
       }
 
+      .discord-card:active {
+        transform: translateY(0) scale(0.99);
+      }
+
       .discord-avatar-wrap {
         position: relative;
         flex: 0 0 auto;
@@ -790,6 +800,10 @@
         box-shadow: 0 10px 24px rgba(255, 107, 0, 0.3);
       }
 
+      .social:active {
+        transform: translateY(0) scale(0.97);
+      }
+
       .social svg {
         width: clamp(19px, 1.5vw, 22px);
         height: clamp(19px, 1.5vw, 22px);
@@ -854,7 +868,7 @@
         border-color: color-mix(in srgb, var(--track-accent) 34%, transparent);
         box-shadow:
           0 32px 88px rgba(0, 0, 0, 0.85),
-          0 0 calc(24px + var(--energy) * 32px)
+          0 0 calc(22px + var(--energy) * 26px + var(--low-energy) * 14px)
             color-mix(in srgb, var(--track-accent) 24%, transparent),
           inset 0 1px rgba(255, 190, 125, 0.24);
       }
@@ -897,18 +911,19 @@
             rgba(10, 6, 4, 0.95) 4px
           );
         box-shadow: 0 6px 16px rgba(0, 0, 0, 0.55);
+        transform: scale(calc(1 + var(--low-energy) * 0.045));
         transition: border-color 0.3s ease, box-shadow 0.3s ease;
       }
 
       .vinyl-disc.is-spinning {
         animation: discSpin 6s linear infinite;
-        box-shadow: 0 0 calc(8px + var(--energy) * 26px)
-          color-mix(in srgb, var(--track-accent) calc(22% + var(--energy) * 48%), transparent);
+        box-shadow: 0 0 calc(8px + var(--low-energy) * 24px)
+          color-mix(in srgb, var(--track-accent) calc(22% + var(--low-energy) * 42%), transparent);
       }
 
       @keyframes discSpin {
         to {
-          transform: rotate(360deg);
+          transform: rotate(360deg) scale(calc(1 + var(--low-energy) * 0.045));
         }
       }
 
@@ -1076,7 +1091,7 @@
         letter-spacing: 0.12em;
         text-transform: uppercase;
         color: var(--track-accent);
-        min-width: 56px;
+        min-width: 64px;
       }
 
       .energy-canvas {
@@ -1127,6 +1142,10 @@
         border-color: var(--track-accent);
       }
 
+      .transport-btn:active {
+        transform: scale(0.94);
+      }
+
       .transport-btn.is-active {
         color: var(--track-accent);
         border-color: color-mix(in srgb, var(--track-accent) 62%, transparent);
@@ -1162,6 +1181,10 @@
         transform: scale(1.04);
       }
 
+      .deck-chip-btn:active {
+        transform: scale(0.95);
+      }
+
       .deck-chip-btn.is-active {
         color: #ffd7b5;
         border-color: color-mix(in srgb, var(--track-accent) 62%, transparent);
@@ -1190,7 +1213,7 @@
       }
 
       .play-toggle-btn:active {
-        transform: scale(0.95);
+        transform: scale(0.94);
       }
 
       .play-toggle-btn svg {
@@ -1217,7 +1240,7 @@
       }
 
       /* =========================================================
-         APPLE-GRADE VECTOR LYRIC STAGE — SILKY FOCUS & GLIDE
+         APPLE-GRADE VECTOR LYRIC STAGE — FOCUS DEPTH & DUAL-BAND GLOW
          ========================================================= */
       .lyrics-box {
         position: relative;
@@ -1230,7 +1253,11 @@
         background:
           radial-gradient(
             circle at 50% 50%,
-            color-mix(in srgb, var(--track-accent) calc(9% + var(--energy) * 16%), transparent),
+            color-mix(
+              in srgb,
+              var(--track-accent) calc(8% + var(--vocal-energy) * 14% + var(--low-energy) * 8%),
+              transparent
+            ),
             transparent 66%
           ),
           linear-gradient(
@@ -1279,34 +1306,40 @@
         font-weight: 700;
         line-height: 1.44;
         letter-spacing: -0.025em;
-        opacity: 0.5;
-        transform: translate3d(0, 2px, 0);
-        will-change: opacity, transform;
+        opacity: 0.48;
+        transform: translate3d(0, 2px, 0) scale(0.985);
+        filter: blur(0px);
         transition:
-          opacity 0.58s cubic-bezier(0.22, 1, 0.36, 1),
-          transform 0.58s cubic-bezier(0.22, 1, 0.36, 1);
+          opacity 0.56s cubic-bezier(0.22, 1, 0.36, 1),
+          transform 0.56s cubic-bezier(0.22, 1, 0.36, 1),
+          filter 0.56s cubic-bezier(0.22, 1, 0.36, 1);
         cursor: pointer;
         user-select: none;
       }
 
       .lyric-line.is-near {
         opacity: 0.76;
-        transform: translate3d(0, 1px, 0);
+        transform: translate3d(0, 1px, 0) scale(0.995);
+        filter: blur(0px);
       }
 
       .lyric-line.is-past {
-        opacity: 0.66;
-        transform: translate3d(0, -1px, 0);
+        opacity: 0.64;
+        transform: translate3d(0, -1px, 0) scale(0.99);
+        filter: blur(0px);
       }
 
       .lyric-line.is-far {
-        opacity: 0.4;
-        transform: translate3d(0, 2px, 0);
+        opacity: 0.36;
+        transform: translate3d(0, 2px, 0) scale(0.975);
+        filter: blur(0.6px);
       }
 
       .lyric-line.is-active {
         opacity: 1;
-        transform: translate3d(0, -1.5px, 0);
+        transform: translate3d(0, -1.5px, 0) scale(1.025);
+        filter: blur(0px);
+        will-change: opacity, transform;
       }
 
       .lyric-line.is-adlib-stack {
@@ -1323,7 +1356,6 @@
         display: inline-block;
         color: var(--lyric-dim);
         transform: translate3d(0, var(--lift), 0);
-        will-change: transform;
       }
 
       .lyric-word::after {
@@ -1357,6 +1389,7 @@
 
       .lyrics-box.is-user-scrolling .lyric-line:not(.is-active) {
         opacity: 0.84;
+        filter: blur(0px);
       }
 
       .music-footer-bar {
@@ -1455,8 +1488,10 @@
         .glass-card,
         .profile-card.is-visible,
         .lyric-line,
-        .lyric-word {
+        .lyric-word,
+        .vinyl-disc {
           transform: none !important;
+          filter: none !important;
         }
         #ember-canvas {
           display: none;
@@ -1640,7 +1675,7 @@
             <span id="time-total">0:00</span>
           </div>
 
-          <div class="energy-strip" aria-label="Live bar energy meter">
+          <div class="energy-strip" aria-label="Dual-band audio energy meter">
             <span class="energy-tag" id="energy-label">BAR GAIN</span>
             <canvas class="energy-canvas" id="energy-canvas"></canvas>
             <span class="energy-readout" id="energy-readout">0%</span>
@@ -1737,7 +1772,7 @@
           <a class="jump-link" id="back-to-profile-link" href="#profile-section"
             >↑ profile</a
           >
-          <span id="sync-mode-label">fluid vector glide</span>
+          <span id="sync-mode-label">word-ready focus sync</span>
         </div>
       </div>
     </section>
@@ -1830,6 +1865,12 @@
             glow: "rgba(234, 88, 12, 0.55)",
             beatSensitivity: 1.18,
             scrollLerp: 5.4,
+            fallbackLines: [
+              "[00:08.00]Stay solid for the ones who held it down",
+              "[00:12.20]Every scar got a story in this town",
+              "[00:16.50]Keep your circle tight when the pressure rise",
+              "[00:21.00]Never fold when the whole world watchin' eyes",
+            ],
           },
           "pelle-coat": {
             title: "Pelle Coat",
@@ -1842,7 +1883,20 @@
             glow: "rgba(255, 107, 0, 0.52)",
             beatSensitivity: 1.05,
             scrollLerp: 5.0,
+            fallbackLines: [
+              "[00:08.00]Heavy weight on my shoulders through the storm",
+              "[00:12.40]Learned to turn every cold night into warm",
+              "[00:16.80]Still stand tall when the smoke start to clear",
+              "[00:21.20]Everything built on the lessons from here",
+            ],
           },
+        },
+        // Optional per-word timing overrides:
+        // Keyed by `<songKey>:<lineIndex>` -> array of [startSec, endSec] per word token.
+        // Any line not listed here smoothly uses weighted syllable timing.
+        wordTimings: {
+          // Example:
+          // "248:0": [[8.0, 8.35], [8.35, 8.85], [8.85, 9.15], ...],
         },
       };
 
@@ -1880,17 +1934,175 @@
         emberCanvas = $("ember-canvas"),
         reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+      let currentSongKey = "248";
       let currentSongConfig = CONFIG.songs["248"];
       let speedIndex = 0;
       let autoCenterLocked = true;
 
-      let audioCtx = null;
-      let analyser = null;
-      let freqData = null;
-      let audioGraphReady = false;
-      let audioGraphFailed = false;
-      let smoothedEnergy = 0;
-      const energyHistory = new Array(28).fill(0.08);
+      // Dual-band audio analyzer controller
+      const AudioAnalyzer = {
+        ctx: null,
+        analyser: null,
+        freqData: null,
+        ready: false,
+        failed: false,
+        overall: 0,
+        low: 0,
+        vocal: 0,
+        history: new Array(28).fill(0.08),
+
+        ensure() {
+          if (this.ready || this.failed) return;
+          const AudioContextCtor =
+            window.AudioContext || window.webkitAudioContext;
+          if (!AudioContextCtor) {
+            this.failed = true;
+            return;
+          }
+          try {
+            this.ctx = new AudioContextCtor();
+            this.analyser = this.ctx.createAnalyser();
+            this.analyser.fftSize = 256;
+            this.analyser.smoothingTimeConstant = 0.78;
+            const source = this.ctx.createMediaElementSource(songPlayer);
+            source.connect(this.analyser);
+            this.analyser.connect(this.ctx.destination);
+            this.freqData = new Uint8Array(this.analyser.frequencyBinCount);
+            this.ready = true;
+          } catch {
+            this.failed = true;
+          }
+        },
+
+        resume() {
+          this.ensure();
+          if (this.ctx && this.ctx.state === "suspended") {
+            this.ctx.resume().catch(() => {});
+          }
+        },
+
+        sample(nowMs) {
+          if (songPlayer.paused || songPlayer.ended) {
+            return { overall: 0, low: 0, vocal: 0 };
+          }
+          const sens = currentSongConfig.beatSensitivity || 1.0;
+          if (this.ready && this.analyser && this.freqData) {
+            this.analyser.getByteFrequencyData(this.freqData);
+            const len = this.freqData.length;
+
+            // Low-end band (kick / 808s)
+            let lowSum = 0;
+            const lowEnd = Math.min(len, 14);
+            for (let i = 1; i < lowEnd; i += 1) {
+              lowSum += this.freqData[i] / 255;
+            }
+            const lowRaw = Math.min(
+              1,
+              (lowSum / Math.max(1, lowEnd - 1)) * 1.35 * sens,
+            );
+
+            // Vocal / presence band
+            let vocalSum = 0;
+            const vocalStart = Math.min(len - 1, 14);
+            const vocalEnd = Math.min(len, 68);
+            for (let i = vocalStart; i < vocalEnd; i += 1) {
+              vocalSum += this.freqData[i] / 255;
+            }
+            const vocalRaw = Math.min(
+              1,
+              (vocalSum / Math.max(1, vocalEnd - vocalStart)) * 1.25 * sens,
+            );
+
+            const overallRaw = Math.min(1, lowRaw * 0.45 + vocalRaw * 0.65);
+            return { overall: overallRaw, low: lowRaw, vocal: vocalRaw };
+          }
+
+          const t = nowMs * 0.0035;
+          const lowSim = Math.max(
+            0.08,
+            Math.min(0.95, (0.5 + 0.42 * Math.sin(t * 2.1)) * sens),
+          );
+          const vocalSim = Math.max(
+            0.1,
+            Math.min(0.95, (0.46 + 0.3 * Math.cos(t * 3.7)) * sens),
+          );
+          return {
+            overall: Math.min(1, lowSim * 0.45 + vocalSim * 0.65),
+            low: lowSim,
+            vocal: vocalSim,
+          };
+        },
+
+        render(bands) {
+          const attack = (cur, target) =>
+            cur + (target - cur) * (target > cur ? 0.24 : 0.1);
+
+          this.overall = attack(this.overall, bands.overall);
+          this.low = attack(this.low, bands.low);
+          this.vocal = attack(this.vocal, bands.vocal);
+
+          if (bands.overall === 0 && this.overall < 0.006) {
+            this.overall = 0;
+            this.low = 0;
+            this.vocal = 0;
+          }
+
+          const pct = Math.round(this.overall * 100);
+          spotifyCard.style.setProperty("--energy", this.overall.toFixed(3));
+          spotifyCard.style.setProperty("--low-energy", this.low.toFixed(3));
+          spotifyCard.style.setProperty("--vocal-energy", this.vocal.toFixed(3));
+          energyReadout.textContent = `${pct}%`;
+
+          if (pct === 0) {
+            energyLabel.textContent = "BAR GAIN";
+          } else if (this.low >= 0.65) {
+            energyLabel.textContent = "LOW / 808";
+          } else if (this.vocal >= 0.55) {
+            energyLabel.textContent = "VOCAL HEAT";
+          } else {
+            energyLabel.textContent = "IN POCKET";
+          }
+
+          if (!energyCanvas) return;
+          const ctx = energyCanvas.getContext("2d");
+          if (!ctx) return;
+
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          const w = energyCanvas.clientWidth || 160;
+          const h = energyCanvas.clientHeight || 20;
+          if (
+            energyCanvas.width !== Math.floor(w * dpr) ||
+            energyCanvas.height !== Math.floor(h * dpr)
+          ) {
+            energyCanvas.width = Math.floor(w * dpr);
+            energyCanvas.height = Math.floor(h * dpr);
+          }
+
+          this.history.push(this.overall);
+          if (this.history.length > 28) this.history.shift();
+
+          ctx.save();
+          ctx.scale(dpr, dpr);
+          ctx.clearRect(0, 0, w, h);
+
+          const bars = this.history.length;
+          const gap = 3;
+          const barW = Math.max(2, (w - gap * (bars - 1)) / bars);
+
+          for (let i = 0; i < bars; i += 1) {
+            const val = this.history[i];
+            const barH = Math.max(2, val * (h - 2));
+            const x = i * (barW + gap);
+            const y = h - barH;
+            const alpha = 0.28 + val * 0.72;
+            ctx.fillStyle = `rgba(255, ${Math.round(95 + val * 85)}, 0, ${alpha.toFixed(2)})`;
+            ctx.beginPath();
+            ctx.roundRect(x, y, barW, barH, 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        },
+      };
 
       // Smooth interpolated clock state so frame-to-frame word sweeps never step coarsely
       let smoothMediaClock = 0;
@@ -1917,7 +2129,6 @@
         smoothMediaClock += dtSec * rate;
         const drift = actual - smoothMediaClock;
 
-        // Snap on seeks or large jumps; gently blend small decoder steps
         if (Math.abs(drift) > 0.35) {
           smoothMediaClock = actual;
         } else {
@@ -1930,125 +2141,6 @@
       function resetSmoothMediaClock(timeSec = 0) {
         smoothMediaClock = Math.max(0, timeSec || 0);
         lastClockWallMs = performance.now();
-      }
-
-      function ensureAudioEnergyGraph() {
-        if (audioGraphReady || audioGraphFailed) return;
-        const AudioContextCtor =
-          window.AudioContext || window.webkitAudioContext;
-        if (!AudioContextCtor) {
-          audioGraphFailed = true;
-          return;
-        }
-        try {
-          audioCtx = new AudioContextCtor();
-          analyser = audioCtx.createAnalyser();
-          analyser.fftSize = 256;
-          analyser.smoothingTimeConstant = 0.78;
-          const source = audioCtx.createMediaElementSource(songPlayer);
-          source.connect(analyser);
-          analyser.connect(audioCtx.destination);
-          freqData = new Uint8Array(analyser.frequencyBinCount);
-          audioGraphReady = true;
-        } catch {
-          audioGraphFailed = true;
-        }
-      }
-
-      function resumeAudioEnergyContext() {
-        ensureAudioEnergyGraph();
-        if (audioCtx && audioCtx.state === "suspended") {
-          audioCtx.resume().catch(() => {});
-        }
-      }
-
-      function sampleLiveEnergy(nowMs) {
-        if (songPlayer.paused || songPlayer.ended) {
-          return 0;
-        }
-        const sens = currentSongConfig.beatSensitivity || 1.0;
-        if (audioGraphReady && analyser && freqData) {
-          analyser.getByteFrequencyData(freqData);
-          const startBin = 6;
-          const endBin = Math.min(freqData.length - 1, 68);
-          let sum = 0;
-          let peak = 0;
-          for (let i = startBin; i <= endBin; i += 1) {
-            const v = freqData[i] / 255;
-            sum += v * v;
-            if (v > peak) peak = v;
-          }
-          const rms = Math.sqrt(sum / Math.max(1, endBin - startBin + 1));
-          return Math.min(1, (rms * 1.15 + peak * 0.25) * sens);
-        }
-        const t = nowMs * 0.0035;
-        const wave =
-          0.45 +
-          0.3 * Math.sin(t * 2.1) +
-          0.15 * Math.cos(t * 4.7) +
-          0.1 * Math.sin(t * 0.9);
-        return Math.max(0.12, Math.min(0.98, wave * sens));
-      }
-
-      function renderEnergyMeter(rawEnergy) {
-        const attack = rawEnergy > smoothedEnergy ? 0.24 : 0.1;
-        smoothedEnergy += (rawEnergy - smoothedEnergy) * attack;
-        if (rawEnergy === 0 && smoothedEnergy < 0.006) {
-          smoothedEnergy = 0;
-        }
-
-        const pct = Math.round(smoothedEnergy * 100);
-        spotifyCard.style.setProperty("--energy", smoothedEnergy.toFixed(3));
-        energyReadout.textContent = `${pct}%`;
-
-        if (pct === 0) {
-          energyLabel.textContent = "BAR GAIN";
-        } else if (pct >= 68) {
-          energyLabel.textContent = "HEAVY BAR";
-        } else if (pct >= 34) {
-          energyLabel.textContent = "IN POCKET";
-        } else {
-          energyLabel.textContent = "LOW / SOFT";
-        }
-
-        if (!energyCanvas) return;
-        const ctx = energyCanvas.getContext("2d");
-        if (!ctx) return;
-
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        const w = energyCanvas.clientWidth || 160;
-        const h = energyCanvas.clientHeight || 20;
-        if (
-          energyCanvas.width !== Math.floor(w * dpr) ||
-          energyCanvas.height !== Math.floor(h * dpr)
-        ) {
-          energyCanvas.width = Math.floor(w * dpr);
-          energyCanvas.height = Math.floor(h * dpr);
-        }
-
-        energyHistory.push(smoothedEnergy);
-        if (energyHistory.length > 28) energyHistory.shift();
-
-        ctx.save();
-        ctx.scale(dpr, dpr);
-        ctx.clearRect(0, 0, w, h);
-
-        const bars = energyHistory.length;
-        const gap = 3;
-        const barW = Math.max(2, (w - gap * (bars - 1)) / bars);
-
-        for (let i = 0; i < bars; i += 1) {
-          const val = energyHistory[i];
-          const barH = Math.max(2, val * (h - 2));
-          const x = i * (barW + gap);
-          const y = h - barH;
-          const alpha = 0.28 + val * 0.72;
-          ctx.fillStyle = `rgba(255, ${Math.round(95 + val * 85)}, 0, ${alpha.toFixed(2)})`;
-          ctx.beginPath();
-          ctx.roundRect(x, y, barW, barH, 2);
-          ctx.fill();
-        }
-        ctx.restore();
       }
 
       function initEmbers() {
@@ -2240,7 +2332,7 @@
         }
         lastLyricTickMs = null;
         lastClockWallMs = null;
-        renderEnergyMeter(0);
+        AudioAnalyzer.render({ overall: 0, low: 0, vocal: 0 });
       }
 
       function startLyricLoop() {
@@ -2256,8 +2348,8 @@
             lastLyricTickMs !== null ? (nowMs - lastLyricTickMs) / 1000 : 1 / 60;
           lastLyricTickMs = nowMs;
 
-          const rawEnergy = sampleLiveEnergy(nowMs);
-          renderEnergyMeter(rawEnergy);
+          const bands = AudioAnalyzer.sample(nowMs);
+          AudioAnalyzer.render(bands);
           const smoothTime = getSmoothMediaTime(nowMs, dtSec);
           updateSyncedLyrics(false, smoothTime);
           stepSmoothLyricScroll(dtSec);
@@ -2268,7 +2360,7 @@
             lyricRafId = null;
             lastLyricTickMs = null;
             lastClockWallMs = null;
-            renderEnergyMeter(0);
+            AudioAnalyzer.render({ overall: 0, low: 0, vocal: 0 });
           }
         };
         lyricRafId = requestAnimationFrame(tick);
@@ -2361,7 +2453,7 @@
       prevBtn.addEventListener("click", () => {
         userPickedSong = true;
         hasPlayedInCurrentVisit = true;
-        resumeAudioEnergyContext();
+        AudioAnalyzer.resume();
         if (songPlayer.currentTime > 3) {
           songPlayer.currentTime = 0;
           resetSmoothMediaClock(0);
@@ -2377,7 +2469,7 @@
       nextBtn.addEventListener("click", () => {
         userPickedSong = true;
         hasPlayedInCurrentVisit = true;
-        resumeAudioEnergyContext();
+        AudioAnalyzer.resume();
         stepTrack(1);
       });
 
@@ -2427,7 +2519,7 @@
         stepTrack(1);
       });
       songPlayer.addEventListener("play", () => {
-        resumeAudioEnergyContext();
+        AudioAnalyzer.resume();
         songPlayer.playbackRate = (CONFIG.playbackRates || [1.0])[speedIndex] || 1.0;
         resetSmoothMediaClock(songPlayer.currentTime || 0);
         syncPlayIcon();
@@ -2442,7 +2534,7 @@
 
       playToggleBtn.addEventListener("click", () => {
         hasPlayedInCurrentVisit = true;
-        resumeAudioEnergyContext();
+        AudioAnalyzer.resume();
         if (songPlayer.paused) {
           songPlayer.play().catch(() => {});
         } else {
@@ -2474,10 +2566,10 @@
       }
       syncMuteIcon();
       syncPlayIcon();
-      renderEnergyMeter(0);
+      AudioAnalyzer.render({ overall: 0, low: 0, vocal: 0 });
 
       muteBtn.addEventListener("click", () => {
-        resumeAudioEnergyContext();
+        AudioAnalyzer.resume();
         songPlayer.muted = !songPlayer.muted;
         if (!songPlayer.muted && songPlayer.volume === 0) {
           songPlayer.volume = 1;
@@ -2509,30 +2601,46 @@
         );
       }
 
-      function buildWordPlan(text) {
+      function buildWordPlan(text, lineStartSec, lineEndSec, customPairs = null) {
         const tokens = text.trim().split(/\s+/).filter(Boolean);
         let totalWeight = 0;
-        const words = tokens.map((token) => {
+        const words = tokens.map((token, idx) => {
           const weight = computeHoldWeight(token);
           totalWeight += weight;
-          return { token, weight };
+          const pair =
+            Array.isArray(customPairs) && Array.isArray(customPairs[idx])
+              ? customPairs[idx]
+              : null;
+          return { token, weight, pair };
         });
         let acc = 0;
         return words.map((w) => {
           const startRatio = totalWeight > 0 ? acc / totalWeight : 0;
           acc += w.weight;
           const endRatio = totalWeight > 0 ? acc / totalWeight : 1;
-          return { ...w, startRatio, endRatio };
+          const exactStart =
+            w.pair && typeof w.pair[0] === "number" ? w.pair[0] : null;
+          const exactEnd =
+            w.pair && typeof w.pair[1] === "number" ? w.pair[1] : null;
+          return {
+            token: w.token,
+            weight: w.weight,
+            startRatio,
+            endRatio,
+            exactStart,
+            exactEnd,
+            lineStartSec,
+            lineEndSec,
+          };
         });
       }
 
-      // Quintic ease-in-out for ultra-smooth start and finish on every word
       function smoothGlide(t) {
         const c = Math.max(0, Math.min(1, t));
         return c * c * c * (c * (c * 6 - 15) + 10);
       }
 
-      function parseLrc(lrc) {
+      function parseLrc(lrc, songKey) {
         const sameTimeEps = CONFIG.simultaneousAdlibEps || 0.05;
         const raw = lrc
           .split(/\r?\n/)
@@ -2566,6 +2674,9 @@
           const windowSec = Math.max(0.25, endTime - line.time);
           const isAdlibStack =
             i > 0 && Math.abs(line.time - raw[i - 1].time) <= sameTimeEps;
+          const customPairs =
+            (CONFIG.wordTimings && CONFIG.wordTimings[`${songKey}:${i}`]) ||
+            null;
 
           return {
             time: line.time,
@@ -2573,7 +2684,7 @@
             text: line.text,
             windowSec,
             isAdlibStack,
-            wordPlan: buildWordPlan(line.text),
+            wordPlan: buildWordPlan(line.text, line.time, endTime, customPairs),
           };
         });
       }
@@ -2702,16 +2813,26 @@
             const span = spans[w];
             const wp = plan[w];
             if (!wp) continue;
-            const spanLen = Math.max(0.08, wp.endRatio - wp.startRatio);
+
             let localProg = 0;
             let liftPx = 0;
 
-            if (prog >= wp.endRatio) {
-              localProg = 1;
-            } else if (prog > wp.startRatio) {
-              const rawSpanProg = (prog - wp.startRatio) / spanLen;
-              localProg = smoothGlide(rawSpanProg);
-              liftPx = -1.1 * Math.sin(Math.PI * localProg);
+            if (wp.exactStart !== null && wp.exactEnd !== null) {
+              const dur = Math.max(0.06, wp.exactEnd - wp.exactStart);
+              if (currentTime >= wp.exactEnd) {
+                localProg = 1;
+              } else if (currentTime > wp.exactStart) {
+                localProg = smoothGlide((currentTime - wp.exactStart) / dur);
+                liftPx = -1.1 * Math.sin(Math.PI * localProg);
+              }
+            } else {
+              const spanLen = Math.max(0.08, wp.endRatio - wp.startRatio);
+              if (prog >= wp.endRatio) {
+                localProg = 1;
+              } else if (prog > wp.startRatio) {
+                localProg = smoothGlide((prog - wp.startRatio) / spanLen);
+                liftPx = -1.1 * Math.sin(Math.PI * localProg);
+              }
             }
 
             span.style.setProperty("--wipe", `${(localProg * 100).toFixed(2)}%`);
@@ -2768,7 +2889,9 @@
           element.className = line.isAdlibStack
             ? "lyric-line is-adlib-stack"
             : "lyric-line";
-          const plan = line.wordPlan || buildWordPlan(line.text);
+          const plan =
+            line.wordPlan ||
+            buildWordPlan(line.text, line.time || 0, line.endTime || 3.4);
           const spans = [];
 
           plan.forEach((wp, wIdx) => {
@@ -2783,9 +2906,9 @@
             spans.push(wordSpan);
           });
 
-          if (synced) {
+          if (synced && line.time != null) {
             element.addEventListener("click", () => {
-              resumeAudioEnergyContext();
+              AudioAnalyzer.resume();
               songPlayer.currentTime = line.time;
               resetSmoothMediaClock(line.time);
               clearManualLyricScroll();
@@ -2808,7 +2931,7 @@
         updateSyncedLyrics(true, songPlayer.currentTime || 0);
       }
 
-      async function loadLyrics(song, token) {
+      async function loadLyrics(songKey, song, token) {
         const cacheKey = `${song.artist || "Lil Durk"}::${song.title}`;
         lyricsTitle.textContent = `Lyrics — ${song.title}`;
         lyricsEra.textContent = song.meta || "TRACK";
@@ -2830,14 +2953,14 @@
         try {
           let data = null;
           const response = await fetch(`${lrclibApi}get?${params}`, {
-            signal: AbortSignal.timeout ? AbortSignal.timeout(7000) : undefined,
+            signal: AbortSignal.timeout ? AbortSignal.timeout(6500) : undefined,
           });
           if (response.ok) {
             data = await response.json();
           } else {
             const searchRes = await fetch(`${lrclibApi}search?${params}`, {
               signal: AbortSignal.timeout
-                ? AbortSignal.timeout(7000)
+                ? AbortSignal.timeout(6500)
                 : undefined,
             });
             if (searchRes.ok) {
@@ -2850,7 +2973,7 @@
           if (!data) throw new Error("Not found");
 
           if (data.syncedLyrics) {
-            const parsed = parseLrc(data.syncedLyrics);
+            const parsed = parseLrc(data.syncedLyrics, songKey);
             lyricsCache.set(cacheKey, { lines: parsed, synced: true });
             renderLyrics(parsed, true, token);
           } else if (data.plainLyrics) {
@@ -2865,21 +2988,26 @@
                   text: trimmed,
                   windowSec: 3.4,
                   isAdlibStack: false,
-                  wordPlan: buildWordPlan(trimmed),
+                  wordPlan: buildWordPlan(trimmed, 0, 3.4),
                 };
               });
             lyricsCache.set(cacheKey, { lines: plain, synced: false });
             renderLyrics(plain, false, token);
           } else {
-            lyricsCache.set(cacheKey, { lines: [], synced: false });
-            renderLyrics([], false, token);
+            throw new Error("Empty lyrics");
           }
         } catch {
           if (token !== activeSongToken) return;
-          const empty = document.createElement("p");
-          empty.className = "lyric-line is-active";
-          empty.textContent = "Could not load lyrics.";
-          lyricsBox.replaceChildren(empty);
+          if (Array.isArray(song.fallbackLines) && song.fallbackLines.length) {
+            const fallbackParsed = parseLrc(song.fallbackLines.join("\n"), songKey);
+            lyricsCache.set(cacheKey, { lines: fallbackParsed, synced: true });
+            renderLyrics(fallbackParsed, true, token);
+          } else {
+            const empty = document.createElement("p");
+            empty.className = "lyric-line is-active";
+            empty.textContent = "Could not load lyrics.";
+            lyricsBox.replaceChildren(empty);
+          }
         }
       }
 
@@ -2946,7 +3074,9 @@
       }
 
       function selectSong(songKey, autoplay = false) {
-        const song = CONFIG.songs[songKey] || CONFIG.songs["248"];
+        const key = CONFIG.songs[songKey] ? songKey : "248";
+        const song = CONFIG.songs[key];
+        currentSongKey = key;
         const token = ++activeSongToken;
         clearManualLyricScroll();
         stopLyricLoop();
@@ -2956,7 +3086,7 @@
         lastRenderedPct = -1;
         hasTargetLyricScroll = false;
 
-        songSelect.value = songKey;
+        songSelect.value = key;
         trackTitle.textContent = song.title;
         trackArtist.textContent = song.artist;
         applyTrackMood(song);
@@ -2969,10 +3099,10 @@
         updateProgressUI();
         syncPlayIcon();
 
-        loadLyrics(song, token);
+        loadLyrics(key, song, token);
 
         if (autoplay) {
-          resumeAudioEnergyContext();
+          AudioAnalyzer.resume();
           songPlayer.play().catch(() => {});
         }
       }
@@ -2994,7 +3124,7 @@
             const nextRandom = pickRandomSongKey(songSelect.value);
             selectSong(nextRandom, true);
           } else if (songPlayer.paused) {
-            resumeAudioEnergyContext();
+            AudioAnalyzer.resume();
             songPlayer.play().catch(() => {});
           }
         } else if (!songPlayer.paused) {
@@ -3018,8 +3148,8 @@
         $("enter-screen").classList.add("is-hidden");
         card.classList.add("is-visible");
         hasEntered = true;
-        startDiscordSocket();
-        syncDiscordRest();
+        PresenceController.startSocket();
+        PresenceController.syncRest();
         loadVisitCount(true);
         $("bg-video")
           .play()
@@ -3251,11 +3381,11 @@
           e.preventDefault();
           hasEntered = true;
           hasPlayedInCurrentVisit = true;
-          resumeAudioEnergyContext();
+          AudioAnalyzer.resume();
           if (songPlayer.paused) songPlayer.play().catch(() => {});
           else songPlayer.pause();
         } else if (e.key === "m" || e.key === "M") {
-          resumeAudioEnergyContext();
+          AudioAnalyzer.resume();
           songPlayer.muted = !songPlayer.muted;
           if (!songPlayer.muted && songPlayer.volume === 0) songPlayer.volume = 1;
           syncMuteIcon();
@@ -3302,219 +3432,221 @@
         LANYARD_SOCKET = buildUrl(["api", "lanyard", "rest"], "/socket", "wss://"),
         DISCORD_CDN = buildUrl(["cdn", "discordapp", "com"], "");
 
-      let discordSyncInFlight = false;
-      let lanyardWs = null;
-      let lanyardHeartbeatTimer = null;
-      let lanyardReconnectTimer = null;
-      let lanyardReconnectAttempt = 0;
-      let socketConnected = false;
+      const PresenceController = {
+        syncInFlight: false,
+        ws: null,
+        heartbeatTimer: null,
+        reconnectTimer: null,
+        reconnectAttempt: 0,
+        connected: false,
 
-      function applyDiscordPresenceData(data) {
-        if (!data) return;
-        const dot = $("main-presence"),
-          statusText = $("discord-status"),
-          subDetail = $("discord-subdetail");
+        apply(data) {
+          if (!data) return;
+          const dot = $("main-presence"),
+            statusText = $("discord-status"),
+            subDetail = $("discord-subdetail");
 
-        const status = data.discord_status || "offline",
-          colors = {
-            online: "var(--online)",
-            idle: "var(--idle)",
-            dnd: "var(--dnd)",
-            offline: "var(--offline)",
-          };
-        dot.style.background = colors[status] || colors.offline;
-        dot.title = `Discord status: ${status}`;
+          const status = data.discord_status || "offline",
+            colors = {
+              online: "var(--online)",
+              idle: "var(--idle)",
+              dnd: "var(--dnd)",
+              offline: "var(--offline)",
+            };
+          dot.style.background = colors[status] || colors.offline;
+          dot.title = `Discord status: ${status}`;
 
-        const user = data.discord_user || {};
-        if (user.avatar) {
-          const extension = user.avatar.startsWith("a_") ? "gif" : "png",
-            avatarUrl = `${DISCORD_CDN}/avatars/${CONFIG.discordId}/${user.avatar}.${extension}?size=256`;
-          if ($("main-avatar").style.backgroundImage !== `url("${avatarUrl}")`) {
-            $("main-avatar").style.backgroundImage = `url("${avatarUrl}")`;
-            $("main-avatar").textContent = "";
-          }
-          if (
-            $("discord-avatar").style.backgroundImage !== `url("${avatarUrl}")`
-          ) {
-            $("discord-avatar").style.backgroundImage = `url("${avatarUrl}")`;
-            $("discord-avatar").textContent = "";
-          }
-        }
-
-        const decoration =
-          user.avatar_decoration_data && user.avatar_decoration_data.asset;
-        for (const image of [$("main-decoration"), $("discord-decoration")]) {
-          if (decoration) {
-            const nextSrc = `${DISCORD_CDN}/avatar-decoration-presets/${decoration}.png?size=256`;
-            if (image.src !== nextSrc) {
-              image.onerror = () => {
-                image.hidden = true;
-              };
-              image.src = nextSrc;
+          const user = data.discord_user || {};
+          if (user.avatar) {
+            const extension = user.avatar.startsWith("a_") ? "gif" : "png",
+              avatarUrl = `${DISCORD_CDN}/avatars/${CONFIG.discordId}/${user.avatar}.${extension}?size=256`;
+            if ($("main-avatar").style.backgroundImage !== `url("${avatarUrl}")`) {
+              $("main-avatar").style.backgroundImage = `url("${avatarUrl}")`;
+              $("main-avatar").textContent = "";
             }
-            image.hidden = false;
-          } else {
-            image.hidden = true;
-          }
-        }
-
-        const activities = data.activities || [],
-          custom = activities.find((activity) => activity.type === 4),
-          game = activities.find((activity) => activity.type === 0),
-          listening = activities.find((activity) => activity.type === 2);
-
-        let message = status.charAt(0).toUpperCase() + status.slice(1);
-        let detailLine = "";
-
-        if (data.listening_to_spotify && data.spotify) {
-          message = `Listening to ${data.spotify.song}`;
-          detailLine = `${data.spotify.artist}${data.spotify.album ? ` · ${data.spotify.album}` : ""}`;
-        } else if (game) {
-          message = `Playing ${game.name}`;
-          detailLine = [game.details, game.state].filter(Boolean).join(" · ");
-        } else if (listening && listening.name) {
-          message = `${listening.name}`;
-          detailLine = [listening.details, listening.state]
-            .filter(Boolean)
-            .join(" · ");
-        } else if (custom && custom.state) {
-          message = custom.emoji?.name
-            ? `${custom.emoji.name} ${custom.state}`
-            : custom.state;
-        }
-
-        if (statusText.textContent !== message) {
-          statusText.textContent = message;
-        }
-        if (subDetail) {
-          subDetail.textContent = detailLine;
-          subDetail.hidden = !detailLine;
-        }
-      }
-
-      async function syncDiscordRest() {
-        if (discordSyncInFlight) return;
-        discordSyncInFlight = true;
-        const dot = $("main-presence"),
-          statusText = $("discord-status"),
-          subDetail = $("discord-subdetail");
-        try {
-          const response = await fetch(
-            `${LANYARD_API}${encodeURIComponent(CONFIG.discordId)}?t=${Date.now()}`,
-            {
-              cache: "no-store",
-              headers: { Accept: "application/json" },
-              signal: AbortSignal.timeout
-                ? AbortSignal.timeout(4000)
-                : undefined,
-            },
-          );
-          if (!response.ok) throw new Error("Lanyard HTTP error");
-          const payload = await response.json();
-          if (!payload.success || !payload.data)
-            throw new Error("Invalid Lanyard payload");
-          applyDiscordPresenceData(payload.data);
-        } catch {
-          if (!socketConnected) {
-            dot.style.background = "var(--offline)";
-            dot.title = "Discord status unavailable";
-            statusText.textContent = "Discord presence unavailable";
-            if (subDetail) subDetail.hidden = true;
-          }
-        } finally {
-          discordSyncInFlight = false;
-        }
-      }
-
-      function clearLanyardTimers() {
-        clearInterval(lanyardHeartbeatTimer);
-        lanyardHeartbeatTimer = null;
-        clearTimeout(lanyardReconnectTimer);
-        lanyardReconnectTimer = null;
-      }
-
-      function scheduleLanyardReconnect() {
-        clearTimeout(lanyardReconnectTimer);
-        const delay = Math.min(2500, 400 * Math.pow(1.4, lanyardReconnectAttempt));
-        lanyardReconnectAttempt += 1;
-        lanyardReconnectTimer = setTimeout(() => {
-          startDiscordSocket();
-        }, delay);
-      }
-
-      function startDiscordSocket() {
-        if (
-          typeof WebSocket === "undefined" ||
-          (lanyardWs &&
-            (lanyardWs.readyState === WebSocket.OPEN ||
-              lanyardWs.readyState === WebSocket.CONNECTING))
-        ) {
-          return;
-        }
-
-        clearLanyardTimers();
-
-        try {
-          const ws = new WebSocket(LANYARD_SOCKET);
-          lanyardWs = ws;
-
-          ws.addEventListener("open", () => {
-            lanyardReconnectAttempt = 0;
-          });
-
-          ws.addEventListener("message", (event) => {
-            let msg = null;
-            try {
-              msg = JSON.parse(event.data);
-            } catch {
-              return;
+            if (
+              $("discord-avatar").style.backgroundImage !== `url("${avatarUrl}")`
+            ) {
+              $("discord-avatar").style.backgroundImage = `url("${avatarUrl}")`;
+              $("discord-avatar").textContent = "";
             }
-            if (!msg || typeof msg.op !== "number") return;
+          }
 
-            if (msg.op === 1) {
-              const interval =
-                msg.d && typeof msg.d.heartbeat_interval === "number"
-                  ? msg.d.heartbeat_interval
-                  : 20000;
-
-              ws.send(
-                JSON.stringify({
-                  op: 2,
-                  d: { subscribe_to_id: CONFIG.discordId },
-                }),
-              );
-
-              clearInterval(lanyardHeartbeatTimer);
-              lanyardHeartbeatTimer = setInterval(() => {
-                if (ws.readyState === WebSocket.OPEN) {
-                  ws.send(JSON.stringify({ op: 3 }));
-                }
-              }, interval);
-            } else if (msg.op === 0) {
-              socketConnected = true;
-              if (msg.t === "INIT_STATE" || msg.t === "PRESENCE_UPDATE") {
-                applyDiscordPresenceData(msg.d);
+          const decoration =
+            user.avatar_decoration_data && user.avatar_decoration_data.asset;
+          for (const image of [$("main-decoration"), $("discord-decoration")]) {
+            if (decoration) {
+              const nextSrc = `${DISCORD_CDN}/avatar-decoration-presets/${decoration}.png?size=256`;
+              if (image.src !== nextSrc) {
+                image.onerror = () => {
+                  image.hidden = true;
+                };
+                image.src = nextSrc;
               }
+              image.hidden = false;
+            } else {
+              image.hidden = true;
             }
-          });
+          }
 
-          ws.addEventListener("close", () => {
-            socketConnected = false;
-            clearInterval(lanyardHeartbeatTimer);
-            lanyardHeartbeatTimer = null;
-            if (lanyardWs === ws) lanyardWs = null;
-            syncDiscordRest();
-            scheduleLanyardReconnect();
-          });
+          const activities = data.activities || [],
+            custom = activities.find((activity) => activity.type === 4),
+            game = activities.find((activity) => activity.type === 0),
+            listening = activities.find((activity) => activity.type === 2);
 
-          ws.addEventListener("error", () => {
-            socketConnected = false;
-          });
-        } catch {
-          socketConnected = false;
-          scheduleLanyardReconnect();
-        }
-      }
+          let message = status.charAt(0).toUpperCase() + status.slice(1);
+          let detailLine = "";
+
+          if (data.listening_to_spotify && data.spotify) {
+            message = `Listening to ${data.spotify.song}`;
+            detailLine = `${data.spotify.artist}${data.spotify.album ? ` · ${data.spotify.album}` : ""}`;
+          } else if (game) {
+            message = `Playing ${game.name}`;
+            detailLine = [game.details, game.state].filter(Boolean).join(" · ");
+          } else if (listening && listening.name) {
+            message = `${listening.name}`;
+            detailLine = [listening.details, listening.state]
+              .filter(Boolean)
+              .join(" · ");
+          } else if (custom && custom.state) {
+            message = custom.emoji?.name
+              ? `${custom.emoji.name} ${custom.state}`
+              : custom.state;
+          }
+
+          if (statusText.textContent !== message) {
+            statusText.textContent = message;
+          }
+          if (subDetail) {
+            subDetail.textContent = detailLine;
+            subDetail.hidden = !detailLine;
+          }
+        },
+
+        async syncRest() {
+          if (this.syncInFlight) return;
+          this.syncInFlight = true;
+          const dot = $("main-presence"),
+            statusText = $("discord-status"),
+            subDetail = $("discord-subdetail");
+          try {
+            const response = await fetch(
+              `${LANYARD_API}${encodeURIComponent(CONFIG.discordId)}?t=${Date.now()}`,
+              {
+                cache: "no-store",
+                headers: { Accept: "application/json" },
+                signal: AbortSignal.timeout
+                  ? AbortSignal.timeout(4000)
+                  : undefined,
+              },
+            );
+            if (!response.ok) throw new Error("Lanyard HTTP error");
+            const payload = await response.json();
+            if (!payload.success || !payload.data)
+              throw new Error("Invalid Lanyard payload");
+            this.apply(payload.data);
+          } catch {
+            if (!this.connected) {
+              dot.style.background = "var(--offline)";
+              dot.title = "Discord status unavailable";
+              statusText.textContent = "Discord presence unavailable";
+              if (subDetail) subDetail.hidden = true;
+            }
+          } finally {
+            this.syncInFlight = false;
+          }
+        },
+
+        clearTimers() {
+          clearInterval(this.heartbeatTimer);
+          this.heartbeatTimer = null;
+          clearTimeout(this.reconnectTimer);
+          this.reconnectTimer = null;
+        },
+
+        scheduleReconnect() {
+          clearTimeout(this.reconnectTimer);
+          const delay = Math.min(2500, 400 * Math.pow(1.4, this.reconnectAttempt));
+          this.reconnectAttempt += 1;
+          this.reconnectTimer = setTimeout(() => {
+            this.startSocket();
+          }, delay);
+        },
+
+        startSocket() {
+          if (
+            typeof WebSocket === "undefined" ||
+            (this.ws &&
+              (this.ws.readyState === WebSocket.OPEN ||
+                this.ws.readyState === WebSocket.CONNECTING))
+          ) {
+            return;
+          }
+
+          this.clearTimers();
+
+          try {
+            const socket = new WebSocket(LANYARD_SOCKET);
+            this.ws = socket;
+
+            socket.addEventListener("open", () => {
+              this.reconnectAttempt = 0;
+            });
+
+            socket.addEventListener("message", (event) => {
+              let msg = null;
+              try {
+                msg = JSON.parse(event.data);
+              } catch {
+                return;
+              }
+              if (!msg || typeof msg.op !== "number") return;
+
+              if (msg.op === 1) {
+                const interval =
+                  msg.d && typeof msg.d.heartbeat_interval === "number"
+                    ? msg.d.heartbeat_interval
+                    : 20000;
+
+                socket.send(
+                  JSON.stringify({
+                    op: 2,
+                    d: { subscribe_to_id: CONFIG.discordId },
+                  }),
+                );
+
+                clearInterval(this.heartbeatTimer);
+                this.heartbeatTimer = setInterval(() => {
+                  if (socket.readyState === WebSocket.OPEN) {
+                    socket.send(JSON.stringify({ op: 3 }));
+                  }
+                }, interval);
+              } else if (msg.op === 0) {
+                this.connected = true;
+                if (msg.t === "INIT_STATE" || msg.t === "PRESENCE_UPDATE") {
+                  this.apply(msg.d);
+                }
+              }
+            });
+
+            socket.addEventListener("close", () => {
+              this.connected = false;
+              clearInterval(this.heartbeatTimer);
+              this.heartbeatTimer = null;
+              if (this.ws === socket) this.ws = null;
+              this.syncRest();
+              this.scheduleReconnect();
+            });
+
+            socket.addEventListener("error", () => {
+              this.connected = false;
+            });
+          } catch {
+            this.connected = false;
+            this.scheduleReconnect();
+          }
+        },
+      };
 
       async function loadVisitCount(forceReadOnly = false) {
         const output = $("views"),
@@ -3584,21 +3716,21 @@
 
       function refreshLiveStateInPlace() {
         updateClock();
-        startDiscordSocket();
-        if (!socketConnected) {
-          syncDiscordRest();
+        PresenceController.startSocket();
+        if (!PresenceController.connected) {
+          PresenceController.syncRest();
         }
         loadVisitCount(true);
       }
 
-      syncDiscordRest();
-      startDiscordSocket();
+      PresenceController.syncRest();
+      PresenceController.startSocket();
       loadVisitCount(false);
 
       setInterval(() => {
-        if (!socketConnected) {
-          syncDiscordRest();
-          startDiscordSocket();
+        if (!PresenceController.connected) {
+          PresenceController.syncRest();
+          PresenceController.startSocket();
         }
       }, 3000);
 
@@ -3609,6 +3741,8 @@
       document.addEventListener("visibilitychange", () => {
         if (document.visibilityState === "visible") {
           refreshLiveStateInPlace();
+        } else {
+          stopLyricLoop();
         }
       });
 
