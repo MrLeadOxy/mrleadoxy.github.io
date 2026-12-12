@@ -34,6 +34,7 @@
         --energy: 0.15;
         --low-energy: 0;
         --vocal-energy: 0;
+        --cadence-speed: 1;
         --online: #39d98a;
         --idle: #f5bd4f;
         --dnd: #ff4d6d;
@@ -1416,6 +1417,7 @@
         text-align: center;
         scrollbar-width: none;
         overscroll-behavior: contain;
+        contain: layout style paint;
         will-change: scroll-position;
         -webkit-mask-image: linear-gradient(
           to bottom,
@@ -1456,6 +1458,7 @@
         --line-mid: var(--lyric-mid);
         --line-sung: var(--lyric-sung);
         --line-badge: var(--lyric-sung);
+        --line-cadence-scale: 1;
         margin: 0 auto;
         max-width: 100%;
         padding: 9px 6px;
@@ -1468,8 +1471,8 @@
         filter: none;
         will-change: transform, opacity;
         transition:
-          opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1),
-          transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+          opacity 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+          transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
         cursor: pointer;
         user-select: none;
       }
@@ -1504,8 +1507,10 @@
 
       .lyric-line.is-active {
         opacity: 1;
-        transform: translate3d(0, 0, 0) scale(1.035);
-        text-shadow: 0 0 22px color-mix(in srgb, var(--line-sung) 45%, transparent);
+        transform: translate3d(0, calc(var(--vocal-energy) * -2px), 0)
+          scale(calc(1.032 + var(--vocal-energy) * 0.014));
+        text-shadow: 0 0 calc(16px + var(--vocal-energy) * 14px)
+          color-mix(in srgb, var(--line-sung) 48%, transparent);
       }
 
       .lyric-line.is-adlib-stack {
@@ -1517,10 +1522,13 @@
 
       .lyric-word {
         --wipe: 0%;
+        --word-lift: 0px;
         position: relative;
         display: inline-block;
         padding-right: 0.05em;
         color: var(--line-dim);
+        transform: translate3d(0, var(--word-lift), 0);
+        will-change: transform;
       }
 
       .lyric-line.is-active .lyric-word {
@@ -1533,8 +1541,8 @@
         inset: 0;
         color: var(--line-sung);
         pointer-events: none;
-        clip-path: inset(-22% calc(100% - var(--wipe)) -22% 0%);
-        -webkit-clip-path: inset(-22% calc(100% - var(--wipe)) -22% 0%);
+        clip-path: inset(-24% calc(100% - var(--wipe)) -24% 0%);
+        -webkit-clip-path: inset(-24% calc(100% - var(--wipe)) -24% 0%);
       }
 
       .lyric-line.is-near .lyric-word,
@@ -1572,6 +1580,9 @@
 
       #sync-mode-label {
         text-align: right;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
       }
 
       .jump-link {
@@ -1978,7 +1989,7 @@
           <a class="jump-link" id="back-to-profile-link" href="#profile-section"
             >↑ profile</a
           >
-          <span id="sync-mode-label">LRCLIB real-time sync</span>
+          <span id="sync-mode-label">CADENCE SYNTH · 1.0x FLOW</span>
         </div>
       </div>
     </section>
@@ -2136,7 +2147,7 @@
               },
             },
             beatSensitivity: 1.0,
-            scrollLerp: 14,
+            scrollLerp: 15,
             lyricOffsetSec: 0,
           },
           "pelle-coat": {
@@ -2163,7 +2174,7 @@
               },
             },
             beatSensitivity: 0.95,
-            scrollLerp: 14,
+            scrollLerp: 15,
             lyricOffsetSec: 0,
           },
           "opps-on-deck": {
@@ -2190,7 +2201,7 @@
               },
             },
             beatSensitivity: 1.0,
-            scrollLerp: 14,
+            scrollLerp: 15,
             lyricOffsetSec: 0,
           },
           "bad-kids": {
@@ -2225,7 +2236,7 @@
             },
             artistWindows: [],
             beatSensitivity: 1.0,
-            scrollLerp: 14,
+            scrollLerp: 15,
             lyricOffsetSec: 0,
           },
           flash: {
@@ -2260,7 +2271,7 @@
             },
             artistWindows: [],
             beatSensitivity: 1.0,
-            scrollLerp: 14,
+            scrollLerp: 15,
             lyricOffsetSec: 0,
           },
         },
@@ -2707,7 +2718,7 @@
 
         render(bands, force = false) {
           const attack = (cur, target) =>
-            cur + (target - cur) * (target > cur ? 0.25 : 0.12);
+            cur + (target - cur) * (target > cur ? 0.28 : 0.14);
 
           this.overall = attack(this.overall, bands.overall);
           this.low = attack(this.low, bands.low);
@@ -2736,7 +2747,7 @@
           }
 
           const now = performance.now();
-          if (!force && now - lastMeterRenderMs < 32) return;
+          if (!force && now - lastMeterRenderMs < 24) return;
           lastMeterRenderMs = now;
 
           if (!energyCanvas) return;
@@ -2782,34 +2793,30 @@
 
       let interpolatedTimeSec = 0;
       let lastMediaSnapshotSec = -1;
-      let lastMediaSnapshotMs = 0;
 
       function getExactMediaTime(dtSec = 0, snap = false) {
         const raw = Number.isFinite(songPlayer.currentTime)
           ? Math.max(0, songPlayer.currentTime)
           : 0;
-        const nowMs = performance.now();
 
         if (snap || songPlayer.paused || songPlayer.ended) {
           interpolatedTimeSec = raw;
           lastMediaSnapshotSec = raw;
-          lastMediaSnapshotMs = nowMs;
           return raw;
         }
 
         if (Math.abs(raw - lastMediaSnapshotSec) > 0.0005) {
           lastMediaSnapshotSec = raw;
-          lastMediaSnapshotMs = nowMs;
           const drift = raw - interpolatedTimeSec;
-          if (Math.abs(drift) > 0.22) {
+          if (Math.abs(drift) > 0.2) {
             interpolatedTimeSec = raw;
           } else {
-            interpolatedTimeSec += drift * 0.35;
+            interpolatedTimeSec += drift * 0.42;
           }
         } else if (dtSec > 0) {
           const rate = songPlayer.playbackRate || 1;
           interpolatedTimeSec = Math.min(
-            raw + 0.14,
+            raw + 0.12,
             interpolatedTimeSec + dtSec * rate,
           );
         }
@@ -2925,6 +2932,7 @@
       let lyricScrollVel = 0;
       let hasTargetLyricScroll = false;
       let fadeRafId = null;
+      let lastCadenceLabel = "";
       const lyricsCache = new Map();
 
       function fadeToPause() {
@@ -3028,10 +3036,13 @@
           return;
         }
         const h = Math.min(0.05, Math.max(0.002, dtSec));
-        const omega = currentSongConfig.scrollLerp || 11.5;
+        const omega = currentSongConfig.scrollLerp || 15;
         const disp = lyricsBox.scrollTop - targetLyricScrollTop;
 
-        if (reducedMotion || (Math.abs(disp) < 0.2 && Math.abs(lyricScrollVel) < 0.5)) {
+        if (
+          reducedMotion ||
+          (Math.abs(disp) < 0.15 && Math.abs(lyricScrollVel) < 0.4)
+        ) {
           programmaticLyricScrollUntil = Date.now() + 80;
           lyricsBox.scrollTop = targetLyricScrollTop;
           lyricScrollVel = 0;
@@ -3041,7 +3052,9 @@
 
         const expTerm = Math.exp(-omega * h);
         const nextDisp = (disp + (lyricScrollVel + omega * disp) * h) * expTerm;
-        const nextVel = (lyricScrollVel - omega * (lyricScrollVel + omega * disp) * h) * expTerm;
+        const nextVel =
+          (lyricScrollVel - omega * (lyricScrollVel + omega * disp) * h) *
+          expTerm;
 
         programmaticLyricScrollUntil = Date.now() + 80;
         lyricsBox.scrollTop = targetLyricScrollTop + nextDisp;
@@ -3176,12 +3189,11 @@
         if (autoCenterLocked) {
           clearManualLyricScroll();
           updateSyncedLyrics(true, getExactMediaTime(0, true));
-          syncModeLabel.textContent = "LRCLIB real-time sync";
           showToast("Lyric auto-center locked");
         } else {
           hasTargetLyricScroll = false;
           lyricScrollVel = 0;
-          syncModeLabel.textContent = "free scroll · tap LOCK";
+          syncModeLabel.textContent = "FREE SCROLL · TAP LOCK";
           showToast("Free lyric scroll");
         }
       }
@@ -3194,12 +3206,10 @@
         if (tagModeEnabled) {
           hasTargetLyricScroll = false;
           lyricScrollVel = 0;
-          syncModeLabel.textContent = "TAG MODE: tap line to switch artist color";
+          syncModeLabel.textContent = "TAG MODE · TAP LINE";
           showToast("Tag mode ON — tap any line to cycle artist color");
         } else {
-          syncModeLabel.textContent = autoCenterLocked
-            ? "LRCLIB real-time sync"
-            : "free scroll · tap LOCK";
+          lastCadenceLabel = "";
           updateSyncedLyrics(true, getExactMediaTime(0, true));
           showToast("Tag mode OFF");
         }
@@ -3243,6 +3253,8 @@
         songPlayer.playbackRate = rate;
         speedBtn.textContent = `${rate.toFixed(2).replace(/\.00$/, ".0")}x`;
         speedBtn.classList.toggle("is-active", rate !== 1.0);
+        lastCadenceLabel = "";
+        updateSyncedLyrics(true, getExactMediaTime(0, true));
         showToast(`Speed: ${speedBtn.textContent}`);
       });
 
@@ -3355,10 +3367,60 @@
         );
       }
 
-      function computeHoldWeight(token) {
+      function countWordSyllables(token) {
+        const clean = String(token || "")
+          .toLowerCase()
+          .replace(/[^a-z']/g, "");
+        if (!clean) return 1;
+        if (clean.length <= 3) return 1;
+        const stripped = clean
+          .replace(/(?:[^laeiouy]es|ed|[^laeiouy]e)$/, "")
+          .replace(/^y/, "");
+        const groups = stripped.match(/[aeiouy]{1,2}/g);
+        return Math.max(1, groups ? groups.length : 1);
+      }
+
+      function computeLineCadence(text, windowSec) {
+        const words = String(text || "")
+          .trim()
+          .split(/\s+/)
+          .filter(Boolean);
+        let syllables = 0;
+        for (const w of words) {
+          syllables += countWordSyllables(w);
+        }
+        const safeWin = Math.max(0.45, Math.min(9.0, Number(windowSec) || 2.8));
+        const sps = syllables / safeWin;
+        // Map syllables-per-sec (~1.6 slow drawl to ~6.5 rapid drill/double-time) to cadence speed [0.78 .. 1.45]
+        const rawFactor = 0.78 + Math.max(0, Math.min(1, (sps - 1.5) / 5.0)) * 0.67;
+        let cadenceLabel = "POCKET FLOW";
+        if (sps >= 5.4) cadenceLabel = "DOUBLE-TIME";
+        else if (sps >= 4.0) cadenceLabel = "RAPID CADENCE";
+        else if (sps <= 2.1) cadenceLabel = "DRAWN-OUT";
+        return {
+          syllables,
+          syllablesPerSec: sps,
+          cadenceFactor: Number(rawFactor.toFixed(3)),
+          cadenceLabel,
+        };
+      }
+
+      function computeHoldWeight(token, cadenceFactor = 1) {
         const clean = token.toLowerCase().replace(/[^a-z0-9'*∗＊#]/g, "");
         if (!clean) return 1;
-        return Math.max(1, clean.length * 0.14 + 0.6);
+        const syl = countWordSyllables(clean);
+        // Faster delivery tightens syllable hold spread so rapid bars snap cleanly in sequence
+        const sylSpread = syl * (0.34 / Math.sqrt(Math.max(0.7, cadenceFactor)));
+        return Math.max(0.65, clean.length * 0.1 + sylSpread + 0.35);
+      }
+
+      function shapeCadenceProgress(rawProg, cadenceFactor) {
+        const c = Math.max(0, Math.min(1, rawProg));
+        if (c <= 0 || c >= 1) return c;
+        // Rap delivery often hits early on the downbeat and rides into the bar
+        const exponent =
+          cadenceFactor >= 1.18 ? 0.78 : cadenceFactor <= 0.9 ? 1.14 : 0.92;
+        return Math.pow(c, exponent);
       }
 
       function buildWordPlan(
@@ -3366,11 +3428,12 @@
         lineStartSec,
         lineEndSec,
         customPairs = null,
+        cadenceFactor = 1,
       ) {
         const tokens = text.trim().split(/\s+/).filter(Boolean);
         let totalWeight = 0;
         const words = tokens.map((token, idx) => {
-          const weight = computeHoldWeight(token);
+          const weight = computeHoldWeight(token, cadenceFactor);
           totalWeight += weight;
           const pair =
             Array.isArray(customPairs) && Array.isArray(customPairs[idx])
@@ -3441,17 +3504,20 @@
           }
 
           const palette = resolveArtistPalette(song, currentArtist);
+          const cadence = computeLineCadence(cleanText, line.windowSec);
           return {
             ...line,
             text: cleanText,
             artist: currentArtist,
             showArtistTag: false,
             palette,
+            cadence,
             wordPlan: buildWordPlan(
               cleanText,
               line.time,
               line.endTime,
               line.customPairs,
+              cadence.cadenceFactor,
             ),
           };
         });
@@ -3515,13 +3581,14 @@
         manualLyricScrollUntil = Date.now() + 2400;
         lyricsBox.classList.add("is-user-scrolling");
         if (autoCenterLocked && !tagModeEnabled) {
-          syncModeLabel.textContent = "paused while scrolling";
+          syncModeLabel.textContent = "PAUSED WHILE SCROLLING";
         }
         clearTimeout(manualScrollClearTimer);
         manualScrollClearTimer = setTimeout(() => {
           lyricsBox.classList.remove("is-user-scrolling");
+          lastCadenceLabel = "";
           if (autoCenterLocked && !tagModeEnabled) {
-            syncModeLabel.textContent = "LRCLIB real-time sync";
+            updateSyncedLyrics(false, getExactMediaTime(0, false));
           }
         }, 2400);
       }
@@ -3530,9 +3597,7 @@
         manualLyricScrollUntil = 0;
         clearTimeout(manualScrollClearTimer);
         lyricsBox.classList.remove("is-user-scrolling");
-        if (autoCenterLocked && !tagModeEnabled) {
-          syncModeLabel.textContent = "LRCLIB real-time sync";
-        }
+        lastCadenceLabel = "";
       }
 
       lyricsBox.addEventListener("wheel", markManualLyricScroll, {
@@ -3611,6 +3676,7 @@
               const wipe = hasActive && i < minActive ? "100%" : "0%";
               for (let w = 0; w < spans.length; w += 1) {
                 spans[w].style.setProperty("--wipe", wipe);
+                spans[w].style.setProperty("--word-lift", "0px");
               }
             }
           }
@@ -3620,9 +3686,27 @@
       function applyAppleSweep(activeIndices, currentTime) {
         setLineClasses(activeIndices);
 
+        const pbRate = songPlayer.playbackRate || 1;
+        let primaryCadence = null;
+
         for (const lineIndex of activeIndices) {
           const lineData = lyricLines[lineIndex];
           const spans = lyricWordSpans[lineIndex] || [];
+          const cadence = (lineData && lineData.cadence) || {
+            cadenceFactor: 1,
+            cadenceLabel: "POCKET FLOW",
+            syllablesPerSec: 3.0,
+          };
+          if (!primaryCadence) primaryCadence = cadence;
+
+          const lineEl = lyricElements[lineIndex];
+          if (lineEl) {
+            lineEl.style.setProperty(
+              "--line-cadence-scale",
+              String(cadence.cadenceFactor),
+            );
+          }
+
           if (!spans.length) continue;
 
           const startT = lineData && lineData.time != null ? lineData.time : 0;
@@ -3631,7 +3715,8 @@
             (lineData && lineData.windowSec) || 2.8,
           );
           const elapsed = Math.max(0, currentTime - startT);
-          const prog = Math.max(0, Math.min(1, elapsed / winSec));
+          const rawProg = Math.max(0, Math.min(1, elapsed / winSec));
+          const prog = shapeCadenceProgress(rawProg, cadence.cadenceFactor);
           const plan = (lineData && lineData.wordPlan) || [];
 
           for (let w = 0; w < spans.length; w += 1) {
@@ -3641,14 +3726,14 @@
 
             let localProg = 0;
             if (wp.exactStart !== null && wp.exactEnd !== null) {
-              const dur = Math.max(0.08, wp.exactEnd - wp.exactStart);
+              const dur = Math.max(0.06, wp.exactEnd - wp.exactStart);
               if (currentTime >= wp.exactEnd) {
                 localProg = 1;
               } else if (currentTime > wp.exactStart) {
                 localProg = smoothGlide((currentTime - wp.exactStart) / dur);
               }
             } else {
-              const spanLen = Math.max(0.08, wp.endRatio - wp.startRatio);
+              const spanLen = Math.max(0.06, wp.endRatio - wp.startRatio);
               if (prog >= wp.endRatio) {
                 localProg = 1;
               } else if (prog > wp.startRatio) {
@@ -3657,7 +3742,27 @@
             }
 
             span.style.setProperty("--wipe", `${(localProg * 100).toFixed(2)}%`);
+            const liftPx =
+              localProg > 0 && localProg < 1
+                ? Math.sin(localProg * Math.PI) *
+                  (-1.5 - cadence.cadenceFactor * 0.9)
+                : 0;
+            span.style.setProperty("--word-lift", `${liftPx.toFixed(2)}px`);
           }
+        }
+
+        if (
+          primaryCadence &&
+          !tagModeEnabled &&
+          Date.now() > manualLyricScrollUntil
+        ) {
+          const effSpeed = (primaryCadence.cadenceFactor * pbRate).toFixed(2);
+          const nextLabel = `${primaryCadence.cadenceLabel} · ${effSpeed}x (${primaryCadence.syllablesPerSec.toFixed(1)} SYL/S)`;
+          if (nextLabel !== lastCadenceLabel) {
+            lastCadenceLabel = nextLabel;
+            syncModeLabel.textContent = nextLabel;
+          }
+          spotifyCard.style.setProperty("--cadence-speed", effSpeed);
         }
       }
 
@@ -3702,6 +3807,7 @@
         lyricWordSpans = [];
         hasTargetLyricScroll = false;
         lyricScrollVel = 0;
+        lastCadenceLabel = "";
 
         if (!lines.length) {
           const empty = document.createElement("p");
@@ -3731,9 +3837,17 @@
             );
           }
 
+          const cadenceFactor =
+            (line.cadence && line.cadence.cadenceFactor) || 1;
           const plan =
             line.wordPlan ||
-            buildWordPlan(line.text, line.time || 0, line.endTime || 2.8);
+            buildWordPlan(
+              line.text,
+              line.time || 0,
+              line.endTime || 2.8,
+              null,
+              cadenceFactor,
+            );
           const spans = [];
 
           plan.forEach((wp, wIdx) => {
