@@ -29,8 +29,10 @@
         --track-deep: #7c2d12;
         --track-glow: rgba(234, 88, 12, 0.45);
         --lyric-dim: rgba(154, 52, 18, 0.45);
-        --lyric-mid: rgba(234, 88, 12, 0.85);
-        --lyric-sung: #ffffff;
+        --lyric-mid: rgba(251, 146, 60, 0.85);
+        --lyric-sung: #ffedd5;
+        --active-artist-color: #fb923c;
+        --active-artist-dim: rgba(154, 52, 18, 0.45);
         --energy: 0.15;
         --low-energy: 0;
         --vocal-energy: 0;
@@ -922,12 +924,12 @@
 
       .track-artist {
         min-width: 0;
-        font: 500 clamp(0.62rem, 0.74vw, 0.76rem) var(--mono);
-        color: var(--accent);
+        font: 600 clamp(0.62rem, 0.74vw, 0.76rem) var(--mono);
+        color: var(--active-artist-color);
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
-        transition: color 0.18s ease;
+        transition: color 0.12s ease;
       }
 
       .track-album-pill {
@@ -1330,15 +1332,21 @@
       }
 
       .artist-legend-item {
-        --artist-swatch: var(--track-accent);
+        --artist-swatch: var(--active-artist-color);
         display: inline-flex;
         align-items: center;
         gap: 5px;
-        padding: 2px 7px;
+        padding: 2px 8px;
         border-radius: 999px;
-        background: rgba(255, 255, 255, 0.05);
-        border: 1px solid rgba(255, 255, 255, 0.1);
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid color-mix(in srgb, var(--artist-swatch) 45%, transparent);
         color: var(--artist-swatch);
+        transition: background 0.12s ease, border-color 0.12s ease;
+      }
+
+      .artist-legend-item.is-speaking {
+        background: color-mix(in srgb, var(--artist-swatch) 22%, transparent);
+        border-color: var(--artist-swatch);
       }
 
       .artist-legend-swatch {
@@ -1347,6 +1355,7 @@
         border-radius: 50%;
         flex: 0 0 auto;
         background: var(--artist-swatch);
+        box-shadow: 0 0 6px var(--artist-swatch);
       }
 
       .reset-tags-btn {
@@ -1366,7 +1375,7 @@
         border-color: var(--track-accent);
       }
 
-      /* Apple-Music-inspired crisp lyric stage: tight mask, immediate line punch, zero float */
+      /* Rock-solid lyric viewport: no runaway spring velocity or stutter */
       .lyrics-box {
         position: relative;
         overflow-y: auto;
@@ -1386,8 +1395,8 @@
         text-align: center;
         scrollbar-width: none;
         overscroll-behavior: contain;
-        contain: strict;
-        will-change: scroll-position;
+        scroll-behavior: auto;
+        contain: layout style;
         -webkit-mask-image: linear-gradient(
           to bottom,
           transparent 0%,
@@ -1433,18 +1442,15 @@
         font-weight: 700;
         line-height: 1.38;
         letter-spacing: -0.028em;
-        opacity: 0.58;
-        transform: translate3d(0, 0, 0);
+        opacity: 0.56;
+        transform: translateZ(0);
         contain: layout style;
-        will-change: opacity;
-        transition: opacity 0.055s linear;
         cursor: pointer;
         user-select: none;
       }
 
       .lyrics-box.is-tag-mode .lyric-line {
         opacity: 0.96;
-        transform: translate3d(0, 0, 0);
         border-radius: 10px;
         margin-bottom: 4px;
         border: 1px dashed var(--line-mid);
@@ -1464,14 +1470,13 @@
       }
 
       .lyric-line.is-far {
-        opacity: 0.42;
+        opacity: 0.4;
       }
 
       .lyric-line.is-active,
       .lyric-line.is-active.is-vocal-hold,
       .lyric-line.is-tag-hit.is-active {
         opacity: 1;
-        transform: translate3d(0, 0, 0);
       }
 
       .lyric-line.is-adlib-stack {
@@ -1483,7 +1488,7 @@
 
       .lyric-word {
         --wipe-stop: 0%;
-        --soft-band: 0.55%;
+        --soft-band: 0.6%;
         position: relative;
         display: inline;
         padding-right: 0.05em;
@@ -1584,7 +1589,9 @@
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
-        color: var(--accent);
+        color: var(--active-artist-color);
+        font-weight: 600;
+        transition: color 0.12s ease;
       }
 
       .jump-link {
@@ -2066,63 +2073,64 @@
       );
       document.head.appendChild(fontLink);
 
+      // Each artist's exact swatch, dim, mid, and sung colors so badges & lyrics match 1:1
       const ARTIST_PALETTES = {
         "Lil Durk": {
-          swatch: "#ea580c",
+          swatch: "#fb923c",
           dim: "rgba(154, 52, 18, 0.45)",
           mid: "rgba(251, 146, 60, 0.85)",
-          sung: "#ffffff",
+          sung: "#ffedd5",
         },
         "Vonoff1700": {
           swatch: "#38bdf8",
-          dim: "rgba(56, 189, 248, 0.42)",
-          mid: "rgba(125, 211, 252, 0.86)",
-          sung: "#ffffff",
+          dim: "rgba(14, 116, 144, 0.45)",
+          mid: "rgba(56, 189, 248, 0.88)",
+          sung: "#e0f2fe",
         },
         "Polo G": {
           swatch: "#c084fc",
-          dim: "rgba(192, 132, 252, 0.42)",
-          mid: "rgba(216, 180, 254, 0.86)",
-          sung: "#ffffff",
+          dim: "rgba(107, 33, 168, 0.45)",
+          mid: "rgba(192, 132, 252, 0.88)",
+          sung: "#f3e8ff",
         },
         "GloRilla": {
           swatch: "#f472b6",
-          dim: "rgba(244, 114, 182, 0.42)",
-          mid: "rgba(249, 168, 212, 0.86)",
-          sung: "#ffffff",
+          dim: "rgba(157, 23, 77, 0.45)",
+          mid: "rgba(244, 114, 182, 0.88)",
+          sung: "#fce7f3",
         },
       };
 
       const FALLBACK_ARTIST_PALETTES = [
         {
-          swatch: "#ea580c",
+          swatch: "#fb923c",
           dim: "rgba(154, 52, 18, 0.45)",
           mid: "rgba(251, 146, 60, 0.85)",
-          sung: "#ffffff",
+          sung: "#ffedd5",
         },
         {
           swatch: "#38bdf8",
-          dim: "rgba(56, 189, 248, 0.42)",
-          mid: "rgba(125, 211, 252, 0.86)",
-          sung: "#ffffff",
+          dim: "rgba(14, 116, 144, 0.45)",
+          mid: "rgba(56, 189, 248, 0.88)",
+          sung: "#e0f2fe",
         },
         {
           swatch: "#c084fc",
-          dim: "rgba(192, 132, 252, 0.42)",
-          mid: "rgba(216, 180, 254, 0.86)",
-          sung: "#ffffff",
+          dim: "rgba(107, 33, 168, 0.45)",
+          mid: "rgba(192, 132, 252, 0.88)",
+          sung: "#f3e8ff",
         },
         {
           swatch: "#f472b6",
-          dim: "rgba(244, 114, 182, 0.42)",
-          mid: "rgba(249, 168, 212, 0.86)",
-          sung: "#ffffff",
+          dim: "rgba(157, 23, 77, 0.45)",
+          mid: "rgba(244, 114, 182, 0.88)",
+          sung: "#fce7f3",
         },
         {
           swatch: "#facc15",
-          dim: "rgba(250, 204, 21, 0.42)",
-          mid: "rgba(253, 224, 71, 0.86)",
-          sung: "#ffffff",
+          dim: "rgba(161, 98, 7, 0.45)",
+          mid: "rgba(250, 204, 21, 0.88)",
+          sung: "#fef9c3",
         },
       ];
 
@@ -3120,7 +3128,6 @@
         userSelectedTrack: false,
         pausedByUser: false,
         manualScrollUntil: 0,
-        programmaticScrollUntil: 0,
         manualScrollTimer: null,
         rafId: null,
         lastTickMs: null,
@@ -3128,6 +3135,7 @@
         lastSec: -1,
         lastPct: -1,
         lastCadenceText: "",
+        lastActiveArtist: "",
         lastCenteredAnchor: -1,
         lastStateKey: "",
         lastLowCss: "",
@@ -3158,7 +3166,6 @@
         precacheScheduled: false,
 
         targetScrollTop: 0,
-        scrollVel: 0,
         hasTargetScroll: false,
         lines: [],
         lineEls: [],
@@ -3187,6 +3194,31 @@
           this.renderMeter({ overall: 0, low: 0, vocal: 0, air: 0 }, true);
           this.loadTrack(this.pickRandomKey(), { autoplay: false });
           this.scheduleIdlePrecache();
+        },
+
+        applyActiveArtistColor(artistName) {
+          const roster = getRosterForSong(this.currentSong);
+          const targetArtist =
+            artistName || roster[0] || this.currentSong.artist || "Lil Durk";
+          const pal = getArtistPalette(targetArtist, roster);
+          const rootStyle = document.documentElement.style;
+          rootStyle.setProperty("--active-artist-color", pal.swatch);
+          rootStyle.setProperty("--active-artist-dim", pal.dim);
+          rootStyle.setProperty("--lyric-dim", pal.dim);
+          rootStyle.setProperty("--lyric-mid", pal.mid);
+          rootStyle.setProperty("--lyric-sung", pal.sung);
+
+          if (artistLegend) {
+            const items = artistLegend.querySelectorAll(".artist-legend-item");
+            for (let i = 0; i < items.length; i += 1) {
+              const item = items[i];
+              const isSpeaking =
+                item.dataset.artist &&
+                item.dataset.artist.toLowerCase() ===
+                  String(targetArtist).toLowerCase();
+              item.classList.toggle("is-speaking", isSpeaking);
+            }
+          }
         },
 
         nudgeOffset(deltaSec) {
@@ -3334,6 +3366,7 @@
           this.vocalFlux = 0;
           this.cadenceMomentum = saved.calibratedRate;
           this.lastStateKey = "";
+          this.lastActiveArtist = "";
         },
 
         calibrateFromLineTransition(activeIndices) {
@@ -3473,7 +3506,10 @@
           style.setProperty("--track-glow", BASE_SITE_GLOW);
 
           const roster = getRosterForSong(song);
-          const primaryPalette = getArtistPalette(roster[0], roster);
+          const primaryArtist = roster[0] || song.lyricArtist || song.artist;
+          const primaryPalette = getArtistPalette(primaryArtist, roster);
+          style.setProperty("--active-artist-color", primaryPalette.swatch);
+          style.setProperty("--active-artist-dim", primaryPalette.dim);
           style.setProperty("--lyric-dim", primaryPalette.dim);
           style.setProperty("--lyric-mid", primaryPalette.mid);
           style.setProperty("--lyric-sung", primaryPalette.sung);
@@ -3484,6 +3520,7 @@
           lyricsTitle.textContent = `Lyrics — ${song.title}`;
           lyricsEra.textContent = song.meta || "TRACK";
           this.renderLegend(song);
+          this.applyActiveArtistColor(primaryArtist);
         },
 
         renderLegend(song) {
@@ -3495,6 +3532,7 @@
             const pal = getArtistPalette(artistName, roster);
             const item = document.createElement("span");
             item.className = "artist-legend-item";
+            item.dataset.artist = artistName;
             item.style.setProperty("--artist-swatch", pal.swatch);
 
             const swatch = document.createElement("span");
@@ -4159,7 +4197,6 @@
           this.clearManualScroll();
           this.resetAutoPacer(key, song, null);
           this.hasTargetScroll = false;
-          this.scrollVel = 0;
           this.lastCenteredAnchor = -1;
           this.lastSec = -1;
           this.lastPct = -1;
@@ -4221,10 +4258,8 @@
         },
 
         markManualScroll() {
-          if (Date.now() <= this.programmaticScrollUntil) return;
           this.hasTargetScroll = false;
-          this.scrollVel = 0;
-          this.manualScrollUntil = Date.now() + 1400;
+          this.manualScrollUntil = Date.now() + 1300;
           lyricsBox.classList.add("is-user-scrolling");
           if (this.autoLock && !this.tagMode) {
             syncModeLabel.textContent = "MANUAL SCROLL · PAUSED";
@@ -4237,7 +4272,7 @@
             if (this.autoLock && !this.tagMode) {
               this.syncLyrics(true, this.getExactTime(), 0);
             }
-          }, 1400);
+          }, 1300);
         },
 
         clearManualScroll() {
@@ -4662,11 +4697,19 @@
             }
           }
 
+          const activeArtistName =
+            (primaryLine && primaryLine.artist) ||
+            getRosterForSong(this.currentSong)[0] ||
+            "";
+          if (activeArtistName && activeArtistName !== this.lastActiveArtist) {
+            this.lastActiveArtist = activeArtistName;
+            this.applyActiveArtistColor(activeArtistName);
+          }
+
           if (!this.tagMode && Date.now() > this.manualScrollUntil) {
-            const artistTag =
-              primaryLine && primaryLine.artist
-                ? primaryLine.artist.toUpperCase()
-                : "VOCAL";
+            const artistTag = activeArtistName
+              ? activeArtistName.toUpperCase()
+              : "VOCAL";
             const driftTag =
               Math.abs(this.localDriftSec) >= 0.08 ? " · DRIFT FIX" : "";
             const label = `${artistTag} · ${primaryTag}${driftTag}`;
@@ -4707,9 +4750,7 @@
           this.targetScrollTop = nextTop;
 
           if (snap || reducedMotion) {
-            this.programmaticScrollUntil = Date.now() + 90;
             lyricsBox.scrollTop = this.targetScrollTop;
-            this.scrollVel = 0;
             this.hasTargetScroll = false;
           } else {
             this.hasTargetScroll = true;
@@ -4723,35 +4764,20 @@
             !this.hasTargetScroll ||
             Date.now() <= this.manualScrollUntil
           ) {
-            this.scrollVel = 0;
             return;
           }
           const h = Math.min(0.05, Math.max(0.002, dtSec));
-          const omega =
-            (this.currentSong && this.currentSong.scrollLerp) || 40;
-          const disp = lyricsBox.scrollTop - this.targetScrollTop;
-
-          if (
-            reducedMotion ||
-            (Math.abs(disp) < 0.35 && Math.abs(this.scrollVel) < 0.8)
-          ) {
-            this.programmaticScrollUntil = Date.now() + 80;
+          const diff = this.targetScrollTop - lyricsBox.scrollTop;
+          if (Math.abs(diff) < 0.75) {
             lyricsBox.scrollTop = this.targetScrollTop;
-            this.scrollVel = 0;
             this.hasTargetScroll = false;
             return;
           }
-
-          const expTerm = Math.exp(-omega * h);
-          const nextDisp =
-            (disp + (this.scrollVel + omega * disp) * h) * expTerm;
-          const nextVel =
-            (this.scrollVel - omega * (this.scrollVel + omega * disp) * h) *
-            expTerm;
-
-          this.programmaticScrollUntil = Date.now() + 80;
-          lyricsBox.scrollTop = this.targetScrollTop + nextDisp;
-          this.scrollVel = nextVel;
+          // Critically damped exponential glide: crisp, zero overshoot, zero bounce
+          const rate =
+            (this.currentSong && this.currentSong.scrollLerp) || 40;
+          const alpha = 1 - Math.exp(-rate * 0.45 * h);
+          lyricsBox.scrollTop += diff * alpha;
         },
 
         renderLines(lines, synced, token) {
@@ -4767,9 +4793,9 @@
           this.localDriftSec = 0;
           this.lastStateKey = "";
           this.hasTargetScroll = false;
-          this.scrollVel = 0;
           this.lastCenteredAnchor = -1;
           this.lastCadenceText = "";
+          this.lastActiveArtist = "";
 
           if (this.trackEnvelope && lines.length > 0) {
             if (!this.autoOffsetApplied) {
@@ -4869,7 +4895,6 @@
                 this.lastStateKey = "";
                 this.clearManualScroll();
                 this.lastCenteredAnchor = -1;
-                this.programmaticScrollUntil = Date.now() + 120;
                 this.lastPct = -1;
                 songPlayer.currentTime = seekTarget;
                 this.play();
@@ -4886,10 +4911,8 @@
           lyricsBox.replaceChildren(frag);
 
           if (this.tagMode) {
-            this.programmaticScrollUntil = Date.now() + 120;
             lyricsBox.scrollTop = prevScroll;
           } else {
-            this.programmaticScrollUntil = Date.now() + 120;
             lyricsBox.scrollTop = 0;
             this.syncLyrics(true, this.getExactTime(), 0);
           }
@@ -5205,7 +5228,6 @@
               showToast("Lyric auto-center locked");
             } else {
               this.hasTargetScroll = false;
-              this.scrollVel = 0;
               syncModeLabel.textContent = "FREE SCROLL · TAP LOCK";
               showToast("Free lyric scroll");
             }
@@ -5218,7 +5240,6 @@
             lyricsBox.classList.toggle("is-tag-mode", this.tagMode);
             if (this.tagMode) {
               this.hasTargetScroll = false;
-              this.scrollVel = 0;
               syncModeLabel.textContent = "TAG MODE · TAP LINE";
               showToast("Tag mode ON — tap any line to assign artist");
             } else {
