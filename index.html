@@ -1161,7 +1161,11 @@
 
       .lyric-line {
         --ly-y: 4px;
+        --ly-x: 0px;
         --ly-scale: 0.93;
+        --ly-dur: 0.42s;
+        --ly-ease: cubic-bezier(0.22, 1, 0.36, 1);
+        --ly-glow: 16px;
         margin: 0;
         padding: 9px 8px;
         color: var(--lyric-dim);
@@ -1169,17 +1173,33 @@
         font-weight: 700;
         line-height: 1.38;
         letter-spacing: -0.028em;
-        will-change: transform, color, opacity;
+        will-change: transform, color, opacity, letter-spacing;
         transform-origin: center center;
-        transform: translate3d(0, var(--ly-y), 0) scale(var(--ly-scale));
+        transform: translate3d(var(--ly-x), var(--ly-y), 0) scale(var(--ly-scale));
         opacity: 0.58;
         transition:
-          color 0.42s cubic-bezier(0.22, 1, 0.36, 1),
-          transform 0.48s cubic-bezier(0.22, 1, 0.36, 1),
-          opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1),
-          text-shadow 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+          color var(--ly-dur) var(--ly-ease),
+          transform calc(var(--ly-dur) * 1.12) var(--ly-ease),
+          opacity var(--ly-dur) var(--ly-ease),
+          letter-spacing var(--ly-dur) var(--ly-ease),
+          text-shadow calc(var(--ly-dur) * 1.08) var(--ly-ease);
         cursor: pointer;
         user-select: none;
+      }
+
+      .lyric-line[data-pace="fast"] {
+        --ly-dur: 0.24s;
+        --ly-ease: cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      .lyric-line[data-pace="steady"] {
+        --ly-dur: 0.42s;
+        --ly-ease: cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      .lyric-line[data-pace="drawn"] {
+        --ly-dur: 0.68s;
+        --ly-ease: cubic-bezier(0.25, 0.85, 0.35, 1);
       }
 
       .lyric-line:hover {
@@ -1195,6 +1215,13 @@
         opacity: 0.82;
       }
 
+      .lyric-line.is-trail {
+        --ly-y: -2px;
+        --ly-scale: 0.982;
+        color: var(--lyric-hot);
+        opacity: 0.88;
+      }
+
       .lyric-line.is-far {
         --ly-y: 6px;
         --ly-scale: 0.91;
@@ -1204,10 +1231,27 @@
 
       .lyric-line.is-active {
         --ly-y: 0px;
+        --ly-x: 0px;
         --ly-scale: 1.06;
         color: var(--lyric-active);
         opacity: 1;
-        text-shadow: 0 0 16px rgba(234, 88, 12, 0.5);
+        text-shadow: 0 0 var(--ly-glow) rgba(234, 88, 12, 0.52);
+      }
+
+      .lyric-line.is-active[data-weight="punch"] {
+        --ly-scale: 1.08;
+        --ly-glow: 20px;
+        letter-spacing: -0.02em;
+      }
+
+      .lyric-line.is-active[data-weight="emphatic"] {
+        --ly-scale: 1.07;
+        --ly-glow: 22px;
+        letter-spacing: -0.015em;
+      }
+
+      .lyric-line.is-active[data-pace="drawn"] {
+        letter-spacing: -0.012em;
       }
 
       .lyrics-box.is-user-scrolling .lyric-line {
@@ -1565,7 +1609,7 @@
           <a class="jump-link" id="back-to-profile-link" href="#profile-section"
             >↑ profile</a
           >
-          <span id="sync-mode-label">live lrc sync</span>
+          <span id="sync-mode-label">speech cadence · live lrc</span>
         </div>
       </div>
     </section>
@@ -1993,8 +2037,40 @@
       });
       songPlayer.addEventListener("volumechange", syncMuteIcon);
 
+      function inferSpeechCadence(text, windowSec) {
+        const cleaned = text.trim();
+        const words = cleaned.split(/\s+/).filter(Boolean).length;
+        const chars = cleaned.length;
+        const hasPunchPunct = /[!]{1,}|[?]{1,}$/.test(cleaned);
+        const hasTrailPunct = /(\.\.\.|…)$/.test(cleaned);
+        const isShortAdlib = words <= 3 && chars <= 18;
+
+        let pace = "steady";
+        if (Number.isFinite(windowSec) && windowSec > 0) {
+          const charsPerSec = chars / Math.max(0.45, windowSec);
+          if (charsPerSec >= 16 || (isShortAdlib && windowSec <= 1.35)) {
+            pace = "fast";
+          } else if (charsPerSec <= 7.5 || hasTrailPunct || windowSec >= 4.2) {
+            pace = "drawn";
+          }
+        } else if (hasTrailPunct) {
+          pace = "drawn";
+        } else if (isShortAdlib) {
+          pace = "fast";
+        }
+
+        let weight = "normal";
+        if (hasPunchPunct || (isShortAdlib && pace === "fast")) {
+          weight = "punch";
+        } else if (pace === "drawn" || words >= 11) {
+          weight = "emphatic";
+        }
+
+        return { pace, weight };
+      }
+
       function parseLrc(lrc) {
-        return lrc
+        const raw = lrc
           .split(/\r?\n/)
           .map((line) => {
             const match = line.match(
@@ -2011,6 +2087,17 @@
             };
           })
           .filter((line) => line && line.text);
+
+        return raw.map((line, i) => {
+          const next = raw[i + 1];
+          const windowSec = next ? Math.max(0.25, Math.min(8, next.time - line.time)) : 3.2;
+          const cadence = inferSpeechCadence(line.text, windowSec);
+          return {
+            ...line,
+            pace: cadence.pace,
+            weight: cadence.weight,
+          };
+        });
       }
 
       function markManualLyricScroll() {
@@ -2041,18 +2128,26 @@
           const delta = activeIndex >= 0 ? i - activeIndex : 99;
           const dist = Math.abs(delta);
           const isActive = i === activeIndex;
-          const isNear = activeIndex >= 0 && (dist === 1 || dist === 2);
+          const isTrail = activeIndex >= 0 && (delta === -1 || delta === -2);
+          const isNear = activeIndex >= 0 && !isTrail && dist <= 2;
           const isFar = activeIndex >= 0 && dist >= 3;
 
           el.classList.toggle("is-active", isActive);
+          el.classList.toggle("is-trail", isTrail);
           el.classList.toggle("is-near", isNear);
           el.classList.toggle("is-far", isFar);
 
           if (isActive) {
             el.style.removeProperty("--ly-y");
+            el.style.removeProperty("--ly-x");
           } else if (delta < 0) {
+            const pace = el.dataset.pace || "steady";
+            const xDrift =
+              pace === "fast" ? "-3px" : pace === "drawn" ? "2px" : "0px";
+            el.style.setProperty("--ly-x", xDrift);
             el.style.setProperty("--ly-y", `${Math.max(-8, -dist * 2)}px`);
           } else {
+            el.style.setProperty("--ly-x", "0px");
             el.style.setProperty("--ly-y", `${Math.min(10, dist * 2.5)}px`);
           }
         }
@@ -2088,6 +2183,8 @@
           const element = document.createElement("p");
           element.className = "lyric-line";
           element.textContent = line.text;
+          if (line.pace) element.dataset.pace = line.pace;
+          if (line.weight) element.dataset.weight = line.weight;
           if (synced) {
             element.addEventListener("click", () => {
               songPlayer.currentTime = line.time;
@@ -2156,7 +2253,16 @@
             const plain = data.plainLyrics
               .split(/\r?\n/)
               .filter((text) => text.trim())
-              .map((text) => ({ time: null, text: text.trim() }));
+              .map((text) => {
+                const trimmed = text.trim();
+                const cadence = inferSpeechCadence(trimmed, null);
+                return {
+                  time: null,
+                  text: trimmed,
+                  pace: cadence.pace,
+                  weight: cadence.weight,
+                };
+              });
             lyricsCache.set(cacheKey, { lines: plain, synced: false });
             renderLyrics(plain, false, token);
           } else {
