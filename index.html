@@ -25,9 +25,9 @@
         --accent: #ff6b00;
         --accent-2: #fb923c;
         --accent-3: #fdba74;
-        --track-accent: #ea580c;
+        --track-accent: #ff6b00;
         --track-deep: #9a3412;
-        --track-glow: rgba(255, 107, 0, 0.45);
+        --track-glow: rgba(255, 107, 0, 0.48);
         --lyric-dim: rgba(251, 146, 60, 0.58);
         --lyric-mid: rgba(253, 186, 116, 0.92);
         --lyric-sung: #ffedd5;
@@ -860,18 +860,19 @@
         border-radius: 50%;
         display: grid;
         place-items: center;
-        border: 1px solid var(--track-accent);
+        border: 1.5px solid var(--track-accent);
         background:
           repeating-radial-gradient(
             circle at 50% 50%,
-            rgba(234, 88, 12, 0.18) 0px,
-            rgba(234, 88, 12, 0.18) 2px,
+            color-mix(in srgb, var(--track-accent) 22%, transparent) 0px,
+            color-mix(in srgb, var(--track-accent) 22%, transparent) 2px,
             rgba(10, 6, 4, 0.95) 3px,
             rgba(10, 6, 4, 0.95) 4px
           );
-        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.55);
+        box-shadow: 0 0 14px var(--track-glow), 0 6px 16px rgba(0, 0, 0, 0.55);
         transform: scale(calc(1 + var(--low-energy) * 0.03));
         will-change: transform;
+        transition: border-color 0.22s ease, box-shadow 0.22s ease;
       }
 
       .vinyl-disc.is-spinning {
@@ -888,7 +889,7 @@
         width: 12px;
         height: 12px;
         border-radius: 50%;
-        border: 1px solid rgba(251, 146, 60, 0.65);
+        border: 1px solid var(--lyric-sung);
         background: linear-gradient(145deg, var(--track-accent), var(--track-deep));
         content: "";
       }
@@ -919,20 +920,20 @@
       .track-artist {
         min-width: 0;
         font: 500 clamp(0.62rem, 0.74vw, 0.76rem) var(--mono);
-        color: var(--track-accent);
+        color: var(--lyric-mid);
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
-        transition: color 0.25s ease;
+        transition: color 0.22s ease;
       }
 
       .track-album-pill {
         flex: 0 0 auto;
         padding: 2px 6px;
         border-radius: 999px;
-        border: 1px solid rgba(251, 146, 60, 0.35);
-        background: rgba(234, 88, 12, 0.14);
-        color: #ffd7b5;
+        border: 1px solid color-mix(in srgb, var(--track-accent) 45%, transparent);
+        background: color-mix(in srgb, var(--track-accent) 16%, transparent);
+        color: var(--lyric-sung);
         font: 600 0.52rem var(--mono);
         letter-spacing: 0.07em;
         text-transform: uppercase;
@@ -952,12 +953,12 @@
         width: clamp(114px, 11vw, 152px);
         height: 34px;
         padding: 0 10px;
-        border: 1px solid var(--line);
+        border: 1px solid color-mix(in srgb, var(--track-accent) 34%, transparent);
         border-radius: 11px;
         color: #fff7ef;
         background: linear-gradient(
           155deg,
-          rgba(32, 20, 13, 0.96),
+          color-mix(in srgb, var(--track-deep) 35%, rgba(20, 15, 13, 0.96)),
           rgba(12, 11, 15, 0.98)
         );
         font: 600 clamp(0.64rem, 0.74vw, 0.75rem) var(--mono);
@@ -970,8 +971,8 @@
 
       .song-select-btn:hover,
       .song-select-btn[aria-expanded="true"] {
-        border-color: var(--accent-2);
-        background: rgba(38, 22, 13, 0.98);
+        border-color: var(--track-accent);
+        background: color-mix(in srgb, var(--track-accent) 18%, rgba(18, 14, 14, 0.98));
       }
 
       .song-select-label {
@@ -983,7 +984,7 @@
         flex: 0 0 auto;
         width: 12px;
         height: 12px;
-        stroke: var(--accent-2);
+        stroke: var(--lyric-mid);
         fill: none;
         stroke-width: 2;
         transition: transform 0.2s ease;
@@ -1000,7 +1001,7 @@
         z-index: 40;
         width: max(100%, 172px);
         padding: 5px;
-        border: 1px solid var(--line);
+        border: 1px solid color-mix(in srgb, var(--track-accent) 36%, transparent);
         border-radius: 13px;
         background: linear-gradient(
           165deg,
@@ -1033,20 +1034,20 @@
       }
 
       .song-option:hover {
-        background: rgba(255, 107, 0, 0.16);
+        background: color-mix(in srgb, var(--track-accent) 18%, transparent);
         color: #ffffff;
       }
 
       .song-option.is-selected {
-        background: rgba(255, 107, 0, 0.24);
-        color: #ffbe7b;
+        background: color-mix(in srgb, var(--track-accent) 26%, transparent);
+        color: var(--lyric-sung);
       }
 
       .song-option-dot {
         width: 7px;
         height: 7px;
         border-radius: 50%;
-        background: var(--accent-2);
+        background: var(--track-accent);
         opacity: 0;
         flex: 0 0 auto;
       }
@@ -1060,7 +1061,7 @@
         flex-direction: column;
         gap: 8px;
         padding: 11px 12px;
-        border: 1px solid rgba(255, 148, 72, 0.18);
+        border: 1px solid color-mix(in srgb, var(--track-accent) 22%, transparent);
         border-radius: 14px;
         background: rgba(10, 7, 6, 0.85);
       }
@@ -1075,7 +1076,7 @@
         flex: 1;
         height: 6px;
         border-radius: 999px;
-        background: rgba(255, 148, 72, 0.2);
+        background: color-mix(in srgb, var(--track-accent) 22%, transparent);
         cursor: pointer;
         touch-action: none;
         user-select: none;
@@ -1092,7 +1093,7 @@
         inset: 0 auto 0 0;
         width: 0%;
         border-radius: 999px;
-        background: linear-gradient(90deg, var(--track-deep), var(--track-accent), #fb923c);
+        background: linear-gradient(90deg, var(--track-deep), var(--track-accent), var(--lyric-mid));
         pointer-events: none;
       }
 
@@ -1103,8 +1104,8 @@
         width: 12px;
         height: 12px;
         border-radius: 50%;
-        background: #ffb36b;
-        box-shadow: 0 0 8px rgba(255, 146, 60, 0.75);
+        background: var(--lyric-sung);
+        box-shadow: 0 0 8px var(--track-glow);
         transform: translate3d(-50%, -50%, 0);
         pointer-events: none;
         will-change: transform;
@@ -1131,7 +1132,7 @@
 
       .deck-status-note {
         justify-self: center;
-        color: rgba(255, 195, 135, 0.9);
+        color: var(--lyric-mid);
         font-size: 0.58rem;
         letter-spacing: 0.08em;
         text-transform: uppercase;
@@ -1147,21 +1148,22 @@
 
       .energy-strip {
         display: grid;
-        grid-template-columns: 74px minmax(0, 1fr) 44px;
+        grid-template-columns: 78px minmax(0, 1fr) 44px;
         align-items: center;
         gap: 10px;
         padding: 6px 10px;
         border-radius: 10px;
-        border: 1px solid rgba(255, 148, 72, 0.18);
-        background: rgba(18, 9, 4, 0.78);
+        border: 1px solid color-mix(in srgb, var(--track-accent) 22%, transparent);
+        background: color-mix(in srgb, var(--track-deep) 18%, rgba(12, 9, 8, 0.85));
       }
 
       .energy-tag {
         font: 600 0.56rem var(--mono);
         letter-spacing: 0.12em;
         text-transform: uppercase;
-        color: var(--track-accent);
+        color: var(--lyric-mid);
         text-align: left;
+        transition: color 0.22s ease;
       }
 
       .energy-canvas {
@@ -1173,7 +1175,7 @@
       .energy-readout {
         font: 600 0.58rem var(--mono);
         font-variant-numeric: tabular-nums;
-        color: #ffb36b;
+        color: var(--lyric-sung);
         text-align: right;
       }
 
@@ -1190,7 +1192,7 @@
         place-items: center;
         width: 32px;
         height: 32px;
-        border: 1px solid rgba(255, 148, 72, 0.22);
+        border: 1px solid color-mix(in srgb, var(--track-accent) 26%, transparent);
         border-radius: 50%;
         color: #eae8e6;
         background: rgba(255, 255, 255, 0.04);
@@ -1205,7 +1207,7 @@
       .transport-btn:hover {
         transform: scale(1.06);
         color: #ffffff;
-        background: rgba(234, 88, 12, 0.24);
+        background: color-mix(in srgb, var(--track-accent) 24%, transparent);
         border-color: var(--track-accent);
       }
 
@@ -1214,9 +1216,9 @@
       }
 
       .transport-btn.is-active {
-        color: var(--track-accent);
+        color: var(--lyric-sung);
         border-color: var(--track-accent);
-        background: rgba(234, 88, 12, 0.2);
+        background: color-mix(in srgb, var(--track-accent) 24%, transparent);
       }
 
       .transport-btn svg {
@@ -1229,7 +1231,7 @@
         padding: 0 9px;
         height: 28px;
         border-radius: 999px;
-        border: 1px solid rgba(255, 148, 72, 0.22);
+        border: 1px solid color-mix(in srgb, var(--track-accent) 26%, transparent);
         background: rgba(255, 255, 255, 0.04);
         color: #dedbd7;
         font: 600 0.58rem var(--mono);
@@ -1253,9 +1255,9 @@
       }
 
       .deck-chip-btn.is-active {
-        color: #ffd7b5;
+        color: var(--lyric-sung);
         border-color: var(--track-accent);
-        background: rgba(234, 88, 12, 0.22);
+        background: color-mix(in srgb, var(--track-accent) 24%, transparent);
       }
 
       .play-toggle-btn {
@@ -1263,11 +1265,11 @@
         place-items: center;
         width: 40px;
         height: 40px;
-        border: 1px solid rgba(251, 146, 60, 0.65);
+        border: 1px solid color-mix(in srgb, var(--track-accent) 70%, #ffffff 30%);
         border-radius: 50%;
         color: #ffffff;
         background: linear-gradient(150deg, var(--track-accent), var(--track-deep));
-        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+        box-shadow: 0 0 12px var(--track-glow), 0 6px 16px rgba(0, 0, 0, 0.45);
         cursor: pointer;
         transition:
           transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
@@ -1295,10 +1297,11 @@
         align-items: center;
         gap: 10px;
         margin: 12px 2px 6px;
-        color: var(--track-accent);
+        color: var(--lyric-mid);
         font: 600 clamp(0.58rem, 0.68vw, 0.68rem) var(--mono);
         letter-spacing: 0.15em;
         text-transform: uppercase;
+        transition: color 0.22s ease;
       }
 
       .lyrics-era {
@@ -1316,8 +1319,8 @@
         margin: 0 0 8px;
         padding: 6px 10px;
         border-radius: 11px;
-        background: rgba(16, 11, 9, 0.88);
-        border: 1px solid rgba(255, 255, 255, 0.09);
+        background: rgba(14, 11, 10, 0.88);
+        border: 1px solid color-mix(in srgb, var(--track-accent) 22%, rgba(255, 255, 255, 0.08));
         font: 600 0.56rem var(--mono);
         letter-spacing: 0.08em;
         text-transform: uppercase;
@@ -1353,7 +1356,7 @@
 
       .reset-tags-btn:hover {
         color: #fff;
-        border-color: var(--accent-2);
+        border-color: var(--track-accent);
       }
 
       .lyrics-box {
@@ -1362,16 +1365,16 @@
         height: min(44vh, 390px);
         min-height: 220px;
         padding: 76px 16px 88px;
-        border: 1px solid rgba(255, 148, 72, 0.28);
+        border: 1px solid color-mix(in srgb, var(--track-accent) 30%, transparent);
         border-radius: 20px;
         background:
           linear-gradient(
             180deg,
-            rgba(10, 6, 4, 0.97),
-            rgba(24, 11, 5, 0.95) 50%,
-            rgba(10, 6, 4, 0.97)
+            rgba(9, 8, 12, 0.97),
+            color-mix(in srgb, var(--track-deep) 24%, rgba(12, 10, 14, 0.96)) 50%,
+            rgba(9, 8, 12, 0.97)
           );
-        box-shadow: inset 0 1px rgba(251, 146, 60, 0.14);
+        box-shadow: inset 0 1px color-mix(in srgb, var(--track-accent) 18%, transparent);
         text-align: center;
         scrollbar-width: none;
         overscroll-behavior: contain;
@@ -1418,10 +1421,10 @@
         --line-badge: var(--lyric-sung);
         margin: 0 auto;
         max-width: 100%;
-        padding: 9px 6px;
+        padding: 10px 6px;
         font-size: clamp(1.06rem, 1.35vw, 1.48rem);
         font-weight: 700;
-        line-height: 1.42;
+        line-height: 1.45;
         letter-spacing: -0.025em;
         opacity: 0.72;
         transform: translate3d(0, 0, 0);
@@ -1535,7 +1538,7 @@
         gap: 10px;
         margin-top: 12px;
         padding-top: 12px;
-        border-top: 1px solid rgba(234, 88, 12, 0.2);
+        border-top: 1px solid color-mix(in srgb, var(--track-accent) 22%, transparent);
         font: 500 clamp(0.6rem, 0.72vw, 0.72rem) var(--mono);
         color: var(--muted);
       }
@@ -1545,6 +1548,7 @@
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
+        color: var(--lyric-mid);
       }
 
       .jump-link {
@@ -1554,7 +1558,7 @@
       }
 
       .jump-link:hover {
-        color: var(--accent-2);
+        color: var(--lyric-mid);
       }
 
       .toast {
@@ -1982,15 +1986,15 @@
       // Male rapper palettes (no purple/violet)
       const MALE_ARTIST_PALETTES = [
         {
-          swatch: "#fb923c",
-          dim: "rgba(251, 146, 60, 0.58)",
-          mid: "rgba(253, 186, 116, 0.92)",
+          swatch: "#ff6b00",
+          dim: "rgba(255, 107, 0, 0.58)",
+          mid: "rgba(251, 146, 60, 0.94)",
           sung: "#ffedd5",
         },
         {
           swatch: "#2563eb",
           dim: "rgba(37, 99, 235, 0.62)",
-          mid: "rgba(96, 165, 250, 0.94)",
+          mid: "rgba(96, 165, 250, 0.95)",
           sung: "#dbeafe",
         },
         {
@@ -2169,11 +2173,11 @@
             file: "248.mp3",
             album: "JCYW2",
             meta: "2020 · STREET / PAIN",
-            accent: "#ea580c",
+            accent: "#ff6b00",
             deep: "#9a3412",
-            glow: "rgba(234, 88, 12, 0.55)",
+            glow: "rgba(255, 107, 0, 0.52)",
             beatSensitivity: 1.0,
-            scrollLerp: 14,
+            scrollLerp: 16,
             lyricOffsetSec: 0,
           },
           "pelle-coat": {
@@ -2183,10 +2187,10 @@
             album: "ALMOST HEALED",
             meta: "2023 · MELODIC PAIN",
             accent: "#ff6b00",
-            deep: "#7c2d12",
+            deep: "#9a3412",
             glow: "rgba(255, 107, 0, 0.52)",
             beatSensitivity: 0.95,
-            scrollLerp: 14,
+            scrollLerp: 16,
             lyricOffsetSec: 0,
           },
           "opps-on-deck": {
@@ -2199,7 +2203,7 @@
             deep: "#7c2d12",
             glow: "rgba(245, 158, 11, 0.54)",
             beatSensitivity: 1.0,
-            scrollLerp: 14,
+            scrollLerp: 16,
             lyricOffsetSec: 0,
           },
           "bad-kids": {
@@ -2211,10 +2215,10 @@
             meta: "2024 · STREET ANTHEM",
             accent: "#2563eb",
             deep: "#1e3a8a",
-            glow: "rgba(37, 99, 235, 0.54)",
+            glow: "rgba(37, 99, 235, 0.55)",
             artistWindows: [],
             beatSensitivity: 1.0,
-            scrollLerp: 14,
+            scrollLerp: 16,
             lyricOffsetSec: 0,
           },
           flash: {
@@ -2224,12 +2228,12 @@
             file: "Flash.mp3",
             album: "I AINT FEELING YOU",
             meta: "2025 · STREET / DRILL",
-            accent: "#f97316",
-            deep: "#6c2710",
-            glow: "rgba(249, 115, 22, 0.55)",
+            accent: "#ff6b00",
+            deep: "#9a3412",
+            glow: "rgba(255, 107, 0, 0.55)",
             artistWindows: [],
             beatSensitivity: 1.0,
-            scrollLerp: 14,
+            scrollLerp: 16,
             lyricOffsetSec: 0,
             vocalHoldMode: true,
           },
@@ -2417,9 +2421,9 @@
           const clean = token.toLowerCase().replace(/[^a-z0-9'*∗＊#]/g, "");
           const weight = Math.max(0.85, clean.length * 0.09 + syl * 0.42 + 0.35);
           const pauseAfterSec = /[.!?…]+$/.test(token)
-            ? 0.45
+            ? 0.4
             : /[,;—–]+$/.test(token)
-              ? 0.28
+              ? 0.24
               : 0;
           const pair =
             Array.isArray(customPairs) && Array.isArray(customPairs[idx])
@@ -2443,7 +2447,6 @@
           totalPauseSec += it.pauseAfterSec;
         }
 
-        // Give each word a measured, realistic delivery window so the glow never races
         const effectiveSpan = Math.max(0.65, vocalSpanSec);
         const vocalBudget = Math.max(0.45, effectiveSpan - totalPauseSec);
 
@@ -2508,12 +2511,11 @@
         smoothTimeSec: 0,
         lastAudioSampleSec: -1,
 
-        // Vocal Cadence & Glow Controller state:
-        // cueTimeSec advances ONLY while vocals are actively being delivered.
-        // When the artist stops talking or slows down, cueTimeSec freezes in place.
+        // Responsive vocal-gated clock: keeps up snappily on vocals,
+        // slows down when he slows down, and freezes when vocals stop.
         cueTimeSec: 0,
         prevEffectiveClock: null,
-        peakVocalRef: 0.22,
+        peakVocalRef: 0.24,
         vocalAction: "ACTIVE", // "ACTIVE" | "SLOW" | "STOPPED"
         lockedActiveIndices: null,
         targetScrollTop: 0,
@@ -2616,12 +2618,13 @@
 
         applySongVisuals(song) {
           const style = document.documentElement.style;
-          style.setProperty("--track-accent", song.accent || "#ea580c");
-          style.setProperty("--track-deep", song.deep || "#9a3412");
-          style.setProperty(
-            "--track-glow",
-            song.glow || "rgba(255, 107, 0, 0.5)",
-          );
+          const accent = song.accent || "#ff6b00";
+          const deep = song.deep || "#9a3412";
+          const glow = song.glow || "rgba(255, 107, 0, 0.52)";
+
+          style.setProperty("--track-accent", accent);
+          style.setProperty("--track-deep", deep);
+          style.setProperty("--track-glow", glow);
 
           const pal = resolveArtistPalette(song, null);
           style.setProperty("--lyric-dim", pal.dim);
@@ -2784,7 +2787,7 @@
             const isTagHit = isProducerTagLine(cleanText);
             const vocalSpan = isTagHit
               ? 0.25
-              : Math.max(0.55, line.vocalSpan || 2.4);
+              : Math.max(0.5, line.vocalSpan || 2.1);
 
             return {
               ...line,
@@ -2830,11 +2833,11 @@
               }
             }
             const gapToNext =
-              nextStart != null ? Math.max(0.45, nextStart - line.time) : 2.8;
+              nextStart != null ? Math.max(0.4, nextStart - line.time) : 2.5;
             const words = line.text.trim().split(/\s+/).filter(Boolean);
             const estVocalSec = Math.max(
-              0.9,
-              Math.min(4.6, words.length * 0.34 + 0.5),
+              0.75,
+              Math.min(4.0, words.length * 0.28 + 0.4),
             );
             const vocalSpan = Math.min(gapToNext, estVocalSec);
             const isAdlibStack =
@@ -2867,7 +2870,7 @@
             this.audioCtx = new AudioCtx();
             this.analyser = this.audioCtx.createAnalyser();
             this.analyser.fftSize = 512;
-            this.analyser.smoothingTimeConstant = 0.42;
+            this.analyser.smoothingTimeConstant = 0.28;
             const src = this.audioCtx.createMediaElementSource(songPlayer);
             src.connect(this.analyser);
             this.analyser.connect(this.audioCtx.destination);
@@ -2896,37 +2899,36 @@
               this.analyser.getByteFrequencyData(this.freqData);
               const len = this.freqData.length;
 
-              // Sub/808 & kick band (bins 1..14)
+              // Sub/808 & kick band (bins 1..13)
               let lowSum = 0;
-              const lowEnd = Math.min(len, 15);
+              const lowEnd = Math.min(len, 14);
               for (let i = 1; i < lowEnd; i += 1) {
                 lowSum += this.freqData[i] / 255;
               }
               const low = Math.min(
                 1,
-                (lowSum / Math.max(1, lowEnd - 1)) * 0.95 * sens,
+                (lowSum / Math.max(1, lowEnd - 1)) * 0.92 * sens,
               );
 
-              // Vocal fundamental + formants + consonant articulation (bins 16..135)
+              // Vocal presence band (bins 14..96) for quick onset & drop detection
               let vocalSum = 0;
-              let vocalSqSum = 0;
-              const vStart = Math.min(len - 1, 16);
-              const vEnd = Math.min(len, 136);
+              let vocalPeak = 0;
+              const vStart = Math.min(len - 1, 14);
+              const vEnd = Math.min(len, 96);
               const vCount = Math.max(1, vEnd - vStart);
               for (let i = vStart; i < vEnd; i += 1) {
                 const v = this.freqData[i] / 255;
                 vocalSum += v;
-                vocalSqSum += v * v;
+                if (v > vocalPeak) vocalPeak = v;
               }
-              const vocalMean = vocalSum / vCount;
-              const vocalRms = Math.sqrt(vocalSqSum / vCount);
+              const vocalAvg = vocalSum / vCount;
               const vocal = Math.min(
                 1,
-                (vocalMean * 0.5 + vocalRms * 0.65) * 1.25 * sens,
+                (vocalAvg * 0.55 + vocalPeak * 0.55) * 1.25 * sens,
               );
 
               return {
-                overall: Math.min(1, low * 0.42 + vocal * 0.68),
+                overall: Math.min(1, low * 0.4 + vocal * 0.7),
                 low,
                 vocal,
               };
@@ -2943,7 +2945,7 @@
             Math.min(0.85, (0.42 + 0.28 * Math.cos(t * 3.7)) * sens),
           );
           return {
-            overall: Math.min(1, low * 0.42 + vocal * 0.68),
+            overall: Math.min(1, low * 0.4 + vocal * 0.7),
             low,
             vocal,
           };
@@ -2951,7 +2953,7 @@
 
         renderMeter(bands, force = false) {
           const attack = (cur, target) =>
-            cur + (target - cur) * (target > cur ? 0.45 : 0.26);
+            cur + (target - cur) * (target > cur ? 0.6 : 0.38);
 
           this.overallEnergy = attack(this.overallEnergy, bands.overall);
           this.lowEnergy = attack(this.lowEnergy, bands.low);
@@ -3015,18 +3017,21 @@
           const bars = this.history.length;
           const gap = 3;
           const barW = Math.max(2, (w - gap * (bars - 1)) / bars);
+          const accent =
+            (this.currentSong && this.currentSong.accent) || "#ff6b00";
 
           for (let i = 0; i < bars; i += 1) {
             const val = this.history[i];
             const barH = Math.max(2, val * (h - 2));
             const x = i * (barW + gap);
             const y = h - barH;
-            const alpha = 0.28 + val * 0.72;
-            ctx.fillStyle = `rgba(255, ${Math.round(95 + val * 85)}, 0, ${alpha.toFixed(2)})`;
+            ctx.globalAlpha = Math.min(1, 0.3 + val * 0.7);
+            ctx.fillStyle = accent;
             ctx.beginPath();
             ctx.roundRect(x, y, barW, barH, 2);
             ctx.fill();
           }
+          ctx.globalAlpha = 1;
           ctx.restore();
         },
 
@@ -3044,14 +3049,14 @@
           if (Math.abs(raw - this.lastAudioSampleSec) > 0.0005) {
             this.lastAudioSampleSec = raw;
             const drift = raw - this.smoothTimeSec;
-            if (Math.abs(drift) > 0.16) {
+            if (Math.abs(drift) > 0.14) {
               this.smoothTimeSec = raw;
             } else {
-              this.smoothTimeSec += drift * 0.5;
+              this.smoothTimeSec += drift * 0.7;
             }
           } else if (dtSec > 0) {
             this.smoothTimeSec = Math.min(
-              raw + 0.08,
+              raw + 0.06,
               this.smoothTimeSec + dtSec * (songPlayer.playbackRate || 1),
             );
           }
@@ -3059,8 +3064,8 @@
           return Math.max(0, this.smoothTimeSec);
         },
 
-        // Determines whether the rapper is actively rapping, slowing down, or stopped,
-        // and updates `cueTimeSec` so the glow NEVER outruns the vocals.
+        // Snappy vocal-gated clock: advances cleanly when vocals are active,
+        // slows down when he slows down, and freezes immediately on vocal drop.
         computeVocalCueTime(rawEffectiveTime, snap = false) {
           if (snap || this.prevEffectiveClock === null) {
             this.prevEffectiveClock = rawEffectiveTime;
@@ -3073,7 +3078,6 @@
           const delta = rawEffectiveTime - this.prevEffectiveClock;
           this.prevEffectiveClock = rawEffectiveTime;
 
-          // User seeked or jumped -> snap everything cleanly
           if (delta < -0.05 || delta > 0.6) {
             this.cueTimeSec = rawEffectiveTime;
             this.vocalAction = "ACTIVE";
@@ -3086,13 +3090,12 @@
           }
 
           if (this.audioGraphReady && !songPlayer.paused) {
-            // Update vocal ceiling slowly when strong vocals are present
             if (this.vocalEnergy > this.peakVocalRef) {
-              this.peakVocalRef += (this.vocalEnergy - this.peakVocalRef) * 0.25;
+              this.peakVocalRef += (this.vocalEnergy - this.peakVocalRef) * 0.5;
             } else {
               this.peakVocalRef = Math.max(
                 0.15,
-                this.peakVocalRef - delta * 0.025,
+                this.peakVocalRef - delta * 0.08,
               );
             }
 
@@ -3100,11 +3103,11 @@
               this.vocalEnergy / Math.max(0.15, this.peakVocalRef);
             const vocalOverBeat = this.vocalEnergy - this.lowEnergy * 0.72;
 
-            // Stopped talking / dead air / beat-only: FREEZE cueTimeSec completely
+            // Stopped talking / dead air / beat-only: FREEZE cueTimeSec
             if (
-              this.vocalEnergy < 0.14 ||
-              relVocal < 0.45 ||
-              vocalOverBeat < 0.02
+              this.vocalEnergy < 0.13 ||
+              relVocal < 0.44 ||
+              vocalOverBeat < 0.015
             ) {
               this.vocalAction = "STOPPED";
               if (!this.lockedActiveIndices && this.lines.length) {
@@ -3113,24 +3116,23 @@
               return this.cueTimeSec;
             }
 
-            // Slowed down delivery: advance very slowly (0.28x) and lock line transition
-            if (relVocal < 0.68 || this.vocalEnergy < 0.23) {
+            // Slowed down delivery: slow highlight advance & hold line lock
+            if (relVocal < 0.66 || this.vocalEnergy < 0.22) {
               this.vocalAction = "SLOW";
               this.lockedActiveIndices = null;
               this.cueTimeSec = Math.min(
                 rawEffectiveTime,
-                this.cueTimeSec + delta * 0.28,
+                this.cueTimeSec + delta * 0.5,
               );
               return this.cueTimeSec;
             }
 
-            // Active rapping: keep glow paced so it never races ahead of delivery
+            // Active delivery: full responsiveness without lag
             this.vocalAction = "ACTIVE";
             this.lockedActiveIndices = null;
-            const paceScale = Math.min(1.0, Math.max(0.55, relVocal * 0.85));
             this.cueTimeSec = Math.min(
               rawEffectiveTime,
-              this.cueTimeSec + delta * paceScale,
+              this.cueTimeSec + delta * 1.0,
             );
             return this.cueTimeSec;
           }
@@ -3314,7 +3316,7 @@
           songPlayer.currentTime = targetTime;
           this.getExactTime(0, true);
           this.prevEffectiveClock = null;
-          this.peakVocalRef = 0.22;
+          this.peakVocalRef = 0.24;
           this.lockedActiveIndices = null;
           this.clearManualScroll();
           this.lastCenteredAnchor = -1;
@@ -3332,7 +3334,7 @@
           songPlayer.currentTime = next;
           this.getExactTime(0, true);
           this.prevEffectiveClock = null;
-          this.peakVocalRef = 0.22;
+          this.peakVocalRef = 0.24;
           this.lockedActiveIndices = null;
           this.clearManualScroll();
           this.lastCenteredAnchor = -1;
@@ -3367,7 +3369,7 @@
           this.lastAudioSampleSec = -1;
           this.cueTimeSec = 0;
           this.prevEffectiveClock = null;
-          this.peakVocalRef = 0.22;
+          this.peakVocalRef = 0.24;
           this.vocalAction = "ACTIVE";
           this.lockedActiveIndices = null;
           this.lastSec = -1;
@@ -3614,7 +3616,7 @@
           }
           const h = Math.min(0.05, Math.max(0.002, dtSec));
           const omega =
-            (this.currentSong && this.currentSong.scrollLerp) || 14;
+            (this.currentSong && this.currentSong.scrollLerp) || 16;
           const disp = lyricsBox.scrollTop - this.targetScrollTop;
 
           if (
@@ -3685,7 +3687,7 @@
               buildBurstWordPlan(
                 line.text,
                 line.time || 0,
-                line.vocalSpan || 2.4,
+                line.vocalSpan || 2.1,
                 null,
               );
             const spans = [];
@@ -3729,7 +3731,7 @@
                 this.clearManualScroll();
                 this.lastCenteredAnchor = -1;
                 this.prevEffectiveClock = null;
-                this.peakVocalRef = 0.22;
+                this.peakVocalRef = 0.24;
                 this.lockedActiveIndices = null;
                 this.programmaticScrollUntil = Date.now() + 180;
                 this.lastPct = -1;
@@ -3963,7 +3965,7 @@
               songPlayer.currentTime = 0;
               this.getExactTime(0, true);
               this.prevEffectiveClock = null;
-              this.peakVocalRef = 0.22;
+              this.peakVocalRef = 0.24;
               this.lockedActiveIndices = null;
               this.clearManualScroll();
               this.lastCenteredAnchor = -1;
@@ -4127,7 +4129,7 @@
               songPlayer.currentTime = 0;
               this.getExactTime(0, true);
               this.prevEffectiveClock = null;
-              this.peakVocalRef = 0.22;
+              this.peakVocalRef = 0.24;
               this.lockedActiveIndices = null;
               this.clearManualScroll();
               this.lastCenteredAnchor = -1;
@@ -4144,7 +4146,7 @@
           songPlayer.addEventListener("seeked", () => {
             const t = this.getExactTime(0, true);
             this.prevEffectiveClock = null;
-            this.peakVocalRef = 0.22;
+            this.peakVocalRef = 0.24;
             this.lockedActiveIndices = null;
             this.clearManualScroll();
             this.lastCenteredAnchor = -1;
