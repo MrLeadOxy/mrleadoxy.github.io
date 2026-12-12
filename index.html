@@ -28,9 +28,9 @@
         --track-accent: #ff6b00;
         --track-deep: #9a3412;
         --track-glow: rgba(255, 107, 0, 0.48);
-        --lyric-dim: rgba(251, 146, 60, 0.58);
-        --lyric-mid: rgba(253, 186, 116, 0.92);
-        --lyric-sung: #ffedd5;
+        --lyric-dim: rgba(52, 211, 153, 0.48);
+        --lyric-mid: rgba(110, 231, 183, 0.88);
+        --lyric-sung: #d1fae5;
         --energy: 0.15;
         --low-energy: 0;
         --vocal-energy: 0;
@@ -864,8 +864,8 @@
         background:
           repeating-radial-gradient(
             circle at 50% 50%,
-            color-mix(in srgb, var(--track-accent) 22%, transparent) 0px,
-            color-mix(in srgb, var(--track-accent) 22%, transparent) 2px,
+            rgba(255, 107, 0, 0.22) 0px,
+            rgba(255, 107, 0, 0.22) 2px,
             rgba(10, 6, 4, 0.95) 3px,
             rgba(10, 6, 4, 0.95) 4px
           );
@@ -889,7 +889,7 @@
         width: 12px;
         height: 12px;
         border-radius: 50%;
-        border: 1px solid var(--lyric-sung);
+        border: 1px solid var(--accent-3);
         background: linear-gradient(145deg, var(--track-accent), var(--track-deep));
         content: "";
       }
@@ -920,7 +920,7 @@
       .track-artist {
         min-width: 0;
         font: 500 clamp(0.62rem, 0.74vw, 0.76rem) var(--mono);
-        color: var(--lyric-mid);
+        color: var(--accent-2);
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
@@ -931,9 +931,9 @@
         flex: 0 0 auto;
         padding: 2px 6px;
         border-radius: 999px;
-        border: 1px solid color-mix(in srgb, var(--track-accent) 45%, transparent);
-        background: color-mix(in srgb, var(--track-accent) 16%, transparent);
-        color: var(--lyric-sung);
+        border: 1px solid rgba(255, 107, 0, 0.45);
+        background: rgba(255, 107, 0, 0.16);
+        color: var(--accent-3);
         font: 600 0.52rem var(--mono);
         letter-spacing: 0.07em;
         text-transform: uppercase;
@@ -953,12 +953,12 @@
         width: clamp(114px, 11vw, 152px);
         height: 34px;
         padding: 0 10px;
-        border: 1px solid color-mix(in srgb, var(--track-accent) 34%, transparent);
+        border: 1px solid rgba(255, 107, 0, 0.34);
         border-radius: 11px;
         color: #fff7ef;
         background: linear-gradient(
           155deg,
-          color-mix(in srgb, var(--track-deep) 35%, rgba(20, 15, 13, 0.96)),
+          rgba(154, 52, 18, 0.35),
           rgba(12, 11, 15, 0.98)
         );
         font: 600 clamp(0.64rem, 0.74vw, 0.75rem) var(--mono);
@@ -972,7 +972,7 @@
       .song-select-btn:hover,
       .song-select-btn[aria-expanded="true"] {
         border-color: var(--track-accent);
-        background: color-mix(in srgb, var(--track-accent) 18%, rgba(18, 14, 14, 0.98));
+        background: rgba(255, 107, 0, 0.18);
       }
 
       .song-select-label {
@@ -984,7 +984,7 @@
         flex: 0 0 auto;
         width: 12px;
         height: 12px;
-        stroke: var(--lyric-mid);
+        stroke: var(--accent-2);
         fill: none;
         stroke-width: 2;
         transition: transform 0.2s ease;
@@ -1001,7 +1001,7 @@
         z-index: 40;
         width: max(100%, 172px);
         padding: 5px;
-        border: 1px solid color-mix(in srgb, var(--track-accent) 36%, transparent);
+        border: 1px solid rgba(255, 107, 0, 0.36);
         border-radius: 13px;
         background: linear-gradient(
           165deg,
@@ -1034,13 +1034,13 @@
       }
 
       .song-option:hover {
-        background: color-mix(in srgb, var(--track-accent) 18%, transparent);
+        background: rgba(255, 107, 0, 0.18);
         color: #ffffff;
       }
 
       .song-option.is-selected {
-        background: color-mix(in srgb, var(--track-accent) 26%, transparent);
-        color: var(--lyric-sung);
+        background: rgba(255, 107, 0, 0.26);
+        color: var(--accent-3);
       }
 
       .song-option-dot {
@@ -1061,7 +1061,7 @@
         flex-direction: column;
         gap: 8px;
         padding: 11px 12px;
-        border: 1px solid color-mix(in srgb, var(--track-accent) 22%, transparent);
+        border: 1px solid rgba(255, 107, 0, 0.22);
         border-radius: 14px;
         background: rgba(10, 7, 6, 0.85);
       }
@@ -1076,7 +1076,7 @@
         flex: 1;
         height: 6px;
         border-radius: 999px;
-        background: color-mix(in srgb, var(--track-accent) 22%, transparent);
+        background: rgba(255, 107, 0, 0.22);
         cursor: pointer;
         touch-action: none;
         user-select: none;
@@ -1093,7 +1093,7 @@
         inset: 0 auto 0 0;
         width: 0%;
         border-radius: 999px;
-        background: linear-gradient(90deg, var(--track-deep), var(--track-accent), var(--lyric-mid));
+        background: linear-gradient(90deg, var(--track-deep), var(--track-accent), var(--accent-2));
         pointer-events: none;
       }
 
@@ -1104,7 +1104,7 @@
         width: 12px;
         height: 12px;
         border-radius: 50%;
-        background: var(--lyric-sung);
+        background: var(--accent-3);
         box-shadow: 0 0 8px var(--track-glow);
         transform: translate3d(-50%, -50%, 0);
         pointer-events: none;
@@ -1132,7 +1132,7 @@
 
       .deck-status-note {
         justify-self: center;
-        color: var(--lyric-mid);
+        color: var(--accent-2);
         font-size: 0.58rem;
         letter-spacing: 0.08em;
         text-transform: uppercase;
@@ -1153,15 +1153,15 @@
         gap: 10px;
         padding: 6px 10px;
         border-radius: 10px;
-        border: 1px solid color-mix(in srgb, var(--track-accent) 22%, transparent);
-        background: color-mix(in srgb, var(--track-deep) 18%, rgba(12, 9, 8, 0.85));
+        border: 1px solid rgba(255, 107, 0, 0.22);
+        background: rgba(154, 52, 18, 0.16);
       }
 
       .energy-tag {
         font: 600 0.56rem var(--mono);
         letter-spacing: 0.12em;
         text-transform: uppercase;
-        color: var(--lyric-mid);
+        color: var(--accent-2);
         text-align: left;
         transition: color 0.22s ease;
       }
@@ -1175,7 +1175,7 @@
       .energy-readout {
         font: 600 0.58rem var(--mono);
         font-variant-numeric: tabular-nums;
-        color: var(--lyric-sung);
+        color: var(--accent-3);
         text-align: right;
       }
 
@@ -1192,7 +1192,7 @@
         place-items: center;
         width: 32px;
         height: 32px;
-        border: 1px solid color-mix(in srgb, var(--track-accent) 26%, transparent);
+        border: 1px solid rgba(255, 107, 0, 0.26);
         border-radius: 50%;
         color: #eae8e6;
         background: rgba(255, 255, 255, 0.04);
@@ -1207,7 +1207,7 @@
       .transport-btn:hover {
         transform: scale(1.06);
         color: #ffffff;
-        background: color-mix(in srgb, var(--track-accent) 24%, transparent);
+        background: rgba(255, 107, 0, 0.24);
         border-color: var(--track-accent);
       }
 
@@ -1216,9 +1216,9 @@
       }
 
       .transport-btn.is-active {
-        color: var(--lyric-sung);
+        color: var(--accent-3);
         border-color: var(--track-accent);
-        background: color-mix(in srgb, var(--track-accent) 24%, transparent);
+        background: rgba(255, 107, 0, 0.24);
       }
 
       .transport-btn svg {
@@ -1231,7 +1231,7 @@
         padding: 0 9px;
         height: 28px;
         border-radius: 999px;
-        border: 1px solid color-mix(in srgb, var(--track-accent) 26%, transparent);
+        border: 1px solid rgba(255, 107, 0, 0.26);
         background: rgba(255, 255, 255, 0.04);
         color: #dedbd7;
         font: 600 0.58rem var(--mono);
@@ -1255,9 +1255,9 @@
       }
 
       .deck-chip-btn.is-active {
-        color: var(--lyric-sung);
+        color: var(--accent-3);
         border-color: var(--track-accent);
-        background: color-mix(in srgb, var(--track-accent) 24%, transparent);
+        background: rgba(255, 107, 0, 0.24);
       }
 
       .play-toggle-btn {
@@ -1265,7 +1265,7 @@
         place-items: center;
         width: 40px;
         height: 40px;
-        border: 1px solid color-mix(in srgb, var(--track-accent) 70%, #ffffff 30%);
+        border: 1px solid rgba(255, 180, 120, 0.65);
         border-radius: 50%;
         color: #ffffff;
         background: linear-gradient(150deg, var(--track-accent), var(--track-deep));
@@ -1297,7 +1297,7 @@
         align-items: center;
         gap: 10px;
         margin: 12px 2px 6px;
-        color: var(--lyric-mid);
+        color: var(--accent-2);
         font: 600 clamp(0.58rem, 0.68vw, 0.68rem) var(--mono);
         letter-spacing: 0.15em;
         text-transform: uppercase;
@@ -1320,7 +1320,7 @@
         padding: 6px 10px;
         border-radius: 11px;
         background: rgba(14, 11, 10, 0.88);
-        border: 1px solid color-mix(in srgb, var(--track-accent) 22%, rgba(255, 255, 255, 0.08));
+        border: 1px solid rgba(255, 107, 0, 0.22);
         font: 600 0.56rem var(--mono);
         letter-spacing: 0.08em;
         text-transform: uppercase;
@@ -1332,7 +1332,8 @@
         gap: 5px;
         padding: 2px 7px;
         border-radius: 999px;
-        background: rgba(255, 255, 255, 0.04);
+        background: rgba(255, 107, 0, 0.12);
+        color: var(--accent-3);
       }
 
       .artist-legend-swatch {
@@ -1340,6 +1341,7 @@
         height: 7px;
         border-radius: 50%;
         flex: 0 0 auto;
+        background: var(--track-accent);
       }
 
       .reset-tags-btn {
@@ -1365,16 +1367,16 @@
         height: min(44vh, 390px);
         min-height: 220px;
         padding: 76px 16px 88px;
-        border: 1px solid color-mix(in srgb, var(--track-accent) 30%, transparent);
+        border: 1px solid rgba(255, 107, 0, 0.3);
         border-radius: 20px;
         background:
           linear-gradient(
             180deg,
             rgba(9, 8, 12, 0.97),
-            color-mix(in srgb, var(--track-deep) 24%, rgba(12, 10, 14, 0.96)) 50%,
+            rgba(18, 12, 9, 0.96) 50%,
             rgba(9, 8, 12, 0.97)
           );
-        box-shadow: inset 0 1px color-mix(in srgb, var(--track-accent) 18%, transparent);
+        box-shadow: inset 0 1px rgba(255, 107, 0, 0.18);
         text-align: center;
         scrollbar-width: none;
         overscroll-behavior: contain;
@@ -1418,7 +1420,6 @@
         --line-dim: var(--lyric-dim);
         --line-mid: var(--lyric-mid);
         --line-sung: var(--lyric-sung);
-        --line-badge: var(--lyric-sung);
         margin: 0 auto;
         max-width: 100%;
         padding: 10px 6px;
@@ -1441,12 +1442,12 @@
         transform: translate3d(0, 0, 0);
         border-radius: 10px;
         margin-bottom: 4px;
-        border: 1px dashed rgba(255, 255, 255, 0.16);
+        border: 1px dashed rgba(52, 211, 153, 0.25);
       }
 
       .lyrics-box.is-tag-mode .lyric-line:hover {
-        border-color: var(--line-badge);
-        background: rgba(255, 255, 255, 0.05);
+        border-color: var(--line-sung);
+        background: rgba(52, 211, 153, 0.06);
       }
 
       .lyric-line.is-near {
@@ -1538,7 +1539,7 @@
         gap: 10px;
         margin-top: 12px;
         padding-top: 12px;
-        border-top: 1px solid color-mix(in srgb, var(--track-accent) 22%, transparent);
+        border-top: 1px solid rgba(255, 107, 0, 0.22);
         font: 500 clamp(0.6rem, 0.72vw, 0.72rem) var(--mono);
         color: var(--muted);
       }
@@ -1548,7 +1549,7 @@
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
-        color: var(--lyric-mid);
+        color: var(--accent-2);
       }
 
       .jump-link {
@@ -1558,7 +1559,7 @@
       }
 
       .jump-link:hover {
-        color: var(--lyric-mid);
+        color: var(--accent-2);
       }
 
       .toast {
@@ -1942,7 +1943,7 @@
         <div
           class="artist-legend"
           id="artist-legend"
-          aria-label="Artist lyric color key"
+          aria-label="Artist tag bar"
         ></div>
         <div
           class="lyrics-box"
@@ -1983,140 +1984,17 @@
       );
       document.head.appendChild(fontLink);
 
-      // Male rapper palettes (no purple/violet) — used strictly for artist names/tags and lyrics
-      const MALE_ARTIST_PALETTES = [
-        {
-          swatch: "#ff6b00",
-          dim: "rgba(255, 107, 0, 0.58)",
-          mid: "rgba(251, 146, 60, 0.94)",
-          sung: "#ffedd5",
-        },
-        {
-          swatch: "#2563eb",
-          dim: "rgba(37, 99, 235, 0.62)",
-          mid: "rgba(96, 165, 250, 0.95)",
-          sung: "#dbeafe",
-        },
-        {
-          swatch: "#eab308",
-          dim: "rgba(234, 179, 8, 0.58)",
-          mid: "rgba(250, 204, 21, 0.94)",
-          sung: "#fef9c3",
-        },
-        {
-          swatch: "#34d399",
-          dim: "rgba(52, 211, 153, 0.56)",
-          mid: "rgba(110, 231, 183, 0.92)",
-          sung: "#d1fae5",
-        },
-      ];
-
-      // Female rapper palettes (rose/pink, fuchsia/magenta, warm gold)
-      const FEMALE_ARTIST_PALETTES = [
-        {
-          swatch: "#f472b6",
-          dim: "rgba(244, 114, 182, 0.58)",
-          mid: "rgba(249, 168, 212, 0.92)",
-          sung: "#fce7f3",
-        },
-        {
-          swatch: "#e879f9",
-          dim: "rgba(232, 121, 249, 0.58)",
-          mid: "rgba(240, 171, 252, 0.92)",
-          sung: "#fae8ff",
-        },
-        {
-          swatch: "#fb7185",
-          dim: "rgba(251, 113, 133, 0.58)",
-          mid: "rgba(253, 164, 175, 0.92)",
-          sung: "#ffe4e6",
-        },
-        {
-          swatch: "#facc15",
-          dim: "rgba(250, 204, 21, 0.58)",
-          mid: "rgba(253, 224, 71, 0.92)",
-          sung: "#fef9c3",
-        },
-      ];
-
-      const KNOWN_FEMALE_ARTISTS = new Set([
-        "glorilla",
-        "nicki minaj",
-        "cardi b",
-        "ice spice",
-        "latto",
-        "megan thee stallion",
-        "doja cat",
-        "sexyy redd",
-        "flo milli",
-        "rico nasty",
-        "monaleo",
-        "bia",
-        "coi leray",
-        "cherish",
-        "sza",
-      ]);
-
-      // Global rapper color assignments shared across every song (artist tags/names & lyrics only)
-      const GLOBAL_RAPPER_COLORS = {
-        "Lil Durk": MALE_ARTIST_PALETTES[0],
-        Vonoff1700: MALE_ARTIST_PALETTES[2],
-        "Polo G": MALE_ARTIST_PALETTES[1],
-        "EST Gee": MALE_ARTIST_PALETTES[0],
-        "Bloodhound Q50": MALE_ARTIST_PALETTES[3],
-        GloRilla: FEMALE_ARTIST_PALETTES[0],
+      // Green lyric palette across all songs; everything else stays orange
+      const GREEN_LYRIC_PALETTE = {
+        swatch: "#34d399",
+        dim: "rgba(52, 211, 153, 0.48)",
+        mid: "rgba(110, 231, 183, 0.88)",
+        sung: "#d1fae5",
       };
 
       const BASE_SITE_ACCENT = "#ff6b00";
       const BASE_SITE_DEEP = "#9a3412";
       const BASE_SITE_GLOW = "rgba(255, 107, 0, 0.52)";
-
-      function isFemaleArtist(artistName) {
-        const clean = String(artistName || "")
-          .trim()
-          .toLowerCase();
-        if (!clean) return false;
-        if (KNOWN_FEMALE_ARTISTS.has(clean)) return true;
-        for (const name of KNOWN_FEMALE_ARTISTS) {
-          if (clean.includes(name)) return true;
-        }
-        return false;
-      }
-
-      function hashArtistName(artistName) {
-        const clean = String(artistName || "")
-          .trim()
-          .toLowerCase();
-        let hash = 2166136261;
-        for (let i = 0; i < clean.length; i += 1) {
-          hash ^= clean.charCodeAt(i);
-          hash = Math.imul(hash, 16777619);
-        }
-        return Math.abs(hash);
-      }
-
-      function getGlobalArtistPalette(artistName) {
-        const clean = String(artistName || "").trim();
-        if (!clean) return MALE_ARTIST_PALETTES[0];
-
-        if (GLOBAL_RAPPER_COLORS[clean]) {
-          return GLOBAL_RAPPER_COLORS[clean];
-        }
-        const lower = clean.toLowerCase();
-        const exactKey = Object.keys(GLOBAL_RAPPER_COLORS).find(
-          (k) => k.toLowerCase() === lower,
-        );
-        if (exactKey) {
-          return GLOBAL_RAPPER_COLORS[exactKey];
-        }
-
-        const pool = isFemaleArtist(clean)
-          ? FEMALE_ARTIST_PALETTES
-          : MALE_ARTIST_PALETTES;
-        const assigned = pool[hashArtistName(clean) % pool.length];
-        GLOBAL_RAPPER_COLORS[clean] = assigned;
-        return assigned;
-      }
 
       const CONFIG = {
         discordId: "304018371509485568",
@@ -2344,16 +2222,6 @@
           : [song.lyricArtist || song.artist || "Artist"];
       }
 
-      function resolveArtistPalette(song, artistName) {
-        if (artistName && String(artistName).trim()) {
-          return getGlobalArtistPalette(artistName);
-        }
-        const roster = getRosterForSong(song);
-        const primary = roster[0] || song.lyricArtist || song.artist || "";
-        if (primary) return getGlobalArtistPalette(primary);
-        return song.lyricColor || MALE_ARTIST_PALETTES[0];
-      }
-
       function sanitizeLyricText(rawText) {
         return String(rawText || "")
           .replace(/\[(?:censored|explicit|bleep|expletive)\]/gi, "")
@@ -2500,12 +2368,10 @@
         smoothTimeSec: 0,
         lastAudioSampleSec: -1,
 
-        // Responsive vocal-gated clock: keeps up snappily on vocals,
-        // slows down when he slows down, and freezes when vocals stop.
         cueTimeSec: 0,
         prevEffectiveClock: null,
         peakVocalRef: 0.24,
-        vocalAction: "ACTIVE", // "ACTIVE" | "SLOW" | "STOPPED"
+        vocalAction: "ACTIVE",
         lockedActiveIndices: null,
         targetScrollTop: 0,
         scrollVel: 0,
@@ -2607,17 +2473,13 @@
 
         applySongVisuals(song) {
           const style = document.documentElement.style;
-
-          // Keep site & player deck on the main orange theme
           style.setProperty("--track-accent", BASE_SITE_ACCENT);
           style.setProperty("--track-deep", BASE_SITE_DEEP);
           style.setProperty("--track-glow", BASE_SITE_GLOW);
 
-          // Apply artist color only to artist name/legend and lyrics
-          const pal = resolveArtistPalette(song, null);
-          style.setProperty("--lyric-dim", pal.dim);
-          style.setProperty("--lyric-mid", pal.mid);
-          style.setProperty("--lyric-sung", pal.sung);
+          style.setProperty("--lyric-dim", GREEN_LYRIC_PALETTE.dim);
+          style.setProperty("--lyric-mid", GREEN_LYRIC_PALETTE.mid);
+          style.setProperty("--lyric-sung", GREEN_LYRIC_PALETTE.sung);
 
           trackTitle.textContent = song.title;
           trackArtist.textContent = song.artist;
@@ -2632,17 +2494,14 @@
           const roster = getRosterForSong(song);
           const frag = document.createDocumentFragment();
           roster.forEach((artistName) => {
-            const palette = resolveArtistPalette(song, artistName);
             const item = document.createElement("span");
             item.className = "artist-legend-item";
 
             const swatch = document.createElement("span");
             swatch.className = "artist-legend-swatch";
-            swatch.style.background = palette.swatch || palette.sung;
 
             const label = document.createElement("span");
             label.textContent = artistName;
-            label.style.color = palette.sung;
 
             item.appendChild(swatch);
             item.appendChild(label);
@@ -2771,7 +2630,6 @@
             else if (cue.artist) currentArtist = cue.artist;
             else if (winArtist) currentArtist = winArtist;
 
-            const palette = resolveArtistPalette(song, currentArtist);
             const isTagHit = isProducerTagLine(cleanText);
             const vocalSpan = isTagHit
               ? 0.25
@@ -2781,7 +2639,7 @@
               ...line,
               text: cleanText,
               artist: currentArtist,
-              palette,
+              palette: GREEN_LYRIC_PALETTE,
               isTagHit,
               vocalSpan,
               wordPlan: buildBurstWordPlan(
@@ -3651,15 +3509,9 @@
             if (line.isTagHit) {
               el.classList.add("is-tag-hit");
             }
-            const pal =
-              line.palette ||
-              resolveArtistPalette(this.currentSong, line.artist);
-            if (pal) {
-              el.style.setProperty("--line-dim", pal.dim);
-              el.style.setProperty("--line-mid", pal.mid);
-              el.style.setProperty("--line-sung", pal.sung);
-              el.style.setProperty("--line-badge", pal.swatch || pal.sung);
-            }
+            el.style.setProperty("--line-dim", GREEN_LYRIC_PALETTE.dim);
+            el.style.setProperty("--line-mid", GREEN_LYRIC_PALETTE.mid);
+            el.style.setProperty("--line-sung", GREEN_LYRIC_PALETTE.sung);
 
             const plan =
               line.wordPlan ||
@@ -4005,7 +3857,7 @@
               this.hasTargetScroll = false;
               this.scrollVel = 0;
               syncModeLabel.textContent = "TAG MODE · TAP LINE";
-              showToast("Tag mode ON — tap any line to cycle artist color");
+              showToast("Tag mode ON — tap any line to assign artist");
             } else {
               this.lastCenteredAnchor = -1;
               this.lastCadenceText = "";
