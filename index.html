@@ -199,7 +199,6 @@
         }
       }
 
-      /* Top-left Mute Button */
       .mute-button {
         position: fixed;
         top: max(18px, env(safe-area-inset-top));
@@ -266,7 +265,6 @@
         stroke-linejoin: round;
       }
 
-      /* Floating Section Indicator Rail */
       .section-rail {
         position: fixed;
         right: max(14px, env(safe-area-inset-right));
@@ -727,6 +725,15 @@
         white-space: nowrap;
       }
 
+      .discord-subdetail {
+        overflow: hidden;
+        margin-top: 2px;
+        color: rgba(251, 146, 60, 0.72);
+        font: 500 clamp(0.6rem, 0.7vw, 0.7rem) var(--mono);
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
       .copy-label {
         padding: 6px 10px;
         border: 1px solid rgba(255, 146, 66, 0.32);
@@ -806,7 +813,7 @@
       .footer-right {
         display: flex;
         align-items: center;
-        gap: 10px;
+        gap: 8px;
       }
 
       .link-pill {
@@ -865,9 +872,6 @@
         transform: translateY(2px);
       }
 
-      /* =========================================================
-         SLIM VOCAL-LOUDNESS PLAYER + DARK ORANGE LYRICS + 1440P
-         ========================================================= */
       .spotify-card {
         width: min(100%, var(--player-w));
         padding: clamp(15px, 1.4vw, 22px) clamp(16px, 1.5vw, 24px)
@@ -1153,7 +1157,6 @@
         fill: currentColor;
       }
 
-      /* Dark Orange Lyric Stage (kept moody as requested) */
       .lyrics-header {
         display: flex;
         justify-content: space-between;
@@ -1283,6 +1286,28 @@
       .lyrics-box.is-user-scrolling .lyric-line.is-active {
         opacity: 1;
         color: var(--lyric-active);
+      }
+
+      .music-footer-bar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        margin-top: 10px;
+        padding-top: 10px;
+        border-top: 1px solid rgba(234, 88, 12, 0.18);
+        font: 500 clamp(0.6rem, 0.72vw, 0.72rem) var(--mono);
+        color: var(--muted);
+      }
+
+      .jump-link {
+        color: #d6c9bf;
+        text-decoration: none;
+        transition: color 0.16s;
+      }
+
+      .jump-link:hover {
+        color: var(--accent-2);
       }
 
       .toast {
@@ -1474,6 +1499,7 @@
             <div class="discord-status" id="discord-status" aria-live="polite">
               Connecting to Discord…
             </div>
+            <div class="discord-subdetail" id="discord-subdetail" hidden></div>
           </div>
           <span class="copy-label" id="copy-label">COPY</span>
         </button>
@@ -1489,6 +1515,14 @@
             <span id="views">—</span>
           </div>
           <div class="footer-right">
+            <button
+              class="link-pill"
+              id="copy-status-btn"
+              type="button"
+              title="Copy current Discord status text"
+            >
+              STATUS
+            </button>
             <button
               class="link-pill"
               id="copy-link-btn"
@@ -1614,6 +1648,13 @@
           id="lyrics-box"
           aria-label="Timed lyrics"
         ></div>
+
+        <div class="music-footer-bar">
+          <a class="jump-link" id="back-to-profile-link" href="#profile-section"
+            >↑ profile</a
+          >
+          <span id="sync-mode-label">vocal loudness · live lrc</span>
+        </div>
       </div>
     </section>
 
@@ -1743,9 +1784,6 @@
         meterBars.push(bar);
       }
 
-      // =========================================================
-      // AMBIENT EMBER DUST CANVAS (1440P DPR-AWARE)
-      // =========================================================
       function initEmbers() {
         if (reducedMotion || !emberCanvas) return;
         const ctx = emberCanvas.getContext("2d");
@@ -1795,7 +1833,8 @@
 
               const px = p.x * width;
               const py = p.y * height;
-              const pulse = p.alpha * (0.75 + 0.25 * Math.sin(now * 0.0025 + p.phase));
+              const pulse =
+                p.alpha * (0.75 + 0.25 * Math.sin(now * 0.0025 + p.phase));
               ctx.beginPath();
               ctx.arc(px, py, p.r, 0, Math.PI * 2);
               ctx.fillStyle = `rgba(234, 88, 12, ${pulse.toFixed(3)})`;
@@ -1839,9 +1878,6 @@
         socialsNav.appendChild(a);
       });
 
-      // =========================================================
-      // VOCAL & LOUDNESS ANALYSER (MID/PRESENCE + RMS ENERGY)
-      // =========================================================
       let audioCtx = null;
       let analyserNode = null;
       let sourceNode = null;
@@ -2514,7 +2550,9 @@
         card.classList.add("is-visible");
         hasEntered = true;
         resumeAudioContext();
-        refreshLiveStateInPlace();
+        startDiscordSocket();
+        syncDiscordRest();
+        loadVisitCount(true);
         $("bg-video")
           .play()
           .catch(() => {});
@@ -2567,6 +2605,11 @@
       $("to-music-cue").addEventListener("click", () => {
         hasEntered = true;
         enterMusicSection();
+      });
+
+      $("back-to-profile-link").addEventListener("click", () => {
+        hasEntered = true;
+        returnToProfileSection();
       });
 
       const sectionObserver = new IntersectionObserver(
@@ -2726,8 +2769,14 @@
         }
       }
 
+      let latestDiscordSummary = "Offline";
+
       $("copy-discord").addEventListener("click", () =>
         copyText(CONFIG.discordHandle, `Copied @${CONFIG.discordHandle}`),
+      );
+
+      $("copy-status-btn").addEventListener("click", () =>
+        copyText(latestDiscordSummary, `Copied status: ${latestDiscordSummary}`),
       );
 
       $("copy-link-btn").addEventListener("click", () =>
@@ -2789,7 +2838,7 @@
       });
 
       // =========================================================
-      // FAST IN-PLACE DISCORD PRESENCE + VIEW COUNT REFRESH
+      // INSTANT WEBSOCKET PRESENCE PUSH + FAST FALLBACK
       // =========================================================
       const LANYARD_API = buildUrl(["api", "lanyard", "rest"], "/v1/users/"),
         LANYARD_SOCKET = buildUrl(["api", "lanyard", "rest"], "/socket", "wss://"),
@@ -2805,7 +2854,8 @@
       function applyDiscordPresenceData(data) {
         if (!data) return;
         const dot = $("main-presence"),
-          statusText = $("discord-status");
+          statusText = $("discord-status"),
+          subDetail = $("discord-subdetail");
 
         const status = data.discord_status || "offline",
           colors = {
@@ -2821,20 +2871,29 @@
         if (user.avatar) {
           const extension = user.avatar.startsWith("a_") ? "gif" : "png",
             avatarUrl = `${DISCORD_CDN}/avatars/${CONFIG.discordId}/${user.avatar}.${extension}?size=256`;
-          $("main-avatar").style.backgroundImage = `url("${avatarUrl}")`;
-          $("main-avatar").textContent = "";
-          $("discord-avatar").style.backgroundImage = `url("${avatarUrl}")`;
-          $("discord-avatar").textContent = "";
+          if ($("main-avatar").style.backgroundImage !== `url("${avatarUrl}")`) {
+            $("main-avatar").style.backgroundImage = `url("${avatarUrl}")`;
+            $("main-avatar").textContent = "";
+          }
+          if (
+            $("discord-avatar").style.backgroundImage !== `url("${avatarUrl}")`
+          ) {
+            $("discord-avatar").style.backgroundImage = `url("${avatarUrl}")`;
+            $("discord-avatar").textContent = "";
+          }
         }
 
         const decoration =
           user.avatar_decoration_data && user.avatar_decoration_data.asset;
         for (const image of [$("main-decoration"), $("discord-decoration")]) {
           if (decoration) {
-            image.onerror = () => {
-              image.hidden = true;
-            };
-            image.src = `${DISCORD_CDN}/avatar-decoration-presets/${decoration}.png?size=256`;
+            const nextSrc = `${DISCORD_CDN}/avatar-decoration-presets/${decoration}.png?size=256`;
+            if (image.src !== nextSrc) {
+              image.onerror = () => {
+                image.hidden = true;
+              };
+              image.src = nextSrc;
+            }
             image.hidden = false;
           } else {
             image.hidden = true;
@@ -2847,31 +2906,41 @@
           listening = activities.find((activity) => activity.type === 2);
 
         let message = status.charAt(0).toUpperCase() + status.slice(1);
+        let detailLine = "";
 
         if (data.listening_to_spotify && data.spotify) {
-          message = `Listening to ${data.spotify.song} — ${data.spotify.artist}`;
+          message = `Listening to ${data.spotify.song}`;
+          detailLine = `${data.spotify.artist}${data.spotify.album ? ` · ${data.spotify.album}` : ""}`;
         } else if (game) {
-          message = game.details
-            ? `Playing ${game.name} · ${game.details}`
-            : `Playing ${game.name}`;
+          message = `Playing ${game.name}`;
+          detailLine = [game.details, game.state].filter(Boolean).join(" · ");
         } else if (listening && listening.name) {
-          message = listening.details
-            ? `${listening.name} · ${listening.details}`
-            : `Listening to ${listening.name}`;
+          message = `${listening.name}`;
+          detailLine = [listening.details, listening.state]
+            .filter(Boolean)
+            .join(" · ");
         } else if (custom && custom.state) {
           message = custom.emoji?.name
             ? `${custom.emoji.name} ${custom.state}`
             : custom.state;
         }
 
-        statusText.textContent = message;
+        latestDiscordSummary = detailLine ? `${message} — ${detailLine}` : message;
+        if (statusText.textContent !== message) {
+          statusText.textContent = message;
+        }
+        if (subDetail) {
+          subDetail.textContent = detailLine;
+          subDetail.hidden = !detailLine;
+        }
       }
 
       async function syncDiscordRest() {
         if (discordSyncInFlight) return;
         discordSyncInFlight = true;
         const dot = $("main-presence"),
-          statusText = $("discord-status");
+          statusText = $("discord-status"),
+          subDetail = $("discord-subdetail");
         try {
           const response = await fetch(
             `${LANYARD_API}${encodeURIComponent(CONFIG.discordId)}?t=${Date.now()}`,
@@ -2879,7 +2948,7 @@
               cache: "no-store",
               headers: { Accept: "application/json" },
               signal: AbortSignal.timeout
-                ? AbortSignal.timeout(4500)
+                ? AbortSignal.timeout(4000)
                 : undefined,
             },
           );
@@ -2893,6 +2962,7 @@
             dot.style.background = "var(--offline)";
             dot.title = "Discord status unavailable";
             statusText.textContent = "Discord presence unavailable";
+            if (subDetail) subDetail.hidden = true;
           }
         } finally {
           discordSyncInFlight = false;
@@ -2908,7 +2978,7 @@
 
       function scheduleLanyardReconnect() {
         clearTimeout(lanyardReconnectTimer);
-        const delay = Math.min(4000, 600 * Math.pow(1.45, lanyardReconnectAttempt));
+        const delay = Math.min(2500, 400 * Math.pow(1.4, lanyardReconnectAttempt));
         lanyardReconnectAttempt += 1;
         lanyardReconnectTimer = setTimeout(() => {
           startDiscordSocket();
@@ -3057,8 +3127,10 @@
 
       function refreshLiveStateInPlace() {
         updateClock();
-        syncDiscordRest();
         startDiscordSocket();
+        if (!socketConnected) {
+          syncDiscordRest();
+        }
         loadVisitCount(true);
       }
 
@@ -3067,11 +3139,11 @@
       loadVisitCount(false);
 
       setInterval(() => {
-        syncDiscordRest();
         if (!socketConnected) {
+          syncDiscordRest();
           startDiscordSocket();
         }
-      }, 4000);
+      }, 3000);
 
       setInterval(() => {
         loadVisitCount(true);
