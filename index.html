@@ -1485,20 +1485,6 @@
         background: rgba(255, 255, 255, 0.05);
       }
 
-      .lyric-artist-tag {
-        display: inline-block;
-        vertical-align: middle;
-        margin-right: 6px;
-        padding: 2px 6px;
-        border-radius: 5px;
-        font: 700 0.5rem var(--mono);
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
-        color: var(--line-badge);
-        border: 1px solid color-mix(in srgb, var(--line-badge) 55%, transparent);
-        background: color-mix(in srgb, var(--line-badge) 18%, transparent);
-      }
-
       .lyric-line.is-near {
         opacity: 0.88;
         transform: translate3d(0, 0, 0) scale(0.995);
@@ -3164,8 +3150,8 @@
         lyricsBox.classList.toggle("is-tag-mode", tagModeEnabled);
         if (tagModeEnabled) {
           hasTargetLyricScroll = false;
-          syncModeLabel.textContent = "TAG MODE: tap line to switch artist";
-          showToast("Tag mode ON — tap any line to cycle artist");
+          syncModeLabel.textContent = "TAG MODE: tap line to switch artist color";
+          showToast("Tag mode ON — tap any line to cycle artist color");
         } else {
           syncModeLabel.textContent = autoCenterLocked
             ? "LRCLIB real-time sync"
@@ -3392,7 +3378,6 @@
         songKey = currentSongKey,
       ) {
         const roster = getRosterForSong(song);
-        const isMultiArtist = roster.length > 1;
         let currentArtist = roster[0] || song.lyricArtist || song.artist || "";
 
         return parsedLines.map((line, idx) => {
@@ -3414,7 +3399,7 @@
             ...line,
             text: cleanText,
             artist: currentArtist,
-            showArtistTag: isMultiArtist && !line.isAdlibStack,
+            showArtistTag: false,
             palette,
             wordPlan: buildWordPlan(
               cleanText,
@@ -3691,13 +3676,6 @@
               "--line-badge",
               palette.swatch || palette.sung,
             );
-          }
-
-          if (line.showArtistTag && line.artist) {
-            const badge = document.createElement("span");
-            badge.className = "lyric-artist-tag";
-            badge.textContent = line.artist;
-            element.appendChild(badge);
           }
 
           const plan =
