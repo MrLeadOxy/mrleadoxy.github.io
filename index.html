@@ -28,10 +28,9 @@
         --track-accent: #ea580c;
         --track-deep: #9a3412;
         --track-glow: rgba(255, 107, 0, 0.5);
-        --lyric-dim: rgba(154, 52, 18, 0.56);
-        --lyric-mid: rgba(194, 65, 12, 0.74);
-        --lyric-sung: var(--track-accent);
-        --lyric-sweep: #ffb36b;
+        --lyric-dim: rgba(180, 83, 28, 0.48);
+        --lyric-mid: rgba(234, 118, 48, 0.72);
+        --lyric-sung: #ffb36b;
         --lyric-glow: var(--track-glow);
         --energy: 0.15;
         --online: #39d98a;
@@ -72,7 +71,7 @@
         font-family: var(--body);
         -webkit-font-smoothing: antialiased;
         -moz-osx-font-smoothing: grayscale;
-        text-rendering: optimizeLegibility;
+        text-rendering: geometricPrecision;
         background:
           radial-gradient(
             ellipse 80% 50% at 50% -8%,
@@ -954,7 +953,7 @@
         transition: color 0.3s ease;
       }
 
-      .track-vibe-pill {
+      .track-album-pill {
         flex: 0 0 auto;
         padding: 1px 6px;
         border-radius: 999px;
@@ -1218,7 +1217,7 @@
       }
 
       /* =========================================================
-         ANTI-PIXEL APPLE-STYLE SILKY LYRIC GLIDE
+         DUAL-LAYER VECTOR APPLE-STYLE LYRICS (ZERO PIXELATION)
          ========================================================= */
       .lyrics-box {
         position: relative;
@@ -1276,112 +1275,79 @@
       .lyric-line {
         margin: 0;
         padding: 9px 8px;
-        font-size: clamp(1.08rem, 1.32vw, 1.46rem);
+        font-size: clamp(1.1rem, 1.35vw, 1.5rem);
         font-weight: 700;
-        line-height: 1.38;
+        line-height: 1.4;
         letter-spacing: -0.025em;
-        transform-origin: center center;
-        transform: translate3d(0, 0, 0) scale(0.96);
         opacity: 0.56;
-        will-change: transform, opacity;
         transition:
-          transform 0.65s cubic-bezier(0.25, 0.8, 0.25, 1),
-          opacity 0.65s cubic-bezier(0.25, 0.8, 0.25, 1);
+          opacity 0.55s cubic-bezier(0.25, 0.8, 0.25, 1),
+          transform 0.55s cubic-bezier(0.25, 0.8, 0.25, 1);
         cursor: pointer;
         user-select: none;
       }
 
       .lyric-line.is-near {
-        opacity: 0.76;
-        transform: translate3d(0, 0, 0) scale(0.98);
+        opacity: 0.78;
       }
 
       .lyric-line.is-past {
-        opacity: 0.7;
-        transform: translate3d(0, 0, 0) scale(0.98);
+        opacity: 0.72;
       }
 
       .lyric-line.is-far {
         opacity: 0.44;
-        transform: translate3d(0, 0, 0) scale(0.95);
       }
 
       .lyric-line.is-active {
         opacity: 1;
-        transform: translate3d(0, calc(-1.5px - var(--energy) * 1.2px), 0)
-          scale(calc(1.028 + var(--energy) * 0.022));
+        transform: translate3d(0, -1.5px, 0);
       }
 
       .lyric-line.is-adlib-stack {
         padding-top: 4px;
         padding-bottom: 10px;
-        font-size: clamp(0.94rem, 1.12vw, 1.22rem);
+        font-size: clamp(0.95rem, 1.14vw, 1.24rem);
         font-style: italic;
       }
 
+      /* Pure vector dual-layer text: base layer = dim vector glyphs, ::after = lit vector glyphs */
       .lyric-word {
-        --sweep-pos: 100%;
-        display: inline;
-        background-image: linear-gradient(
-          90deg,
-          var(--lyric-sung) 0%,
-          var(--lyric-sung) 38%,
-          var(--lyric-sweep) 50%,
-          var(--lyric-dim) 62%,
-          var(--lyric-dim) 100%
-        );
-        background-size: 240% 100%;
-        background-position: var(--sweep-pos) 0%;
-        -webkit-background-clip: text;
-        background-clip: text;
-        color: transparent;
-        -webkit-text-fill-color: transparent;
-        transform: translate3d(0, 0, 0);
-        will-change: background-position, transform;
-        transition: transform 0.45s cubic-bezier(0.25, 0.8, 0.25, 1);
+        --wipe: 0%;
+        position: relative;
+        display: inline-block;
+        color: var(--lyric-dim);
+        transition:
+          color 0.4s ease,
+          transform 0.35s cubic-bezier(0.25, 0.8, 0.25, 1);
       }
 
-      .lyric-line.is-near .lyric-word {
-        background-image: linear-gradient(
-          90deg,
-          var(--lyric-mid) 0%,
-          var(--lyric-mid) 100%
-        );
-        background-size: 100% 100%;
-        background-position: 0% 0%;
+      .lyric-word::after {
+        content: attr(data-word);
+        position: absolute;
+        inset: 0;
+        color: var(--lyric-sung);
+        pointer-events: none;
+        clip-path: inset(-12% calc(100% - var(--wipe)) -12% 0%);
+        -webkit-clip-path: inset(-12% calc(100% - var(--wipe)) -12% 0%);
       }
 
+      .lyric-line.is-near .lyric-word,
       .lyric-line.is-past .lyric-word {
-        background-image: linear-gradient(
-          90deg,
-          var(--lyric-mid) 0%,
-          var(--lyric-mid) 100%
-        );
-        background-size: 100% 100%;
-        background-position: 0% 0%;
+        color: var(--lyric-mid);
+      }
+
+      .lyric-line.is-near .lyric-word::after,
+      .lyric-line.is-past .lyric-word::after {
+        display: none;
       }
 
       .lyric-line.is-far .lyric-word {
-        background-image: linear-gradient(
-          90deg,
-          var(--lyric-dim) 0%,
-          var(--lyric-dim) 100%
-        );
-        background-size: 100% 100%;
-        background-position: 0% 0%;
+        color: var(--lyric-dim);
       }
 
-      .lyric-line.is-active .lyric-word {
-        background-image: linear-gradient(
-          90deg,
-          var(--lyric-sung) 0%,
-          var(--lyric-sung) 38%,
-          var(--lyric-sweep) 50%,
-          var(--lyric-dim) 62%,
-          var(--lyric-dim) 100%
-        );
-        background-size: 240% 100%;
-        background-position: var(--sweep-pos) 0%;
+      .lyric-line.is-far .lyric-word::after {
+        display: none;
       }
 
       .lyric-line.is-active .lyric-word.is-sweeping {
@@ -1389,11 +1355,11 @@
       }
 
       .lyric-line:hover .lyric-word {
-        filter: brightness(1.14);
+        color: #ffd7b5;
       }
 
       .lyrics-box.is-user-scrolling .lyric-line:not(.is-active) {
-        opacity: 0.82;
+        opacity: 0.84;
       }
 
       .music-footer-bar {
@@ -1642,7 +1608,7 @@
               <div class="track-title" id="track-title">248</div>
               <div class="track-subrow">
                 <span class="track-artist" id="track-artist">Lil Durk</span>
-                <span class="track-vibe-pill" id="track-vibe">STREET HEAT</span>
+                <span class="track-album-pill" id="track-album">JCYW2</span>
               </div>
             </div>
           </div>
@@ -1762,7 +1728,7 @@
 
         <div class="lyrics-header">
           <span id="lyrics-title">Lyrics — 248</span>
-          <span class="lyrics-era" id="lyrics-era">JCYW2 · 2020</span>
+          <span class="lyrics-era" id="lyrics-era">2020 · STREET / PAIN</span>
         </div>
         <div
           class="lyrics-box"
@@ -1774,7 +1740,7 @@
           <a class="jump-link" id="back-to-profile-link" href="#profile-section"
             >↑ profile</a
           >
-          <span id="sync-mode-label">apple glide · adlib sync</span>
+          <span id="sync-mode-label">vector glide · adlib sync</span>
         </div>
       </div>
     </section>
@@ -1860,8 +1826,8 @@
             title: "248",
             artist: "Lil Durk",
             file: "248.mp3",
-            vibe: "STREET HEAT",
-            era: "JCYW2 · 2020",
+            album: "JCYW2",
+            meta: "2020 · STREET / PAIN",
             accent: "#ea580c",
             deep: "#9a3412",
             glow: "rgba(234, 88, 12, 0.55)",
@@ -1872,8 +1838,8 @@
             title: "Pelle Coat",
             artist: "Lil Durk",
             file: "pelle-coat.mp3",
-            vibe: "ALMOST HEALED",
-            era: "ALBUM · 2023",
+            album: "ALMOST HEALED",
+            meta: "2023 · MELODIC PAIN",
             accent: "#ff6b00",
             deep: "#7c2d12",
             glow: "rgba(255, 107, 0, 0.52)",
@@ -1893,7 +1859,7 @@
         lyricsEra = $("lyrics-era"),
         trackTitle = $("track-title"),
         trackArtist = $("track-artist"),
-        trackVibe = $("track-vibe"),
+        trackAlbum = $("track-album"),
         vinylDisc = $("vinyl-disc"),
         songPlayer = $("song-player"),
         songSelect = $("song-select"),
@@ -2647,9 +2613,9 @@
       function finalizeLineSpans(lineIdx, completed) {
         const spans = lyricWordSpans[lineIdx];
         if (!spans) return;
-        const pos = completed ? "0%" : "100%";
+        const wipe = completed ? "100%" : "0%";
         for (let w = 0; w < spans.length; w += 1) {
-          spans[w].style.setProperty("--sweep-pos", pos);
+          spans[w].style.setProperty("--wipe", wipe);
           spans[w].classList.remove("is-sweeping");
         }
       }
@@ -2697,8 +2663,8 @@
               isSweeping = true;
             }
 
-            const posPct = `${((1 - localProg) * 100).toFixed(2)}%`;
-            span.style.setProperty("--sweep-pos", posPct);
+            const wipePct = `${(localProg * 100).toFixed(2)}%`;
+            span.style.setProperty("--wipe", wipePct);
             span.classList.toggle("is-sweeping", isSweeping);
           }
         }
@@ -2756,6 +2722,7 @@
             const wordSpan = document.createElement("span");
             wordSpan.className = "lyric-word";
             wordSpan.textContent = wp.token;
+            wordSpan.dataset.word = wp.token;
             element.appendChild(wordSpan);
             spans.push(wordSpan);
           });
@@ -2786,7 +2753,7 @@
       async function loadLyrics(song, token) {
         const cacheKey = `${song.artist || "Lil Durk"}::${song.title}`;
         lyricsTitle.textContent = `Lyrics — ${song.title}`;
-        lyricsEra.textContent = song.era || "TRACK";
+        lyricsEra.textContent = song.meta || "TRACK";
 
         if (lyricsCache.has(cacheKey)) {
           const cached = lyricsCache.get(cacheKey);
@@ -2901,8 +2868,8 @@
           "--track-glow",
           song.glow || "rgba(255, 107, 0, 0.5)",
         );
-        trackVibe.textContent = song.vibe || "FEATURED";
-        lyricsEra.textContent = song.era || "TRACK";
+        trackAlbum.textContent = song.album || "ALBUM";
+        lyricsEra.textContent = song.meta || "TRACK";
       }
 
       function selectSong(songKey, autoplay = false) {
