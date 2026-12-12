@@ -254,7 +254,7 @@
         stroke-linejoin: round;
       }
 
-      /* Section Navigation Bar */
+      /* Section Navigation Bar — up / down between sections */
       .section-nav-row {
         display: flex;
         align-items: center;
@@ -270,6 +270,12 @@
         display: flex;
         align-items: center;
         gap: 6px;
+      }
+
+      .section-nav-spacer {
+        display: inline-block;
+        width: 1px;
+        height: 1px;
       }
 
       .profile-link {
@@ -2576,22 +2582,21 @@
         });
       }
 
-      function makeNavPill({ text, arrow, onClick }) {
+      function makeStepButton({ text, arrow, onClick }) {
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "profile-link";
-        btn.setAttribute("aria-label", `Go to ${text}`);
+        btn.setAttribute("aria-label", `Go ${arrow === "↑" ? "up" : "down"} to ${text}`);
 
-        if (arrow) {
-          const arw = document.createElement("span");
-          arw.className = "profile-link-arrow";
-          arw.setAttribute("aria-hidden", "true");
-          arw.textContent = arrow;
-          btn.appendChild(arw);
-        }
+        const arw = document.createElement("span");
+        arw.className = "profile-link-arrow";
+        arw.setAttribute("aria-hidden", "true");
+        arw.textContent = arrow;
 
         const label = document.createElement("span");
         label.textContent = text;
+
+        btn.appendChild(arw);
         btn.appendChild(label);
 
         btn.addEventListener("click", (e) => {
@@ -2614,33 +2619,34 @@
           const rightGroup = document.createElement("div");
           rightGroup.className = "section-nav-group";
 
-          if (hostSecId !== "profile-section") {
+          if (idx > 0) {
+            const prevItem = SECTION_MAP[idx - 1];
             leftGroup.appendChild(
-              makeNavPill({
-                text: "profile",
+              makeStepButton({
+                text: prevItem.label,
                 arrow: "↑",
-                onClick: () => jumpToSection(profileSection, "profile-section"),
+                onClick: () => jumpToSection(prevItem.el, prevItem.secId),
               }),
             );
+          } else {
+            const spacer = document.createElement("span");
+            spacer.className = "section-nav-spacer";
+            leftGroup.appendChild(spacer);
           }
 
-          if (hostSecId === "friends-section") {
-            rightGroup.appendChild(
-              makeNavPill({
-                text: "music",
-                arrow: "↑",
-                onClick: () => jumpToSection(musicSection, "music-section"),
-              }),
-            );
-          } else if (idx >= 0 && idx < SECTION_MAP.length - 1) {
+          if (idx >= 0 && idx < SECTION_MAP.length - 1) {
             const nextItem = SECTION_MAP[idx + 1];
             rightGroup.appendChild(
-              makeNavPill({
+              makeStepButton({
                 text: nextItem.label,
                 arrow: "↓",
                 onClick: () => jumpToSection(nextItem.el, nextItem.secId),
               }),
             );
+          } else {
+            const spacer = document.createElement("span");
+            spacer.className = "section-nav-spacer";
+            rightGroup.appendChild(spacer);
           }
 
           bar.replaceChildren(leftGroup, rightGroup);
