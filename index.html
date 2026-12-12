@@ -16,21 +16,21 @@
       :root {
         color-scheme: dark;
         --bg: #050508;
-        --surface-1: rgba(24, 17, 13, 0.92);
-        --surface-2: rgba(9, 9, 13, 0.96);
-        --line: rgba(255, 148, 72, 0.22);
-        --line-hot: rgba(255, 128, 34, 0.65);
+        --surface-1: rgba(24, 17, 13, 0.94);
+        --surface-2: rgba(9, 9, 13, 0.97);
+        --line: rgba(255, 148, 72, 0.24);
+        --line-hot: rgba(255, 128, 34, 0.68);
         --ink: #fcfaf8;
-        --muted: #a6a6b2;
+        --muted: #b0b0bc;
         --accent: #ff6b00;
         --accent-2: #fb923c;
         --accent-3: #fdba74;
         --track-accent: #ea580c;
         --track-deep: #9a3412;
         --track-glow: rgba(255, 107, 0, 0.5);
-        --lyric-dim: rgba(190, 92, 32, 0.44);
-        --lyric-mid: rgba(238, 126, 56, 0.72);
-        --lyric-sung: #ffba75;
+        --lyric-dim: rgba(214, 130, 74, 0.62);
+        --lyric-mid: rgba(248, 166, 104, 0.88);
+        --lyric-sung: #ffbe7b;
         --energy: 0.15;
         --low-energy: 0;
         --vocal-energy: 0;
@@ -204,24 +204,24 @@
 
       .mute-button {
         position: fixed;
-        top: max(18px, env(safe-area-inset-top));
-        left: max(18px, env(safe-area-inset-left));
+        top: max(14px, env(safe-area-inset-top));
+        left: max(14px, env(safe-area-inset-left));
         z-index: 15;
         display: grid;
         place-items: center;
-        width: 44px;
-        height: 44px;
+        width: 40px;
+        height: 40px;
         border: 1px solid var(--line);
-        border-radius: 15px;
+        border-radius: 13px;
         color: var(--ink);
         background: linear-gradient(
           145deg,
-          rgba(28, 21, 17, 0.92),
-          rgba(11, 11, 16, 0.95)
+          rgba(28, 21, 17, 0.94),
+          rgba(11, 11, 16, 0.96)
         );
         box-shadow:
-          0 12px 28px rgba(0, 0, 0, 0.6),
-          inset 0 1px rgba(255, 185, 120, 0.18);
+          0 10px 24px rgba(0, 0, 0, 0.55),
+          inset 0 1px rgba(255, 185, 120, 0.16);
         backdrop-filter: blur(12px);
         cursor: pointer;
         transition:
@@ -259,8 +259,8 @@
       }
 
       .mute-button svg {
-        width: 18px;
-        height: 18px;
+        width: 17px;
+        height: 17px;
         fill: none;
         stroke: currentColor;
         stroke-width: 1.8;
@@ -418,7 +418,7 @@
       .glass-card {
         position: relative;
         isolation: isolate;
-        overflow: hidden;
+        overflow: visible;
         width: min(100%, var(--card-w));
         padding: clamp(30px, 2.4vw, 40px) clamp(24px, 2.2vw, 32px)
           clamp(22px, 1.8vw, 28px);
@@ -451,6 +451,7 @@
         position: absolute;
         inset: 0;
         z-index: -1;
+        border-radius: inherit;
         background: radial-gradient(
           520px circle at var(--mx, 50%) var(--my, 0%),
           color-mix(in srgb, var(--track-accent) 24%, transparent),
@@ -458,29 +459,6 @@
         );
         content: "";
         pointer-events: none;
-      }
-
-      .glass-card::after {
-        position: absolute;
-        top: 0;
-        left: -130%;
-        z-index: 2;
-        width: 75%;
-        height: 100%;
-        background: linear-gradient(
-          105deg,
-          transparent 20%,
-          rgba(255, 210, 165, 0.07) 50%,
-          transparent 80%
-        );
-        transform: skewX(-18deg);
-        transition: left 0.85s cubic-bezier(0.22, 1, 0.36, 1);
-        content: "";
-        pointer-events: none;
-      }
-
-      .glass-card:hover::after {
-        left: 145%;
       }
 
       .profile-card {
@@ -875,8 +853,8 @@
 
       .spotify-card {
         width: min(100%, var(--player-w));
-        padding: clamp(16px, 1.5vw, 24px) clamp(18px, 1.7vw, 26px);
-        border-color: color-mix(in srgb, var(--track-accent) 34%, transparent);
+        padding: clamp(16px, 1.5vw, 24px) clamp(16px, 1.7vw, 26px);
+        border-color: color-mix(in srgb, var(--track-accent) 36%, transparent);
         box-shadow:
           0 32px 88px rgba(0, 0, 0, 0.85),
           0 0 calc(20px + var(--energy) * 20px + var(--low-energy) * 10px)
@@ -889,10 +867,12 @@
       }
 
       .now-playing-header {
+        position: relative;
+        z-index: 12;
         display: grid;
         grid-template-columns: auto minmax(0, 1fr) auto;
         align-items: center;
-        gap: 12px;
+        gap: 10px;
         margin-bottom: 12px;
       }
 
@@ -983,28 +963,123 @@
         white-space: nowrap;
       }
 
-      .song-select {
-        max-width: clamp(136px, 12vw, 176px);
-        padding: 7px 10px;
-        border: 1px solid var(--line);
-        border-radius: 10px;
-        color: var(--ink);
-        background: linear-gradient(
-          155deg,
-          rgba(24, 18, 14, 0.96),
-          rgba(12, 12, 16, 0.98)
-        );
-        font: 600 clamp(0.64rem, 0.75vw, 0.76rem) var(--mono);
-        outline: none;
-        cursor: pointer;
-        transition:
-          border-color 0.2s,
-          background 0.2s;
+      .track-picker {
+        position: relative;
       }
 
-      .song-select:hover {
-        border-color: var(--line-hot);
-        background: rgba(32, 21, 14, 0.98);
+      .song-select-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        max-width: clamp(134px, 12vw, 176px);
+        padding: 8px 11px;
+        border: 1px solid color-mix(in srgb, var(--track-accent) 46%, transparent);
+        border-radius: 12px;
+        color: #fff7ef;
+        background: linear-gradient(
+          155deg,
+          rgba(32, 20, 13, 0.96),
+          rgba(12, 11, 15, 0.98)
+        );
+        box-shadow: inset 0 1px rgba(255, 195, 130, 0.14);
+        font: 600 clamp(0.66rem, 0.75vw, 0.76rem) var(--mono);
+        cursor: pointer;
+        white-space: nowrap;
+        transition:
+          border-color 0.2s,
+          background 0.2s,
+          transform 0.18s ease;
+      }
+
+      .song-select-btn:hover,
+      .song-select-btn[aria-expanded="true"] {
+        border-color: var(--accent-2);
+        background: rgba(38, 22, 13, 0.98);
+      }
+
+      .song-select-label {
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .song-select-caret {
+        flex: 0 0 auto;
+        width: 12px;
+        height: 12px;
+        stroke: var(--accent-2);
+        fill: none;
+        stroke-width: 2;
+        transition: transform 0.2s ease;
+      }
+
+      .song-select-btn[aria-expanded="true"] .song-select-caret {
+        transform: rotate(180deg);
+      }
+
+      .song-dropdown-menu {
+        position: absolute;
+        top: calc(100% + 6px);
+        right: 0;
+        z-index: 40;
+        min-width: 196px;
+        padding: 6px;
+        border: 1px solid color-mix(in srgb, var(--track-accent) 48%, transparent);
+        border-radius: 14px;
+        background: linear-gradient(
+          165deg,
+          rgba(24, 16, 12, 0.99),
+          rgba(9, 9, 13, 0.99)
+        );
+        box-shadow:
+          0 20px 44px rgba(0, 0, 0, 0.85),
+          0 0 24px rgba(255, 107, 0, 0.16);
+        backdrop-filter: blur(18px);
+      }
+
+      .song-dropdown-menu[hidden] {
+        display: none;
+      }
+
+      .song-option {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        width: 100%;
+        padding: 8px 10px;
+        border: 0;
+        border-radius: 10px;
+        background: transparent;
+        color: #e6e2de;
+        font: 600 0.72rem var(--mono);
+        text-align: left;
+        cursor: pointer;
+        transition: background 0.15s ease, color 0.15s ease;
+      }
+
+      .song-option:hover {
+        background: rgba(255, 107, 0, 0.16);
+        color: #ffffff;
+      }
+
+      .song-option.is-selected {
+        background: rgba(255, 107, 0, 0.24);
+        color: #ffbe7b;
+      }
+
+      .song-option-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--accent-2);
+        opacity: 0;
+        flex: 0 0 auto;
+      }
+
+      .song-option.is-selected .song-option-dot {
+        opacity: 1;
+        box-shadow: 0 0 8px var(--accent-2);
       }
 
       .player-deck {
@@ -1014,7 +1089,7 @@
         padding: 11px 12px;
         border: 1px solid color-mix(in srgb, var(--track-accent) 28%, transparent);
         border-radius: 14px;
-        background: rgba(10, 7, 6, 0.78);
+        background: rgba(10, 7, 6, 0.82);
         transition: border-color 0.3s ease;
       }
 
@@ -1028,7 +1103,7 @@
         flex: 1;
         height: 6px;
         border-radius: 999px;
-        background: color-mix(in srgb, var(--track-accent) 24%, transparent);
+        background: color-mix(in srgb, var(--track-accent) 26%, transparent);
         cursor: pointer;
         touch-action: none;
         user-select: none;
@@ -1083,8 +1158,8 @@
 
       .deck-status-note {
         justify-self: center;
-        color: rgba(255, 185, 120, 0.85);
-        font-size: 0.56rem;
+        color: rgba(255, 195, 135, 0.9);
+        font-size: 0.58rem;
         letter-spacing: 0.08em;
         text-transform: uppercase;
         white-space: nowrap;
@@ -1105,7 +1180,7 @@
         padding: 6px 10px;
         border-radius: 10px;
         border: 1px solid color-mix(in srgb, var(--track-accent) 26%, transparent);
-        background: rgba(18, 9, 4, 0.72);
+        background: rgba(18, 9, 4, 0.76);
       }
 
       .energy-tag {
@@ -1142,7 +1217,7 @@
         place-items: center;
         width: 32px;
         height: 32px;
-        border: 1px solid color-mix(in srgb, var(--track-accent) 26%, transparent);
+        border: 1px solid color-mix(in srgb, var(--track-accent) 28%, transparent);
         border-radius: 50%;
         color: #eae8e6;
         background: rgba(255, 255, 255, 0.04);
@@ -1178,13 +1253,13 @@
       }
 
       .deck-chip-btn {
-        padding: 0 8px;
+        padding: 0 9px;
         height: 28px;
         border-radius: 999px;
-        border: 1px solid color-mix(in srgb, var(--track-accent) 26%, transparent);
+        border: 1px solid color-mix(in srgb, var(--track-accent) 28%, transparent);
         background: rgba(255, 255, 255, 0.04);
-        color: #d6d3d1;
-        font: 600 0.56rem var(--mono);
+        color: #dedbd7;
+        font: 600 0.58rem var(--mono);
         letter-spacing: 0.06em;
         cursor: pointer;
         transition:
@@ -1207,7 +1282,7 @@
       .deck-chip-btn.is-active {
         color: #ffd7b5;
         border-color: color-mix(in srgb, var(--track-accent) 62%, transparent);
-        background: color-mix(in srgb, var(--track-accent) 20%, transparent);
+        background: color-mix(in srgb, var(--track-accent) 22%, transparent);
       }
 
       .play-toggle-btn {
@@ -1248,7 +1323,7 @@
         gap: 10px;
         margin: 12px 2px 6px;
         color: var(--track-accent);
-        font: 600 clamp(0.56rem, 0.68vw, 0.68rem) var(--mono);
+        font: 600 clamp(0.58rem, 0.68vw, 0.68rem) var(--mono);
         letter-spacing: 0.15em;
         text-transform: uppercase;
       }
@@ -1268,8 +1343,8 @@
         margin: 0 2px 8px;
         padding: 6px 10px;
         border-radius: 11px;
-        background: rgba(14, 10, 9, 0.82);
-        border: 1px solid rgba(255, 255, 255, 0.08);
+        background: rgba(16, 11, 9, 0.88);
+        border: 1px solid rgba(255, 255, 255, 0.09);
         font: 600 0.58rem var(--mono);
         letter-spacing: 0.08em;
         text-transform: uppercase;
@@ -1281,7 +1356,7 @@
         gap: 6px;
         padding: 2px 7px;
         border-radius: 999px;
-        background: rgba(255, 255, 255, 0.03);
+        background: rgba(255, 255, 255, 0.04);
       }
 
       .artist-legend-swatch {
@@ -1294,9 +1369,9 @@
       .reset-tags-btn {
         padding: 2px 7px;
         border-radius: 999px;
-        border: 1px solid rgba(255, 255, 255, 0.14);
-        background: rgba(255, 255, 255, 0.04);
-        color: var(--muted);
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        background: rgba(255, 255, 255, 0.05);
+        color: #d6d3d1;
         font: 600 0.54rem var(--mono);
         letter-spacing: 0.08em;
         text-transform: uppercase;
@@ -1311,9 +1386,9 @@
       .lyrics-box {
         position: relative;
         overflow-y: auto;
-        height: min(42vh, 380px);
-        min-height: 204px;
-        padding: 96px 18px 108px;
+        height: min(44vh, 390px);
+        min-height: 220px;
+        padding: 76px 16px 88px;
         border: 1px solid color-mix(in srgb, var(--track-accent) 38%, transparent);
         border-radius: 20px;
         background:
@@ -1321,35 +1396,35 @@
             circle at 50% 50%,
             color-mix(
               in srgb,
-              var(--track-accent) calc(8% + var(--vocal-energy) * 12% + var(--low-energy) * 7%),
+              var(--track-accent) calc(10% + var(--vocal-energy) * 12% + var(--low-energy) * 7%),
               transparent
             ),
-            transparent 66%
+            transparent 68%
           ),
           linear-gradient(
             180deg,
-            rgba(8, 5, 3, 0.97),
-            rgba(22, 9, 3, 0.94) 50%,
-            rgba(8, 5, 3, 0.97)
+            rgba(10, 6, 4, 0.96),
+            rgba(24, 11, 5, 0.94) 50%,
+            rgba(10, 6, 4, 0.96)
           );
         box-shadow:
           inset 0 1px rgba(251, 146, 60, 0.16),
-          inset 0 0 42px rgba(0, 0, 0, 0.72);
+          inset 0 0 36px rgba(0, 0, 0, 0.65);
         text-align: center;
         scrollbar-width: none;
         overscroll-behavior: contain;
         -webkit-mask-image: linear-gradient(
           to bottom,
           transparent 0%,
-          #000 18%,
-          #000 82%,
+          #000 12%,
+          #000 88%,
           transparent 100%
         );
         mask-image: linear-gradient(
           to bottom,
           transparent 0%,
-          #000 18%,
-          #000 82%,
+          #000 12%,
+          #000 88%,
           transparent 100%
         );
       }
@@ -1357,8 +1432,8 @@
       .lyrics-box.is-tag-mode {
         -webkit-mask-image: none;
         mask-image: none;
-        padding-top: 24px;
-        padding-bottom: 48px;
+        padding-top: 22px;
+        padding-bottom: 44px;
       }
 
       @media (min-width: 1440px) {
@@ -1379,14 +1454,14 @@
         --line-badge: var(--lyric-sung);
         margin: 0 auto;
         max-width: 100%;
-        padding: 10px 6px;
-        font-size: clamp(1.08rem, 1.35vw, 1.5rem);
+        padding: 9px 6px;
+        font-size: clamp(1.06rem, 1.35vw, 1.48rem);
         font-weight: 700;
-        line-height: 1.45;
+        line-height: 1.42;
         letter-spacing: -0.025em;
-        opacity: 0.52;
-        transform: translate3d(0, 0, 0) scale(0.985);
-        filter: blur(0px);
+        opacity: 0.72;
+        transform: translate3d(0, 0, 0) scale(0.99);
+        filter: none;
         transition:
           opacity 0.12s linear,
           transform 0.12s linear;
@@ -1395,11 +1470,11 @@
       }
 
       .lyrics-box.is-tag-mode .lyric-line {
-        opacity: 0.94;
+        opacity: 0.96;
         transform: none;
         border-radius: 10px;
         margin-bottom: 4px;
-        border: 1px dashed rgba(255, 255, 255, 0.14);
+        border: 1px dashed rgba(255, 255, 255, 0.16);
       }
 
       .lyrics-box.is-tag-mode .lyric-line:hover {
@@ -1417,28 +1492,28 @@
         letter-spacing: 0.08em;
         text-transform: uppercase;
         color: var(--line-badge);
-        border: 1px solid color-mix(in srgb, var(--line-badge) 52%, transparent);
-        background: color-mix(in srgb, var(--line-badge) 16%, transparent);
+        border: 1px solid color-mix(in srgb, var(--line-badge) 55%, transparent);
+        background: color-mix(in srgb, var(--line-badge) 18%, transparent);
       }
 
       .lyric-line.is-near {
-        opacity: 0.78;
+        opacity: 0.88;
         transform: translate3d(0, 0, 0) scale(0.995);
       }
 
       .lyric-line.is-past {
-        opacity: 0.62;
+        opacity: 0.76;
         transform: translate3d(0, 0, 0) scale(0.99);
       }
 
       .lyric-line.is-far {
-        opacity: 0.36;
-        transform: translate3d(0, 0, 0) scale(0.975);
+        opacity: 0.62;
+        transform: translate3d(0, 0, 0) scale(0.985);
       }
 
       .lyric-line.is-active {
         opacity: 1;
-        transform: translate3d(0, 0, 0) scale(1.04);
+        transform: translate3d(0, 0, 0) scale(1.035);
         text-shadow: 0 0 22px color-mix(in srgb, var(--line-sung) 45%, transparent);
       }
 
@@ -1489,7 +1564,7 @@
       }
 
       .lyrics-box.is-user-scrolling .lyric-line:not(.is-active) {
-        opacity: 0.86;
+        opacity: 0.92;
       }
 
       .music-footer-bar {
@@ -1500,7 +1575,7 @@
         gap: 8px;
         margin-top: 12px;
         padding-top: 12px;
-        border-top: 1px solid rgba(234, 88, 12, 0.18);
+        border-top: 1px solid rgba(234, 88, 12, 0.2);
         font: 500 clamp(0.6rem, 0.72vw, 0.72rem) var(--mono);
         color: var(--muted);
       }
@@ -1513,13 +1588,13 @@
       }
 
       .offset-btn {
-        width: 22px;
-        height: 22px;
-        border-radius: 6px;
-        border: 1px solid color-mix(in srgb, var(--track-accent) 28%, transparent);
-        background: rgba(255, 255, 255, 0.04);
-        color: #e7e5e4;
-        font: 600 0.64rem var(--mono);
+        width: 24px;
+        height: 24px;
+        border-radius: 7px;
+        border: 1px solid color-mix(in srgb, var(--track-accent) 32%, transparent);
+        background: rgba(255, 255, 255, 0.05);
+        color: #f5f3f0;
+        font: 600 0.68rem var(--mono);
         line-height: 1;
         cursor: pointer;
         transition: border-color 0.18s, background 0.18s;
@@ -1527,13 +1602,13 @@
 
       .offset-btn:hover {
         border-color: var(--track-accent);
-        background: color-mix(in srgb, var(--track-accent) 20%, transparent);
+        background: color-mix(in srgb, var(--track-accent) 22%, transparent);
       }
 
       #offset-readout {
         min-width: 44px;
         text-align: center;
-        font-size: 0.58rem;
+        font-size: 0.6rem;
         color: #ffd7b5;
         font-variant-numeric: tabular-nums;
       }
@@ -1543,7 +1618,7 @@
       }
 
       .jump-link {
-        color: #d6c9bf;
+        color: #e4d8ce;
         text-decoration: none;
         transition: color 0.2s;
       }
@@ -1590,7 +1665,7 @@
 
       @media (max-width: 420px) {
         .page-section {
-          padding: 16px 12px;
+          padding: 14px 10px;
         }
         .profile-card {
           padding: 26px 19px 18px;
@@ -1606,11 +1681,12 @@
           height: 41px;
         }
         .lyrics-box {
-          min-height: 184px;
-          padding: 72px 12px 82px;
+          min-height: 204px;
+          padding: 64px 12px 72px;
         }
-        .song-select {
-          max-width: 112px;
+        .song-select-btn {
+          max-width: 118px;
+          padding: 7px 9px;
         }
       }
 
@@ -1782,13 +1858,28 @@
             </div>
           </div>
 
-          <select class="song-select" id="song-select" aria-label="Choose song">
-            <option value="248">248</option>
-            <option value="pelle-coat">Pelle Coat</option>
-            <option value="opps-on-deck">Opps On Deck</option>
-            <option value="bad-kids">Bad Kids</option>
-            <option value="flash">Flash</option>
-          </select>
+          <div class="track-picker" id="track-picker">
+            <button
+              class="song-select-btn"
+              id="song-select-btn"
+              type="button"
+              aria-haspopup="listbox"
+              aria-expanded="false"
+              aria-label="Choose song"
+            >
+              <span class="song-select-label" id="song-select-label">248</span>
+              <svg class="song-select-caret" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m6 9 6 6 6-6" />
+              </svg>
+            </button>
+            <div
+              class="song-dropdown-menu"
+              id="song-dropdown-menu"
+              role="listbox"
+              aria-label="Songs"
+              hidden
+            ></div>
+          </div>
         </div>
 
         <audio id="song-player" src="248.mp3" preload="auto"></audio>
@@ -1982,39 +2073,39 @@
       const ARTIST_COLOR_PALETTES = [
         {
           swatch: "#38bdf8",
-          dim: "rgba(14, 116, 144, 0.56)",
-          mid: "rgba(56, 189, 248, 0.9)",
-          sung: "#bae6fd",
+          dim: "rgba(56, 189, 248, 0.56)",
+          mid: "rgba(125, 211, 252, 0.92)",
+          sung: "#e0f2fe",
         },
         {
           swatch: "#f472b6",
-          dim: "rgba(157, 23, 77, 0.56)",
-          mid: "rgba(244, 114, 182, 0.9)",
-          sung: "#fbcfe8",
+          dim: "rgba(244, 114, 182, 0.58)",
+          mid: "rgba(249, 168, 212, 0.92)",
+          sung: "#fce7f3",
         },
         {
           swatch: "#fb923c",
-          dim: "rgba(154, 52, 18, 0.56)",
-          mid: "rgba(251, 146, 60, 0.9)",
-          sung: "#fed7aa",
+          dim: "rgba(251, 146, 60, 0.6)",
+          mid: "rgba(253, 186, 116, 0.92)",
+          sung: "#ffedd5",
         },
         {
           swatch: "#c084fc",
-          dim: "rgba(107, 33, 168, 0.56)",
-          mid: "rgba(192, 132, 252, 0.9)",
-          sung: "#e9d5ff",
+          dim: "rgba(192, 132, 252, 0.58)",
+          mid: "rgba(216, 180, 254, 0.92)",
+          sung: "#f3e8ff",
         },
         {
           swatch: "#34d399",
-          dim: "rgba(6, 95, 70, 0.56)",
-          mid: "rgba(52, 211, 153, 0.9)",
-          sung: "#a7f3d0",
+          dim: "rgba(52, 211, 153, 0.56)",
+          mid: "rgba(110, 231, 183, 0.92)",
+          sung: "#d1fae5",
         },
         {
           swatch: "#facc15",
-          dim: "rgba(133, 77, 14, 0.56)",
-          mid: "rgba(250, 204, 21, 0.9)",
-          sung: "#fef08a",
+          dim: "rgba(250, 204, 21, 0.58)",
+          mid: "rgba(253, 224, 71, 0.92)",
+          sung: "#fef9c3",
         },
       ];
 
@@ -2095,16 +2186,16 @@
             glow: "rgba(234, 88, 12, 0.55)",
             lyricColor: {
               swatch: "#fb923c",
-              dim: "rgba(154, 52, 18, 0.56)",
-              mid: "rgba(251, 146, 60, 0.9)",
-              sung: "#fed7aa",
+              dim: "rgba(251, 146, 60, 0.6)",
+              mid: "rgba(253, 186, 116, 0.92)",
+              sung: "#ffedd5",
             },
             artistColors: {
               "Lil Durk": {
                 swatch: "#fb923c",
-                dim: "rgba(154, 52, 18, 0.56)",
-                mid: "rgba(251, 146, 60, 0.9)",
-                sung: "#fed7aa",
+                dim: "rgba(251, 146, 60, 0.6)",
+                mid: "rgba(253, 186, 116, 0.92)",
+                sung: "#ffedd5",
               },
             },
             beatSensitivity: 1.0,
@@ -2122,16 +2213,16 @@
             glow: "rgba(255, 107, 0, 0.52)",
             lyricColor: {
               swatch: "#facc15",
-              dim: "rgba(133, 77, 14, 0.56)",
-              mid: "rgba(250, 204, 21, 0.9)",
-              sung: "#fef08a",
+              dim: "rgba(250, 204, 21, 0.58)",
+              mid: "rgba(253, 224, 71, 0.92)",
+              sung: "#fef9c3",
             },
             artistColors: {
               "Lil Durk": {
                 swatch: "#facc15",
-                dim: "rgba(133, 77, 14, 0.56)",
-                mid: "rgba(250, 204, 21, 0.9)",
-                sung: "#fef08a",
+                dim: "rgba(250, 204, 21, 0.58)",
+                mid: "rgba(253, 224, 71, 0.92)",
+                sung: "#fef9c3",
               },
             },
             beatSensitivity: 0.95,
@@ -2149,16 +2240,16 @@
             glow: "rgba(249, 115, 22, 0.54)",
             lyricColor: {
               swatch: "#f472b6",
-              dim: "rgba(157, 23, 77, 0.56)",
-              mid: "rgba(244, 114, 182, 0.9)",
-              sung: "#fbcfe8",
+              dim: "rgba(244, 114, 182, 0.6)",
+              mid: "rgba(249, 168, 212, 0.92)",
+              sung: "#fce7f3",
             },
             artistColors: {
               Vonoff1700: {
                 swatch: "#f472b6",
-                dim: "rgba(157, 23, 77, 0.56)",
-                mid: "rgba(244, 114, 182, 0.9)",
-                sung: "#fbcfe8",
+                dim: "rgba(244, 114, 182, 0.6)",
+                mid: "rgba(249, 168, 212, 0.92)",
+                sung: "#fce7f3",
               },
             },
             beatSensitivity: 1.0,
@@ -2177,22 +2268,22 @@
             glow: "rgba(251, 146, 60, 0.54)",
             lyricColor: {
               swatch: "#38bdf8",
-              dim: "rgba(14, 116, 144, 0.56)",
-              mid: "rgba(56, 189, 248, 0.9)",
-              sung: "#bae6fd",
+              dim: "rgba(56, 189, 248, 0.58)",
+              mid: "rgba(125, 211, 252, 0.92)",
+              sung: "#e0f2fe",
             },
             artistColors: {
               "Polo G": {
                 swatch: "#38bdf8",
-                dim: "rgba(14, 116, 144, 0.56)",
-                mid: "rgba(56, 189, 248, 0.9)",
-                sung: "#bae6fd",
+                dim: "rgba(56, 189, 248, 0.58)",
+                mid: "rgba(125, 211, 252, 0.92)",
+                sung: "#e0f2fe",
               },
               GloRilla: {
                 swatch: "#f472b6",
-                dim: "rgba(157, 23, 77, 0.56)",
-                mid: "rgba(244, 114, 182, 0.9)",
-                sung: "#fbcfe8",
+                dim: "rgba(244, 114, 182, 0.6)",
+                mid: "rgba(249, 168, 212, 0.92)",
+                sung: "#fce7f3",
               },
             },
             artistWindows: [],
@@ -2212,22 +2303,22 @@
             glow: "rgba(249, 115, 22, 0.55)",
             lyricColor: {
               swatch: "#fb923c",
-              dim: "rgba(154, 52, 18, 0.56)",
-              mid: "rgba(251, 146, 60, 0.9)",
-              sung: "#fed7aa",
+              dim: "rgba(251, 146, 60, 0.6)",
+              mid: "rgba(253, 186, 116, 0.92)",
+              sung: "#ffedd5",
             },
             artistColors: {
               "EST Gee": {
                 swatch: "#fb923c",
-                dim: "rgba(154, 52, 18, 0.56)",
-                mid: "rgba(251, 146, 60, 0.9)",
-                sung: "#fed7aa",
+                dim: "rgba(251, 146, 60, 0.6)",
+                mid: "rgba(253, 186, 116, 0.92)",
+                sung: "#ffedd5",
               },
               "Bloodhound Q50": {
                 swatch: "#c084fc",
-                dim: "rgba(107, 33, 168, 0.56)",
-                mid: "rgba(192, 132, 252, 0.9)",
-                sung: "#e9d5ff",
+                dim: "rgba(192, 132, 252, 0.6)",
+                mid: "rgba(216, 180, 254, 0.92)",
+                sung: "#f3e8ff",
               },
             },
             artistWindows: [],
@@ -2253,7 +2344,9 @@
         trackAlbum = $("track-album"),
         vinylDisc = $("vinyl-disc"),
         songPlayer = $("song-player"),
-        songSelect = $("song-select"),
+        songSelectBtn = $("song-select-btn"),
+        songSelectLabel = $("song-select-label"),
+        songDropdownMenu = $("song-dropdown-menu"),
         prevBtn = $("prev-btn"),
         nextBtn = $("next-btn"),
         loopBtn = $("loop-btn"),
@@ -2288,6 +2381,94 @@
       let lastMeterRenderMs = 0;
       let intentionalPause = false;
       const OVERRIDE_STORAGE_KEY = "mrleadoxy_artist_overrides_v1";
+
+      function buildSongDropdown() {
+        if (!songDropdownMenu) return;
+        songDropdownMenu.replaceChildren();
+        Object.entries(CONFIG.songs).forEach(([key, song]) => {
+          const opt = document.createElement("button");
+          opt.type = "button";
+          opt.className = "song-option";
+          opt.setAttribute("role", "option");
+          opt.dataset.songKey = key;
+
+          const labelSpan = document.createElement("span");
+          labelSpan.textContent = song.title;
+
+          const dotSpan = document.createElement("span");
+          dotSpan.className = "song-option-dot";
+          dotSpan.setAttribute("aria-hidden", "true");
+
+          opt.appendChild(labelSpan);
+          opt.appendChild(dotSpan);
+
+          opt.addEventListener("click", () => {
+            closeSongDropdown();
+            userPickedSong = true;
+            hasPlayedInCurrentVisit = true;
+            selectSong(key, true);
+          });
+
+          songDropdownMenu.appendChild(opt);
+        });
+        syncSongDropdownSelection();
+      }
+
+      function syncSongDropdownSelection() {
+        const activeSong = CONFIG.songs[currentSongKey];
+        if (songSelectLabel && activeSong) {
+          songSelectLabel.textContent = activeSong.title;
+        }
+        if (!songDropdownMenu) return;
+        songDropdownMenu.querySelectorAll(".song-option").forEach((el) => {
+          const selected = el.dataset.songKey === currentSongKey;
+          el.classList.toggle("is-selected", selected);
+          el.setAttribute("aria-selected", String(selected));
+        });
+      }
+
+      function closeSongDropdown() {
+        if (!songDropdownMenu || !songSelectBtn) return;
+        songDropdownMenu.hidden = true;
+        songSelectBtn.setAttribute("aria-expanded", "false");
+      }
+
+      function toggleSongDropdown() {
+        if (!songDropdownMenu || !songSelectBtn) return;
+        const willOpen = songDropdownMenu.hidden;
+        songDropdownMenu.hidden = !willOpen;
+        songSelectBtn.setAttribute("aria-expanded", String(willOpen));
+      }
+
+      buildSongDropdown();
+
+      if (songSelectBtn) {
+        songSelectBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          toggleSongDropdown();
+        });
+      }
+
+      document.addEventListener("click", (e) => {
+        if (
+          songDropdownMenu &&
+          !songDropdownMenu.hidden &&
+          !e.target.closest("#track-picker")
+        ) {
+          closeSongDropdown();
+        }
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (
+          e.key === "Escape" &&
+          songDropdownMenu &&
+          !songDropdownMenu.hidden
+        ) {
+          closeSongDropdown();
+          songSelectBtn && songSelectBtn.focus();
+        }
+      });
 
       function loadArtistOverrides() {
         try {
@@ -3032,7 +3213,7 @@
       function stepTrack(delta) {
         intentionalPause = false;
         const keys = Object.keys(CONFIG.songs);
-        const currentIndex = keys.indexOf(songSelect.value);
+        const currentIndex = keys.indexOf(currentSongKey);
         const nextIndex = (currentIndex + delta + keys.length) % keys.length;
         selectSong(keys[nextIndex], true);
       }
@@ -3861,7 +4042,7 @@
         lastRenderedPct = -1;
         hasTargetLyricScroll = false;
 
-        songSelect.value = key;
+        syncSongDropdownSelection();
         trackTitle.textContent = song.title;
         trackArtist.textContent = song.artist;
         applyTrackMood(song);
@@ -3883,12 +4064,6 @@
         }
       }
 
-      songSelect.addEventListener("change", () => {
-        userPickedSong = true;
-        hasPlayedInCurrentVisit = true;
-        selectSong(songSelect.value, true);
-      });
-
       selectSong(pickRandomSongKey(), false);
 
       function enterMusicSection() {
@@ -3898,7 +4073,7 @@
           hasPlayedInCurrentVisit = true;
           intentionalPause = false;
           if (!userPickedSong) {
-            const nextRandom = pickRandomSongKey(songSelect.value);
+            const nextRandom = pickRandomSongKey(currentSongKey);
             selectSong(nextRandom, true);
           } else if (songPlayer.paused) {
             AudioAnalyzer.resume();
@@ -3910,6 +4085,7 @@
       }
 
       function returnToProfileSection() {
+        closeSongDropdown();
         if (!inMusicView && songPlayer.paused) return;
         inMusicView = false;
         hasPlayedInCurrentVisit = false;
