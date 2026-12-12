@@ -114,13 +114,11 @@
         object-fit: cover;
         opacity: 0.3;
         filter: brightness(0.48) contrast(1.08) saturate(0.9);
-        transform: translateZ(0);
       }
 
       #ember-canvas {
         z-index: -2;
         opacity: 0.65;
-        transform: translateZ(0);
       }
 
       .aurora {
@@ -139,13 +137,12 @@
             rgba(124, 45, 18, 0.22),
             rgba(234, 88, 12, 0.22)
           );
-        will-change: transform;
         animation: auroraSpin 32s linear infinite;
       }
 
       @keyframes auroraSpin {
         to {
-          transform: rotate(360deg) translateZ(0);
+          transform: rotate(360deg);
         }
       }
 
@@ -191,7 +188,6 @@
         border-radius: 50%;
         filter: blur(68px);
         opacity: 0.18;
-        will-change: transform;
         animation: drift 16s ease-in-out infinite alternate;
       }
 
@@ -210,7 +206,7 @@
 
       @keyframes drift {
         to {
-          transform: translate3d(36px, 28px, 0) scale(1.1);
+          transform: translate3d(36px, 28px, 0);
         }
       }
 
@@ -258,7 +254,7 @@
       }
 
       .mute-button:hover {
-        transform: translate3d(0, -2px, 0) scale(1.03);
+        transform: translate3d(0, -2px, 0);
         border-color: var(--accent);
         background: rgba(234, 88, 12, 0.2);
         color: white;
@@ -344,7 +340,6 @@
       .rail-dot.is-active::before {
         background: var(--accent);
         box-shadow: 0 0 10px rgba(234, 88, 12, 0.85);
-        transform: scale(1.4);
       }
 
       .enter-screen {
@@ -395,13 +390,9 @@
       }
 
       .enter-button:hover {
-        transform: translate3d(0, -2px, 0) scale(1.03);
+        transform: translate3d(0, -2px, 0);
         background: rgba(234, 88, 12, 0.32);
         border-color: var(--accent-3);
-      }
-
-      .enter-button:active {
-        transform: scale(0.98);
       }
 
       button:focus-visible,
@@ -420,7 +411,6 @@
         align-items: center;
         justify-content: center;
         position: relative;
-        contain: layout style;
       }
 
       .glass-card {
@@ -441,7 +431,6 @@
         box-shadow:
           0 28px 72px rgba(0, 0, 0, 0.82),
           inset 0 1px rgba(234, 88, 12, 0.24);
-        transform: translate3d(0, 0, 0);
         transition:
           border-color 0.18s ease,
           box-shadow 0.18s ease;
@@ -517,7 +506,6 @@
           transparent calc(100% - 2px),
           #000 calc(100% - 1px)
         );
-        will-change: transform;
         animation: ringRotate 14s linear infinite;
         content: "";
         pointer-events: none;
@@ -525,7 +513,7 @@
 
       @keyframes ringRotate {
         to {
-          transform: rotate(360deg) translateZ(0);
+          transform: rotate(360deg);
         }
       }
 
@@ -663,10 +651,6 @@
         background: rgba(234, 88, 12, 0.12);
       }
 
-      .discord-card:active {
-        transform: scale(0.99);
-      }
-
       .discord-avatar-wrap {
         position: relative;
         flex: 0 0 auto;
@@ -755,14 +739,10 @@
       }
 
       .social:hover {
-        transform: translate3d(0, -3px, 0) scale(1.04);
+        transform: translate3d(0, -3px, 0);
         color: white;
         background: rgba(234, 88, 12, 0.22);
         border-color: var(--accent);
-      }
-
-      .social:active {
-        transform: scale(0.97);
       }
 
       .social svg {
@@ -873,8 +853,6 @@
             rgba(10, 6, 4, 0.95) 4px
           );
         box-shadow: 0 0 14px var(--track-glow), 0 6px 16px rgba(0, 0, 0, 0.55);
-        transform: scale(calc(1 + var(--low-energy) * 0.03));
-        will-change: transform;
         transition: border-color 0.18s ease, box-shadow 0.18s ease;
       }
 
@@ -884,7 +862,7 @@
 
       @keyframes discSpin {
         to {
-          transform: rotate(360deg) scale(calc(1 + var(--low-energy) * 0.03));
+          transform: rotate(360deg);
         }
       }
 
@@ -1110,13 +1088,7 @@
         box-shadow: 0 0 8px var(--track-glow);
         transform: translate3d(-50%, -50%, 0);
         pointer-events: none;
-        will-change: transform;
         transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1);
-      }
-
-      .scrubber-track:hover .scrubber-thumb,
-      .scrubber-track.is-scrubbing .scrubber-thumb {
-        transform: translate3d(-50%, -50%, 0) scale(1.2);
       }
 
       .wave-times {
@@ -1207,14 +1179,9 @@
       }
 
       .transport-btn:hover {
-        transform: scale(1.06);
         color: #ffffff;
         background: rgba(234, 88, 12, 0.24);
         border-color: var(--track-accent);
-      }
-
-      .transport-btn:active {
-        transform: scale(0.95);
       }
 
       .transport-btn.is-active {
@@ -1242,18 +1209,12 @@
         transition:
           color 0.12s ease,
           border-color 0.12s ease,
-          background 0.12s ease,
-          transform 0.12s cubic-bezier(0.22, 1, 0.36, 1);
+          background 0.12s ease;
       }
 
       .deck-chip-btn:hover {
         color: #ffffff;
         border-color: var(--track-accent);
-        transform: scale(1.04);
-      }
-
-      .deck-chip-btn:active {
-        transform: scale(0.95);
       }
 
       .deck-chip-btn.is-active {
@@ -1279,12 +1240,7 @@
       }
 
       .play-toggle-btn:hover {
-        transform: scale(1.07);
         filter: brightness(1.08);
-      }
-
-      .play-toggle-btn:active {
-        transform: scale(0.95);
       }
 
       .play-toggle-btn svg {
@@ -1312,7 +1268,6 @@
         text-align: right;
       }
 
-      /* Artist tag bar right above the lyrics */
       .artist-legend {
         display: flex;
         flex-wrap: wrap;
@@ -1339,13 +1294,12 @@
         background: rgba(255, 255, 255, 0.04);
         border: 1px solid color-mix(in srgb, var(--artist-swatch) 45%, transparent);
         color: var(--artist-swatch);
-        transition: background 0.12s ease, border-color 0.12s ease, transform 0.12s ease;
+        transition: background 0.12s ease, border-color 0.12s ease;
       }
 
       .artist-legend-item.is-speaking {
         background: color-mix(in srgb, var(--artist-swatch) 24%, transparent);
         border-color: var(--artist-swatch);
-        transform: scale(1.04);
       }
 
       .artist-legend-swatch {
@@ -1354,7 +1308,6 @@
         border-radius: 50%;
         flex: 0 0 auto;
         background: var(--artist-swatch);
-        box-shadow: 0 0 6px var(--artist-swatch);
       }
 
       .reset-tags-btn {
@@ -1374,23 +1327,16 @@
         border-color: var(--track-accent);
       }
 
-      /* Smooth Apple Music / guns.lol-style lyric stage */
+      /* Crisp Apple Music / guns.lol-style lyric stage without scale rasterization shimmer */
       .lyrics-box {
         position: relative;
         overflow-y: auto;
         height: min(50vh, 430px);
         min-height: 245px;
-        padding: 88px 20px 102px;
+        padding: 92px 18px 106px;
         border: 1px solid rgba(234, 88, 12, 0.32);
         border-radius: 20px;
-        background:
-          linear-gradient(
-            180deg,
-            rgba(8, 7, 11, 0.99),
-            rgba(15, 11, 9, 0.98) 50%,
-            rgba(8, 7, 11, 0.99)
-          );
-        box-shadow: inset 0 1px rgba(234, 88, 12, 0.18);
+        background: rgba(10, 8, 9, 0.98);
         text-align: center;
         scrollbar-width: none;
         overscroll-behavior: contain;
@@ -1431,31 +1377,27 @@
       }
 
       .lyric-line {
-        --line-dim: rgba(168, 162, 158, 0.38);
-        --line-mid: rgba(231, 229, 228, 0.62);
+        --line-dim: rgba(168, 162, 158, 0.34);
+        --line-mid: rgba(231, 229, 228, 0.58);
         --line-sung: #ffffff;
         margin: 0 auto;
         max-width: 100%;
-        padding: 12px 6px;
-        font-size: clamp(1.2rem, 1.48vw, 1.62rem);
+        padding: 11px 6px;
+        font-size: clamp(1.18rem, 1.42vw, 1.54rem);
         font-weight: 700;
-        line-height: 1.38;
-        letter-spacing: -0.025em;
+        line-height: 1.42;
+        letter-spacing: -0.015em;
         color: var(--line-dim);
-        opacity: 0.42;
-        transform: translate3d(0, 0, 0) scale(0.985);
-        transform-origin: center center;
+        opacity: 0.38;
         transition:
-          opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1),
-          transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
-          color 0.24s ease;
+          color 0.2s ease,
+          opacity 0.2s ease;
         cursor: pointer;
         user-select: none;
       }
 
       .lyrics-box.is-tag-mode .lyric-line {
         opacity: 0.96;
-        transform: translate3d(0, 0, 0) scale(1);
         border-radius: 10px;
         margin-bottom: 4px;
         border: 1px dashed var(--line-mid);
@@ -1468,20 +1410,17 @@
 
       .lyric-line.is-near {
         color: var(--line-mid);
-        opacity: 0.62;
-        transform: translate3d(0, 0, 0) scale(0.99);
+        opacity: 0.58;
       }
 
       .lyric-line.is-past {
         color: var(--line-mid);
-        opacity: 0.46;
-        transform: translate3d(0, 0, 0) scale(0.985);
+        opacity: 0.44;
       }
 
       .lyric-line.is-far {
         color: var(--line-dim);
         opacity: 0.24;
-        transform: translate3d(0, 0, 0) scale(0.975);
       }
 
       .lyric-line.is-active,
@@ -1489,22 +1428,19 @@
       .lyric-line.is-tag-hit.is-active {
         color: var(--line-sung);
         opacity: 1;
-        transform: translate3d(0, 0, 0) scale(1.02);
       }
 
       .lyric-line.is-adlib-stack {
         padding-top: 2px;
         padding-bottom: 10px;
-        font-size: clamp(1rem, 1.22vw, 1.32rem);
+        font-size: clamp(0.98rem, 1.18vw, 1.28rem);
         font-style: italic;
       }
 
-      /* Crisp, anti-aliased words without -webkit-background-clip jaggedness */
       .lyric-word {
         display: inline;
-        padding-right: 0.04em;
         color: inherit;
-        transition: color 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+        transition: color 0.14s linear;
       }
 
       .lyric-line.is-active .lyric-word.is-upcoming {
@@ -1517,13 +1453,10 @@
         color: var(--line-sung);
       }
 
-      .lyric-line:hover {
-        color: var(--line-sung);
-        opacity: 1;
-      }
-
+      .lyric-line:hover,
       .lyric-line:hover .lyric-word {
         color: var(--line-sung);
+        opacity: 1;
       }
 
       .lyrics-box.is-user-scrolling .lyric-line:not(.is-active) {
@@ -1673,13 +1606,6 @@
           animation-duration: 0.01ms !important;
           animation-iteration-count: 1 !important;
           transition-duration: 0.01ms !important;
-        }
-        .glass-card,
-        .profile-card.is-visible,
-        .lyric-line,
-        .lyric-word,
-        .vinyl-disc {
-          transform: translate3d(0, 0, 0) !important;
         }
         #ember-canvas {
           display: none;
@@ -2038,7 +1964,7 @@
               title="Volume"
             />
           </div>
-          <span id="sync-mode-label">APPLE SNAP · READY</span>
+          <span id="sync-mode-label">SMOOTH SYNC · READY</span>
         </div>
       </div>
     </section>
@@ -2067,7 +1993,6 @@
       );
       document.head.appendChild(fontLink);
 
-      // Artist palettes applied ONLY to lyric lines and the #artist-legend tag bar above lyrics
       const ARTIST_PALETTES = {
         "Lil Durk": {
           swatch: "#fb923c",
@@ -2145,84 +2070,6 @@
       const BASE_SITE_DEEP = "#7c2d12";
       const BASE_SITE_GLOW = "rgba(234, 88, 12, 0.45)";
 
-      const PACING_PROFILES = {
-        "rap-fast": {
-          holdLagThreshold: 0.22,
-          softLeadThreshold: 0.04,
-          softLeadMult: 0.78,
-          snapLagThreshold: 0.03,
-          maxCatchupMult: 4.5,
-          catchupSlope: 8.5,
-          flowBaseMult: 1.12,
-          flowLagSlope: 4.4,
-          flowFluxSlope: 0.2,
-          paceBaseMult: 1.0,
-          paceVocalSlope: 0.2,
-          paceOnsetSlope: 0.22,
-          momentumRate: 48,
-          velRate: 50,
-          warpSpeakFloor: 0.55,
-          warpVocalSlope: 1.15,
-          warpFluxSlope: 1.25,
-          warpSilenceFloor: 0.32,
-          peakMinGapSec: 0.055,
-          peakMinFlux: 0.085,
-          voiceThreshMult: 0.85,
-          syllableLenWeight: 0.065,
-          syllableCountWeight: 0.56,
-        },
-        melodic: {
-          holdLagThreshold: 0.16,
-          softLeadThreshold: 0.015,
-          softLeadMult: 0.52,
-          snapLagThreshold: 0.1,
-          maxCatchupMult: 2.0,
-          catchupSlope: 4.0,
-          flowBaseMult: 1.02,
-          flowLagSlope: 2.6,
-          flowFluxSlope: 0.12,
-          paceBaseMult: 0.86,
-          paceVocalSlope: 0.2,
-          paceOnsetSlope: 0.16,
-          momentumRate: 20,
-          velRate: 22,
-          warpSpeakFloor: 0.35,
-          warpVocalSlope: 1.45,
-          warpFluxSlope: 0.75,
-          warpSilenceFloor: 0.05,
-          peakMinGapSec: 0.085,
-          peakMinFlux: 0.12,
-          voiceThreshMult: 1.0,
-          syllableLenWeight: 0.09,
-          syllableCountWeight: 0.48,
-        },
-        anthem: {
-          holdLagThreshold: 0.11,
-          softLeadThreshold: 0.018,
-          softLeadMult: 0.6,
-          snapLagThreshold: 0.075,
-          maxCatchupMult: 2.6,
-          catchupSlope: 5.0,
-          flowBaseMult: 1.05,
-          flowLagSlope: 3.1,
-          flowFluxSlope: 0.18,
-          paceBaseMult: 0.9,
-          paceVocalSlope: 0.24,
-          paceOnsetSlope: 0.22,
-          momentumRate: 28,
-          velRate: 30,
-          warpSpeakFloor: 0.38,
-          warpVocalSlope: 1.38,
-          warpFluxSlope: 1.05,
-          warpSilenceFloor: 0.08,
-          peakMinGapSec: 0.07,
-          peakMinFlux: 0.11,
-          voiceThreshMult: 1.06,
-          syllableLenWeight: 0.078,
-          syllableCountWeight: 0.52,
-        },
-      };
-
       const CONFIG = {
         discordId: "304018371509485568",
         discordHandle: "mrleadoxy",
@@ -2282,9 +2129,8 @@
             file: "248.mp3",
             album: "JCYW2",
             meta: "2020 · STREET / PAIN",
-            pacingStyle: "rap-fast",
             beatSensitivity: 1.0,
-            scrollLerp: 52,
+            scrollLerp: 18,
             lyricOffsetSec: 0,
           },
           "pelle-coat": {
@@ -2293,9 +2139,8 @@
             file: "pelle-coat.mp3",
             album: "ALMOST HEALED",
             meta: "2023 · MELODIC PAIN",
-            pacingStyle: "rap-fast",
             beatSensitivity: 0.96,
-            scrollLerp: 52,
+            scrollLerp: 18,
             lyricOffsetSec: 0,
           },
           "opps-on-deck": {
@@ -2304,9 +2149,8 @@
             file: "opps-on-deck.mp3",
             album: "#FMHFYH",
             meta: "2024 · CHICAGO DRILL",
-            pacingStyle: "rap-fast",
             beatSensitivity: 1.02,
-            scrollLerp: 54,
+            scrollLerp: 18,
             lyricOffsetSec: 0,
           },
           "bad-kids": {
@@ -2316,20 +2160,14 @@
             file: "BadKids.mp3",
             album: "HOOD POET",
             meta: "2024 · STREET ANTHEM",
-            pacingStyle: "anthem",
             artistWindows: [],
             beatSensitivity: 1.0,
-            scrollLerp: 52,
+            scrollLerp: 18,
             lyricOffsetSec: 0.04,
           },
         },
         wordTimings: {},
       };
-
-      function getPacingProfile(song) {
-        const key = (song && song.pacingStyle) || "rap-fast";
-        return PACING_PROFILES[key] || PACING_PROFILES["rap-fast"];
-      }
 
       const $ = (id) => document.getElementById(id);
       const card = $("profile-card"),
@@ -2379,8 +2217,6 @@
         reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
       const OVERRIDE_STORAGE_KEY = "mrleadoxy_artist_overrides_v1";
-      const CALIBRATION_STORAGE_KEY = "mrleadoxy_track_calibration_v11";
-      const ENVELOPE_FPS = 50;
 
       function setDeckStatus(text) {
         if (deckStatusNote && deckStatusNote.textContent !== text) {
@@ -2435,127 +2271,6 @@
         } catch {}
       }
 
-      function loadTrackCalibrationStore() {
-        try {
-          const raw = localStorage.getItem(CALIBRATION_STORAGE_KEY);
-          const parsed = raw ? JSON.parse(raw) : {};
-          return parsed && typeof parsed === "object" ? parsed : {};
-        } catch {
-          return {};
-        }
-      }
-
-      const trackCalibrationBySong = loadTrackCalibrationStore();
-
-      function saveTrackCalibrationStore() {
-        try {
-          localStorage.setItem(
-            CALIBRATION_STORAGE_KEY,
-            JSON.stringify(trackCalibrationBySong),
-          );
-        } catch {}
-      }
-
-      function purgeSongSavedData(songKey) {
-        if (!songKey) return;
-
-        if (
-          trackCalibrationBySong &&
-          Object.prototype.hasOwnProperty.call(trackCalibrationBySong, songKey)
-        ) {
-          delete trackCalibrationBySong[songKey];
-          saveTrackCalibrationStore();
-        }
-
-        try {
-          const v10Raw = localStorage.getItem("mrleadoxy_track_calibration_v10");
-          if (v10Raw) {
-            const v10Parsed = JSON.parse(v10Raw);
-            if (
-              v10Parsed &&
-              typeof v10Parsed === "object" &&
-              Object.prototype.hasOwnProperty.call(v10Parsed, songKey)
-            ) {
-              delete v10Parsed[songKey];
-              localStorage.setItem(
-                "mrleadoxy_track_calibration_v10",
-                JSON.stringify(v10Parsed),
-              );
-            }
-          }
-        } catch {}
-
-        if (
-          artistOverridesBySong &&
-          Object.prototype.hasOwnProperty.call(artistOverridesBySong, songKey)
-        ) {
-          delete artistOverridesBySong[songKey];
-          saveArtistOverrides();
-        }
-      }
-
-      function buildAudioFingerprint(env) {
-        if (!env) return null;
-        const durMs = Math.round((env.duration || 0) * 1000);
-        const bytes = env.byteLength || 0;
-        return `${durMs}:${bytes}`;
-      }
-
-      function getSavedTrackCalibration(
-        songKey,
-        song = null,
-        fingerprint = null,
-      ) {
-        const entry =
-          trackCalibrationBySong && typeof trackCalibrationBySong === "object"
-            ? trackCalibrationBySong[songKey]
-            : null;
-        const baseOffset = Math.max(
-          0,
-          Number((song && song.lyricOffsetSec) || 0),
-        );
-
-        if (
-          entry &&
-          fingerprint &&
-          entry.fingerprint &&
-          entry.fingerprint !== fingerprint
-        ) {
-          return {
-            calibratedRate: 1.0,
-            lyricOffsetSec: baseOffset,
-            autoOffsetApplied: false,
-            lineRates: {},
-            fingerprint,
-          };
-        }
-
-        const savedRate =
-          entry &&
-          typeof entry.calibratedRate === "number" &&
-          Number.isFinite(entry.calibratedRate)
-            ? Math.min(1.45, Math.max(0.75, entry.calibratedRate))
-            : 1.0;
-        const savedOffset =
-          entry &&
-          typeof entry.lyricOffsetSec === "number" &&
-          Number.isFinite(entry.lyricOffsetSec)
-            ? Math.max(-0.3, Math.min(0.45, entry.lyricOffsetSec))
-            : baseOffset;
-        const lineRates =
-          entry && entry.lineRates && typeof entry.lineRates === "object"
-            ? { ...entry.lineRates }
-            : {};
-
-        return {
-          calibratedRate: savedRate,
-          lyricOffsetSec: savedOffset,
-          autoOffsetApplied: Boolean(entry && entry.autoOffsetApplied),
-          lineRates,
-          fingerprint: (entry && entry.fingerprint) || fingerprint || null,
-        };
-      }
-
       function splitSongArtists(song) {
         const raw = String((song && song.artist) || "")
           .split(/\s*(?:feat\.?|ft\.?|featuring|with|x|&|,|\+)\s*/i)
@@ -2603,66 +2318,26 @@
         return false;
       }
 
-      function countWordSyllables(token) {
-        const clean = String(token || "")
-          .toLowerCase()
-          .replace(/[^a-z']/g, "");
-        if (!clean) return 1;
-        if (clean.length <= 3) return 1;
-        const stripped = clean
-          .replace(/(?:[^laeiouy]es|ed|[^laeiouy]e)$/, "")
-          .replace(/^y/, "");
-        const groups = stripped.match(/[aeiouy]{1,2}/g);
-        return Math.max(1, groups ? groups.length : 1);
-      }
-
-      function buildWordWeights(text, customPairs = null, profile = null) {
-        const prof = profile || PACING_PROFILES["rap-fast"];
+      function buildWordWeights(text, customPairs = null) {
         const tokens = text.trim().split(/\s+/).filter(Boolean);
         if (!tokens.length) {
           return {
             tokens: [],
-            syllables: [],
-            cumSyllables: [0],
-            totalSyllables: 1,
             weights: [],
-            cumWeights: [0],
             totalWeight: 1,
             pairs: null,
           };
         }
 
-        const syllables = new Array(tokens.length);
-        const cumSyllables = new Array(tokens.length + 1);
-        cumSyllables[0] = 0;
-        let totalSyllables = 0;
-
         const weights = new Array(tokens.length);
-        const cumWeights = new Array(tokens.length + 1);
-        cumWeights[0] = 0;
         let totalWeight = 0;
 
         for (let idx = 0; idx < tokens.length; idx += 1) {
           const token = tokens[idx];
-          const syl = countWordSyllables(token);
-          syllables[idx] = syl;
-          totalSyllables += syl;
-          cumSyllables[idx + 1] = totalSyllables;
-
           const clean = token.toLowerCase().replace(/[^a-z0-9'*∗＊#]/g, "");
-          const hasPausePunct = /[,;—–…:]$/.test(token);
-          const hasEndPunct = /[.!?]+$/.test(token);
-          let w = Math.max(
-            0.65,
-            clean.length * prof.syllableLenWeight +
-              syl * prof.syllableCountWeight +
-              0.24,
-          );
-          if (hasPausePunct) w += 0.24;
-          if (hasEndPunct && idx < tokens.length - 1) w += 0.28;
+          const w = Math.max(0.75, clean.length * 0.25 + 0.6);
           weights[idx] = w;
           totalWeight += w;
-          cumWeights[idx + 1] = totalWeight;
         }
 
         const pairs =
@@ -2672,11 +2347,7 @@
 
         return {
           tokens,
-          syllables,
-          cumSyllables,
-          totalSyllables: Math.max(1, totalSyllables),
           weights,
-          cumWeights,
           totalWeight: Math.max(0.5, totalWeight),
           pairs,
         };
@@ -2688,426 +2359,6 @@
         const secs = Math.floor(sec % 60);
         return `${mins}:${secs < 10 ? "0" : ""}${secs}`;
       }
-
-      const VocalOnsetAnalyzer = {
-        envelopes: new Map(),
-        inFlight: new Map(),
-
-        async analyzeFile(fileUrl, song = null) {
-          const prof = getPacingProfile(song);
-          const cacheId = `${fileUrl}::${song && song.pacingStyle ? song.pacingStyle : "default"}`;
-          if (!fileUrl) return null;
-          if (this.envelopes.has(cacheId)) {
-            return this.envelopes.get(cacheId);
-          }
-          if (this.inFlight.has(cacheId)) {
-            return this.inFlight.get(cacheId);
-          }
-
-          const task = (async () => {
-            const AudioCtx = window.AudioContext || window.webkitAudioContext;
-            if (!AudioCtx) return null;
-
-            try {
-              const res = await fetch(fileUrl);
-              if (!res.ok) return null;
-              const arrayBuf = await res.arrayBuffer();
-              const byteLength = arrayBuf.byteLength || 0;
-
-              const decodeCtx = new AudioCtx();
-              let audioBuf = null;
-              try {
-                audioBuf = await decodeCtx.decodeAudioData(arrayBuf);
-              } finally {
-                if (decodeCtx.close) decodeCtx.close().catch(() => {});
-              }
-              if (!audioBuf) return null;
-
-              const sampleRate = audioBuf.sampleRate;
-              const numCh = audioBuf.numberOfChannels;
-              const length = audioBuf.length;
-              const mono = new Float32Array(length);
-
-              for (let ch = 0; ch < numCh; ch += 1) {
-                const data = audioBuf.getChannelData(ch);
-                for (let i = 0; i < length; i += 1) {
-                  mono[i] += data[i] / numCh;
-                }
-              }
-
-              const f0 = 1350;
-              const q = 0.72;
-              const w0 = (2 * Math.PI * f0) / sampleRate;
-              const alpha = Math.sin(w0) / (2 * q);
-              const b0 = alpha;
-              const b1 = 0;
-              const b2 = -alpha;
-              const a0 = 1 + alpha;
-              const a1 = -2 * Math.cos(w0);
-              const a2 = 1 - alpha;
-
-              const nb0 = b0 / a0;
-              const nb1 = b1 / a0;
-              const nb2 = b2 / a0;
-              const na1 = a1 / a0;
-              const na2 = a2 / a0;
-
-              const lpAlpha =
-                1 - Math.exp((-2 * Math.PI * 160) / Math.max(8000, sampleRate));
-
-              const hop = Math.max(1, Math.floor(sampleRate / ENVELOPE_FPS));
-              const numFrames = Math.ceil(length / hop);
-              const rawVocal = new Float32Array(numFrames);
-              const rawBass = new Float32Array(numFrames);
-
-              let x1 = 0,
-                x2 = 0,
-                y1 = 0,
-                y2 = 0,
-                lp = 0;
-
-              for (let f = 0; f < numFrames; f += 1) {
-                const start = f * hop;
-                const end = Math.min(length, start + hop);
-                let vSumSq = 0;
-                let bSumSq = 0;
-                const count = Math.max(1, end - start);
-
-                for (let i = start; i < end; i += 1) {
-                  const x0 = mono[i];
-                  const y0 =
-                    nb0 * x0 + nb1 * x1 + nb2 * x2 - na1 * y1 - na2 * y2;
-                  x2 = x1;
-                  x1 = x0;
-                  y2 = y1;
-                  y1 = y0;
-
-                  lp += lpAlpha * (x0 - lp);
-                  vSumSq += y0 * y0;
-                  bSumSq += lp * lp;
-                }
-
-                rawVocal[f] = Math.sqrt(vSumSq / count);
-                rawBass[f] = Math.sqrt(bSumSq / count);
-              }
-
-              let maxVal = 0.0001;
-              const vocalEnv = new Float32Array(numFrames);
-              for (let f = 0; f < numFrames; f += 1) {
-                const net = Math.max(0, rawVocal[f] - rawBass[f] * 0.22);
-                vocalEnv[f] = net;
-                if (net > maxVal) maxVal = net;
-              }
-              for (let f = 0; f < numFrames; f += 1) {
-                vocalEnv[f] = Math.min(1, vocalEnv[f] / maxVal);
-              }
-
-              const sorted = Float32Array.from(vocalEnv).sort();
-              const noiseFloor = Math.max(
-                0.025,
-                sorted[Math.floor(numFrames * 0.2)] || 0.045,
-              );
-              const activeThresh = Math.min(
-                0.42,
-                (noiseFloor * 1.55 + 0.03) * prof.voiceThreshMult,
-              );
-
-              const onsetFlux = new Float32Array(numFrames);
-              let maxFlux = 0.0001;
-              for (let f = 1; f < numFrames; f += 1) {
-                const diff = Math.max(0, vocalEnv[f] - vocalEnv[f - 1]);
-                const weighted =
-                  vocalEnv[f] > activeThresh * 0.85
-                    ? diff * (0.55 + vocalEnv[f])
-                    : 0;
-                onsetFlux[f] = weighted;
-                if (weighted > maxFlux) maxFlux = weighted;
-              }
-              for (let f = 0; f < numFrames; f += 1) {
-                onsetFlux[f] /= maxFlux;
-              }
-
-              const onsetTimes = [];
-              const minGapFrames = Math.max(
-                2,
-                Math.round(prof.peakMinGapSec * ENVELOPE_FPS),
-              );
-              let lastPeakFrame = -minGapFrames;
-              for (let f = 1; f < numFrames - 1; f += 1) {
-                if (
-                  f - lastPeakFrame >= minGapFrames &&
-                  onsetFlux[f] >= prof.peakMinFlux &&
-                  onsetFlux[f] >= onsetFlux[f - 1] &&
-                  onsetFlux[f] >= onsetFlux[f + 1]
-                ) {
-                  onsetTimes.push(f / ENVELOPE_FPS);
-                  lastPeakFrame = f;
-                }
-              }
-
-              const result = {
-                fps: ENVELOPE_FPS,
-                duration: audioBuf.duration,
-                byteLength,
-                vocalEnv,
-                onsetFlux,
-                onsetTimes,
-                noiseFloor,
-                activeThresh,
-              };
-              this.envelopes.set(cacheId, result);
-              return result;
-            } catch {
-              return null;
-            } finally {
-              this.inFlight.delete(cacheId);
-            }
-          })();
-
-          this.inFlight.set(cacheId, task);
-          return task;
-        },
-
-        estimateAutoOffset(lines, env, floorOffset = 0) {
-          const minOff = Math.max(0, Number(floorOffset || 0));
-          if (!env || !Array.isArray(lines) || lines.length < 4) return minOff;
-          const validLines = lines.filter(
-            (l) => typeof l.time === "number" && l.time > 0.5 && !l.isTagHit,
-          );
-          if (validLines.length < 4) return minOff;
-
-          let bestOffset = minOff;
-          let bestScore = -Infinity;
-
-          for (let off = minOff; off <= 0.24; off += 0.02) {
-            let score = 0;
-            for (let i = 0; i < validLines.length; i += 1) {
-              const t = validLines[i].time + off;
-              const f = Math.round(t * env.fps);
-              if (f < 2 || f >= env.vocalEnv.length - 4) continue;
-
-              const pre =
-                (env.vocalEnv[Math.max(0, f - 3)] +
-                  env.vocalEnv[Math.max(0, f - 2)]) *
-                0.5;
-              const at =
-                (env.vocalEnv[f] +
-                  env.vocalEnv[f + 1] +
-                  env.vocalEnv[f + 2]) /
-                3;
-              const flux = Math.max(
-                env.onsetFlux[f],
-                env.onsetFlux[Math.max(0, f - 1)],
-                env.onsetFlux[f + 1],
-              );
-              score += (at - pre * 0.7) * 1.45 + flux * 1.25;
-            }
-            score -= Math.abs(off - minOff) * 0.12;
-            if (score > bestScore) {
-              bestScore = score;
-              bestOffset = off;
-            }
-          }
-
-          return Number(Math.max(minOff, Math.min(0.24, bestOffset)).toFixed(3));
-        },
-
-        computeLocalDriftOffset(lines, centerIdx, baseOffset, env) {
-          if (!env || !Array.isArray(lines) || !lines.length) return 0;
-          const startIdx = Math.max(0, centerIdx - 3);
-          const endIdx = Math.min(lines.length - 1, centerIdx + 3);
-          const sample = [];
-          for (let i = startIdx; i <= endIdx; i += 1) {
-            const l = lines[i];
-            if (l && !l.isTagHit && typeof l.time === "number" && l.time > 0.5) {
-              sample.push(l);
-            }
-          }
-          if (sample.length < 2) return 0;
-
-          let bestDelta = 0;
-          let bestScore = -Infinity;
-          for (let d = 0; d <= 0.14; d += 0.035) {
-            let score = 0;
-            const totalOff = baseOffset + d;
-            for (let i = 0; i < sample.length; i += 1) {
-              const t = sample[i].time + totalOff;
-              const f = Math.round(t * env.fps);
-              if (f < 2 || f >= env.vocalEnv.length - 3) continue;
-              const pre = env.vocalEnv[Math.max(0, f - 2)];
-              const at = (env.vocalEnv[f] + env.vocalEnv[f + 1]) * 0.5;
-              const flux = Math.max(env.onsetFlux[f], env.onsetFlux[f + 1]);
-              score += (at - pre * 0.7) * 1.35 + flux * 1.2;
-            }
-            score -= Math.abs(d) * 0.22;
-            if (score > bestScore) {
-              bestScore = score;
-              bestDelta = d;
-            }
-          }
-          return Number(Math.max(0, Math.min(0.14, bestDelta)).toFixed(3));
-        },
-
-        buildDpSyllableWarpLUT(line, lineStart, lineEnd, env, profile = null) {
-          const prof = profile || PACING_PROFILES["rap-fast"];
-          const span = Math.max(0.35, lineEnd - lineStart);
-          const model = line && line.wordModel;
-          const totalSyl = Math.max(1, (model && model.totalSyllables) || 1);
-
-          if (!env || !Array.isArray(env.onsetTimes) || !env.onsetTimes.length) {
-            return this.buildLineWarpLUT(lineStart, lineEnd, env, prof);
-          }
-
-          const localPeaks = [];
-          for (let i = 0; i < env.onsetTimes.length; i += 1) {
-            const ot = env.onsetTimes[i];
-            if (ot >= lineStart - 0.12 && ot <= lineEnd + 0.12) {
-              const clamped = Math.min(lineEnd, Math.max(lineStart, ot));
-              const f = Math.min(
-                env.onsetFlux.length - 1,
-                Math.max(0, Math.round(clamped * env.fps)),
-              );
-              localPeaks.push({
-                t: clamped,
-                u: Math.min(1, Math.max(0, (clamped - lineStart) / span)),
-                strength: Math.max(0.25, env.onsetFlux[f] || 0.3),
-              });
-            }
-          }
-
-          if (localPeaks.length < 2) {
-            return this.buildLineWarpLUT(lineStart, lineEnd, env, prof);
-          }
-
-          const K = Math.min(
-            Math.max(totalSyl, Math.round(totalSyl * 1.25)),
-            Math.max(2, localPeaks.length),
-          );
-          const M = localPeaks.length;
-          const dp = Array.from({ length: K }, () =>
-            new Float32Array(M).fill(Infinity),
-          );
-          const parent = Array.from({ length: K }, () =>
-            new Int16Array(M).fill(-1),
-          );
-
-          for (let m = 0; m < M; m += 1) {
-            const diff = Math.abs(localPeaks[m].u - 0);
-            dp[0][m] = diff * 2.2 - localPeaks[m].strength * 0.4;
-          }
-
-          for (let k = 1; k < K; k += 1) {
-            const expectedU = k / Math.max(1, K - 1);
-            for (let m = k; m < M; m += 1) {
-              const diff = Math.abs(localPeaks[m].u - expectedU);
-              const costHere = diff * 2.4 - localPeaks[m].strength * 0.45;
-              let bestPrevCost = Infinity;
-              let bestPrevIdx = -1;
-              for (let p = k - 1; p < m; p += 1) {
-                const stepJump = Math.max(0, m - p - 2) * 0.08;
-                const cand = dp[k - 1][p] + stepJump;
-                if (cand < bestPrevCost) {
-                  bestPrevCost = cand;
-                  bestPrevIdx = p;
-                }
-              }
-              dp[k][m] = bestPrevCost + costHere;
-              parent[k][m] = bestPrevIdx;
-            }
-          }
-
-          let bestLastM = M - 1;
-          let bestFinalCost = Infinity;
-          for (let m = K - 1; m < M; m += 1) {
-            const endPenalty = Math.abs(localPeaks[m].u - 1) * 1.4;
-            if (dp[K - 1][m] + endPenalty < bestFinalCost) {
-              bestFinalCost = dp[K - 1][m] + endPenalty;
-              bestLastM = m;
-            }
-          }
-
-          const matchedU = new Array(K);
-          let curM = bestLastM;
-          for (let k = K - 1; k >= 0; k -= 1) {
-            matchedU[k] = localPeaks[Math.max(0, curM)].u;
-            curM = parent[k][curM];
-          }
-          matchedU[0] = Math.min(matchedU[0], 0.015);
-          matchedU[K - 1] = Math.max(matchedU[K - 1], 0.96);
-          for (let k = 1; k < K; k += 1) {
-            if (matchedU[k] < matchedU[k - 1] + 0.012) {
-              matchedU[k] = Math.min(1, matchedU[k - 1] + 0.012);
-            }
-          }
-
-          const steps = 96;
-          const lut = new Float32Array(steps + 1);
-          lut[0] = 0;
-          lut[steps] = 1;
-          for (let s = 1; s < steps; s += 1) {
-            const u = s / steps;
-            let anchorIdx = 0;
-            for (let k = 0; k < K - 1; k += 1) {
-              if (u >= matchedU[k]) anchorIdx = k;
-            }
-            const u0 = matchedU[anchorIdx];
-            const u1 =
-              anchorIdx < K - 1 ? matchedU[anchorIdx + 1] : 1;
-            const p0 = anchorIdx / Math.max(1, K - 1);
-            const p1 = (anchorIdx + 1) / Math.max(1, K - 1);
-            const denom = Math.max(0.001, u1 - u0);
-            const frac = Math.min(1, Math.max(0, (u - u0) / denom));
-            const val = p0 + (p1 - p0) * frac;
-            lut[s] = Math.max(lut[s - 1], Math.min(1, val));
-          }
-          return lut;
-        },
-
-        buildLineWarpLUT(lineStart, lineEnd, env, profile = null) {
-          if (!env) return null;
-          const prof = profile || PACING_PROFILES["rap-fast"];
-          const span = Math.max(0.35, lineEnd - lineStart);
-          const steps = Math.min(112, Math.max(20, Math.round(span * env.fps)));
-          const cum = new Float32Array(steps + 1);
-          cum[0] = 0;
-
-          let total = 0;
-          for (let s = 0; s < steps; s += 1) {
-            const t = lineStart + ((s + 0.5) / steps) * span;
-            const idx = Math.min(
-              env.vocalEnv.length - 1,
-              Math.max(0, Math.round(t * env.fps)),
-            );
-            const v = env.vocalEnv[idx] || 0;
-            const flux = env.onsetFlux[idx] || 0;
-            const isSpeaking = v > env.activeThresh || flux > 0.14;
-            const weight = isSpeaking
-              ? prof.warpSpeakFloor +
-                v * prof.warpVocalSlope +
-                flux * prof.warpFluxSlope
-              : prof.warpSilenceFloor;
-            total += weight;
-            cum[s + 1] = total;
-          }
-
-          if (total <= 0.0001) return null;
-          for (let s = 1; s <= steps; s += 1) {
-            cum[s] /= total;
-          }
-          return cum;
-        },
-
-        sampleWarpLUT(lut, normalizedTime) {
-          const u = Math.min(1, Math.max(0, normalizedTime));
-          if (!lut || lut.length < 2) return u;
-          const maxIdx = lut.length - 1;
-          const pos = u * maxIdx;
-          const lo = Math.floor(pos);
-          const hi = Math.min(maxIdx, lo + 1);
-          const frac = pos - lo;
-          return lut[lo] + (lut[hi] - lut[lo]) * frac;
-        },
-      };
 
       const MusicEngine = {
         currentKey: "248",
@@ -3139,25 +2390,7 @@
         meterW: 0,
         meterH: 0,
         meterDpr: 0,
-
-        trackEnvelope: null,
-        lineWarpLUTs: [],
-        linePacer: new Map(),
-        calibratedLineIdx: -1,
-        calibratedRate: 1.0,
-        lineLearnedRates: {},
         activeOffsetSec: 0,
-        localDriftSec: 0,
-        lastDriftLineIdx: -1,
-        autoOffsetApplied: false,
-        currentFingerprint: null,
-        vocalFloor: 0.12,
-        vocalCeiling: 0.68,
-        vocalSmooth: 0,
-        prevVocalRaw: 0,
-        vocalFlux: 0,
-        cadenceMomentum: 1.0,
-        precacheScheduled: false,
 
         targetScrollTop: 0,
         hasTargetScroll: false,
@@ -3176,10 +2409,9 @@
         airEnergy: 0,
         history: new Float32Array(24).fill(0.08),
         bandsScratch: { overall: 0, low: 0, vocal: 0, air: 0 },
-        pacingScratch: { progress: 0, modeTag: "APPLE SNAP" },
+        pacingScratch: { progress: 0, modeTag: "SMOOTH SYNC" },
 
         init() {
-          purgeSongSavedData("bad-kids");
           this.buildDropdown();
           this.bindEvents();
           this.syncMuteIcon();
@@ -3187,10 +2419,8 @@
           this.applySongVisuals(this.currentSong);
           this.renderMeter({ overall: 0, low: 0, vocal: 0, air: 0 }, true);
           this.loadTrack(this.pickRandomKey(), { autoplay: false });
-          this.scheduleIdlePrecache();
         },
 
-        // Highlight only the active artist pill in #artist-legend above the lyrics
         highlightLegendArtist(artistName) {
           const roster = getRosterForSong(this.currentSong);
           const target = String(
@@ -3203,213 +2433,26 @@
           for (let i = 0; i < items.length; i += 1) {
             const el = items[i];
             const elArtist = String(el.dataset.artist || "").toLowerCase();
-            el.classList.toggle("is-speaking", Boolean(target && elArtist === target));
+            el.classList.toggle(
+              "is-speaking",
+              Boolean(target && elArtist === target),
+            );
           }
         },
 
         nudgeOffset(deltaSec) {
           this.activeOffsetSec = Number(
             Math.max(
-              -0.3,
-              Math.min(0.45, (this.activeOffsetSec || 0) + deltaSec),
+              -0.4,
+              Math.min(0.6, (this.activeOffsetSec || 0) + deltaSec),
             ).toFixed(3),
           );
-          this.autoOffsetApplied = true;
-          this.persistTrackCalibration(this.currentKey);
-          this.rebuildLineWarpLUTs();
-          this.linePacer.clear();
           this.lastStateKey = "";
           this.lastCenteredAnchor = -1;
           this.lastCadenceText = "";
-          this.syncLyrics(true, this.getExactTime(), 0);
+          this.syncLyrics(true, this.getExactTime());
           const sign = this.activeOffsetSec >= 0 ? "+" : "";
           showToast(`Sync: ${sign}${this.activeOffsetSec.toFixed(2)}s`);
-        },
-
-        scheduleIdlePrecache() {
-          if (this.precacheScheduled) return;
-          this.precacheScheduled = true;
-
-          const run = () => {
-            const entries = Object.entries(CONFIG.songs);
-            let idx = 0;
-            const stepNext = () => {
-              if (idx >= entries.length) return;
-              const [k, s] = entries[idx++];
-              if (k !== this.currentKey) {
-                VocalOnsetAnalyzer.analyzeFile(s.file, s);
-                this.prefetchLyrics(k, s);
-              }
-              if (idx < entries.length) {
-                if (typeof requestIdleCallback === "function") {
-                  requestIdleCallback(stepNext, { timeout: 2500 });
-                } else {
-                  setTimeout(stepNext, 900);
-                }
-              }
-            };
-            stepNext();
-          };
-
-          if (typeof requestIdleCallback === "function") {
-            requestIdleCallback(run, { timeout: 2000 });
-          } else {
-            setTimeout(run, 1200);
-          }
-        },
-
-        async prefetchLyrics(songKey, song) {
-          const lookupArtist =
-            song.lyricArtist || splitSongArtists(song)[0] || song.artist || "";
-          const cacheKey = `${songKey}::${song.artist}::${song.title}`;
-          if (this.cache.has(cacheKey)) return;
-
-          const api = buildUrl(["lrclib", "net"], "/api/");
-          const getParams = new URLSearchParams({
-            artist_name: lookupArtist,
-            track_name: song.title,
-          });
-          try {
-            const res = await fetch(`${api}get?${getParams}`, {
-              signal: AbortSignal.timeout
-                ? AbortSignal.timeout(4500)
-                : undefined,
-            });
-            if (!res.ok) return;
-            const data = await res.json();
-            if (!data || !data.syncedLyrics) return;
-            const rawText = data.syncedLyrics || "";
-            if (hasCensoredMarkers(rawText)) return;
-            const parsed = this.parseLrc(data.syncedLyrics, songKey, song);
-            if (parsed.length > 0) {
-              this.cache.set(cacheKey, { lines: parsed, synced: true });
-            }
-          } catch {}
-        },
-
-        persistTrackCalibration(songKey = this.currentKey) {
-          if (!songKey) return;
-          trackCalibrationBySong[songKey] = {
-            calibratedRate: Number(
-              Math.min(1.45, Math.max(0.75, this.calibratedRate)).toFixed(4),
-            ),
-            lyricOffsetSec: Number(
-              Math.max(-0.3, Math.min(0.45, this.activeOffsetSec)).toFixed(3),
-            ),
-            autoOffsetApplied: Boolean(this.autoOffsetApplied),
-            fingerprint: this.currentFingerprint || null,
-            lineRates: { ...this.lineLearnedRates },
-            updatedAt: Date.now(),
-          };
-          saveTrackCalibrationStore();
-        },
-
-        rebuildLineWarpLUTs() {
-          if (!this.lines.length || !this.trackEnvelope) {
-            this.lineWarpLUTs = [];
-            return;
-          }
-          const prof = getPacingProfile(this.currentSong);
-          const offset = Number(this.activeOffsetSec || 0);
-          this.lineWarpLUTs = this.lines.map((line) => {
-            if (!line || line.isTagHit || typeof line.time !== "number") {
-              return null;
-            }
-            const audioStart = Math.max(0, line.time - offset);
-            const audioEnd = Math.max(
-              audioStart + 0.35,
-              audioStart + (line.vocalSpan || 2.1),
-            );
-            return VocalOnsetAnalyzer.buildDpSyllableWarpLUT(
-              line,
-              audioStart,
-              audioEnd,
-              this.trackEnvelope,
-              prof,
-            );
-          });
-        },
-
-        resetAutoPacer(
-          songKey = this.currentKey,
-          song = this.currentSong,
-          fingerprint = null,
-        ) {
-          const saved = getSavedTrackCalibration(songKey, song, fingerprint);
-          this.linePacer.clear();
-          this.calibratedLineIdx = -1;
-          this.calibratedRate = saved.calibratedRate;
-          this.activeOffsetSec = saved.lyricOffsetSec;
-          this.localDriftSec = 0;
-          this.lastDriftLineIdx = -1;
-          this.autoOffsetApplied = saved.autoOffsetApplied;
-          this.currentFingerprint = saved.fingerprint;
-          this.lineLearnedRates = saved.lineRates || {};
-          this.vocalFloor = 0.12;
-          this.vocalCeiling = 0.68;
-          this.vocalSmooth = 0;
-          this.prevVocalRaw = 0;
-          this.vocalFlux = 0;
-          this.cadenceMomentum = saved.calibratedRate;
-          this.lastStateKey = "";
-          this.lastLegendArtist = "";
-        },
-
-        calibrateFromLineTransition(activeIndices) {
-          if (!activeIndices.length || this.lines.length < 2) return;
-          const anchor = activeIndices[0];
-          if (anchor <= 0 || anchor === this.calibratedLineIdx) return;
-
-          const prevIdx = anchor - 1;
-          const prevLine = this.lines[prevIdx];
-          const curLine = this.lines[anchor];
-          if (
-            !prevLine ||
-            !curLine ||
-            typeof prevLine.time !== "number" ||
-            typeof curLine.time !== "number"
-          ) {
-            return;
-          }
-
-          if (
-            this.trackEnvelope &&
-            Math.abs(anchor - this.lastDriftLineIdx) >= 3
-          ) {
-            this.lastDriftLineIdx = anchor;
-            this.localDriftSec = VocalOnsetAnalyzer.computeLocalDriftOffset(
-              this.lines,
-              anchor,
-              this.activeOffsetSec,
-              this.trackEnvelope,
-            );
-          }
-
-          if (curLine.isAdlibStack) return;
-
-          const actualGap = curLine.time - prevLine.time;
-          const expectedSpan = prevLine.vocalSpan || 2.1;
-          if (actualGap > 0.45 && actualGap < 14 && expectedSpan > 0.4) {
-            const ratio = Math.min(
-              1.45,
-              Math.max(0.75, expectedSpan / actualGap),
-            );
-            const prevLearned =
-              typeof this.lineLearnedRates[prevIdx] === "number"
-                ? this.lineLearnedRates[prevIdx]
-                : this.calibratedRate;
-            const nextLineRate = Math.min(
-              1.45,
-              Math.max(0.75, prevLearned * 0.55 + ratio * 0.45),
-            );
-            this.lineLearnedRates[prevIdx] = Number(nextLineRate.toFixed(4));
-            this.calibratedRate = Math.min(
-              1.45,
-              Math.max(0.75, this.calibratedRate * 0.72 + ratio * 0.28),
-            );
-            this.calibratedLineIdx = anchor;
-            this.persistTrackCalibration(this.currentKey);
-          }
         },
 
         pickRandomKey(excludeKey = null) {
@@ -3641,7 +2684,6 @@
 
         assignLineArtists(parsedLines, song, songKey = this.currentKey) {
           const roster = getRosterForSong(song);
-          const prof = getPacingProfile(song);
           let currentArtist =
             roster[0] || song.lyricArtist || song.artist || "";
 
@@ -3658,7 +2700,7 @@
             const isTagHit = isProducerTagLine(cleanText);
             const vocalSpan = isTagHit
               ? 0.25
-              : Math.max(0.4, line.vocalSpan || 2.1);
+              : Math.max(0.4, line.vocalSpan || 2.2);
 
             return {
               ...line,
@@ -3668,8 +2710,7 @@
               isTagHit,
               vocalSpan,
               wordModel:
-                line.wordModel ||
-                buildWordWeights(cleanText, line.customPairs, prof),
+                line.wordModel || buildWordWeights(cleanText, line.customPairs),
             };
           });
         },
@@ -3704,13 +2745,13 @@
             const gapToNext = nextStart != null ? nextStart - line.time : null;
             const effectiveWindow =
               gapToNext != null
-                ? Math.min(gapToNext, Math.max(0.8, words.length * 0.38 + 0.45))
+                ? Math.min(gapToNext, Math.max(0.8, words.length * 0.36 + 0.45))
                 : Math.max(1.4, words.length * 0.32);
             const lineEnd = Math.max(
-              line.time + 0.45,
-              line.time + effectiveWindow,
+              line.time + 0.5,
+              line.time + Math.min(4.2, effectiveWindow),
             );
-            const vocalSpan = Math.max(0.4, lineEnd - line.time);
+            const vocalSpan = Math.max(0.5, lineEnd - line.time);
             const isAdlibStack =
               i > 0 && Math.abs(line.time - raw[i - 1].time) <= eps;
             const customPairs =
@@ -4081,7 +3122,7 @@
               const bands = this.sampleBands(nowMs);
               this.renderMeter(bands, false);
               const t = this.getExactTime();
-              this.syncLyrics(false, t, dt);
+              this.syncLyrics(false, t);
               this.stepScroll(dt);
             }
 
@@ -4127,16 +3168,12 @@
             return;
           const clamped = Math.min(1, Math.max(0, ratio));
           const targetTime = clamped * songPlayer.duration;
-          this.linePacer.clear();
-          this.calibratedLineIdx = -1;
-          this.lastDriftLineIdx = -1;
-          this.localDriftSec = 0;
           this.lastStateKey = "";
           songPlayer.currentTime = targetTime;
           this.clearManualScroll();
           this.lastCenteredAnchor = -1;
           this.lastPct = -1;
-          this.syncLyrics(true, targetTime, 0);
+          this.syncLyrics(true, targetTime);
         },
 
         seekBySeconds(deltaSec) {
@@ -4146,16 +3183,12 @@
             songPlayer.duration,
             Math.max(0, songPlayer.currentTime + deltaSec),
           );
-          this.linePacer.clear();
-          this.calibratedLineIdx = -1;
-          this.lastDriftLineIdx = -1;
-          this.localDriftSec = 0;
           this.lastStateKey = "";
           songPlayer.currentTime = next;
           this.clearManualScroll();
           this.lastCenteredAnchor = -1;
           this.lastPct = -1;
-          this.syncLyrics(true, next, 0);
+          this.syncLyrics(true, next);
         },
 
         stepTrack(delta) {
@@ -4176,13 +3209,13 @@
 
           this.currentKey = key;
           this.currentSong = song;
-          this.trackEnvelope = null;
-          this.lineWarpLUTs = [];
+          this.activeOffsetSec = Number(song.lyricOffsetSec || 0);
           this.stopLoop();
           this.clearManualScroll();
-          this.resetAutoPacer(key, song, null);
           this.hasTargetScroll = false;
           this.lastCenteredAnchor = -1;
+          this.lastStateKey = "";
+          this.lastLegendArtist = "";
           this.lastSec = -1;
           this.lastPct = -1;
           this.lastCadenceText = "";
@@ -4198,42 +3231,6 @@
           songPlayer.load();
           this.updateProgress(0);
           this.syncPlayIcon();
-
-          VocalOnsetAnalyzer.analyzeFile(song.file, song).then((env) => {
-            if (token !== this.token || !env) return;
-            const fp = buildAudioFingerprint(env);
-            const prevFp = this.currentFingerprint;
-            this.trackEnvelope = env;
-
-            if (prevFp && fp && prevFp !== fp) {
-              this.resetAutoPacer(key, song, fp);
-            } else {
-              this.currentFingerprint = fp;
-            }
-
-            if (this.lines.length > 0) {
-              if (!this.autoOffsetApplied) {
-                const floorOff = Math.max(0, Number(song.lyricOffsetSec || 0));
-                const autoOff = VocalOnsetAnalyzer.estimateAutoOffset(
-                  this.lines,
-                  env,
-                  floorOff,
-                );
-                if (typeof autoOff === "number" && Number.isFinite(autoOff)) {
-                  this.activeOffsetSec = Math.max(
-                    floorOff,
-                    Math.min(0.24, autoOff),
-                  );
-                  this.autoOffsetApplied = true;
-                  this.persistTrackCalibration(key);
-                }
-              }
-              this.rebuildLineWarpLUTs();
-              this.linePacer.clear();
-              this.lastCadenceText = "";
-              this.syncLyrics(true, this.getExactTime(), 0);
-            }
-          });
 
           this.loadLyrics(key, song, token);
 
@@ -4255,7 +3252,7 @@
             this.lastCenteredAnchor = -1;
             this.lastCadenceText = "";
             if (this.autoLock && !this.tagMode) {
-              this.syncLyrics(true, this.getExactTime(), 0);
+              this.syncLyrics(true, this.getExactTime());
             }
           }, 900);
         },
@@ -4360,106 +3357,16 @@
           }
         },
 
-        updateVocalEnvelope(dtSec) {
-          const isPlaying = !songPlayer.paused && !songPlayer.ended;
-          if (!isPlaying) {
-            this.vocalSmooth = 0;
-            this.vocalFlux = 0;
-            this.prevVocalRaw = 0;
-            return 0;
-          }
-          const h = Math.min(0.05, Math.max(0.002, dtSec || 1 / 60));
-          const raw = Math.max(
-            0,
-            this.vocalEnergy + this.airEnergy * 0.25 - this.lowEnergy * 0.2,
-          );
-
-          const delta = Math.max(0, raw - this.prevVocalRaw);
-          this.prevVocalRaw = raw;
-          this.vocalFlux =
-            this.vocalFlux * Math.exp(-16 * h) + Math.min(1, delta * 3.8);
-
-          const alpha = 1 - Math.exp(-28 * h);
-          this.vocalSmooth += (raw - this.vocalSmooth) * alpha;
-
-          if (raw < this.vocalFloor + 0.08) {
-            this.vocalFloor +=
-              (Math.max(0.04, raw) - this.vocalFloor) *
-              (1 - Math.exp(-1.1 * h));
-          } else {
-            this.vocalFloor +=
-              (Math.max(0.04, this.vocalFloor) - this.vocalFloor) *
-              (1 - Math.exp(-0.22 * h));
-          }
-
-          if (raw > this.vocalCeiling) {
-            this.vocalCeiling +=
-              (raw - this.vocalCeiling) * (1 - Math.exp(-4.2 * h));
-          } else {
-            this.vocalCeiling +=
-              (Math.max(0.42, this.vocalCeiling) - this.vocalCeiling) *
-              (1 - Math.exp(-0.35 * h));
-          }
-
-          const span = Math.max(0.16, this.vocalCeiling - this.vocalFloor);
-          return Math.min(
-            1,
-            Math.max(0, (this.vocalSmooth - this.vocalFloor) / span),
-          );
-        },
-
-        sampleOfflineVoiceActivity(rawAudioTime) {
-          const env = this.trackEnvelope;
-          if (!env || !env.vocalEnv || !env.vocalEnv.length) return null;
-          const center = Math.min(
-            env.vocalEnv.length - 1,
-            Math.max(0, Math.round(rawAudioTime * env.fps)),
-          );
-          let v = env.vocalEnv[center] || 0;
-          let flux = env.onsetFlux[center] || 0;
-          for (let d = -1; d <= 2; d += 1) {
-            const idx = center + d;
-            if (idx >= 0 && idx < env.vocalEnv.length) {
-              if (env.vocalEnv[idx] > v) v = env.vocalEnv[idx];
-              if (env.onsetFlux[idx] > flux) flux = env.onsetFlux[idx];
-            }
-          }
-          return {
-            speaking: v > env.activeThresh || flux > 0.14,
-            level: v,
-            flux,
-          };
-        },
-
-        computeLineProgress(
-          line,
-          lineIdx,
-          effectiveTime,
-          rawAudioTime,
-          dtSec,
-          normVocal,
-        ) {
+        computeLineProgress(line, lineIdx, effectiveTime) {
           const out = this.pacingScratch;
-          const prof = getPacingProfile(this.currentSong);
-          const pacingStyle =
-            (this.currentSong && this.currentSong.pacingStyle) || "rap-fast";
-          const isFastRap = pacingStyle === "rap-fast";
-          const isAnthem = pacingStyle === "anthem";
           const model = line && line.wordModel;
           const totalWeight = model ? model.totalWeight : 1;
-          const lineStart =
-            line && typeof line.time === "number" ? line.time : 0;
-          const lineSpan = Math.max(
-            0.35,
-            (line &&
-              (line.vocalSpan ||
-                (line.endTime ? line.endTime - lineStart : 2.1))) ||
-              2.1,
-          );
-
-          const isPlaying = !songPlayer.paused && !songPlayer.ended;
-          const elapsedInLine = Math.max(0, effectiveTime - lineStart);
-          const linearRatio = Math.min(1, elapsedInLine / lineSpan);
+          const lineStart = line && typeof line.time === "number" ? line.time : 0;
+          const rawSpan =
+            line && typeof line.endTime === "number" && line.endTime > lineStart
+              ? line.endTime - lineStart
+              : (line && line.vocalSpan) || 2.2;
+          const lineSpan = Math.max(0.5, Math.min(4.5, rawSpan));
 
           if (model && model.pairs) {
             let wAccum = 0;
@@ -4486,136 +3393,19 @@
             return out;
           }
 
-          const lut = this.lineWarpLUTs[lineIdx];
-          const warpedTarget = lut
-            ? VocalOnsetAnalyzer.sampleWarpLUT(lut, linearRatio)
-            : linearRatio;
-
-          if (isFastRap || isAnthem) {
-            const directTarget = Math.min(1, Math.max(0, warpedTarget));
-            const nextProg = linearRatio >= 0.985 ? 1 : directTarget;
-            out.progress = nextProg;
-            out.modeTag = isPlaying
-              ? isAnthem
-                ? "APPLE SNAP"
-                : "RAP SNAP"
-              : "READY";
-            return out;
-          }
-
-          let state = this.linePacer.get(lineIdx);
-          if (!state) {
-            state = {
-              progress: warpedTarget,
-              vel: 0,
-              momentum: this.calibratedRate,
-              lastTime: effectiveTime,
-            };
-            this.linePacer.set(lineIdx, state);
-          }
-
-          if (effectiveTime + 0.08 < state.lastTime) {
-            state.progress = warpedTarget;
-            state.vel = 0;
-          }
-
-          const dtAudio = Math.max(0, effectiveTime - state.lastTime);
-          state.lastTime = effectiveTime;
-
-          if (!isPlaying) {
-            state.progress = warpedTarget;
-            state.vel = 0;
-            out.progress = state.progress;
-            out.modeTag = "READY";
-            return out;
-          }
-
-          const stepSec =
-            dtAudio > 0 ? dtAudio : Math.min(0.05, dtSec || 1 / 60);
-          const lineRate =
-            typeof this.lineLearnedRates[lineIdx] === "number"
-              ? this.lineLearnedRates[lineIdx]
-              : this.calibratedRate;
-          const baseRatePerSec = (1 / lineSpan) * lineRate;
-
-          const offlineAct = this.sampleOfflineVoiceActivity(rawAudioTime);
-          const adlibWeight = line && line.isAdlibStack ? 0.72 : 1.0;
-          const hasVocal = offlineAct
-            ? offlineAct.speaking ||
-              normVocal * adlibWeight > 0.18 ||
-              this.vocalFlux * adlibWeight > 0.24
-            : normVocal * adlibWeight > 0.14 ||
-              this.vocalEnergy > 0.09 ||
-              this.vocalFlux > 0.22;
-
-          const lagBehind = warpedTarget - state.progress;
-          const leadAhead = state.progress - warpedTarget;
-
-          let targetMult = 1.0;
-          let modeTag = lut ? "DP ONSET" : "AUTO PACE";
-
-          if (!hasVocal && lagBehind < prof.holdLagThreshold) {
-            targetMult = 0;
-            modeTag = "VOCAL HOLD";
-          } else if (leadAhead > prof.softLeadThreshold) {
-            targetMult = hasVocal ? prof.softLeadMult : 0;
-            modeTag = hasVocal ? "PACING" : "VOCAL HOLD";
-          } else if (lagBehind > prof.snapLagThreshold) {
-            targetMult = Math.min(
-              prof.maxCatchupMult,
-              1.38 + lagBehind * prof.catchupSlope,
-            );
-            modeTag = lut ? "DP SNAP" : "AUTO CATCH-UP";
-          } else if (lagBehind > 0.015) {
-            targetMult =
-              prof.flowBaseMult +
-              lagBehind * prof.flowLagSlope +
-              this.vocalFlux * prof.flowFluxSlope;
-            modeTag = lut ? "DP ONSET" : "AUTO FLOW";
-          } else {
-            const onsetBoost = offlineAct ? offlineAct.flux * prof.paceOnsetSlope : 0;
-            targetMult =
-              prof.paceBaseMult +
-              normVocal * prof.paceVocalSlope +
-              onsetBoost +
-              Math.min(0.22, this.vocalFlux * 0.16);
-            modeTag = lut ? "DP ONSET" : "AUTO PACE";
-          }
-
-          state.momentum +=
-            (targetMult - state.momentum) *
-            (1 - Math.exp(-prof.momentumRate * stepSec));
-
-          const desiredVel =
-            targetMult === 0 ? 0 : baseRatePerSec * state.momentum;
-          if (targetMult === 0) {
-            state.vel = 0;
-          } else {
-            state.vel +=
-              (desiredVel - state.vel) *
-              (1 - Math.exp(-prof.velRate * stepSec));
-            state.progress = Math.min(
-              1,
-              Math.max(0, state.progress + state.vel * stepSec),
-            );
-          }
-
-          if (linearRatio >= 0.99 && state.progress < 1) {
-            state.progress = Math.min(1, state.progress + 0.3);
-          }
-
-          out.progress = state.progress;
-          out.modeTag = modeTag;
+          const elapsed = Math.max(0, effectiveTime - lineStart);
+          const ratio = Math.min(1, elapsed / lineSpan);
+          out.progress = ratio >= 0.98 ? 1 : ratio;
+          out.modeTag =
+            !songPlayer.paused && !songPlayer.ended ? "SMOOTH SYNC" : "READY";
           return out;
         },
 
-        applyWordSweep(activeIndices, effectiveTime, rawAudioTime, dtSec = 0) {
+        applyWordSweep(activeIndices, effectiveTime) {
           this.setLineStates(activeIndices);
-          this.calibrateFromLineTransition(activeIndices);
-          const normVocal = this.updateVocalEnvelope(dtSec);
 
           let primaryLine = null;
-          let primaryTag = this.trackEnvelope ? "APPLE SNAP" : "AUTO PACE";
+          let primaryTag = "SMOOTH SYNC";
 
           for (let a = 0; a < activeIndices.length; a += 1) {
             const idx = activeIndices[a];
@@ -4636,14 +3426,7 @@
               continue;
             }
 
-            const paced = this.computeLineProgress(
-              line,
-              idx,
-              effectiveTime,
-              rawAudioTime,
-              dtSec,
-              normVocal,
-            );
+            const paced = this.computeLineProgress(line, idx, effectiveTime);
             if (a === 0) {
               primaryTag = paced.modeTag;
             }
@@ -4677,12 +3460,9 @@
           this.highlightLegendArtist(activeArtistName);
 
           if (!this.tagMode && Date.now() > this.manualScrollUntil) {
-            const driftTag =
-              Math.abs(this.localDriftSec) >= 0.08 ? " · DRIFT FIX" : "";
-            const label = `${primaryTag}${driftTag}`;
-            if (label !== this.lastCadenceText) {
-              this.lastCadenceText = label;
-              syncModeLabel.textContent = label;
+            if (primaryTag !== this.lastCadenceText) {
+              this.lastCadenceText = primaryTag;
+              syncModeLabel.textContent = primaryTag;
             }
           }
         },
@@ -4733,15 +3513,15 @@
           ) {
             return;
           }
-          const h = Math.min(0.05, Math.max(0.002, dtSec));
+          const h = Math.min(0.05, Math.max(0.004, dtSec));
           const diff = this.targetScrollTop - lyricsBox.scrollTop;
-          if (Math.abs(diff) < 1.5) {
+          if (Math.abs(diff) < 1) {
             lyricsBox.scrollTop = this.targetScrollTop;
             this.hasTargetScroll = false;
             return;
           }
           const rate =
-            (this.currentSong && this.currentSong.scrollLerp) || 52;
+            (this.currentSong && this.currentSong.scrollLerp) || 18;
           const alpha = 1 - Math.exp(-rate * h);
           lyricsBox.scrollTop += diff * alpha;
         },
@@ -4749,42 +3529,14 @@
         renderLines(lines, synced, token) {
           if (token !== this.token) return;
           const prevScroll = lyricsBox.scrollTop;
-          const prof = getPacingProfile(this.currentSong);
           this.lines = lines;
           this.lineEls = [];
           this.wordSpans = [];
-          this.linePacer.clear();
-          this.calibratedLineIdx = -1;
-          this.lastDriftLineIdx = -1;
-          this.localDriftSec = 0;
           this.lastStateKey = "";
           this.hasTargetScroll = false;
           this.lastCenteredAnchor = -1;
           this.lastCadenceText = "";
           this.lastLegendArtist = "";
-
-          if (this.trackEnvelope && lines.length > 0) {
-            if (!this.autoOffsetApplied) {
-              const floorOff = Math.max(
-                0,
-                Number((this.currentSong && this.currentSong.lyricOffsetSec) || 0),
-              );
-              const autoOff = VocalOnsetAnalyzer.estimateAutoOffset(
-                lines,
-                this.trackEnvelope,
-                floorOff,
-              );
-              if (typeof autoOff === "number" && Number.isFinite(autoOff)) {
-                this.activeOffsetSec = Math.max(
-                  floorOff,
-                  Math.min(0.24, autoOff),
-                );
-                this.autoOffsetApplied = true;
-                this.persistTrackCalibration(this.currentKey);
-              }
-            }
-            this.rebuildLineWarpLUTs();
-          }
 
           if (!lines.length) {
             const empty = document.createElement("p");
@@ -4810,8 +3562,7 @@
             el.style.setProperty("--line-mid", pal.mid);
             el.style.setProperty("--line-sung", pal.sung);
 
-            const model =
-              line.wordModel || buildWordWeights(line.text, null, prof);
+            const model = line.wordModel || buildWordWeights(line.text);
             line.wordModel = model;
             const tokens = model.tokens;
             const spans = [];
@@ -4851,20 +3602,15 @@
               if (synced && line.time != null) {
                 const offset =
                   Number(this.activeOffsetSec || 0) +
-                  Number(this.localDriftSec || 0) +
                   (CONFIG.lyricLeadInSec || 0);
                 const seekTarget = Math.max(0, line.time - offset);
-                this.linePacer.clear();
-                this.calibratedLineIdx = -1;
-                this.lastDriftLineIdx = -1;
-                this.localDriftSec = 0;
                 this.lastStateKey = "";
                 this.clearManualScroll();
                 this.lastCenteredAnchor = -1;
                 this.lastPct = -1;
                 songPlayer.currentTime = seekTarget;
                 this.play();
-                this.syncLyrics(true, seekTarget, 0);
+                this.syncLyrics(true, seekTarget);
               }
             });
 
@@ -4880,7 +3626,7 @@
             lyricsBox.scrollTop = prevScroll;
           } else {
             lyricsBox.scrollTop = 0;
-            this.syncLyrics(true, this.getExactTime(), 0);
+            this.syncLyrics(true, this.getExactTime());
           }
         },
 
@@ -5043,7 +3789,7 @@
           }
         },
 
-        syncLyrics(snap = false, explicitTimeSec = null, dtSec = 0) {
+        syncLyrics(snap = false, explicitTimeSec = null) {
           const t =
             explicitTimeSec != null
               ? Math.max(0, explicitTimeSec)
@@ -5051,15 +3797,14 @@
           this.updateProgress(t);
           if (!this.lines.length) return;
 
-          const offset =
-            Number(this.activeOffsetSec || 0) + Number(this.localDriftSec || 0);
+          const offset = Number(this.activeOffsetSec || 0);
           const effectiveTime = Math.max(
             0,
             t + (CONFIG.lyricLeadInSec || 0) + offset,
           );
           const activeIndices = this.getActiveIndices(effectiveTime);
 
-          this.applyWordSweep(activeIndices, effectiveTime, t, dtSec);
+          this.applyWordSweep(activeIndices, effectiveTime);
 
           if (
             !this.tagMode &&
@@ -5099,7 +3844,6 @@
 
         onLeaveMusicSection() {
           this.closeDropdown();
-          this.persistTrackCalibration(this.currentKey);
           this.inSection = false;
           this.playedThisVisit = false;
           this.userSelectedTrack = false;
@@ -5144,16 +3888,12 @@
           prevBtn.addEventListener("click", () => {
             this.wakeAudioContext();
             if (songPlayer.currentTime > 3) {
-              this.linePacer.clear();
-              this.calibratedLineIdx = -1;
-              this.lastDriftLineIdx = -1;
-              this.localDriftSec = 0;
               this.lastStateKey = "";
               songPlayer.currentTime = 0;
               this.clearManualScroll();
               this.lastCenteredAnchor = -1;
               this.lastPct = -1;
-              this.syncLyrics(true, 0, 0);
+              this.syncLyrics(true, 0);
             } else {
               this.stepTrack(-1);
             }
@@ -5179,7 +3919,7 @@
             speedBtn.textContent = `${rate.toFixed(2).replace(/\.00$/, ".0")}x`;
             speedBtn.classList.toggle("is-active", rate !== 1.0);
             this.lastCadenceText = "";
-            this.syncLyrics(true, this.getExactTime(), 0);
+            this.syncLyrics(true, this.getExactTime());
             showToast(`Speed: ${speedBtn.textContent}`);
           });
 
@@ -5190,7 +3930,7 @@
             if (this.autoLock) {
               this.clearManualScroll();
               this.lastCenteredAnchor = -1;
-              this.syncLyrics(true, this.getExactTime(), 0);
+              this.syncLyrics(true, this.getExactTime());
               showToast("Lyric auto-center locked");
             } else {
               this.hasTargetScroll = false;
@@ -5211,7 +3951,7 @@
             } else {
               this.lastCenteredAnchor = -1;
               this.lastCadenceText = "";
-              this.syncLyrics(true, this.getExactTime(), 0);
+              this.syncLyrics(true, this.getExactTime());
               showToast("Tag mode OFF");
             }
           });
@@ -5326,26 +4066,20 @@
             this.wakeAudioContext();
             songPlayer.playbackRate = this.getPlaybackRate();
             this.syncPlayIcon();
-            this.syncLyrics(true, this.getExactTime(), 0);
+            this.syncLyrics(true, this.getExactTime());
             this.startLoop();
           });
 
           songPlayer.addEventListener("pause", () => {
-            this.persistTrackCalibration(this.currentKey);
             this.stopLoop();
             this.syncPlayIcon();
-            this.syncLyrics(false, this.getExactTime(), 0);
+            this.syncLyrics(false, this.getExactTime());
           });
 
           songPlayer.addEventListener("ended", () => {
-            this.persistTrackCalibration(this.currentKey);
             this.stopLoop();
             this.syncPlayIcon();
             if (this.loop) {
-              this.linePacer.clear();
-              this.calibratedLineIdx = -1;
-              this.lastDriftLineIdx = -1;
-              this.localDriftSec = 0;
               this.lastStateKey = "";
               songPlayer.currentTime = 0;
               this.clearManualScroll();
@@ -5358,7 +4092,7 @@
 
           songPlayer.addEventListener("timeupdate", () => {
             if (this.rafId === null) {
-              this.syncLyrics(false, this.getExactTime(), 0);
+              this.syncLyrics(false, this.getExactTime());
             }
           });
 
@@ -5368,16 +4102,12 @@
 
           songPlayer.addEventListener("seeked", () => {
             const t = this.getExactTime();
-            this.linePacer.clear();
-            this.calibratedLineIdx = -1;
-            this.lastDriftLineIdx = -1;
-            this.localDriftSec = 0;
             this.lastStateKey = "";
             this.clearManualScroll();
             this.lastCenteredAnchor = -1;
             this.lastPct = -1;
             this.syncPlayIcon();
-            this.syncLyrics(true, t, 0);
+            this.syncLyrics(true, t);
           });
 
           songPlayer.addEventListener("loadedmetadata", () => {
@@ -5385,7 +4115,7 @@
             this.lastSec = -1;
             this.lastPct = -1;
             if (songPlayer.paused) setDeckStatus("READY");
-            this.syncLyrics(true, t, 0);
+            this.syncLyrics(true, t);
           });
 
           songPlayer.addEventListener("waiting", () => {
@@ -6089,7 +4819,6 @@
       document.addEventListener("visibilitychange", () => {
         if (document.hidden || document.visibilityState !== "visible") {
           document.body.classList.add("is-hidden-tab");
-          MusicEngine.persistTrackCalibration(MusicEngine.currentKey);
           MusicEngine.stopLoop();
           PresenceController.closeSocket();
           if (bgVideo && bgVideo.style.display !== "none") {
@@ -6114,7 +4843,6 @@
       });
 
       window.addEventListener("pagehide", () => {
-        MusicEngine.persistTrackCalibration(MusicEngine.currentKey);
         MusicEngine.stopLoop();
         PresenceController.closeSocket();
         if (rafEmber !== null) cancelAnimationFrame(rafEmber);
