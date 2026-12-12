@@ -1416,7 +1416,6 @@
         --line-mid: var(--lyric-mid);
         --line-sung: var(--lyric-sung);
         --line-badge: var(--lyric-sung);
-        --line-cadence-scale: 1;
         margin: 0 auto;
         max-width: 100%;
         padding: 9px 6px;
@@ -1425,11 +1424,11 @@
         line-height: 1.42;
         letter-spacing: -0.025em;
         opacity: 0.72;
-        transform: translate3d(0, 0, 0) scale(0.99);
+        transform: translate3d(0, 0, 0);
         will-change: transform, opacity;
         transition:
-          opacity 0.18s cubic-bezier(0.22, 1, 0.36, 1),
-          transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+          opacity 0.14s ease-out,
+          transform 0.14s ease-out;
         cursor: pointer;
         user-select: none;
       }
@@ -1449,23 +1448,24 @@
 
       .lyric-line.is-near {
         opacity: 0.88;
-        transform: translate3d(0, 0, 0) scale(0.995);
       }
 
       .lyric-line.is-past {
-        opacity: 0.76;
-        transform: translate3d(0, 0, 0) scale(0.99);
+        opacity: 0.78;
       }
 
       .lyric-line.is-far {
         opacity: 0.62;
-        transform: translate3d(0, 0, 0) scale(0.985);
       }
 
       .lyric-line.is-active {
         opacity: 1;
-        transform: translate3d(0, calc(var(--vocal-energy) * -1.5px), 0)
-          scale(calc(1.03 + var(--vocal-energy) * 0.012));
+        transform: translate3d(0, calc(var(--vocal-energy) * -1px), 0)
+          scale(1.025);
+      }
+
+      .lyric-line.is-tag-hit.is-active {
+        transform: translate3d(0, 0, 0) scale(1.04);
       }
 
       .lyric-line.is-adlib-stack {
@@ -1477,7 +1477,7 @@
 
       .lyric-word {
         --wipe-stop: 0%;
-        --soft-band: 14%;
+        --soft-band: 6%;
         --word-lift: 0px;
         position: relative;
         display: inline-block;
@@ -1498,6 +1498,12 @@
         );
         -webkit-background-clip: text;
         background-clip: text;
+      }
+
+      .lyric-line.is-active.is-tag-hit .lyric-word,
+      .lyric-line.is-active.is-instant .lyric-word {
+        color: var(--line-sung);
+        background-image: none;
       }
 
       .lyric-line.is-near .lyric-word,
@@ -1940,7 +1946,7 @@
           <a class="jump-link" id="back-to-profile-link" href="#profile-section"
             >↑ profile</a
           >
-          <span id="sync-mode-label">CADENCE SYNTH · 1.00x FLOW</span>
+          <span id="sync-mode-label">EXACT CUE · LOCKED</span>
         </div>
       </div>
     </section>
@@ -2098,7 +2104,7 @@
               },
             },
             beatSensitivity: 1.0,
-            scrollLerp: 15,
+            scrollLerp: 14,
             lyricOffsetSec: 0,
           },
           "pelle-coat": {
@@ -2125,7 +2131,7 @@
               },
             },
             beatSensitivity: 0.95,
-            scrollLerp: 15,
+            scrollLerp: 14,
             lyricOffsetSec: 0,
           },
           "opps-on-deck": {
@@ -2152,7 +2158,7 @@
               },
             },
             beatSensitivity: 1.0,
-            scrollLerp: 15,
+            scrollLerp: 14,
             lyricOffsetSec: 0,
           },
           "bad-kids": {
@@ -2187,7 +2193,7 @@
             },
             artistWindows: [],
             beatSensitivity: 1.0,
-            scrollLerp: 15,
+            scrollLerp: 14,
             lyricOffsetSec: 0,
           },
           flash: {
@@ -2222,7 +2228,7 @@
             },
             artistWindows: [],
             beatSensitivity: 1.0,
-            scrollLerp: 15,
+            scrollLerp: 14,
             lyricOffsetSec: 0,
           },
         },
@@ -2380,6 +2386,23 @@
         );
       }
 
+      function isProducerTagLine(text) {
+        const clean = String(text || "").trim();
+        if (!clean) return false;
+        // Explicit producer tag markers or short tag callouts
+        if (/^(?:prod\.?|producer|tag|beat\s*by)[:\s]/i.test(clean)) {
+          return true;
+        }
+        if (/^\((?:prod\.?|tag|beat)\b[^)]*\)$/i.test(clean)) {
+          return true;
+        }
+        const words = clean.split(/\s+/).filter(Boolean);
+        if (words.length <= 2 && clean.length <= 16 && !/[.?!]$/.test(clean)) {
+          return true;
+        }
+        return false;
+      }
+
       function countWordSyllables(token) {
         const clean = String(token || "")
           .toLowerCase()
@@ -2393,7 +2416,7 @@
         return Math.max(1, groups ? groups.length : 1);
       }
 
-      function computeLineCadence(text, windowSec) {
+      function computeLineCadence(text, activeVocalSec) {
         const words = String(text || "")
           .trim()
           .split(/\s+/)
@@ -2402,65 +2425,32 @@
         for (const w of words) {
           syllables += countWordSyllables(w);
         }
-        const safeWin = Math.max(0.45, Math.min(10.0, Number(windowSec) || 2.8));
-        const sps = syllables / safeWin;
-        let rawFactor;
-        if (sps < 3.0) {
-          const slowRatio = Math.max(0, Math.min(1, (sps - 1.1) / 1.9));
-          rawFactor = 0.48 + slowRatio * 0.52;
-        } else {
-          const fastRatio = Math.max(0, Math.min(1, (sps - 3.0) / 3.4));
-          rawFactor = 1.0 + fastRatio * 0.48;
-        }
-        let cadenceLabel = "POCKET FLOW";
-        if (sps >= 5.3) cadenceLabel = "DOUBLE-TIME";
-        else if (sps >= 3.9) cadenceLabel = "RAPID CADENCE";
-        else if (sps <= 1.8) cadenceLabel = "SLOW DRAG";
-        else if (sps <= 2.55) cadenceLabel = "LAID-BACK";
+        const safeSec = Math.max(0.4, Math.min(8.0, Number(activeVocalSec) || 2.0));
+        const sps = syllables / safeSec;
         return {
           syllables,
           syllablesPerSec: sps,
-          cadenceFactor: Number(rawFactor.toFixed(3)),
-          cadenceLabel,
+          cadenceLabel: isProducerTagLine(text) ? "TAG HIT" : "ON CUE",
         };
       }
 
-      function computeHoldWeight(token, cadenceFactor = 1) {
+      function computeHoldWeight(token) {
         const clean = token.toLowerCase().replace(/[^a-z0-9'*∗＊#]/g, "");
         if (!clean) return 1;
         const syl = countWordSyllables(clean);
-        const slowStretch = cadenceFactor < 1 ? 1 + (1 - cadenceFactor) * 0.9 : 1;
-        const sylSpread = syl * (0.34 / Math.sqrt(Math.max(0.45, cadenceFactor)));
-        return (
-          Math.max(0.65, clean.length * 0.1 + sylSpread + 0.35) * slowStretch
-        );
-      }
-
-      function shapeCadenceProgress(rawProg, cadenceFactor) {
-        const c = Math.max(0, Math.min(1, rawProg));
-        if (c <= 0 || c >= 1) return c;
-        const exponent =
-          cadenceFactor < 0.72
-            ? 1.72
-            : cadenceFactor < 0.96
-              ? 1.38
-              : cadenceFactor >= 1.18
-                ? 0.78
-                : 0.94;
-        return Math.pow(c, exponent);
+        return Math.max(0.7, clean.length * 0.1 + syl * 0.35 + 0.35);
       }
 
       function buildWordPlan(
         text,
         lineStartSec,
-        lineEndSec,
+        activeVocalEndSec,
         customPairs = null,
-        cadenceFactor = 1,
       ) {
         const tokens = text.trim().split(/\s+/).filter(Boolean);
         let totalWeight = 0;
         const words = tokens.map((token, idx) => {
-          const weight = computeHoldWeight(token, cadenceFactor);
+          const weight = computeHoldWeight(token);
           totalWeight += weight;
           const pair =
             Array.isArray(customPairs) && Array.isArray(customPairs[idx])
@@ -2485,17 +2475,9 @@
             exactStart,
             exactEnd,
             lineStartSec,
-            lineEndSec,
+            activeVocalEndSec,
           };
         });
-      }
-
-      function smoothGlide(t, cadenceFactor = 1) {
-        const c = Math.max(0, Math.min(1, t));
-        if (cadenceFactor < 0.95) {
-          return c * c * (3 - 2 * c) * 0.65 + c * c * 0.35;
-        }
-        return c * c * (3 - 2 * c);
       }
 
       function formatTime(sec) {
@@ -2518,7 +2500,6 @@
         playedThisVisit: false,
         userSelectedTrack: false,
         pausedByUser: false,
-        programmaticNavUntil: 0,
         manualScrollUntil: 0,
         programmaticScrollUntil: 0,
         manualScrollTimer: null,
@@ -2528,6 +2509,7 @@
         lastSec: -1,
         lastPct: -1,
         lastCadenceText: "",
+        lastCenteredAnchor: -1,
         smoothTimeSec: 0,
         lastAudioSampleSec: -1,
         targetScrollTop: 0,
@@ -2795,19 +2777,25 @@
             else if (winArtist) currentArtist = winArtist;
 
             const palette = resolveArtistPalette(song, currentArtist);
-            const cadence = computeLineCadence(cleanText, line.windowSec);
+            const isTagHit = isProducerTagLine(cleanText);
+            const vocalSpan = isTagHit
+              ? 0.25
+              : Math.max(0.45, line.vocalSpan || 2.2);
+            const cadence = computeLineCadence(cleanText, vocalSpan);
+
             return {
               ...line,
               text: cleanText,
               artist: currentArtist,
               palette,
+              isTagHit,
+              vocalSpan,
               cadence,
               wordPlan: buildWordPlan(
                 cleanText,
                 line.time,
-                line.endTime,
+                line.time + vocalSpan,
                 line.customPairs,
-                cadence.cadenceFactor,
               ),
             };
           });
@@ -2839,8 +2827,15 @@
                 break;
               }
             }
-            const endTime = nextStart != null ? nextStart : line.time + 2.8;
-            const windowSec = Math.max(0.35, endTime - line.time);
+            const gapToNext =
+              nextStart != null ? Math.max(0.35, nextStart - line.time) : 2.6;
+            const words = line.text.trim().split(/\s+/).filter(Boolean);
+            const estVocalSec = Math.max(
+              0.75,
+              Math.min(4.2, words.length * 0.28 + 0.45),
+            );
+            // Cap vocal sweep so long gaps/producer tags/beat drops never drag words out
+            const vocalSpan = Math.min(gapToNext, estVocalSec);
             const isAdlibStack =
               i > 0 && Math.abs(line.time - raw[i - 1].time) <= eps;
             const customPairs =
@@ -2849,9 +2844,9 @@
 
             return {
               time: line.time,
-              endTime,
+              endTime: line.time + vocalSpan,
               text: line.text,
-              windowSec,
+              vocalSpan,
               isAdlibStack,
               customPairs,
             };
@@ -3031,14 +3026,14 @@
           if (Math.abs(raw - this.lastAudioSampleSec) > 0.0005) {
             this.lastAudioSampleSec = raw;
             const drift = raw - this.smoothTimeSec;
-            if (Math.abs(drift) > 0.2) {
+            if (Math.abs(drift) > 0.16) {
               this.smoothTimeSec = raw;
             } else {
-              this.smoothTimeSec += drift * 0.42;
+              this.smoothTimeSec += drift * 0.5;
             }
           } else if (dtSec > 0) {
             this.smoothTimeSec = Math.min(
-              raw + 0.12,
+              raw + 0.08,
               this.smoothTimeSec + dtSec * (songPlayer.playbackRate || 1),
             );
           }
@@ -3057,13 +3052,6 @@
             ? "Pause song (Space)"
             : "Play song (Space)";
 
-          if (songPlayer.error) {
-            setDeckStatus("NO AUDIO FILE");
-          } else if (playing) {
-            setDeckStatus("PLAYING");
-          } else if (songPlayer.readyState >= 2) {
-            setDeckStatus("PAUSED");
-          }
           if (songPlayer.error) {
             setDeckStatus("NO AUDIO FILE");
           } else if (playing) {
@@ -3219,6 +3207,7 @@
           songPlayer.currentTime = targetTime;
           this.getExactTime(0, true);
           this.clearManualScroll();
+          this.lastCenteredAnchor = -1;
           this.lastPct = -1;
           this.syncLyrics(true, targetTime);
         },
@@ -3233,6 +3222,7 @@
           songPlayer.currentTime = next;
           this.getExactTime(0, true);
           this.clearManualScroll();
+          this.lastCenteredAnchor = -1;
           this.lastPct = -1;
           this.syncLyrics(true, next);
         },
@@ -3259,6 +3249,7 @@
           this.clearManualScroll();
           this.hasTargetScroll = false;
           this.scrollVel = 0;
+          this.lastCenteredAnchor = -1;
           this.smoothTimeSec = 0;
           this.lastAudioSampleSec = -1;
           this.lastSec = -1;
@@ -3288,19 +3279,20 @@
           if (Date.now() <= this.programmaticScrollUntil) return;
           this.hasTargetScroll = false;
           this.scrollVel = 0;
-          this.manualScrollUntil = Date.now() + 2400;
+          this.manualScrollUntil = Date.now() + 2600;
           lyricsBox.classList.add("is-user-scrolling");
           if (this.autoLock && !this.tagMode) {
-            syncModeLabel.textContent = "PAUSED WHILE SCROLLING";
+            syncModeLabel.textContent = "MANUAL SCROLL · PAUSED";
           }
           clearTimeout(this.manualScrollTimer);
           this.manualScrollTimer = setTimeout(() => {
             lyricsBox.classList.remove("is-user-scrolling");
+            this.lastCenteredAnchor = -1;
             this.lastCadenceText = "";
             if (this.autoLock && !this.tagMode) {
-              this.syncLyrics(false, this.getExactTime(0, false));
+              this.syncLyrics(true, this.getExactTime(0, true));
             }
-          }, 2400);
+          }, 2600);
         },
 
         clearManualScroll() {
@@ -3349,6 +3341,7 @@
 
           for (let i = 0; i < this.lineEls.length; i += 1) {
             const el = this.lineEls[i];
+            const line = this.lines[i];
             const isActive = activeSet.has(i);
             let dist = 99;
             let isPast = false;
@@ -3369,6 +3362,7 @@
             el.classList.toggle("is-past", isPast);
             el.classList.toggle("is-near", isNear);
             el.classList.toggle("is-far", isFar);
+            el.classList.toggle("is-tag-hit", Boolean(line && line.isTagHit));
 
             if (!isActive && this.wordSpans[i]) {
               const filled = hasActive && i < minA;
@@ -3382,92 +3376,86 @@
 
         applyWordSweep(activeIndices, currentTime) {
           this.setLineStates(activeIndices);
-          const rate = songPlayer.playbackRate || 1;
-          let primaryCadence = null;
+          let primaryLine = null;
 
           for (const idx of activeIndices) {
             const line = this.lines[idx];
             const spans = this.wordSpans[idx] || [];
-            const cadence = (line && line.cadence) || {
-              cadenceFactor: 1,
-              cadenceLabel: "POCKET FLOW",
-              syllablesPerSec: 3.0,
-            };
-            if (!primaryCadence) primaryCadence = cadence;
+            if (!primaryLine) primaryLine = line;
             if (!spans.length) continue;
 
+            // Producer tags / short tag lines highlight immediately when hit
+            if (line && line.isTagHit) {
+              for (const span of spans) {
+                span.style.setProperty("--wipe-stop", "128%");
+                span.style.setProperty("--word-lift", "0px");
+              }
+              continue;
+            }
+
             const startT = line && line.time != null ? line.time : 0;
-            const winSec = Math.max(0.35, (line && line.windowSec) || 2.8);
+            const vocalSpan = Math.max(0.45, (line && line.vocalSpan) || 2.2);
             const elapsed = Math.max(0, currentTime - startT);
-            const rawProg = Math.max(0, Math.min(1, elapsed / winSec));
-            const prog = shapeCadenceProgress(rawProg, cadence.cadenceFactor);
+
+            // Once past the vocal window (e.g., into a beat drop or gap), snap full & stop moving
+            if (elapsed >= vocalSpan) {
+              for (const span of spans) {
+                span.style.setProperty("--wipe-stop", "128%");
+                span.style.setProperty("--word-lift", "0px");
+              }
+              continue;
+            }
+
+            const prog = Math.max(0, Math.min(1, elapsed / vocalSpan));
             const plan = (line && line.wordPlan) || [];
-            const softBand =
-              cadence.cadenceFactor < 0.85
-                ? 20
-                : cadence.cadenceFactor > 1.15
-                  ? 11
-                  : 15;
 
             for (let w = 0; w < spans.length; w += 1) {
               const span = spans[w];
               const wp = plan[w];
               if (!wp) continue;
-              span.style.setProperty("--soft-band", `${softBand}%`);
+              span.style.setProperty("--soft-band", "8%");
 
               let localProg = 0;
               if (wp.exactStart !== null && wp.exactEnd !== null) {
-                const dur = Math.max(0.06, wp.exactEnd - wp.exactStart);
+                const dur = Math.max(0.05, wp.exactEnd - wp.exactStart);
                 if (currentTime >= wp.exactEnd) localProg = 1;
                 else if (currentTime > wp.exactStart) {
-                  localProg = smoothGlide(
-                    (currentTime - wp.exactStart) / dur,
-                    cadence.cadenceFactor,
-                  );
+                  localProg = (currentTime - wp.exactStart) / dur;
                 }
               } else {
-                const spanLen = Math.max(0.06, wp.endRatio - wp.startRatio);
+                const spanLen = Math.max(0.08, wp.endRatio - wp.startRatio);
                 if (prog >= wp.endRatio) localProg = 1;
                 else if (prog > wp.startRatio) {
-                  localProg = smoothGlide(
-                    (prog - wp.startRatio) / spanLen,
-                    cadence.cadenceFactor,
-                  );
+                  localProg = (prog - wp.startRatio) / spanLen;
                 }
               }
 
               const stop = Math.max(0, Math.min(1, localProg)) * 128;
-              span.style.setProperty("--wipe-stop", `${stop.toFixed(2)}%`);
-
-              const liftAmp =
-                cadence.cadenceFactor < 0.85
-                  ? 1.1
-                  : 1.5 + cadence.cadenceFactor * 0.85;
-              const lift =
-                localProg > 0 && localProg < 1
-                  ? Math.sin(localProg * Math.PI) * -liftAmp
-                  : 0;
-              span.style.setProperty("--word-lift", `${lift.toFixed(2)}px`);
+              span.style.setProperty("--wipe-stop", `${stop.toFixed(1)}%`);
+              span.style.setProperty("--word-lift", "0px");
             }
           }
 
-          if (
-            primaryCadence &&
-            !this.tagMode &&
-            Date.now() > this.manualScrollUntil
-          ) {
-            const eff = (primaryCadence.cadenceFactor * rate).toFixed(2);
-            const txt = `${primaryCadence.cadenceLabel} · ${eff}x (${primaryCadence.syllablesPerSec.toFixed(1)} SYL/S)`;
-            if (txt !== this.lastCadenceText) {
-              this.lastCadenceText = txt;
-              syncModeLabel.textContent = txt;
+          if (primaryLine && !this.tagMode && Date.now() > this.manualScrollUntil) {
+            const label = primaryLine.isTagHit
+              ? "PRODUCER TAG · HIGHLIGHTED"
+              : "EXACT CUE · LOCKED";
+            if (label !== this.lastCadenceText) {
+              this.lastCadenceText = label;
+              syncModeLabel.textContent = label;
             }
-            spotifyCard.style.setProperty("--cadence-speed", eff);
           }
         },
 
         queueCenterScroll(activeIndices, snap = false) {
           if (this.tagMode || !this.autoLock || !activeIndices.length) return;
+          const anchorIdx = activeIndices[0];
+          // Only recompute scroll target when the active line actually changes
+          if (!snap && anchorIdx === this.lastCenteredAnchor && this.hasTargetScroll) {
+            return;
+          }
+          this.lastCenteredAnchor = anchorIdx;
+
           const first = this.lineEls[activeIndices[0]];
           const last = this.lineEls[activeIndices[activeIndices.length - 1]];
           if (!first || !last) return;
@@ -3482,12 +3470,10 @@
             Math.max(0, mid - lyricsBox.clientHeight * 0.5),
           );
 
-          if (Math.abs(nextTop - this.targetScrollTop) > 0.5) {
-            this.targetScrollTop = nextTop;
-          }
+          this.targetScrollTop = nextTop;
 
           if (snap || reducedMotion) {
-            this.programmaticScrollUntil = Date.now() + 120;
+            this.programmaticScrollUntil = Date.now() + 140;
             lyricsBox.scrollTop = this.targetScrollTop;
             this.scrollVel = 0;
             this.hasTargetScroll = false;
@@ -3507,14 +3493,14 @@
             return;
           }
           const h = Math.min(0.05, Math.max(0.002, dtSec));
-          const omega = (this.currentSong && this.currentSong.scrollLerp) || 15;
+          const omega = (this.currentSong && this.currentSong.scrollLerp) || 14;
           const disp = lyricsBox.scrollTop - this.targetScrollTop;
 
           if (
             reducedMotion ||
-            (Math.abs(disp) < 0.15 && Math.abs(this.scrollVel) < 0.4)
+            (Math.abs(disp) < 0.25 && Math.abs(this.scrollVel) < 0.5)
           ) {
-            this.programmaticScrollUntil = Date.now() + 80;
+            this.programmaticScrollUntil = Date.now() + 100;
             lyricsBox.scrollTop = this.targetScrollTop;
             this.scrollVel = 0;
             this.hasTargetScroll = false;
@@ -3528,7 +3514,7 @@
             (this.scrollVel - omega * (this.scrollVel + omega * disp) * h) *
             expTerm;
 
-          this.programmaticScrollUntil = Date.now() + 80;
+          this.programmaticScrollUntil = Date.now() + 100;
           lyricsBox.scrollTop = this.targetScrollTop + nextDisp;
           this.scrollVel = nextVel;
         },
@@ -3541,6 +3527,7 @@
           this.wordSpans = [];
           this.hasTargetScroll = false;
           this.scrollVel = 0;
+          this.lastCenteredAnchor = -1;
           this.lastCadenceText = "";
 
           if (!lines.length) {
@@ -3559,6 +3546,9 @@
             el.className = line.isAdlibStack
               ? "lyric-line is-adlib-stack"
               : "lyric-line";
+            if (line.isTagHit) {
+              el.classList.add("is-tag-hit");
+            }
             const pal =
               line.palette || resolveArtistPalette(this.currentSong, line.artist);
             if (pal) {
@@ -3568,16 +3558,13 @@
               el.style.setProperty("--line-badge", pal.swatch || pal.sung);
             }
 
-            const cadenceFactor =
-              (line.cadence && line.cadence.cadenceFactor) || 1;
             const plan =
               line.wordPlan ||
               buildWordPlan(
                 line.text,
                 line.time || 0,
-                line.endTime || 2.8,
+                (line.time || 0) + (line.vocalSpan || 2.2),
                 null,
-                cadenceFactor,
               );
             const spans = [];
 
@@ -3618,6 +3605,7 @@
                 );
                 const seekTarget = Math.max(0, line.time - offset);
                 this.clearManualScroll();
+                this.lastCenteredAnchor = -1;
                 this.programmaticScrollUntil = Date.now() + 180;
                 this.lastPct = -1;
                 songPlayer.currentTime = seekTarget;
@@ -3663,7 +3651,7 @@
                 time: 0,
                 endTime: 2.8,
                 text: "Loading lyrics from LRCLIB…",
-                windowSec: 2.8,
+                vocalSpan: 2.8,
                 isAdlibStack: false,
               },
             ],
@@ -3733,9 +3721,9 @@
               const plain = this.assignLineArtists(
                 rawLines.map((text, idx) => ({
                   time: idx * step,
-                  endTime: (idx + 1) * step,
+                  endTime: idx * step + Math.min(step, 2.2),
                   text,
-                  windowSec: step,
+                  vocalSpan: Math.min(step, 2.2),
                   isAdlibStack: false,
                 })),
                 song,
@@ -3848,6 +3836,7 @@
               songPlayer.currentTime = 0;
               this.getExactTime(0, true);
               this.clearManualScroll();
+              this.lastCenteredAnchor = -1;
               this.lastPct = -1;
               this.syncLyrics(true, 0);
             } else {
@@ -3885,6 +3874,7 @@
             autolockBtn.setAttribute("aria-pressed", String(this.autoLock));
             if (this.autoLock) {
               this.clearManualScroll();
+              this.lastCenteredAnchor = -1;
               this.syncLyrics(true, this.getExactTime(0, true));
               showToast("Lyric auto-center locked");
             } else {
@@ -3906,6 +3896,7 @@
               syncModeLabel.textContent = "TAG MODE · TAP LINE";
               showToast("Tag mode ON — tap any line to cycle artist color");
             } else {
+              this.lastCenteredAnchor = -1;
               this.lastCadenceText = "";
               this.syncLyrics(true, this.getExactTime(0, true));
               showToast("Tag mode OFF");
@@ -4006,6 +3997,7 @@
               songPlayer.currentTime = 0;
               this.getExactTime(0, true);
               this.clearManualScroll();
+              this.lastCenteredAnchor = -1;
               this.play();
               return;
             }
@@ -4019,6 +4011,7 @@
           songPlayer.addEventListener("seeked", () => {
             const t = this.getExactTime(0, true);
             this.clearManualScroll();
+            this.lastCenteredAnchor = -1;
             this.lastPct = -1;
             this.syncLyrics(true, t);
           });
