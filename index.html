@@ -71,6 +71,7 @@
         color: var(--ink);
         font-family: var(--body);
         -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
         text-rendering: optimizeLegibility;
         background:
           radial-gradient(
@@ -1217,7 +1218,7 @@
       }
 
       /* =========================================================
-         PRO STUDIO SWEEP + ADLIB SYNC + PRECISION TRACKING
+         ANTI-PIXEL APPLE-STYLE SILKY LYRIC GLIDE
          ========================================================= */
       .lyrics-box {
         position: relative;
@@ -1280,34 +1281,35 @@
         line-height: 1.38;
         letter-spacing: -0.025em;
         transform-origin: center center;
-        transform: translate3d(0, 0, 0) scale(0.955);
-        opacity: 0.54;
+        transform: translate3d(0, 0, 0) scale(0.96);
+        opacity: 0.56;
+        will-change: transform, opacity;
         transition:
-          transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
-          opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+          transform 0.65s cubic-bezier(0.25, 0.8, 0.25, 1),
+          opacity 0.65s cubic-bezier(0.25, 0.8, 0.25, 1);
         cursor: pointer;
         user-select: none;
       }
 
       .lyric-line.is-near {
-        opacity: 0.74;
-        transform: translate3d(0, 0, 0) scale(0.975);
+        opacity: 0.76;
+        transform: translate3d(0, 0, 0) scale(0.98);
       }
 
       .lyric-line.is-past {
-        opacity: 0.68;
-        transform: translate3d(0, -1px, 0) scale(0.975);
+        opacity: 0.7;
+        transform: translate3d(0, 0, 0) scale(0.98);
       }
 
       .lyric-line.is-far {
-        opacity: 0.42;
-        transform: translate3d(0, 0, 0) scale(0.945);
+        opacity: 0.44;
+        transform: translate3d(0, 0, 0) scale(0.95);
       }
 
       .lyric-line.is-active {
         opacity: 1;
-        transform: translate3d(0, calc(-2px - var(--energy) * 1.5px), 0)
-          scale(calc(1.032 + var(--energy) * 0.03));
+        transform: translate3d(0, calc(-1.5px - var(--energy) * 1.2px), 0)
+          scale(calc(1.028 + var(--energy) * 0.022));
       }
 
       .lyric-line.is-adlib-stack {
@@ -1318,25 +1320,25 @@
       }
 
       .lyric-word {
-        --word-fill: 0%;
-        display: inline-block;
+        --sweep-pos: 100%;
+        display: inline;
         background-image: linear-gradient(
           90deg,
           var(--lyric-sung) 0%,
-          var(--lyric-sung) calc(var(--word-fill) - 14%),
-          var(--lyric-sweep) calc(var(--word-fill) - 2%),
-          var(--lyric-dim) calc(var(--word-fill) + 12%),
+          var(--lyric-sung) 38%,
+          var(--lyric-sweep) 50%,
+          var(--lyric-dim) 62%,
           var(--lyric-dim) 100%
         );
-        background-size: 100% 100%;
+        background-size: 240% 100%;
+        background-position: var(--sweep-pos) 0%;
         -webkit-background-clip: text;
         background-clip: text;
         color: transparent;
         -webkit-text-fill-color: transparent;
-        transform: translate3d(0, 0, 0) scale(1);
-        transition:
-          transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
-          filter 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+        transform: translate3d(0, 0, 0);
+        will-change: background-position, transform;
+        transition: transform 0.45s cubic-bezier(0.25, 0.8, 0.25, 1);
       }
 
       .lyric-line.is-near .lyric-word {
@@ -1345,6 +1347,8 @@
           var(--lyric-mid) 0%,
           var(--lyric-mid) 100%
         );
+        background-size: 100% 100%;
+        background-position: 0% 0%;
       }
 
       .lyric-line.is-past .lyric-word {
@@ -1353,6 +1357,8 @@
           var(--lyric-mid) 0%,
           var(--lyric-mid) 100%
         );
+        background-size: 100% 100%;
+        background-position: 0% 0%;
       }
 
       .lyric-line.is-far .lyric-word {
@@ -1361,29 +1367,29 @@
           var(--lyric-dim) 0%,
           var(--lyric-dim) 100%
         );
+        background-size: 100% 100%;
+        background-position: 0% 0%;
       }
 
       .lyric-line.is-active .lyric-word {
         background-image: linear-gradient(
           90deg,
           var(--lyric-sung) 0%,
-          var(--lyric-sung) calc(var(--word-fill) - 14%),
-          var(--lyric-sweep) calc(var(--word-fill) - 2%),
-          var(--lyric-dim) calc(var(--word-fill) + 12%),
+          var(--lyric-sung) 38%,
+          var(--lyric-sweep) 50%,
+          var(--lyric-dim) 62%,
           var(--lyric-dim) 100%
         );
+        background-size: 240% 100%;
+        background-position: var(--sweep-pos) 0%;
       }
 
       .lyric-line.is-active .lyric-word.is-sweeping {
-        transform: translate3d(0, -1px, 0)
-          scale(calc(1.018 + var(--energy) * 0.035));
-        filter: drop-shadow(
-          0 0 calc(6px + var(--energy) * 8px) var(--lyric-glow)
-        );
+        transform: translate3d(0, -1px, 0);
       }
 
       .lyric-line:hover .lyric-word {
-        filter: brightness(1.18);
+        filter: brightness(1.14);
       }
 
       .lyrics-box.is-user-scrolling .lyric-line:not(.is-active) {
@@ -1756,7 +1762,7 @@
 
         <div class="lyrics-header">
           <span id="lyrics-title">Lyrics — 248</span>
-          <span class="lyrics-era" id="lyrics-era">SINGLE · 2023</span>
+          <span class="lyrics-era" id="lyrics-era">JCYW2 · 2020</span>
         </div>
         <div
           class="lyrics-box"
@@ -1768,7 +1774,7 @@
           <a class="jump-link" id="back-to-profile-link" href="#profile-section"
             >↑ profile</a
           >
-          <span id="sync-mode-label">pro sweep · adlib sync</span>
+          <span id="sync-mode-label">apple glide · adlib sync</span>
         </div>
       </div>
     </section>
@@ -1855,12 +1861,12 @@
             artist: "Lil Durk",
             file: "248.mp3",
             vibe: "STREET HEAT",
-            era: "SINGLE · 2023",
+            era: "JCYW2 · 2020",
             accent: "#ea580c",
             deep: "#9a3412",
             glow: "rgba(234, 88, 12, 0.55)",
             beatSensitivity: 1.18,
-            scrollLerp: 9.5,
+            scrollLerp: 7.2,
           },
           "pelle-coat": {
             title: "Pelle Coat",
@@ -1872,7 +1878,7 @@
             deep: "#7c2d12",
             glow: "rgba(255, 107, 0, 0.52)",
             beatSensitivity: 1.05,
-            scrollLerp: 8.4,
+            scrollLerp: 6.6,
           },
         },
       };
@@ -1915,9 +1921,6 @@
       let speedIndex = 0;
       let autoCenterLocked = true;
 
-      // =========================================================
-      // LIVE VOCAL / BAR ENERGY ANALYZER
-      // =========================================================
       let audioCtx = null;
       let analyser = null;
       let freqData = null;
@@ -2211,11 +2214,11 @@
           return;
         }
         const diff = targetLyricScrollTop - lyricsBox.scrollTop;
-        if (Math.abs(diff) < 0.35) {
+        if (Math.abs(diff) < 0.25) {
           lyricsBox.scrollTop = targetLyricScrollTop;
           hasTargetLyricScroll = false;
         } else {
-          const lerpRate = currentSongConfig.scrollLerp || 9.5;
+          const lerpRate = currentSongConfig.scrollLerp || 7.2;
           const alpha = reducedMotion
             ? 1
             : 1 - Math.exp(-lerpRate * Math.min(0.05, Math.max(0.004, dtSec)));
@@ -2499,8 +2502,9 @@
         });
       }
 
-      function easeInOutQuad(t) {
-        return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+      function smoothGlide(t) {
+        const c = Math.max(0, Math.min(1, t));
+        return c * c * (3 - 2 * c);
       }
 
       function parseLrc(lrc) {
@@ -2643,9 +2647,9 @@
       function finalizeLineSpans(lineIdx, completed) {
         const spans = lyricWordSpans[lineIdx];
         if (!spans) return;
-        const fill = completed ? "100%" : "0%";
+        const pos = completed ? "0%" : "100%";
         for (let w = 0; w < spans.length; w += 1) {
-          spans[w].style.setProperty("--word-fill", fill);
+          spans[w].style.setProperty("--sweep-pos", pos);
           spans[w].classList.remove("is-sweeping");
         }
       }
@@ -2681,7 +2685,7 @@
             const span = spans[w];
             const wp = plan[w];
             if (!wp) continue;
-            const spanLen = Math.max(0.05, wp.endRatio - wp.startRatio);
+            const spanLen = Math.max(0.08, wp.endRatio - wp.startRatio);
             let localProg = 0;
             let isSweeping = false;
 
@@ -2689,12 +2693,12 @@
               localProg = 1;
             } else if (prog > wp.startRatio) {
               const rawSpanProg = (prog - wp.startRatio) / spanLen;
-              localProg = easeInOutQuad(rawSpanProg);
+              localProg = smoothGlide(rawSpanProg);
               isSweeping = true;
             }
 
-            const fillPct = `${(localProg * 100).toFixed(3)}%`;
-            span.style.setProperty("--word-fill", fillPct);
+            const posPct = `${((1 - localProg) * 100).toFixed(2)}%`;
+            span.style.setProperty("--sweep-pos", posPct);
             span.classList.toggle("is-sweeping", isSweeping);
           }
         }
@@ -3248,9 +3252,6 @@
         }
       });
 
-      // =========================================================
-      // INSTANT WEBSOCKET PRESENCE PUSH + FAST FALLBACK
-      // =========================================================
       const LANYARD_API = buildUrl(["api", "lanyard", "rest"], "/v1/users/"),
         LANYARD_SOCKET = buildUrl(["api", "lanyard", "rest"], "/socket", "wss://"),
         DISCORD_CDN = buildUrl(["cdn", "discordapp", "com"], "");
