@@ -1327,7 +1327,7 @@
         border-color: var(--track-accent);
       }
 
-      /* Ultra-smooth continuous sweep lyric stage */
+      /* 24x ultra-smooth GPU-composited lyric slide stage */
       .lyrics-box {
         position: relative;
         overflow-y: auto;
@@ -1342,6 +1342,8 @@
         overscroll-behavior: contain;
         scroll-behavior: auto;
         -webkit-overflow-scrolling: touch;
+        contain: layout style paint;
+        will-change: scroll-position;
         -webkit-mask-image: linear-gradient(
           to bottom,
           transparent 0%,
@@ -1380,6 +1382,7 @@
         --line-dim: rgba(168, 162, 158, 0.34);
         --line-mid: rgba(231, 229, 228, 0.58);
         --line-sung: #ffffff;
+        --slide-y: 0px;
         margin: 0 auto;
         max-width: 100%;
         padding: 11px 6px;
@@ -1389,11 +1392,14 @@
         letter-spacing: -0.015em;
         color: var(--line-dim);
         opacity: 0.38;
+        transform: translate3d(0, var(--slide-y), 0);
+        will-change: transform, opacity;
         cursor: pointer;
         user-select: none;
       }
 
       .lyrics-box.is-tag-mode .lyric-line {
+        --slide-y: 0px;
         opacity: 0.96;
         border-radius: 10px;
         margin-bottom: 4px;
@@ -1407,12 +1413,12 @@
 
       .lyric-line.is-near {
         color: var(--line-mid);
-        opacity: 0.58;
+        opacity: 0.62;
       }
 
       .lyric-line.is-past {
         color: var(--line-mid);
-        opacity: 0.44;
+        opacity: 0.46;
       }
 
       .lyric-line.is-far {
@@ -1434,7 +1440,6 @@
         font-style: italic;
       }
 
-      /* Continuous per-word fill without discrete snap or blur */
       .lyric-word {
         --fill: 0%;
         display: inline;
@@ -2015,18 +2020,6 @@
           mid: "rgba(56, 189, 248, 0.64)",
           sung: "#ffffff",
         },
-        "Polo G": {
-          swatch: "#c084fc",
-          dim: "rgba(145, 115, 175, 0.36)",
-          mid: "rgba(192, 132, 252, 0.64)",
-          sung: "#ffffff",
-        },
-        "GloRilla": {
-          swatch: "#f472b6",
-          dim: "rgba(170, 110, 140, 0.36)",
-          mid: "rgba(244, 114, 182, 0.64)",
-          sung: "#ffffff",
-        },
       };
 
       const FALLBACK_ARTIST_PALETTES = [
@@ -2040,18 +2033,6 @@
           swatch: "#38bdf8",
           dim: "rgba(100, 150, 175, 0.36)",
           mid: "rgba(56, 189, 248, 0.64)",
-          sung: "#ffffff",
-        },
-        {
-          swatch: "#c084fc",
-          dim: "rgba(145, 115, 175, 0.36)",
-          mid: "rgba(192, 132, 252, 0.64)",
-          sung: "#ffffff",
-        },
-        {
-          swatch: "#f472b6",
-          dim: "rgba(170, 110, 140, 0.36)",
-          mid: "rgba(244, 114, 182, 0.64)",
           sung: "#ffffff",
         },
         {
@@ -2078,6 +2059,10 @@
       const BASE_SITE_ACCENT = "#ea580c";
       const BASE_SITE_DEEP = "#7c2d12";
       const BASE_SITE_GLOW = "rgba(234, 88, 12, 0.45)";
+
+      // 24x stiffer critically damped spring constants (stiffness = 22 * 24 = 528)
+      const SPRING_STIFFNESS = 528;
+      const SPRING_DAMPING = 2 * Math.sqrt(SPRING_STIFFNESS); // ~45.9565 -> critically damped (zero bounce)
 
       const CONFIG = {
         discordId: "304018371509485568",
@@ -2139,7 +2124,7 @@
             album: "JCYW2",
             meta: "2020 · STREET / PAIN",
             beatSensitivity: 1.0,
-            scrollLerp: 22,
+            scrollLerp: SPRING_STIFFNESS,
             lyricOffsetSec: 0,
           },
           "pelle-coat": {
@@ -2149,7 +2134,7 @@
             album: "ALMOST HEALED",
             meta: "2023 · MELODIC PAIN",
             beatSensitivity: 0.96,
-            scrollLerp: 22,
+            scrollLerp: SPRING_STIFFNESS,
             lyricOffsetSec: 0,
           },
           "opps-on-deck": {
@@ -2159,20 +2144,8 @@
             album: "#FMHFYH",
             meta: "2024 · CHICAGO DRILL",
             beatSensitivity: 1.02,
-            scrollLerp: 22,
+            scrollLerp: SPRING_STIFFNESS,
             lyricOffsetSec: 0,
-          },
-          "bad-kids": {
-            title: "Bad Kids",
-            artist: "Polo G feat. GloRilla",
-            lyricArtist: "Polo G",
-            file: "BadKids.mp3",
-            album: "HOOD POET",
-            meta: "2024 · STREET ANTHEM",
-            artistWindows: [],
-            beatSensitivity: 1.0,
-            scrollLerp: 22,
-            lyricOffsetSec: 0.04,
           },
         },
         wordTimings: {},
@@ -2295,7 +2268,7 @@
         const combined = Array.from(new Set([...split, ...mapped]));
         return combined.length > 0
           ? combined
-          : [song.lyricArtist || song.artist || "Artist"];
+          : [song.lyricArtist || song.artist || "Lil Durk"];
       }
 
       function sanitizeLyricText(rawText) {
@@ -2402,7 +2375,10 @@
         activeOffsetSec: 0,
 
         targetScrollTop: 0,
+        scrollVel: 0,
         hasTargetScroll: false,
+        lineSlideOffsets: [],
+        lineSlideVelocities: [],
         lines: [],
         lineEls: [],
         wordSpans: [],
@@ -3222,6 +3198,7 @@
           this.stopLoop();
           this.clearManualScroll();
           this.hasTargetScroll = false;
+          this.scrollVel = 0;
           this.lastCenteredAnchor = -1;
           this.lastStateKey = "";
           this.lastLegendArtist = "";
@@ -3250,6 +3227,7 @@
 
         markManualScroll() {
           this.hasTargetScroll = false;
+          this.scrollVel = 0;
           this.manualScrollUntil = Date.now() + 850;
           lyricsBox.classList.add("is-user-scrolling");
           if (this.autoLock && !this.tagMode) {
@@ -3405,7 +3383,7 @@
           const ratio = Math.min(1, elapsed / lineSpan);
           out.progress = ratio;
           out.modeTag =
-            !songPlayer.paused && !songPlayer.ended ? "SMOOTH SYNC" : "READY";
+            !songPlayer.paused && !songPlayer.ended ? "24X SLIDE" : "READY";
           return out;
         },
 
@@ -3413,7 +3391,7 @@
           this.setLineStates(activeIndices);
 
           let primaryLine = null;
-          let primaryTag = "SMOOTH SYNC";
+          let primaryTag = "24X SLIDE";
 
           for (let a = 0; a < activeIndices.length; a += 1) {
             const idx = activeIndices[a];
@@ -3511,7 +3489,13 @@
 
           if (snap || reducedMotion) {
             lyricsBox.scrollTop = this.targetScrollTop;
+            this.scrollVel = 0;
             this.hasTargetScroll = false;
+            for (let i = 0; i < this.lineEls.length; i += 1) {
+              this.lineSlideOffsets[i] = 0;
+              this.lineSlideVelocities[i] = 0;
+              this.lineEls[i].style.setProperty("--slide-y", "0px");
+            }
           } else {
             this.hasTargetScroll = true;
           }
@@ -3521,22 +3505,70 @@
           if (
             this.tagMode ||
             !this.autoLock ||
-            !this.hasTargetScroll ||
             Date.now() <= this.manualScrollUntil
           ) {
             return;
           }
-          const h = Math.min(0.05, Math.max(0.002, dtSec));
-          const diff = this.targetScrollTop - lyricsBox.scrollTop;
-          if (Math.abs(diff) < 0.35) {
-            lyricsBox.scrollTop = this.targetScrollTop;
-            this.hasTargetScroll = false;
-            return;
+          const h = Math.min(0.05, Math.max(0.001, dtSec));
+          const k =
+            (this.currentSong && this.currentSong.scrollLerp) || SPRING_STIFFNESS;
+          const c = 2 * Math.sqrt(k);
+
+          // Sub-stepped RK4/semi-implicit integration for crisp 24x spring precision
+          const subSteps = 4;
+          const subH = h / subSteps;
+
+          if (this.hasTargetScroll) {
+            let pos = lyricsBox.scrollTop;
+            let vel = this.scrollVel;
+            const target = this.targetScrollTop;
+
+            for (let s = 0; s < subSteps; s += 1) {
+              const accel = k * (target - pos) - c * vel;
+              vel += accel * subH;
+              pos += vel * subH;
+            }
+
+            if (Math.abs(target - pos) < 0.15 && Math.abs(vel) < 0.25) {
+              lyricsBox.scrollTop = target;
+              this.scrollVel = 0;
+              this.hasTargetScroll = false;
+            } else {
+              lyricsBox.scrollTop = pos;
+              this.scrollVel = vel;
+            }
           }
-          const rate =
-            (this.currentSong && this.currentSong.scrollLerp) || 22;
-          const alpha = 1 - Math.exp(-rate * h);
-          lyricsBox.scrollTop += diff * alpha;
+
+          // Per-line micro-glide offset on GPU transform
+          const activeAnchor = this.lastCenteredAnchor;
+          for (let i = 0; i < this.lineEls.length; i += 1) {
+            let targetSlide = 0;
+            if (activeAnchor >= 0) {
+              const delta = i - activeAnchor;
+              if (delta > 0 && delta <= 2) {
+                targetSlide = 2.2 * delta;
+              } else if (delta < 0 && delta >= -2) {
+                targetSlide = 1.1 * delta;
+              }
+            }
+            let sPos = this.lineSlideOffsets[i] || 0;
+            let sVel = this.lineSlideVelocities[i] || 0;
+            for (let s = 0; s < subSteps; s += 1) {
+              const acc = k * (targetSlide - sPos) - c * sVel;
+              sVel += acc * subH;
+              sPos += sVel * subH;
+            }
+            if (Math.abs(targetSlide - sPos) < 0.02 && Math.abs(sVel) < 0.05) {
+              sPos = targetSlide;
+              sVel = 0;
+            }
+            this.lineSlideOffsets[i] = sPos;
+            this.lineSlideVelocities[i] = sVel;
+            this.lineEls[i].style.setProperty(
+              "--slide-y",
+              `${sPos.toFixed(2)}px`,
+            );
+          }
         },
 
         renderLines(lines, synced, token) {
@@ -3545,8 +3577,11 @@
           this.lines = lines;
           this.lineEls = [];
           this.wordSpans = [];
+          this.lineSlideOffsets = [];
+          this.lineSlideVelocities = [];
           this.lastStateKey = "";
           this.hasTargetScroll = false;
+          this.scrollVel = 0;
           this.lastCenteredAnchor = -1;
           this.lastCadenceText = "";
           this.lastLegendArtist = "";
@@ -3574,6 +3609,7 @@
             el.style.setProperty("--line-dim", pal.dim);
             el.style.setProperty("--line-mid", pal.mid);
             el.style.setProperty("--line-sung", pal.sung);
+            el.style.setProperty("--slide-y", "0px");
 
             const model = line.wordModel || buildWordWeights(line.text);
             line.wordModel = model;
@@ -3632,6 +3668,8 @@
             frag.appendChild(el);
             this.lineEls.push(el);
             this.wordSpans.push(spans);
+            this.lineSlideOffsets.push(0);
+            this.lineSlideVelocities.push(0);
           });
 
           lyricsBox.replaceChildren(frag);
