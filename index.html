@@ -457,7 +457,6 @@
         transform: rotate(180deg);
       }
 
-      /* Frameless avatar */
       .avatar-wrap {
         position: relative;
         width: clamp(104px, 8.2vw, 128px);
@@ -485,7 +484,18 @@
         font-size: 2.05rem;
       }
 
-      /* Discord status badge (supports online dot, idle moon, dnd bar, offline hollow) */
+      .avatar-decoration,
+      .discord-decoration {
+        position: absolute;
+        inset: -10%;
+        z-index: 2;
+        width: 120%;
+        height: 120%;
+        object-fit: contain;
+        pointer-events: none;
+      }
+
+      /* Top avatar Discord status badge (online dot, idle moon, dnd bar, offline hollow) */
       .presence {
         position: absolute;
         right: 1px;
@@ -637,32 +647,6 @@
         gap: 6px;
         font-size: clamp(0.92rem, 1.05vw, 1.08rem);
         font-weight: 700;
-      }
-
-      .discord-status-pill {
-        padding: 1px 6px;
-        border-radius: 999px;
-        border: 1px solid rgba(234, 88, 12, 0.28);
-        background: rgba(255, 255, 255, 0.05);
-        color: var(--muted);
-        font: 600 0.56rem var(--mono);
-        letter-spacing: 0.06em;
-        text-transform: uppercase;
-      }
-
-      .discord-status-pill[data-status="online"] {
-        color: var(--online);
-        border-color: rgba(57, 217, 138, 0.35);
-      }
-
-      .discord-status-pill[data-status="idle"] {
-        color: var(--idle);
-        border-color: rgba(245, 189, 79, 0.35);
-      }
-
-      .discord-status-pill[data-status="dnd"] {
-        color: var(--dnd);
-        border-color: rgba(255, 77, 109, 0.35);
       }
 
       .discord-status {
@@ -1706,6 +1690,13 @@
           >
             M
           </div>
+          <img
+            class="avatar-decoration"
+            id="main-decoration"
+            alt=""
+            aria-hidden="true"
+            hidden
+          />
           <span
             class="presence"
             id="main-presence"
@@ -1730,17 +1721,17 @@
             <div class="discord-avatar" id="discord-avatar" aria-hidden="true">
               M
             </div>
+            <img
+              class="discord-decoration"
+              id="discord-decoration"
+              alt=""
+              aria-hidden="true"
+              hidden
+            />
           </div>
           <div class="discord-copy">
             <div class="discord-name">
               <span>mrleadoxy</span>
-              <span
-                class="discord-status-pill"
-                id="discord-status-badge"
-                data-status="offline"
-              >
-                OFFLINE
-              </span>
             </div>
             <div class="discord-status" id="discord-status" aria-live="polite">
               Connecting to Discord…
@@ -4650,10 +4641,10 @@
         DISCORD_CDN = buildUrl(["cdn", "discordapp", "com"], "");
 
       const STATUS_LABELS = {
-        online: "ONLINE",
-        idle: "IDLE",
-        dnd: "DO NOT DISTURB",
-        offline: "OFFLINE",
+        online: "online",
+        idle: "idle",
+        dnd: "dnd",
+        offline: "offline",
       };
 
       const PresenceController = {
@@ -4669,7 +4660,6 @@
           if (!data) return;
           this.lastMessageMs = Date.now();
           const dot = $("main-presence"),
-            badge = $("discord-status-badge"),
             statusText = $("discord-status"),
             subDetail = $("discord-subdetail");
 
@@ -4686,11 +4676,6 @@
             `Discord status: ${STATUS_LABELS[status] || status}`,
           );
 
-          if (badge) {
-            badge.dataset.status = status;
-            badge.textContent = STATUS_LABELS[status] || status.toUpperCase();
-          }
-
           const user = data.discord_user || {};
           if (user.avatar) {
             const extension = user.avatar.startsWith("a_") ? "gif" : "png",
@@ -4704,6 +4689,26 @@
             ) {
               $("discord-avatar").style.backgroundImage = `url("${avatarUrl}")`;
               $("discord-avatar").textContent = "";
+            }
+          }
+
+          const decoration =
+            user.avatar_decoration_data && user.avatar_decoration_data.asset;
+          for (const image of [
+            $("main-decoration"),
+            $("discord-decoration"),
+          ]) {
+            if (decoration) {
+              const nextSrc = `${DISCORD_CDN}/avatar-decoration-presets/${decoration}.png?size=256`;
+              if (image.src !== nextSrc) {
+                image.onerror = () => {
+                  image.hidden = true;
+                };
+                image.src = nextSrc;
+              }
+              image.hidden = false;
+            } else {
+              image.hidden = true;
             }
           }
 
@@ -4750,7 +4755,6 @@
           if (this.syncInFlight) return;
           this.syncInFlight = true;
           const dot = $("main-presence"),
-            badge = $("discord-status-badge"),
             statusText = $("discord-status"),
             subDetail = $("discord-subdetail");
           try {
@@ -4773,10 +4777,6 @@
             if (!this.connected) {
               renderStatusBadgeIcon(dot, "offline");
               dot.title = "Discord status unavailable";
-              if (badge) {
-                badge.dataset.status = "offline";
-                badge.textContent = "OFFLINE";
-              }
               statusText.textContent = "Discord presence unavailable";
               if (subDetail) subDetail.hidden = true;
             }
