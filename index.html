@@ -1246,7 +1246,7 @@
         justify-content: space-between;
         align-items: center;
         gap: 10px;
-        margin: 12px 2px 8px;
+        margin: 12px 2px 6px;
         color: var(--track-accent);
         font: 600 clamp(0.56rem, 0.68vw, 0.68rem) var(--mono);
         letter-spacing: 0.15em;
@@ -1264,13 +1264,13 @@
         flex-wrap: wrap;
         align-items: center;
         justify-content: center;
-        gap: 6px 10px;
+        gap: 6px 12px;
         margin: 0 2px 8px;
-        padding: 5px 8px;
-        border-radius: 10px;
-        background: rgba(12, 9, 8, 0.72);
-        border: 1px solid rgba(255, 255, 255, 0.06);
-        font: 600 0.56rem var(--mono);
+        padding: 6px 10px;
+        border-radius: 11px;
+        background: rgba(14, 10, 9, 0.82);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        font: 600 0.58rem var(--mono);
         letter-spacing: 0.08em;
         text-transform: uppercase;
       }
@@ -1278,8 +1278,10 @@
       .artist-legend-item {
         display: inline-flex;
         align-items: center;
-        gap: 5px;
-        color: #e7e5e4;
+        gap: 6px;
+        padding: 2px 7px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.03);
       }
 
       .artist-legend-swatch {
@@ -1294,7 +1296,7 @@
         overflow-y: auto;
         height: min(42vh, 380px);
         min-height: 204px;
-        padding: 96px 22px 108px;
+        padding: 96px 18px 108px;
         border: 1px solid color-mix(in srgb, var(--track-accent) 38%, transparent);
         border-radius: 20px;
         background:
@@ -1353,12 +1355,12 @@
         --line-badge: var(--lyric-sung);
         margin: 0 auto;
         max-width: 100%;
-        padding: 10px 8px;
-        font-size: clamp(1.12rem, 1.38vw, 1.54rem);
+        padding: 10px 6px;
+        font-size: clamp(1.08rem, 1.35vw, 1.5rem);
         font-weight: 700;
-        line-height: 1.44;
+        line-height: 1.45;
         letter-spacing: -0.025em;
-        opacity: 0.5;
+        opacity: 0.52;
         transform: translate3d(0, 0, 0) scale(0.985);
         filter: blur(0px);
         transition:
@@ -1371,24 +1373,24 @@
       .lyric-artist-tag {
         display: inline-block;
         vertical-align: middle;
-        margin-right: 7px;
-        padding: 1px 6px;
+        margin-right: 6px;
+        padding: 2px 6px;
         border-radius: 5px;
         font: 700 0.54rem var(--mono);
-        letter-spacing: 0.09em;
+        letter-spacing: 0.08em;
         text-transform: uppercase;
         color: var(--line-badge);
-        border: 1px solid color-mix(in srgb, var(--line-badge) 45%, transparent);
-        background: color-mix(in srgb, var(--line-badge) 14%, transparent);
+        border: 1px solid color-mix(in srgb, var(--line-badge) 52%, transparent);
+        background: color-mix(in srgb, var(--line-badge) 16%, transparent);
       }
 
       .lyric-line.is-near {
-        opacity: 0.76;
+        opacity: 0.78;
         transform: translate3d(0, 0, 0) scale(0.995);
       }
 
       .lyric-line.is-past {
-        opacity: 0.6;
+        opacity: 0.62;
         transform: translate3d(0, 0, 0) scale(0.99);
       }
 
@@ -1399,8 +1401,8 @@
 
       .lyric-line.is-active {
         opacity: 1;
-        transform: translate3d(0, 0, 0) scale(1.05);
-        text-shadow: 0 0 22px color-mix(in srgb, var(--line-sung) 48%, transparent);
+        transform: translate3d(0, 0, 0) scale(1.04);
+        text-shadow: 0 0 22px color-mix(in srgb, var(--line-sung) 45%, transparent);
       }
 
       .lyric-line.is-adlib-stack {
@@ -1414,7 +1416,7 @@
         --wipe: 0%;
         position: relative;
         display: inline-block;
-        padding-right: 0.06em;
+        padding-right: 0.05em;
         color: var(--line-dim);
       }
 
@@ -1551,13 +1553,13 @@
 
       @media (max-width: 420px) {
         .page-section {
-          padding: 18px 13px;
+          padding: 16px 12px;
         }
         .profile-card {
           padding: 26px 19px 18px;
         }
         .spotify-card {
-          padding: 14px 13px 13px;
+          padding: 14px 12px 13px;
         }
         .socials {
           gap: 8px;
@@ -1568,7 +1570,7 @@
         }
         .lyrics-box {
           min-height: 184px;
-          padding: 72px 14px 82px;
+          padding: 72px 12px 82px;
         }
         .song-select {
           max-width: 112px;
@@ -1929,41 +1931,40 @@
       );
       document.head.appendChild(fontLink);
 
-      // Distinct hue families so artists inside a song are immediately separable
       const ARTIST_COLOR_PALETTES = [
         {
           swatch: "#38bdf8",
-          dim: "rgba(14, 116, 144, 0.52)",
-          mid: "rgba(56, 189, 248, 0.88)",
+          dim: "rgba(14, 116, 144, 0.56)",
+          mid: "rgba(56, 189, 248, 0.9)",
           sung: "#bae6fd",
         },
         {
           swatch: "#f472b6",
-          dim: "rgba(157, 23, 77, 0.54)",
+          dim: "rgba(157, 23, 77, 0.56)",
           mid: "rgba(244, 114, 182, 0.9)",
           sung: "#fbcfe8",
         },
         {
           swatch: "#fb923c",
-          dim: "rgba(154, 52, 18, 0.54)",
+          dim: "rgba(154, 52, 18, 0.56)",
           mid: "rgba(251, 146, 60, 0.9)",
           sung: "#fed7aa",
         },
         {
           swatch: "#c084fc",
-          dim: "rgba(107, 33, 168, 0.54)",
+          dim: "rgba(107, 33, 168, 0.56)",
           mid: "rgba(192, 132, 252, 0.9)",
           sung: "#e9d5ff",
         },
         {
           swatch: "#34d399",
-          dim: "rgba(6, 95, 70, 0.54)",
+          dim: "rgba(6, 95, 70, 0.56)",
           mid: "rgba(52, 211, 153, 0.9)",
           sung: "#a7f3d0",
         },
         {
           swatch: "#facc15",
-          dim: "rgba(133, 77, 14, 0.54)",
+          dim: "rgba(133, 77, 14, 0.56)",
           mid: "rgba(250, 204, 21, 0.9)",
           sung: "#fef08a",
         },
@@ -2046,19 +2047,19 @@
             glow: "rgba(234, 88, 12, 0.55)",
             lyricColor: {
               swatch: "#fb923c",
-              dim: "rgba(154, 52, 18, 0.52)",
-              mid: "rgba(251, 146, 60, 0.88)",
+              dim: "rgba(154, 52, 18, 0.56)",
+              mid: "rgba(251, 146, 60, 0.9)",
               sung: "#fed7aa",
             },
             artistColors: {
               "Lil Durk": {
                 swatch: "#fb923c",
-                dim: "rgba(154, 52, 18, 0.52)",
-                mid: "rgba(251, 146, 60, 0.88)",
+                dim: "rgba(154, 52, 18, 0.56)",
+                mid: "rgba(251, 146, 60, 0.9)",
                 sung: "#fed7aa",
               },
             },
-            beatSensitivity: 1.18,
+            beatSensitivity: 1.0,
             scrollLerp: 14,
             lyricOffsetSec: 0,
           },
@@ -2073,19 +2074,19 @@
             glow: "rgba(255, 107, 0, 0.52)",
             lyricColor: {
               swatch: "#facc15",
-              dim: "rgba(133, 77, 14, 0.52)",
-              mid: "rgba(250, 204, 21, 0.88)",
+              dim: "rgba(133, 77, 14, 0.56)",
+              mid: "rgba(250, 204, 21, 0.9)",
               sung: "#fef08a",
             },
             artistColors: {
               "Lil Durk": {
                 swatch: "#facc15",
-                dim: "rgba(133, 77, 14, 0.52)",
-                mid: "rgba(250, 204, 21, 0.88)",
+                dim: "rgba(133, 77, 14, 0.56)",
+                mid: "rgba(250, 204, 21, 0.9)",
                 sung: "#fef08a",
               },
             },
-            beatSensitivity: 1.05,
+            beatSensitivity: 0.95,
             scrollLerp: 14,
             lyricOffsetSec: 0,
           },
@@ -2100,19 +2101,19 @@
             glow: "rgba(249, 115, 22, 0.54)",
             lyricColor: {
               swatch: "#f472b6",
-              dim: "rgba(157, 23, 77, 0.54)",
+              dim: "rgba(157, 23, 77, 0.56)",
               mid: "rgba(244, 114, 182, 0.9)",
               sung: "#fbcfe8",
             },
             artistColors: {
               Vonoff1700: {
                 swatch: "#f472b6",
-                dim: "rgba(157, 23, 77, 0.54)",
+                dim: "rgba(157, 23, 77, 0.56)",
                 mid: "rgba(244, 114, 182, 0.9)",
                 sung: "#fbcfe8",
               },
             },
-            beatSensitivity: 1.24,
+            beatSensitivity: 1.0,
             scrollLerp: 14,
             lyricOffsetSec: 0,
           },
@@ -2128,25 +2129,27 @@
             glow: "rgba(251, 146, 60, 0.54)",
             lyricColor: {
               swatch: "#38bdf8",
-              dim: "rgba(14, 116, 144, 0.54)",
+              dim: "rgba(14, 116, 144, 0.56)",
               mid: "rgba(56, 189, 248, 0.9)",
               sung: "#bae6fd",
             },
             artistColors: {
               "Polo G": {
                 swatch: "#38bdf8",
-                dim: "rgba(14, 116, 144, 0.54)",
+                dim: "rgba(14, 116, 144, 0.56)",
                 mid: "rgba(56, 189, 248, 0.9)",
                 sung: "#bae6fd",
               },
               GloRilla: {
                 swatch: "#f472b6",
-                dim: "rgba(157, 23, 77, 0.54)",
+                dim: "rgba(157, 23, 77, 0.56)",
                 mid: "rgba(244, 114, 182, 0.9)",
                 sung: "#fbcfe8",
               },
             },
-            beatSensitivity: 1.18,
+            // Optional time windows [startSec, endSec, artistName] for exact verse switches
+            artistWindows: [[0, 75, "Polo G"]],
+            beatSensitivity: 1.0,
             scrollLerp: 14,
             lyricOffsetSec: 0,
           },
@@ -2162,25 +2165,25 @@
             glow: "rgba(249, 115, 22, 0.55)",
             lyricColor: {
               swatch: "#fb923c",
-              dim: "rgba(154, 52, 18, 0.54)",
+              dim: "rgba(154, 52, 18, 0.56)",
               mid: "rgba(251, 146, 60, 0.9)",
               sung: "#fed7aa",
             },
             artistColors: {
               "EST Gee": {
                 swatch: "#fb923c",
-                dim: "rgba(154, 52, 18, 0.54)",
+                dim: "rgba(154, 52, 18, 0.56)",
                 mid: "rgba(251, 146, 60, 0.9)",
                 sung: "#fed7aa",
               },
               "Bloodhound Q50": {
                 swatch: "#c084fc",
-                dim: "rgba(107, 33, 168, 0.54)",
+                dim: "rgba(107, 33, 168, 0.56)",
                 mid: "rgba(192, 132, 252, 0.9)",
                 sung: "#e9d5ff",
               },
             },
-            beatSensitivity: 1.22,
+            beatSensitivity: 1.0,
             scrollLerp: 14,
             lyricOffsetSec: 0,
           },
@@ -2249,8 +2252,7 @@
           .map((s) => s.trim())
           .filter(Boolean);
         if (raw.length > 0) return Array.from(new Set(raw));
-        const fallback = song && song.lyricArtist ? [song.lyricArtist] : [];
-        return fallback;
+        return song && song.lyricArtist ? [song.lyricArtist] : [];
       }
 
       function getRosterForSong(song) {
@@ -2275,9 +2277,7 @@
               k.toLowerCase().includes(lower),
           );
           if (matchedKey) return map[matchedKey];
-          const idx = roster.findIndex(
-            (r) => r.toLowerCase() === lower,
-          );
+          const idx = roster.findIndex((r) => r.toLowerCase() === lower);
           if (idx >= 0) {
             return ARTIST_COLOR_PALETTES[idx % ARTIST_COLOR_PALETTES.length];
           }
@@ -2443,7 +2443,7 @@
             }
             const lowRaw = Math.min(
               1,
-              (lowSum / Math.max(1, lowEnd - 1)) * 1.35 * sens,
+              (lowSum / Math.max(1, lowEnd - 1)) * 0.95 * sens,
             );
 
             let vocalSum = 0;
@@ -2454,7 +2454,7 @@
             }
             const vocalRaw = Math.min(
               1,
-              (vocalSum / Math.max(1, vocalEnd - vocalStart)) * 1.25 * sens,
+              (vocalSum / Math.max(1, vocalEnd - vocalStart)) * 0.9 * sens,
             );
 
             return {
@@ -2467,11 +2467,11 @@
           const t = nowMs * 0.0035;
           const lowSim = Math.max(
             0.08,
-            Math.min(0.95, (0.5 + 0.42 * Math.sin(t * 2.1)) * sens),
+            Math.min(0.85, (0.45 + 0.35 * Math.sin(t * 2.1)) * sens),
           );
           const vocalSim = Math.max(
             0.1,
-            Math.min(0.95, (0.46 + 0.3 * Math.cos(t * 3.7)) * sens),
+            Math.min(0.85, (0.42 + 0.28 * Math.cos(t * 3.7)) * sens),
           );
           return {
             overall: Math.min(1, lowSim * 0.45 + vocalSim * 0.65),
@@ -2555,7 +2555,6 @@
         },
       };
 
-      // Direct media-anchored clock so lyrics stay locked to exact audio time
       function getExactMediaTime() {
         return Number.isFinite(songPlayer.currentTime)
           ? Math.max(0, songPlayer.currentTime)
@@ -3071,7 +3070,7 @@
       function computeHoldWeight(token) {
         const clean = token.toLowerCase().replace(/[^a-z0-9'*∗＊#]/g, "");
         if (!clean) return 1;
-        return Math.max(1, clean.length * 0.16 + 0.65);
+        return Math.max(1, clean.length * 0.14 + 0.6);
       }
 
       function buildWordPlan(
@@ -3115,44 +3114,36 @@
 
       function smoothGlide(t) {
         const c = Math.max(0, Math.min(1, t));
-        return c * c * c * (c * (c * 6 - 15) + 10);
+        return c * c * (3 - 2 * c);
       }
 
-      // Alternates artist colors across verse/section breaks on multi-artist songs
-      // when raw LRC lines lack explicit [Artist] tags, while honoring explicit cues.
+      function getWindowArtistAtTime(song, timeSec) {
+        const windows = song && song.artistWindows;
+        if (!Array.isArray(windows)) return null;
+        for (const win of windows) {
+          if (!Array.isArray(win) || win.length < 3) continue;
+          const [startSec, endSec, artistName] = win;
+          if (timeSec >= startSec && timeSec < endSec) {
+            return artistName;
+          }
+        }
+        return null;
+      }
+
       function assignLineArtists(parsedLines, song) {
         const roster = getRosterForSong(song);
         const isMultiArtist = roster.length > 1;
-
-        let artistIdx = 0;
         let currentArtist = roster[0] || song.lyricArtist || song.artist || "";
-        let linesInCurrentSection = 0;
 
-        return parsedLines.map((line, idx) => {
+        return parsedLines.map((line) => {
           const cue = extractLineArtistCue(line.text, song);
           const cleanText = cue.text || line.text;
-
-          const prevTime = idx > 0 ? parsedLines[idx - 1].time : line.time;
-          const gapSec = Math.max(0, line.time - prevTime);
-          const isNewSectionBreak =
-            !line.isAdlibStack &&
-            (gapSec >= 3.2 || linesInCurrentSection >= 8);
+          const windowArtist = getWindowArtistAtTime(song, line.time);
 
           if (cue.artist) {
             currentArtist = cue.artist;
-            const foundIdx = roster.findIndex(
-              (r) => r.toLowerCase() === cue.artist.toLowerCase(),
-            );
-            if (foundIdx >= 0) artistIdx = foundIdx;
-            linesInCurrentSection = 1;
-          } else if (isMultiArtist && !line.isAdlibStack) {
-            if (isNewSectionBreak) {
-              artistIdx = (artistIdx + 1) % roster.length;
-              currentArtist = roster[artistIdx];
-              linesInCurrentSection = 1;
-            } else {
-              linesInCurrentSection += 1;
-            }
+          } else if (windowArtist) {
+            currentArtist = windowArtist;
           }
 
           const palette = resolveArtistPalette(song, currentArtist);
@@ -3362,7 +3353,7 @@
                 localProg = smoothGlide((currentTime - wp.exactStart) / dur);
               }
             } else {
-              const spanLen = Math.max(0.12, wp.endRatio - wp.startRatio);
+              const spanLen = Math.max(0.08, wp.endRatio - wp.startRatio);
               if (prog >= wp.endRatio) {
                 localProg = 1;
               } else if (prog > wp.startRatio) {
