@@ -1416,6 +1416,7 @@
         text-align: center;
         scrollbar-width: none;
         overscroll-behavior: contain;
+        will-change: scroll-position;
         -webkit-mask-image: linear-gradient(
           to bottom,
           transparent 0%,
@@ -1465,9 +1466,10 @@
         opacity: 0.72;
         transform: translate3d(0, 0, 0) scale(0.99);
         filter: none;
+        will-change: transform, opacity;
         transition:
-          opacity 0.12s linear,
-          transform 0.12s linear;
+          opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+          transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
         cursor: pointer;
         user-select: none;
       }
@@ -2778,10 +2780,41 @@
         },
       };
 
-      function getExactMediaTime() {
-        return Number.isFinite(songPlayer.currentTime)
+      let interpolatedTimeSec = 0;
+      let lastMediaSnapshotSec = -1;
+      let lastMediaSnapshotMs = 0;
+
+      function getExactMediaTime(dtSec = 0, snap = false) {
+        const raw = Number.isFinite(songPlayer.currentTime)
           ? Math.max(0, songPlayer.currentTime)
           : 0;
+        const nowMs = performance.now();
+
+        if (snap || songPlayer.paused || songPlayer.ended) {
+          interpolatedTimeSec = raw;
+          lastMediaSnapshotSec = raw;
+          lastMediaSnapshotMs = nowMs;
+          return raw;
+        }
+
+        if (Math.abs(raw - lastMediaSnapshotSec) > 0.0005) {
+          lastMediaSnapshotSec = raw;
+          lastMediaSnapshotMs = nowMs;
+          const drift = raw - interpolatedTimeSec;
+          if (Math.abs(drift) > 0.22) {
+            interpolatedTimeSec = raw;
+          } else {
+            interpolatedTimeSec += drift * 0.35;
+          }
+        } else if (dtSec > 0) {
+          const rate = songPlayer.playbackRate || 1;
+          interpolatedTimeSec = Math.min(
+            raw + 0.14,
+            interpolatedTimeSec + dtSec * rate,
+          );
+        }
+
+        return Math.max(0, interpolatedTimeSec);
       }
 
       function initEmbers() {
@@ -2889,6 +2922,7 @@
       let lastRenderedPct = -1;
       let loopCurrentTrack = false;
       let targetLyricScrollTop = 0;
+      let lyricScrollVel = 0;
       let hasTargetLyricScroll = false;
       let fadeRafId = null;
       const lyricsCache = new Map();
@@ -2957,7 +2991,7 @@
       }
 
       function updateProgressUI() {
-        const cur = getExactMediaTime();
+        const cur = getExactMediaTime(0, false);
         const dur =
           Number.isFinite(songPlayer.duration) && songPlayer.duration > 0
             ? songPlayer.duration
@@ -2990,21 +3024,28 @@
           !hasTargetLyricScroll ||
           Date.now() <= manualLyricScrollUntil
         ) {
+          lyricScrollVel = 0;
           return;
         }
-        const diff = targetLyricScrollTop - lyricsBox.scrollTop;
-        if (Math.abs(diff) < 0.25) {
+        const h = Math.min(0.05, Math.max(0.002, dtSec));
+        const omega = currentSongConfig.scrollLerp || 11.5;
+        const disp = lyricsBox.scrollTop - targetLyricScrollTop;
+
+        if (reducedMotion || (Math.abs(disp) < 0.2 && Math.abs(lyricScrollVel) < 0.5)) {
           programmaticLyricScrollUntil = Date.now() + 80;
           lyricsBox.scrollTop = targetLyricScrollTop;
+          lyricScrollVel = 0;
           hasTargetLyricScroll = false;
-        } else {
-          programmaticLyricScrollUntil = Date.now() + 80;
-          const lerpRate = currentSongConfig.scrollLerp || 14;
-          const alpha = reducedMotion
-            ? 1
-            : 1 - Math.exp(-lerpRate * Math.min(0.05, Math.max(0.004, dtSec)));
-          lyricsBox.scrollTop += diff * alpha;
+          return;
         }
+
+        const expTerm = Math.exp(-omega * h);
+        const nextDisp = (disp + (lyricScrollVel + omega * disp) * h) * expTerm;
+        const nextVel = (lyricScrollVel - omega * (lyricScrollVel + omega * disp) * h) * expTerm;
+
+        programmaticLyricScrollUntil = Date.now() + 80;
+        lyricsBox.scrollTop = targetLyricScrollTop + nextDisp;
+        lyricScrollVel = nextVel;
       }
 
       function stopLyricLoop() {
@@ -3023,14 +3064,14 @@
         const tick = (nowMs) => {
           const dtSec =
             lastLyricTickMs !== null
-              ? (nowMs - lastLyricTickMs) / 1000
+              ? Math.min(0.05, Math.max(0.001, (nowMs - lastLyricTickMs) / 1000))
               : 1 / 60;
           lastLyricTickMs = nowMs;
 
           const bands = AudioAnalyzer.sample(nowMs);
           AudioAnalyzer.render(bands, false);
-          const exactTime = getExactMediaTime();
-          updateSyncedLyrics(false, exactTime);
+          const smoothTime = getExactMediaTime(dtSec, false);
+          updateSyncedLyrics(false, smoothTime);
           stepSmoothLyricScroll(dtSec);
 
           if (!songPlayer.paused && !songPlayer.ended) {
@@ -3050,6 +3091,7 @@
         const clamped = Math.min(1, Math.max(0, ratio));
         const nextTime = clamped * songPlayer.duration;
         songPlayer.currentTime = nextTime;
+        getExactMediaTime(0, true);
         clearManualLyricScroll();
         lastRenderedPct = -1;
         updateSyncedLyrics(true, nextTime);
@@ -3133,11 +3175,12 @@
         autolockBtn.setAttribute("aria-pressed", String(autoCenterLocked));
         if (autoCenterLocked) {
           clearManualLyricScroll();
-          updateSyncedLyrics(true, getExactMediaTime());
+          updateSyncedLyrics(true, getExactMediaTime(0, true));
           syncModeLabel.textContent = "LRCLIB real-time sync";
           showToast("Lyric auto-center locked");
         } else {
           hasTargetLyricScroll = false;
+          lyricScrollVel = 0;
           syncModeLabel.textContent = "free scroll · tap LOCK";
           showToast("Free lyric scroll");
         }
@@ -3150,13 +3193,14 @@
         lyricsBox.classList.toggle("is-tag-mode", tagModeEnabled);
         if (tagModeEnabled) {
           hasTargetLyricScroll = false;
+          lyricScrollVel = 0;
           syncModeLabel.textContent = "TAG MODE: tap line to switch artist color";
           showToast("Tag mode ON — tap any line to cycle artist color");
         } else {
           syncModeLabel.textContent = autoCenterLocked
             ? "LRCLIB real-time sync"
             : "free scroll · tap LOCK";
-          updateSyncedLyrics(true, getExactMediaTime());
+          updateSyncedLyrics(true, getExactMediaTime(0, true));
           showToast("Tag mode OFF");
         }
       }
@@ -3168,6 +3212,7 @@
         AudioAnalyzer.resume();
         if (songPlayer.currentTime > 3) {
           songPlayer.currentTime = 0;
+          getExactMediaTime(0, true);
           clearManualLyricScroll();
           lastRenderedPct = -1;
           updateSyncedLyrics(true, 0);
@@ -3209,6 +3254,7 @@
         syncPlayIcon();
         if (loopCurrentTrack) {
           songPlayer.currentTime = 0;
+          getExactMediaTime(0, true);
           clearManualLyricScroll();
           songPlayer.play().catch(() => {});
           return;
@@ -3221,13 +3267,13 @@
         songPlayer.playbackRate =
           (CONFIG.playbackRates || [1.0])[speedIndex] || 1.0;
         syncPlayIcon();
-        updateSyncedLyrics(true, getExactMediaTime());
+        updateSyncedLyrics(true, getExactMediaTime(0, true));
         startLyricLoop();
       });
       songPlayer.addEventListener("pause", () => {
         stopLyricLoop();
         syncPlayIcon();
-        updateSyncedLyrics(false, getExactMediaTime());
+        updateSyncedLyrics(false, getExactMediaTime(0, true));
         if (
           !intentionalPause &&
           inMusicView &&
@@ -3465,6 +3511,7 @@
       function markManualLyricScroll() {
         if (Date.now() <= programmaticLyricScrollUntil) return;
         hasTargetLyricScroll = false;
+        lyricScrollVel = 0;
         manualLyricScrollUntil = Date.now() + 2400;
         lyricsBox.classList.add("is-user-scrolling");
         if (autoCenterLocked && !tagModeEnabled) {
@@ -3627,14 +3674,19 @@
           0,
           lyricsBox.scrollHeight - lyricsBox.clientHeight,
         );
-        targetLyricScrollTop = Math.min(
+        const nextTarget = Math.min(
           maxScroll,
           Math.max(0, groupMid - lyricsBox.clientHeight * 0.5),
         );
 
+        if (Math.abs(nextTarget - targetLyricScrollTop) > 0.5) {
+          targetLyricScrollTop = nextTarget;
+        }
+
         if (snapImmediate || reducedMotion) {
           programmaticLyricScrollUntil = Date.now() + 120;
           lyricsBox.scrollTop = targetLyricScrollTop;
+          lyricScrollVel = 0;
           hasTargetLyricScroll = false;
         } else {
           hasTargetLyricScroll = true;
@@ -3649,6 +3701,7 @@
         lyricElements = [];
         lyricWordSpans = [];
         hasTargetLyricScroll = false;
+        lyricScrollVel = 0;
 
         if (!lines.length) {
           const empty = document.createElement("p");
@@ -3727,6 +3780,7 @@
               programmaticLyricScrollUntil = Date.now() + 180;
               lastRenderedPct = -1;
               songPlayer.currentTime = seekTarget;
+              getExactMediaTime(0, true);
               if (songPlayer.paused) {
                 songPlayer.play().catch(() => {});
               }
@@ -3745,7 +3799,7 @@
         } else {
           programmaticLyricScrollUntil = Date.now() + 150;
           lyricsBox.scrollTop = 0;
-          updateSyncedLyrics(true, getExactMediaTime());
+          updateSyncedLyrics(true, getExactMediaTime(0, true));
         }
       }
 
@@ -3872,7 +3926,7 @@
         const baseTime =
           explicitTimeSec != null
             ? Math.max(0, explicitTimeSec)
-            : getExactMediaTime();
+            : getExactMediaTime(0, snapScroll);
         const leadIn = CONFIG.lyricLeadInSec || 0;
         const offsetSec = Number(currentSongConfig.lyricOffsetSec || 0);
         const effectiveTime = Math.max(0, baseTime + leadIn + offsetSec);
@@ -3891,16 +3945,16 @@
       }
 
       songPlayer.addEventListener("timeupdate", () =>
-        updateSyncedLyrics(false, getExactMediaTime()),
+        updateSyncedLyrics(false, getExactMediaTime(0, false)),
       );
       songPlayer.addEventListener("seeked", () => {
-        const t = getExactMediaTime();
+        const t = getExactMediaTime(0, true);
         clearManualLyricScroll();
         lastRenderedPct = -1;
         updateSyncedLyrics(true, t);
       });
       songPlayer.addEventListener("loadedmetadata", () => {
-        const t = getExactMediaTime();
+        const t = getExactMediaTime(0, true);
         lastRenderedSec = -1;
         lastRenderedPct = -1;
         setDeckStatus("READY");
@@ -3940,6 +3994,9 @@
         lastRenderedSec = -1;
         lastRenderedPct = -1;
         hasTargetLyricScroll = false;
+        lyricScrollVel = 0;
+        interpolatedTimeSec = 0;
+        lastMediaSnapshotSec = -1;
 
         syncSongDropdownSelection();
         trackTitle.textContent = song.title;
@@ -4264,6 +4321,7 @@
           if (Number.isFinite(songPlayer.duration) && songPlayer.duration > 0) {
             const nextT = Math.max(0, songPlayer.currentTime - 5);
             songPlayer.currentTime = nextT;
+            getExactMediaTime(0, true);
             lastRenderedPct = -1;
             updateSyncedLyrics(true, nextT);
           }
@@ -4277,6 +4335,7 @@
               songPlayer.currentTime + 5,
             );
             songPlayer.currentTime = nextT;
+            getExactMediaTime(0, true);
             lastRenderedPct = -1;
             updateSyncedLyrics(true, nextT);
           }
@@ -4615,6 +4674,7 @@
         if (document.visibilityState === "visible") {
           refreshLiveStateInPlace();
           if (!songPlayer.paused && !songPlayer.ended) {
+            getExactMediaTime(0, true);
             startLyricLoop();
           }
         } else {
