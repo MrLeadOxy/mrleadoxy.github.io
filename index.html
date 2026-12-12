@@ -1134,7 +1134,7 @@
         align-items: center;
         justify-content: center;
         flex-wrap: wrap;
-        gap: 8px;
+        gap: 7px;
       }
 
       .transport-btn {
@@ -1178,7 +1178,7 @@
       }
 
       .deck-chip-btn {
-        padding: 0 9px;
+        padding: 0 8px;
         height: 28px;
         border-radius: 999px;
         border: 1px solid color-mix(in srgb, var(--track-accent) 26%, transparent);
@@ -1264,7 +1264,7 @@
         flex-wrap: wrap;
         align-items: center;
         justify-content: center;
-        gap: 6px 12px;
+        gap: 6px 10px;
         margin: 0 2px 8px;
         padding: 6px 10px;
         border-radius: 11px;
@@ -1289,6 +1289,23 @@
         height: 8px;
         border-radius: 50%;
         flex: 0 0 auto;
+      }
+
+      .reset-tags-btn {
+        padding: 2px 7px;
+        border-radius: 999px;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        background: rgba(255, 255, 255, 0.04);
+        color: var(--muted);
+        font: 600 0.54rem var(--mono);
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        cursor: pointer;
+      }
+
+      .reset-tags-btn:hover {
+        color: #fff;
+        border-color: var(--accent-2);
       }
 
       .lyrics-box {
@@ -1337,6 +1354,13 @@
         );
       }
 
+      .lyrics-box.is-tag-mode {
+        -webkit-mask-image: none;
+        mask-image: none;
+        padding-top: 24px;
+        padding-bottom: 48px;
+      }
+
       @media (min-width: 1440px) {
         .lyrics-box {
           height: min(44vh, 420px);
@@ -1368,6 +1392,19 @@
           transform 0.12s linear;
         cursor: pointer;
         user-select: none;
+      }
+
+      .lyrics-box.is-tag-mode .lyric-line {
+        opacity: 0.94;
+        transform: none;
+        border-radius: 10px;
+        margin-bottom: 4px;
+        border: 1px dashed rgba(255, 255, 255, 0.14);
+      }
+
+      .lyrics-box.is-tag-mode .lyric-line:hover {
+        border-color: var(--line-badge);
+        background: rgba(255, 255, 255, 0.05);
       }
 
       .lyric-artist-tag {
@@ -1859,6 +1896,17 @@
             >
               LOCK
             </button>
+
+            <button
+              class="deck-chip-btn"
+              id="tagmode-btn"
+              type="button"
+              aria-pressed="false"
+              aria-label="Toggle artist tag mode"
+              title="Click lines to assign artist"
+            >
+              TAG
+            </button>
           </div>
         </div>
 
@@ -2147,12 +2195,7 @@
                 sung: "#fbcfe8",
               },
             },
-            // Define exact [startSec, endSec, "Artist"] ranges for each verse/feature
-            artistWindows: [
-              [0, 68, "Polo G"],
-              [68, 122, "GloRilla"],
-              [122, 999, "Polo G"],
-            ],
+            artistWindows: [],
             beatSensitivity: 1.0,
             scrollLerp: 14,
             lyricOffsetSec: 0,
@@ -2187,12 +2230,7 @@
                 sung: "#e9d5ff",
               },
             },
-            // Define exact [startSec, endSec, "Artist"] ranges for each verse/feature
-            artistWindows: [
-              [0, 72, "EST Gee"],
-              [72, 135, "Bloodhound Q50"],
-              [135, 999, "EST Gee"],
-            ],
+            artistWindows: [],
             beatSensitivity: 1.0,
             scrollLerp: 14,
             lyricOffsetSec: 0,
@@ -2221,6 +2259,7 @@
         loopBtn = $("loop-btn"),
         speedBtn = $("speed-btn"),
         autolockBtn = $("autolock-btn"),
+        tagmodeBtn = $("tagmode-btn"),
         playToggleBtn = $("play-toggle-btn"),
         playToggleIcon = $("play-toggle-icon"),
         scrubberTrack = $("scrubber-track"),
@@ -2245,8 +2284,67 @@
       let currentSongConfig = CONFIG.songs["248"];
       let speedIndex = 0;
       let autoCenterLocked = true;
+      let tagModeEnabled = false;
       let lastMeterRenderMs = 0;
       let intentionalPause = false;
+      const OVERRIDE_STORAGE_KEY = "mrleadoxy_artist_overrides_v1";
+
+      function loadArtistOverrides() {
+        try {
+          const raw = localStorage.getItem(OVERRIDE_STORAGE_KEY);
+          const parsed = raw ? JSON.parse(raw) : {};
+          return parsed && typeof parsed === "object" ? parsed : {};
+        } catch {
+          return {};
+        }
+      }
+
+      const artistOverridesBySong = loadArtistOverrides();
+
+      function saveArtistOverrides() {
+        try {
+          localStorage.setItem(
+            OVERRIDE_STORAGE_KEY,
+            JSON.stringify(artistOverridesBySong),
+          );
+        } catch {}
+      }
+
+      function getLineOverrideKey(line, idx) {
+        const t =
+          typeof line.time === "number" && Number.isFinite(line.time)
+            ? line.time.toFixed(2)
+            : `i${idx}`;
+        const snippet = String(line.text || "")
+          .trim()
+          .slice(0, 24)
+          .toLowerCase();
+        return `${t}|${snippet}`;
+      }
+
+      function getSongLineOverride(songKey, line, idx) {
+        const songMap = artistOverridesBySong[songKey];
+        if (!songMap) return null;
+        const primaryKey = getLineOverrideKey(line, idx);
+        if (songMap[primaryKey]) return songMap[primaryKey];
+        if (songMap[`idx:${idx}`]) return songMap[`idx:${idx}`];
+        return null;
+      }
+
+      function setSongLineOverride(songKey, line, idx, artistName) {
+        if (!artistOverridesBySong[songKey]) {
+          artistOverridesBySong[songKey] = {};
+        }
+        const primaryKey = getLineOverrideKey(line, idx);
+        artistOverridesBySong[songKey][primaryKey] = artistName;
+        artistOverridesBySong[songKey][`idx:${idx}`] = artistName;
+        saveArtistOverrides();
+      }
+
+      function clearSongLineOverrides(songKey) {
+        delete artistOverridesBySong[songKey];
+        saveArtistOverrides();
+      }
 
       function applySongLyricPalette(song) {
         const rootStyle = document.documentElement.style;
@@ -2322,6 +2420,31 @@
           item.appendChild(label);
           artistLegend.appendChild(item);
         });
+
+        const hasOverrides = Boolean(
+          artistOverridesBySong[currentSongKey] &&
+            Object.keys(artistOverridesBySong[currentSongKey]).length > 0,
+        );
+        if (hasOverrides) {
+          const resetBtn = document.createElement("button");
+          resetBtn.type = "button";
+          resetBtn.className = "reset-tags-btn";
+          resetBtn.textContent = "RESET TAGS";
+          resetBtn.title = "Clear saved artist tags for this track";
+          resetBtn.addEventListener("click", () => {
+            clearSongLineOverrides(currentSongKey);
+            if (lyricLines.length > 0) {
+              const reassigned = assignLineArtists(
+                lyricLines,
+                currentSongConfig,
+                currentSongKey,
+              );
+              renderLyrics(reassigned, true, activeSongToken);
+            }
+            showToast("Cleared custom artist tags");
+          });
+          artistLegend.appendChild(resetBtn);
+        }
       }
 
       function extractLineArtistCue(rawText, song) {
@@ -2772,6 +2895,7 @@
 
       function stepSmoothLyricScroll(dtSec) {
         if (
+          tagModeEnabled ||
           !autoCenterLocked ||
           !hasTargetLyricScroll ||
           Date.now() <= manualLyricScrollUntil
@@ -2929,6 +3053,24 @@
         }
       }
 
+      function toggleTagMode() {
+        tagModeEnabled = !tagModeEnabled;
+        tagmodeBtn.classList.toggle("is-active", tagModeEnabled);
+        tagmodeBtn.setAttribute("aria-pressed", String(tagModeEnabled));
+        lyricsBox.classList.toggle("is-tag-mode", tagModeEnabled);
+        if (tagModeEnabled) {
+          hasTargetLyricScroll = false;
+          syncModeLabel.textContent = "TAG MODE: tap line to switch artist";
+          showToast("Tag mode ON — tap any line to cycle artist");
+        } else {
+          syncModeLabel.textContent = autoCenterLocked
+            ? "LRCLIB real-time sync"
+            : "free scroll · tap LOCK";
+          updateSyncedLyrics(true, getExactMediaTime());
+          showToast("Tag mode OFF");
+        }
+      }
+
       prevBtn.addEventListener("click", () => {
         intentionalPause = false;
         userPickedSong = true;
@@ -2970,6 +3112,7 @@
       });
 
       autolockBtn.addEventListener("click", toggleLockMode);
+      tagmodeBtn.addEventListener("click", toggleTagMode);
 
       songPlayer.addEventListener("ended", () => {
         stopLyricLoop();
@@ -3140,17 +3283,24 @@
         return null;
       }
 
-      function assignLineArtists(parsedLines, song) {
+      function assignLineArtists(
+        parsedLines,
+        song,
+        songKey = currentSongKey,
+      ) {
         const roster = getRosterForSong(song);
         const isMultiArtist = roster.length > 1;
         let currentArtist = roster[0] || song.lyricArtist || song.artist || "";
 
-        return parsedLines.map((line) => {
+        return parsedLines.map((line, idx) => {
           const cue = extractLineArtistCue(line.text, song);
           const cleanText = cue.text || line.text;
+          const savedOverride = getSongLineOverride(songKey, line, idx);
           const windowArtist = getWindowArtistAtTime(song, line.time);
 
-          if (cue.artist) {
+          if (savedOverride) {
+            currentArtist = savedOverride;
+          } else if (cue.artist) {
             currentArtist = cue.artist;
           } else if (windowArtist) {
             currentArtist = windowArtist;
@@ -3221,7 +3371,7 @@
           };
         });
 
-        return assignLineArtists(baseParsed, song);
+        return assignLineArtists(baseParsed, song, songKey);
       }
 
       function markManualLyricScroll() {
@@ -3229,13 +3379,13 @@
         hasTargetLyricScroll = false;
         manualLyricScrollUntil = Date.now() + 2400;
         lyricsBox.classList.add("is-user-scrolling");
-        if (autoCenterLocked) {
+        if (autoCenterLocked && !tagModeEnabled) {
           syncModeLabel.textContent = "paused while scrolling";
         }
         clearTimeout(manualScrollClearTimer);
         manualScrollClearTimer = setTimeout(() => {
           lyricsBox.classList.remove("is-user-scrolling");
-          if (autoCenterLocked) {
+          if (autoCenterLocked && !tagModeEnabled) {
             syncModeLabel.textContent = "LRCLIB real-time sync";
           }
         }, 2400);
@@ -3245,7 +3395,7 @@
         manualLyricScrollUntil = 0;
         clearTimeout(manualScrollClearTimer);
         lyricsBox.classList.remove("is-user-scrolling");
-        if (autoCenterLocked) {
+        if (autoCenterLocked && !tagModeEnabled) {
           syncModeLabel.textContent = "LRCLIB real-time sync";
         }
       }
@@ -3377,7 +3527,7 @@
       }
 
       function queueGroupCenterScroll(activeIndices, snapImmediate = false) {
-        if (!autoCenterLocked || !activeIndices.length) return;
+        if (tagModeEnabled || !autoCenterLocked || !activeIndices.length) return;
         const firstEl = lyricElements[activeIndices[0]];
         const lastEl = lyricElements[activeIndices[activeIndices.length - 1]];
         if (!firstEl || !lastEl) return;
@@ -3405,6 +3555,7 @@
 
       function renderLyrics(lines, synced, token) {
         if (token !== activeSongToken) return;
+        const prevScroll = lyricsBox.scrollTop;
         lyricsBox.replaceChildren();
         lyricLines = lines;
         lyricElements = [];
@@ -3418,6 +3569,8 @@
           lyricsBox.appendChild(empty);
           return;
         }
+
+        const roster = getRosterForSong(currentSongConfig);
 
         lines.forEach((line, index) => {
           const element = document.createElement("p");
@@ -3461,9 +3614,29 @@
             spans.push(wordSpan);
           });
 
-          if (synced && line.time != null) {
-            element.addEventListener("click", (e) => {
-              e.stopPropagation();
+          element.addEventListener("click", (e) => {
+            e.stopPropagation();
+            if (tagModeEnabled) {
+              const curArtist = line.artist || roster[0];
+              const curIdx = roster.findIndex(
+                (a) => a.toLowerCase() === String(curArtist).toLowerCase(),
+              );
+              const nextArtist = roster[(curIdx + 1) % roster.length];
+              setSongLineOverride(currentSongKey, line, index, nextArtist);
+              const savedScroll = lyricsBox.scrollTop;
+              const updated = assignLineArtists(
+                lyricLines,
+                currentSongConfig,
+                currentSongKey,
+              );
+              renderLyrics(updated, synced, token);
+              renderArtistLegend(currentSongConfig);
+              lyricsBox.scrollTop = savedScroll;
+              showToast(`Line ${index + 1} → ${nextArtist}`);
+              return;
+            }
+
+            if (synced && line.time != null) {
               intentionalPause = false;
               hasPlayedInCurrentVisit = true;
               AudioAnalyzer.resume();
@@ -3477,17 +3650,22 @@
                 songPlayer.play().catch(() => {});
               }
               updateSyncedLyrics(true, seekTarget);
-            });
-          }
+            }
+          });
           element.dataset.index = String(index);
           lyricsBox.appendChild(element);
           lyricElements.push(element);
           lyricWordSpans.push(spans);
         });
 
-        programmaticLyricScrollUntil = Date.now() + 150;
-        lyricsBox.scrollTop = 0;
-        updateSyncedLyrics(true, getExactMediaTime());
+        if (tagModeEnabled) {
+          programmaticLyricScrollUntil = Date.now() + 150;
+          lyricsBox.scrollTop = prevScroll;
+        } else {
+          programmaticLyricScrollUntil = Date.now() + 150;
+          lyricsBox.scrollTop = 0;
+          updateSyncedLyrics(true, getExactMediaTime());
+        }
       }
 
       async function loadLyrics(songKey, song, token) {
@@ -3500,7 +3678,12 @@
 
         if (lyricsCache.has(cacheKey)) {
           const cached = lyricsCache.get(cacheKey);
-          renderLyrics(cached.lines, cached.synced, token);
+          const withOverrides = assignLineArtists(
+            cached.lines,
+            song,
+            songKey,
+          );
+          renderLyrics(withOverrides, cached.synced, token);
           return;
         }
 
@@ -3588,7 +3771,7 @@
               windowSec: stepSec,
               isAdlibStack: false,
             }));
-            const plain = assignLineArtists(rawPlain, song);
+            const plain = assignLineArtists(rawPlain, song, songKey);
             if (!plain.length) throw new Error("Empty plain lyrics");
             lyricsCache.set(cacheKey, { lines: plain, synced: true });
             renderLyrics(plain, true, token);
@@ -3616,10 +3799,13 @@
 
         applyAppleSweep(activeIndices, effectiveTime);
 
-        if (activeIndices.length > 0) {
-          if (autoCenterLocked && Date.now() > manualLyricScrollUntil) {
-            queueGroupCenterScroll(activeIndices, snapScroll);
-          }
+        if (
+          !tagModeEnabled &&
+          activeIndices.length > 0 &&
+          autoCenterLocked &&
+          Date.now() > manualLyricScrollUntil
+        ) {
+          queueGroupCenterScroll(activeIndices, snapScroll);
         }
       }
 
@@ -3989,6 +4175,8 @@
           stepTrack(-1);
         } else if (e.key === "l" || e.key === "L") {
           toggleLockMode();
+        } else if (e.key === "t" || e.key === "T") {
+          toggleTagMode();
         } else if (e.key === "r" || e.key === "R") {
           loopCurrentTrack = !loopCurrentTrack;
           loopBtn.classList.toggle("is-active", loopCurrentTrack);
