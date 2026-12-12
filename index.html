@@ -210,63 +210,43 @@
         }
       }
 
-      .mute-button {
-        position: fixed;
-        top: max(14px, env(safe-area-inset-top));
-        left: max(14px, env(safe-area-inset-left));
-        z-index: 15;
+      .mute-inline-btn {
         display: grid;
         place-items: center;
-        width: 40px;
-        height: 40px;
-        border: 1px solid var(--line);
-        border-radius: 13px;
+        flex: 0 0 auto;
+        width: 34px;
+        height: 34px;
+        border: 1px solid rgba(234, 88, 12, 0.34);
+        border-radius: 10px;
         color: var(--ink);
         background: linear-gradient(
           145deg,
           rgba(28, 21, 17, 0.94),
           rgba(11, 11, 16, 0.96)
         );
-        box-shadow:
-          0 10px 24px rgba(0, 0, 0, 0.55),
-          inset 0 1px rgba(234, 88, 12, 0.22);
-        backdrop-filter: blur(10px);
         cursor: pointer;
         transition:
-          transform 0.16s cubic-bezier(0.22, 1, 0.36, 1),
-          border-color 0.16s,
-          background 0.16s,
-          color 0.16s;
+          transform 0.14s cubic-bezier(0.22, 1, 0.36, 1),
+          border-color 0.14s,
+          background 0.14s,
+          color 0.14s;
       }
 
-      @media (min-width: 1440px) {
-        .mute-button {
-          top: 28px;
-          left: 28px;
-          width: 52px;
-          height: 52px;
-          border-radius: 18px;
-        }
-        .mute-button svg {
-          width: 22px;
-          height: 22px;
-        }
-      }
-
-      .mute-button:hover {
-        transform: translate3d(0, -2px, 0);
+      .mute-inline-btn:hover {
+        transform: translate3d(0, -1px, 0);
         border-color: var(--accent);
-        background: rgba(234, 88, 12, 0.2);
-        color: white;
+        background: rgba(234, 88, 12, 0.22);
+        color: #ffffff;
       }
 
-      .mute-button.is-muted {
+      .mute-inline-btn.is-muted {
         color: var(--muted);
+        border-color: rgba(234, 88, 12, 0.18);
       }
 
-      .mute-button svg {
-        width: 17px;
-        height: 17px;
+      .mute-inline-btn svg {
+        width: 15px;
+        height: 15px;
         fill: none;
         stroke: currentColor;
         stroke-width: 1.8;
@@ -920,6 +900,13 @@
         white-space: nowrap;
       }
 
+      .header-actions {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex: 0 0 auto;
+      }
+
       .track-picker {
         position: relative;
         flex: 0 0 auto;
@@ -929,12 +916,12 @@
         display: inline-flex;
         align-items: center;
         justify-content: space-between;
-        gap: 7px;
-        width: clamp(114px, 11vw, 152px);
+        gap: 6px;
+        width: clamp(98px, 10vw, 144px);
         height: 34px;
-        padding: 0 10px;
+        padding: 0 9px;
         border: 1px solid rgba(234, 88, 12, 0.36);
-        border-radius: 11px;
+        border-radius: 10px;
         color: #fff7ef;
         background: linear-gradient(
           155deg,
@@ -1330,9 +1317,9 @@
       .lyrics-box {
         position: relative;
         overflow-y: auto;
-        height: min(50vh, 430px);
-        min-height: 245px;
-        padding: 92px 18px 106px;
+        height: min(46vh, 390px);
+        min-height: 220px;
+        padding: 86px 18px 98px;
         border: 1px solid rgba(234, 88, 12, 0.32);
         border-radius: 20px;
         background: rgba(10, 8, 9, 0.98);
@@ -1368,8 +1355,8 @@
 
       @media (min-width: 1440px) {
         .lyrics-box {
-          height: min(48vh, 450px);
-          padding: 118px 30px 132px;
+          height: min(45vh, 420px);
+          padding: 112px 30px 124px;
         }
       }
 
@@ -1476,31 +1463,51 @@
         opacity: 0.88;
       }
 
-      .music-footer-bar {
-        display: grid;
-        grid-template-columns: auto minmax(0, 1fr);
-        align-items: center;
-        gap: 12px;
+      /* Upgraded bottom stage: spacious reactive visualizer + top nav bar */
+      .music-footer-block {
         margin-top: 10px;
         padding-top: 10px;
         border-top: 1px solid rgba(234, 88, 12, 0.24);
-        font: 500 clamp(0.6rem, 0.72vw, 0.72rem) var(--mono);
-        color: var(--muted);
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .music-footer-top {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        font: 600 clamp(0.58rem, 0.68vw, 0.68rem) var(--mono);
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+      }
+
+      .stage-mode-label {
+        color: var(--accent-2);
+        font-variant-numeric: tabular-nums;
       }
 
       .ember-wave-stage {
         position: relative;
-        height: 28px;
+        height: 54px;
         width: 100%;
-        border-radius: 10px;
-        border: 1px solid rgba(234, 88, 12, 0.24);
+        border-radius: 14px;
+        border: 1px solid rgba(234, 88, 12, 0.28);
         background:
           radial-gradient(
             circle at 50% 100%,
-            rgba(234, 88, 12, 0.16),
-            rgba(10, 7, 6, 0.92) 78%
+            rgba(234, 88, 12, 0.22),
+            rgba(10, 7, 6, 0.96) 76%
           );
+        box-shadow: inset 0 1px rgba(255, 237, 213, 0.08);
         overflow: hidden;
+      }
+
+      @media (min-width: 1440px) {
+        .ember-wave-stage {
+          height: 64px;
+        }
       }
 
       #ember-wave-canvas {
@@ -1574,14 +1581,14 @@
           height: 41px;
         }
         .lyrics-box {
-          height: min(52vh, 400px);
-          min-height: 235px;
-          padding: 70px 14px 78px;
+          height: min(46vh, 360px);
+          min-height: 210px;
+          padding: 68px 14px 76px;
         }
         .song-select-btn {
-          width: 108px;
+          width: 96px;
           height: 32px;
-          padding: 0 9px;
+          padding: 0 8px;
         }
       }
 
@@ -1618,16 +1625,6 @@
     <div class="grain" aria-hidden="true"></div>
     <div class="orb orb-one" aria-hidden="true"></div>
     <div class="orb orb-two" aria-hidden="true"></div>
-
-    <button
-      class="mute-button"
-      id="mute-btn"
-      type="button"
-      aria-label="Mute music"
-      title="Mute music (M)"
-    >
-      <svg id="mute-icon" viewBox="0 0 24 24"></svg>
-    </button>
 
     <nav class="section-rail" aria-label="Section quick navigation">
       <a
@@ -1745,27 +1742,39 @@
             </div>
           </div>
 
-          <div class="track-picker" id="track-picker">
+          <div class="header-actions">
             <button
-              class="song-select-btn"
-              id="song-select-btn"
+              class="mute-inline-btn"
+              id="mute-btn"
               type="button"
-              aria-haspopup="listbox"
-              aria-expanded="false"
-              aria-label="Choose song"
+              aria-label="Mute music"
+              title="Mute music (M)"
             >
-              <span class="song-select-label" id="song-select-label">248</span>
-              <svg class="song-select-caret" viewBox="0 0 24 24" aria-hidden="true">
-                <path d="m6 9 6 6 6-6" />
-              </svg>
+              <svg id="mute-icon" viewBox="0 0 24 24"></svg>
             </button>
-            <div
-              class="song-dropdown-menu"
-              id="song-dropdown-menu"
-              role="listbox"
-              aria-label="Songs"
-              hidden
-            ></div>
+
+            <div class="track-picker" id="track-picker">
+              <button
+                class="song-select-btn"
+                id="song-select-btn"
+                type="button"
+                aria-haspopup="listbox"
+                aria-expanded="false"
+                aria-label="Choose song"
+              >
+                <span class="song-select-label" id="song-select-label">248</span>
+                <svg class="song-select-caret" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="m6 9 6 6 6-6" />
+                </svg>
+              </button>
+              <div
+                class="song-dropdown-menu"
+                id="song-dropdown-menu"
+                role="listbox"
+                aria-label="Songs"
+                hidden
+              ></div>
+            </div>
           </div>
         </div>
 
@@ -1903,10 +1912,15 @@
           aria-label="Timed lyrics"
         ></div>
 
-        <div class="music-footer-bar">
-          <a class="jump-link" id="back-to-profile-link" href="#profile-section"
-            >↑ profile</a
-          >
+        <div class="music-footer-block">
+          <div class="music-footer-top">
+            <a class="jump-link" id="back-to-profile-link" href="#profile-section"
+              >↑ profile</a
+            >
+            <span class="stage-mode-label" id="stage-mode-label"
+              >SPECTRUM · IDLE</span
+            >
+          </div>
           <div class="ember-wave-stage" aria-hidden="true">
             <canvas id="ember-wave-canvas"></canvas>
           </div>
@@ -2111,6 +2125,7 @@
         timeCurrent = $("time-current"),
         timeTotal = $("time-total"),
         deckStatusNote = $("deck-status-note"),
+        stageModeLabel = $("stage-mode-label"),
         energyCanvas = $("energy-canvas"),
         energyCtx = energyCanvas ? energyCanvas.getContext("2d") : null,
         energyLabel = $("energy-label"),
@@ -2292,6 +2307,7 @@
         lastVocalCss: "",
         lastEnergyPct: -1,
         lastEnergyTag: "",
+        lastStageTag: "",
         meterW: 0,
         meterH: 0,
         meterDpr: 0,
@@ -2321,7 +2337,7 @@
         vocalEnergy: 0,
         airEnergy: 0,
         history: new Float32Array(24).fill(0.08),
-        specBins: new Float32Array(28).fill(0),
+        specBins: new Float32Array(32).fill(0),
         bandsScratch: { overall: 0, low: 0, vocal: 0, air: 0 },
         pacingScratch: { progress: 0 },
 
@@ -2774,13 +2790,15 @@
               }
               const air = Math.min(1, (airSum / aCount) * 1.35 * sens);
 
-              // Logarithmic-like mapping of real spectrum bins across specBins
               const usableLen = Math.max(2, Math.min(len - 1, 256));
               for (let b = 0; b < bins.length; b += 1) {
                 const t0 = Math.pow(b / bins.length, 1.45);
                 const t1 = Math.pow((b + 1) / bins.length, 1.45);
                 const i0 = 1 + Math.floor(t0 * usableLen);
-                const i1 = Math.max(i0 + 1, Math.min(len, Math.ceil(t1 * usableLen)));
+                const i1 = Math.max(
+                  i0 + 1,
+                  Math.min(len, Math.ceil(t1 * usableLen)),
+                );
                 let peak = 0;
                 for (let k = i0; k < i1; k += 1) {
                   const val = (this.freqData[k] / 255) * sens;
@@ -2815,8 +2833,7 @@
             Math.min(0.75, (0.35 + 0.25 * Math.sin(t * 4.3)) * sens),
           );
           for (let b = 0; b < bins.length; b += 1) {
-            const bandMix =
-              b < 9 ? low : b < 20 ? vocal : air;
+            const bandMix = b < 10 ? low : b < 22 ? vocal : air;
             bins[b] = Math.min(1, bandMix * (0.75 + 0.25 * this.lyricPulse));
           }
           out.overall = Math.min(1, low * 0.36 + vocal * 0.68 + air * 0.14);
@@ -2831,8 +2848,8 @@
           if (!force && !this.inSection) return;
 
           const dpr = Math.min(window.devicePixelRatio || 1, 2);
-          const w = emberWaveCanvas.clientWidth || 280;
-          const h = emberWaveCanvas.clientHeight || 28;
+          const w = emberWaveCanvas.clientWidth || 320;
+          const h = emberWaveCanvas.clientHeight || 54;
           if (w !== this.waveW || h !== this.waveH || dpr !== this.waveDpr) {
             this.waveW = w;
             this.waveH = h;
@@ -2849,57 +2866,85 @@
 
           const bins = this.specBins;
           const n = bins.length;
-          const padX = 6;
-          const innerW = Math.max(10, w - padX * 2);
-          const gap = 2;
-          const barW = Math.max(2, (innerW - gap * (n - 1)) / n);
-          const baseLineY = h - 3;
+          const padX = 8;
+          const innerW = Math.max(12, w - padX * 2);
+          const gap = 3;
+          const barW = Math.max(2.5, (innerW - gap * (n - 1)) / n);
+          const baseLineY = h - 5;
 
-          // Lyric sweep progress bar across the top edge of the stage
+          const nextStageTag = !active
+            ? "SPECTRUM · IDLE"
+            : this.lowEnergy >= 0.66
+              ? `808 SLAM · ${Math.round(this.lowEnergy * 100)}%`
+              : this.vocalEnergy >= 0.54
+                ? `VOCAL SWEEP · ${Math.round(this.lyricPulse * 100)}%`
+                : `LIVE BARS · ${Math.round(this.overallEnergy * 100)}%`;
+
+          if (stageModeLabel && nextStageTag !== this.lastStageTag) {
+            this.lastStageTag = nextStageTag;
+            stageModeLabel.textContent = nextStageTag;
+          }
+
+          // Top lyric sweep progress rail tinted by active artist
           const sweepW = active ? innerW * Math.min(1, this.lyricPulse) : 0;
+          ctx.fillStyle = "rgba(234, 88, 12, 0.14)";
+          ctx.fillRect(padX, 3, innerW, 2);
           if (sweepW > 1) {
             ctx.fillStyle = this.activeSwatch || BASE_SITE_ACCENT;
-            ctx.globalAlpha = 0.72;
+            ctx.globalAlpha = 0.88;
             ctx.beginPath();
-            ctx.roundRect(padX, 1.5, sweepW, 2, 1);
+            ctx.roundRect(padX, 2.5, sweepW, 3, 1.5);
             ctx.fill();
             ctx.globalAlpha = 1;
           }
 
-          // Real spectrum bars reacting to actual frequency bins + low/vocal punch
+          // Symmetrical dual-direction / rising frequency spectrum columns
           for (let i = 0; i < n; i += 1) {
             const rawBin = active ? bins[i] : 0;
-            const vocalLift =
-              i >= 9 && i < 20 ? this.vocalEnergy * 0.22 : this.lowEnergy * 0.18;
+            const centerDist = Math.abs(i - (n - 1) * 0.5) / ((n - 1) * 0.5);
+            const bandBoost =
+              i < 10
+                ? this.lowEnergy * 0.22
+                : i < 22
+                  ? this.vocalEnergy * 0.25 * (1 - centerDist * 0.5)
+                  : this.airEnergy * 0.18;
             const level = active
-              ? Math.min(1, rawBin * 0.92 + vocalLift * (1 - Math.abs(i - 14) / 16))
-              : 0.04;
-            const barH = Math.max(2, level * (h - 7));
+              ? Math.min(1, rawBin * 0.92 + bandBoost)
+              : 0.05;
+            const maxBarH = h - 13;
+            const barH = Math.max(3, level * maxBarH);
             const x = padX + i * (barW + gap);
             const y = baseLineY - barH;
 
             ctx.fillStyle =
-              i >= 9 && i < 20 && this.vocalEnergy > 0.45
+              i >= 10 && i < 22 && this.vocalEnergy > 0.42
                 ? this.activeSwatch || BASE_SITE_ACCENT
                 : BASE_SITE_ACCENT;
             ctx.globalAlpha = active
-              ? Math.min(0.95, 0.28 + level * 0.68)
-              : 0.16;
+              ? Math.min(0.96, 0.34 + level * 0.62)
+              : 0.18;
             ctx.beginPath();
-            ctx.roundRect(x, y, barW, barH, 1.5);
+            ctx.roundRect(x, y, barW, barH, 2);
             ctx.fill();
+
+            // Peak cap dot above active bars
+            if (active && level > 0.18) {
+              ctx.globalAlpha = Math.min(1, 0.45 + level * 0.55);
+              ctx.fillStyle = "#ffedd5";
+              ctx.fillRect(x, Math.max(6, y - 3.5), barW, 1.8);
+            }
           }
 
-          // Spectrum-linked contour line connecting bin peaks
+          // Reactive harmonic trace along the upper envelope
           if (active && this.overallEnergy > 0.02) {
-            ctx.globalAlpha = Math.min(0.9, 0.35 + this.overallEnergy * 0.55);
+            ctx.globalAlpha = Math.min(0.92, 0.4 + this.overallEnergy * 0.52);
             ctx.strokeStyle = this.activeSwatch || "#fb923c";
-            ctx.lineWidth = 1.35;
+            ctx.lineWidth = 1.6;
             ctx.beginPath();
             for (let i = 0; i < n; i += 1) {
               const level = Math.min(1, bins[i]);
               const x = padX + i * (barW + gap) + barW * 0.5;
-              const y = baseLineY - Math.max(2, level * (h - 7)) - 1.5;
+              const y = baseLineY - Math.max(3, level * (h - 13)) - 5;
               if (i === 0) ctx.moveTo(x, y);
               else ctx.lineTo(x, y);
             }
