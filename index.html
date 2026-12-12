@@ -16,7 +16,7 @@
       :root {
         color-scheme: dark;
         --bg: #050508;
-        --surface-1: rgba(24, 17, 13, 0.96);
+        --surface-1: rgba(26, 17, 12, 0.97);
         --surface-2: rgba(9, 9, 13, 0.99);
         --line: rgba(234, 88, 12, 0.28);
         --line-hot: rgba(234, 88, 12, 0.72);
@@ -1028,9 +1028,13 @@
         flex-direction: column;
         gap: 7px;
         padding: 9px 11px;
-        border: 1px solid rgba(234, 88, 12, 0.24);
-        border-radius: 14px;
-        background: rgba(10, 7, 6, 0.85);
+        border: 1px solid rgba(234, 88, 12, 0.26);
+        border-radius: 15px;
+        background: linear-gradient(
+          180deg,
+          rgba(16, 10, 7, 0.92),
+          rgba(9, 7, 6, 0.94)
+        );
       }
 
       .timeline-row {
@@ -1093,9 +1097,9 @@
 
       .deck-status-note {
         justify-self: center;
-        color: var(--accent);
+        color: var(--accent-2);
         font-size: 0.58rem;
-        letter-spacing: 0.08em;
+        letter-spacing: 0.1em;
         text-transform: uppercase;
         white-space: nowrap;
         overflow: hidden;
@@ -1320,9 +1324,16 @@
         height: min(46vh, 390px);
         min-height: 220px;
         padding: 86px 18px 98px;
-        border: 1px solid rgba(234, 88, 12, 0.32);
+        border: 1px solid rgba(234, 88, 12, 0.34);
         border-radius: 20px;
-        background: rgba(10, 8, 9, 0.98);
+        background:
+          radial-gradient(
+            ellipse 75% 45% at 50% 50%,
+            rgba(234, 88, 12, 0.06),
+            transparent 72%
+          ),
+          rgba(10, 8, 9, 0.98);
+        box-shadow: inset 0 1px rgba(255, 237, 213, 0.05);
         text-align: center;
         scrollbar-width: none;
         overscroll-behavior: contain;
@@ -1333,15 +1344,15 @@
         -webkit-mask-image: linear-gradient(
           to bottom,
           transparent 0%,
-          #000 14%,
-          #000 86%,
+          #000 12%,
+          #000 88%,
           transparent 100%
         );
         mask-image: linear-gradient(
           to bottom,
           transparent 0%,
-          #000 14%,
-          #000 86%,
+          #000 12%,
+          #000 88%,
           transparent 100%
         );
       }
@@ -1463,11 +1474,11 @@
         opacity: 0.88;
       }
 
-      /* Upgraded bottom stage: spacious reactive visualizer + top nav bar */
+      /* Upgraded bottom stage: pure orange & dark-orange spectrum */
       .music-footer-block {
         margin-top: 10px;
         padding-top: 10px;
-        border-top: 1px solid rgba(234, 88, 12, 0.24);
+        border-top: 1px solid rgba(234, 88, 12, 0.26);
         display: flex;
         flex-direction: column;
         gap: 8px;
@@ -1490,23 +1501,26 @@
 
       .ember-wave-stage {
         position: relative;
-        height: 54px;
+        height: 56px;
         width: 100%;
-        border-radius: 14px;
-        border: 1px solid rgba(234, 88, 12, 0.28);
+        border-radius: 15px;
+        border: 1px solid rgba(234, 88, 12, 0.32);
         background:
           radial-gradient(
-            circle at 50% 100%,
-            rgba(234, 88, 12, 0.22),
-            rgba(10, 7, 6, 0.96) 76%
+            ellipse 70% 100% at 50% 100%,
+            rgba(234, 88, 12, 0.26),
+            rgba(124, 45, 18, 0.11) 52%,
+            rgba(10, 7, 5, 0.97) 100%
           );
-        box-shadow: inset 0 1px rgba(255, 237, 213, 0.08);
+        box-shadow:
+          inset 0 1px rgba(255, 237, 213, 0.1),
+          0 8px 24px rgba(0, 0, 0, 0.45);
         overflow: hidden;
       }
 
       @media (min-width: 1440px) {
         .ember-wave-stage {
-          height: 64px;
+          height: 66px;
         }
       }
 
@@ -1517,14 +1531,14 @@
       }
 
       .jump-link {
-        color: #e4d8ce;
+        color: #ead8c8;
         text-decoration: none;
         white-space: nowrap;
         transition: color 0.16s;
       }
 
       .jump-link:hover {
-        color: var(--accent);
+        color: var(--accent-2);
       }
 
       .toast {
@@ -2002,6 +2016,7 @@
       }
 
       const BASE_SITE_ACCENT = "#ea580c";
+      const BASE_SITE_BRIGHT = "#fb923c";
       const BASE_SITE_DEEP = "#7c2d12";
       const BASE_SITE_GLOW = "rgba(234, 88, 12, 0.45)";
 
@@ -2316,7 +2331,6 @@
         waveDpr: 0,
         activeOffsetSec: 0,
         lyricPulse: 0,
-        activeSwatch: "#fb923c",
 
         targetScrollTop: 0,
         scrollVel: 0,
@@ -2373,12 +2387,6 @@
           const target = String(
             artistName || roster[0] || this.currentSong.artist || "",
           ).toLowerCase();
-          const matchedName =
-            roster.find((a) => a.toLowerCase() === target) ||
-            roster[0] ||
-            this.currentSong.artist ||
-            "Lil Durk";
-          this.activeSwatch = getArtistPalette(matchedName, roster).swatch;
           if (!artistLegend) return;
           const items = artistLegend.querySelectorAll(".artist-legend-item");
           for (let i = 0; i < items.length; i += 1) {
@@ -2849,7 +2857,7 @@
 
           const dpr = Math.min(window.devicePixelRatio || 1, 2);
           const w = emberWaveCanvas.clientWidth || 320;
-          const h = emberWaveCanvas.clientHeight || 54;
+          const h = emberWaveCanvas.clientHeight || 56;
           if (w !== this.waveW || h !== this.waveH || dpr !== this.waveDpr) {
             this.waveW = w;
             this.waveH = h;
@@ -2870,7 +2878,7 @@
           const innerW = Math.max(12, w - padX * 2);
           const gap = 3;
           const barW = Math.max(2.5, (innerW - gap * (n - 1)) / n);
-          const baseLineY = h - 5;
+          const baseLineY = h - 6;
 
           const nextStageTag = !active
             ? "SPECTRUM · IDLE"
@@ -2885,20 +2893,26 @@
             stageModeLabel.textContent = nextStageTag;
           }
 
-          // Top lyric sweep progress rail tinted by active artist
+          // Subtle dark-orange baseline rail
+          ctx.fillStyle = "rgba(234, 88, 12, 0.18)";
+          ctx.fillRect(padX, baseLineY, innerW, 1.5);
+
+          // Top lyric sweep rail locked to orange -> bright orange
           const sweepW = active ? innerW * Math.min(1, this.lyricPulse) : 0;
-          ctx.fillStyle = "rgba(234, 88, 12, 0.14)";
+          ctx.fillStyle = "rgba(124, 45, 18, 0.36)";
           ctx.fillRect(padX, 3, innerW, 2);
           if (sweepW > 1) {
-            ctx.fillStyle = this.activeSwatch || BASE_SITE_ACCENT;
-            ctx.globalAlpha = 0.88;
+            const railGrad = ctx.createLinearGradient(padX, 0, padX + sweepW, 0);
+            railGrad.addColorStop(0, BASE_SITE_DEEP);
+            railGrad.addColorStop(0.55, BASE_SITE_ACCENT);
+            railGrad.addColorStop(1, BASE_SITE_BRIGHT);
+            ctx.fillStyle = railGrad;
             ctx.beginPath();
             ctx.roundRect(padX, 2.5, sweepW, 3, 1.5);
             ctx.fill();
-            ctx.globalAlpha = 1;
           }
 
-          // Symmetrical dual-direction / rising frequency spectrum columns
+          // Frequency bars in dark orange (center/mid) and bright orange (edges/peaks)
           for (let i = 0; i < n; i += 1) {
             const rawBin = active ? bins[i] : 0;
             const centerDist = Math.abs(i - (n - 1) * 0.5) / ((n - 1) * 0.5);
@@ -2906,45 +2920,55 @@
               i < 10
                 ? this.lowEnergy * 0.22
                 : i < 22
-                  ? this.vocalEnergy * 0.25 * (1 - centerDist * 0.5)
+                  ? this.vocalEnergy * 0.25 * (1 - centerDist * 0.45)
                   : this.airEnergy * 0.18;
             const level = active
               ? Math.min(1, rawBin * 0.92 + bandBoost)
               : 0.05;
-            const maxBarH = h - 13;
+            const maxBarH = h - 14;
             const barH = Math.max(3, level * maxBarH);
             const x = padX + i * (barW + gap);
-            const y = baseLineY - barH;
+            const y = baseLineY - 1 - barH;
 
-            ctx.fillStyle =
-              i >= 10 && i < 22 && this.vocalEnergy > 0.42
-                ? this.activeSwatch || BASE_SITE_ACCENT
-                : BASE_SITE_ACCENT;
+            const isMidBand = i >= 9 && i <= 22;
+            const barGrad = ctx.createLinearGradient(0, y, 0, baseLineY - 1);
+            if (isMidBand) {
+              barGrad.addColorStop(0, BASE_SITE_ACCENT);
+              barGrad.addColorStop(1, BASE_SITE_DEEP);
+            } else {
+              barGrad.addColorStop(0, BASE_SITE_BRIGHT);
+              barGrad.addColorStop(1, BASE_SITE_ACCENT);
+            }
+
+            ctx.fillStyle = barGrad;
             ctx.globalAlpha = active
-              ? Math.min(0.96, 0.34 + level * 0.62)
-              : 0.18;
+              ? Math.min(0.98, 0.38 + level * 0.6)
+              : 0.2;
             ctx.beginPath();
             ctx.roundRect(x, y, barW, barH, 2);
             ctx.fill();
 
-            // Peak cap dot above active bars
             if (active && level > 0.18) {
-              ctx.globalAlpha = Math.min(1, 0.45 + level * 0.55);
+              ctx.globalAlpha = Math.min(1, 0.5 + level * 0.5);
               ctx.fillStyle = "#ffedd5";
               ctx.fillRect(x, Math.max(6, y - 3.5), barW, 1.8);
             }
           }
 
-          // Reactive harmonic trace along the upper envelope
+          // Orange & dark-orange harmonic contour curve across the spectrum
           if (active && this.overallEnergy > 0.02) {
-            ctx.globalAlpha = Math.min(0.92, 0.4 + this.overallEnergy * 0.52);
-            ctx.strokeStyle = this.activeSwatch || "#fb923c";
-            ctx.lineWidth = 1.6;
+            const lineGrad = ctx.createLinearGradient(padX, 0, padX + innerW, 0);
+            lineGrad.addColorStop(0, BASE_SITE_BRIGHT);
+            lineGrad.addColorStop(0.5, "#c2410c");
+            lineGrad.addColorStop(1, BASE_SITE_BRIGHT);
+            ctx.globalAlpha = Math.min(0.94, 0.45 + this.overallEnergy * 0.48);
+            ctx.strokeStyle = lineGrad;
+            ctx.lineWidth = 1.65;
             ctx.beginPath();
             for (let i = 0; i < n; i += 1) {
               const level = Math.min(1, bins[i]);
               const x = padX + i * (barW + gap) + barW * 0.5;
-              const y = baseLineY - Math.max(3, level * (h - 13)) - 5;
+              const y = baseLineY - 1 - Math.max(3, level * (h - 14)) - 5;
               if (i === 0) ctx.moveTo(x, y);
               else ctx.lineTo(x, y);
             }
