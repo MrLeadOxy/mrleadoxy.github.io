@@ -1921,7 +1921,7 @@
         lyricLeadInSec: 0.04,
         simultaneousAdlibEps: 0.05,
         playbackRates: [1.0, 1.15, 0.85],
-        defaultLyricColorMode: "song", // "song" or "artist"
+        defaultLyricColorMode: "song",
         artistColors: {
           "Lil Durk": {
             dim: "rgba(234, 88, 12, 0.44)",
@@ -2546,6 +2546,7 @@
       let lastLyricTickMs = null;
       let scrollCheckRafId = null;
       let manualLyricScrollUntil = 0;
+      let programmaticLyricScrollUntil = 0;
       let manualScrollClearTimer = null;
       let lastActiveGroupKey = "";
       let lastRenderedSec = -1;
@@ -2646,6 +2647,7 @@
           return;
         }
         const diff = targetLyricScrollTop - lyricsBox.scrollTop;
+        programmaticLyricScrollUntil = Date.now() + 180;
         if (Math.abs(diff) < 0.25) {
           lyricsBox.scrollTop = targetLyricScrollTop;
           hasTargetLyricScroll = false;
@@ -3042,6 +3044,7 @@
       }
 
       function markManualLyricScroll() {
+        if (Date.now() <= programmaticLyricScrollUntil) return;
         hasTargetLyricScroll = false;
         manualLyricScrollUntil = Date.now() + 4200;
         lyricsBox.classList.add("is-user-scrolling");
@@ -3214,6 +3217,7 @@
           Math.max(0, groupMid - lyricsBox.clientHeight * 0.5),
         );
 
+        programmaticLyricScrollUntil = Date.now() + 260;
         if (snapImmediate || reducedMotion) {
           lyricsBox.scrollTop = targetLyricScrollTop;
           hasTargetLyricScroll = false;
@@ -3262,17 +3266,22 @@
           });
 
           if (synced && line.time != null) {
-            element.addEventListener("click", () => {
+            element.addEventListener("click", (e) => {
+              e.stopPropagation();
               intentionalPause = false;
+              hasPlayedInCurrentVisit = true;
               AudioAnalyzer.resume();
               const offsetSec = Number(currentSongConfig.lyricOffsetSec || 0);
               const seekTarget = Math.max(0, line.time - offsetSec);
-              songPlayer.currentTime = seekTarget;
-              resetSmoothMediaClock(seekTarget);
               clearManualLyricScroll();
+              programmaticLyricScrollUntil = Date.now() + 350;
               lastActiveGroupKey = "";
               lastRenderedPct = -1;
-              songPlayer.play().catch(() => {});
+              songPlayer.currentTime = seekTarget;
+              resetSmoothMediaClock(seekTarget);
+              if (songPlayer.paused) {
+                songPlayer.play().catch(() => {});
+              }
               updateSyncedLyrics(true, seekTarget);
             });
           }
@@ -3285,6 +3294,7 @@
         if (!synced) {
           lyricElements.forEach((el) => el.classList.add("is-near"));
         }
+        programmaticLyricScrollUntil = Date.now() + 250;
         lyricsBox.scrollTop = 0;
         updateSyncedLyrics(true, songPlayer.currentTime || 0);
       }
@@ -3401,7 +3411,7 @@
 
         applyAppleSweep(activeIndices, effectiveTime);
 
-        if (groupChanged && activeIndices.length > 0) {
+        if (activeIndices.length > 0 && (groupChanged || snapScroll)) {
           if (autoCenterLocked && Date.now() > manualLyricScrollUntil) {
             queueGroupCenterScroll(activeIndices, snapScroll);
           }
