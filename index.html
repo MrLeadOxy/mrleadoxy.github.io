@@ -1476,7 +1476,6 @@
         opacity: 0.88;
       }
 
-      /* Clean bottom bar: jump link + reactive ember-wave visual stage */
       .music-footer-bar {
         display: grid;
         grid-template-columns: auto minmax(0, 1fr);
@@ -2299,8 +2298,9 @@
         waveW: 0,
         waveH: 0,
         waveDpr: 0,
-        wavePhase: 0,
         activeOffsetSec: 0,
+        lyricPulse: 0,
+        activeSwatch: "#fb923c",
 
         targetScrollTop: 0,
         scrollVel: 0,
@@ -2321,13 +2321,7 @@
         vocalEnergy: 0,
         airEnergy: 0,
         history: new Float32Array(24).fill(0.08),
-        sparks: Array.from({ length: 18 }, (_, i) => ({
-          u: (i + 0.5) / 18,
-          y: 0.25 + ((i * 37) % 100) / 160,
-          speed: 0.45 + ((i * 19) % 10) / 14,
-          r: 1.1 + (i % 3) * 0.45,
-          phase: i * 0.7,
-        })),
+        specBins: new Float32Array(28).fill(0),
         bandsScratch: { overall: 0, low: 0, vocal: 0, air: 0 },
         pacingScratch: { progress: 0 },
 
@@ -2347,6 +2341,7 @@
           this.playedThisVisit = false;
           this.userSelectedTrack = false;
           this.pausedByUser = true;
+          this.lyricPulse = 0;
           this.stopLoop();
           try {
             songPlayer.pause();
@@ -2362,6 +2357,12 @@
           const target = String(
             artistName || roster[0] || this.currentSong.artist || "",
           ).toLowerCase();
+          const matchedName =
+            roster.find((a) => a.toLowerCase() === target) ||
+            roster[0] ||
+            this.currentSong.artist ||
+            "Lil Durk";
+          this.activeSwatch = getArtistPalette(matchedName, roster).swatch;
           if (!artistLegend) return;
           const items = artistLegend.querySelectorAll(".artist-legend-item");
           for (let i = 0; i < items.length; i += 1) {
@@ -2720,11 +2721,15 @@
 
         sampleBands(nowMs) {
           const out = this.bandsScratch;
+          const bins = this.specBins;
           if (songPlayer.paused || songPlayer.ended) {
             out.overall = 0;
             out.low = 0;
             out.vocal = 0;
             out.air = 0;
+            for (let b = 0; b < bins.length; b += 1) {
+              bins[b] = Math.max(0, bins[b] * 0.72);
+            }
             return out;
           }
           const sens =
@@ -2769,6 +2774,25 @@
               }
               const air = Math.min(1, (airSum / aCount) * 1.35 * sens);
 
+              // Logarithmic-like mapping of real spectrum bins across specBins
+              const usableLen = Math.max(2, Math.min(len - 1, 256));
+              for (let b = 0; b < bins.length; b += 1) {
+                const t0 = Math.pow(b / bins.length, 1.45);
+                const t1 = Math.pow((b + 1) / bins.length, 1.45);
+                const i0 = 1 + Math.floor(t0 * usableLen);
+                const i1 = Math.max(i0 + 1, Math.min(len, Math.ceil(t1 * usableLen)));
+                let peak = 0;
+                for (let k = i0; k < i1; k += 1) {
+                  const val = (this.freqData[k] / 255) * sens;
+                  if (val > peak) peak = val;
+                }
+                const targetBin = Math.min(1, peak);
+                bins[b] =
+                  targetBin > bins[b]
+                    ? bins[b] + (targetBin - bins[b]) * 0.85
+                    : bins[b] + (targetBin - bins[b]) * 0.42;
+              }
+
               out.overall = Math.min(1, low * 0.36 + vocal * 0.68 + air * 0.14);
               out.low = low;
               out.vocal = vocal;
@@ -2790,6 +2814,11 @@
             0.06,
             Math.min(0.75, (0.35 + 0.25 * Math.sin(t * 4.3)) * sens),
           );
+          for (let b = 0; b < bins.length; b += 1) {
+            const bandMix =
+              b < 9 ? low : b < 20 ? vocal : air;
+            bins[b] = Math.min(1, bandMix * (0.75 + 0.25 * this.lyricPulse));
+          }
           out.overall = Math.min(1, low * 0.36 + vocal * 0.68 + air * 0.14);
           out.low = low;
           out.vocal = vocal;
@@ -2797,7 +2826,7 @@
           return out;
         },
 
-        renderEmberWave(dtSec, force = false) {
+        renderReactiveStage(force = false) {
           if (!emberWaveCanvas || !emberWaveCtx) return;
           if (!force && !this.inSection) return;
 
@@ -2813,62 +2842,71 @@
           }
 
           const active = !songPlayer.paused && !songPlayer.ended;
-          const speed = active ? 2.2 + this.overallEnergy * 5.5 : 0.35;
-          this.wavePhase += dtSec * speed;
-
           const ctx = emberWaveCtx;
           ctx.save();
           ctx.scale(dpr, dpr);
           ctx.clearRect(0, 0, w, h);
 
-          const amp = active
-            ? 3.2 + this.overallEnergy * (h * 0.34)
-            : 1.4;
-          const midY = h * 0.62;
+          const bins = this.specBins;
+          const n = bins.length;
+          const padX = 6;
+          const innerW = Math.max(10, w - padX * 2);
+          const gap = 2;
+          const barW = Math.max(2, (innerW - gap * (n - 1)) / n);
+          const baseLineY = h - 3;
 
-          ctx.beginPath();
-          const steps = 36;
-          for (let i = 0; i <= steps; i += 1) {
-            const t = i / steps;
-            const x = t * w;
-            const envelope = Math.sin(t * Math.PI);
-            const y =
-              midY -
-              envelope *
-                amp *
-                (0.55 +
-                  0.45 *
-                    Math.sin(t * 10 - this.wavePhase + this.lowEnergy * 2.5));
-            if (i === 0) ctx.moveTo(x, y);
-            else ctx.lineTo(x, y);
-          }
-          ctx.strokeStyle = active
-            ? "rgba(251, 146, 60, 0.85)"
-            : "rgba(234, 88, 12, 0.32)";
-          ctx.lineWidth = 1.5;
-          ctx.stroke();
-
-          for (let i = 0; i < this.sparks.length; i += 1) {
-            const sp = this.sparks[i];
-            if (active) {
-              sp.y -= dtSec * sp.speed * (0.35 + this.overallEnergy * 1.15);
-              if (sp.y < 0.08) {
-                sp.y = 0.92;
-              }
-            }
-            const sx =
-              ((sp.u + Math.sin(this.wavePhase * 0.6 + sp.phase) * 0.018) *
-                w);
-            const sy = sp.y * h;
-            const alpha = active
-              ? Math.min(0.95, 0.25 + this.overallEnergy * 0.7)
-              : 0.18;
+          // Lyric sweep progress bar across the top edge of the stage
+          const sweepW = active ? innerW * Math.min(1, this.lyricPulse) : 0;
+          if (sweepW > 1) {
+            ctx.fillStyle = this.activeSwatch || BASE_SITE_ACCENT;
+            ctx.globalAlpha = 0.72;
             ctx.beginPath();
-            ctx.arc(sx, sy, sp.r, 0, Math.PI * 2);
-            ctx.fillStyle = `rgba(255, 220, 185, ${alpha.toFixed(2)})`;
+            ctx.roundRect(padX, 1.5, sweepW, 2, 1);
+            ctx.fill();
+            ctx.globalAlpha = 1;
+          }
+
+          // Real spectrum bars reacting to actual frequency bins + low/vocal punch
+          for (let i = 0; i < n; i += 1) {
+            const rawBin = active ? bins[i] : 0;
+            const vocalLift =
+              i >= 9 && i < 20 ? this.vocalEnergy * 0.22 : this.lowEnergy * 0.18;
+            const level = active
+              ? Math.min(1, rawBin * 0.92 + vocalLift * (1 - Math.abs(i - 14) / 16))
+              : 0.04;
+            const barH = Math.max(2, level * (h - 7));
+            const x = padX + i * (barW + gap);
+            const y = baseLineY - barH;
+
+            ctx.fillStyle =
+              i >= 9 && i < 20 && this.vocalEnergy > 0.45
+                ? this.activeSwatch || BASE_SITE_ACCENT
+                : BASE_SITE_ACCENT;
+            ctx.globalAlpha = active
+              ? Math.min(0.95, 0.28 + level * 0.68)
+              : 0.16;
+            ctx.beginPath();
+            ctx.roundRect(x, y, barW, barH, 1.5);
             ctx.fill();
           }
 
+          // Spectrum-linked contour line connecting bin peaks
+          if (active && this.overallEnergy > 0.02) {
+            ctx.globalAlpha = Math.min(0.9, 0.35 + this.overallEnergy * 0.55);
+            ctx.strokeStyle = this.activeSwatch || "#fb923c";
+            ctx.lineWidth = 1.35;
+            ctx.beginPath();
+            for (let i = 0; i < n; i += 1) {
+              const level = Math.min(1, bins[i]);
+              const x = padX + i * (barW + gap) + barW * 0.5;
+              const y = baseLineY - Math.max(2, level * (h - 7)) - 1.5;
+              if (i === 0) ctx.moveTo(x, y);
+              else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+          }
+
+          ctx.globalAlpha = 1;
           ctx.restore();
         },
 
@@ -2891,6 +2929,7 @@
             this.lowEnergy = 0;
             this.vocalEnergy = 0;
             this.airEnergy = 0;
+            this.lyricPulse = 0;
           }
 
           const lowCss = this.lowEnergy.toFixed(3);
@@ -2936,7 +2975,7 @@
           }
           this.history[histLen - 1] = this.overallEnergy;
 
-          this.renderEmberWave(dtSec, force);
+          this.renderReactiveStage(force);
 
           if (!energyCanvas || !energyCtx) return;
           if (!force && !this.inSection) return;
@@ -3202,6 +3241,7 @@
           this.currentKey = key;
           this.currentSong = song;
           this.activeOffsetSec = Number(song.lyricOffsetSec || 0);
+          this.lyricPulse = 0;
           this.stopLoop();
           this.clearManualScroll();
           this.hasTargetScroll = false;
@@ -3385,15 +3425,16 @@
           this.setLineStates(activeIndices);
 
           let primaryLine = null;
+          this.lyricPulse = 0;
 
           for (let a = 0; a < activeIndices.length; a += 1) {
             const idx = activeIndices[a];
             const line = this.lines[idx];
             const spans = this.wordSpans[idx] || [];
             if (!primaryLine) primaryLine = line;
-            if (!spans.length) continue;
 
             if (line && line.isTagHit) {
+              this.lyricPulse = 1;
               for (let w = 0; w < spans.length; w += 1) {
                 const span = spans[w];
                 if (span._lastFill !== "112%") {
@@ -3405,6 +3446,12 @@
             }
 
             const paced = this.computeLineProgress(line, idx, effectiveTime);
+            if (a === 0) {
+              this.lyricPulse = paced.progress;
+            }
+
+            if (!spans.length) continue;
+
             const model = line && line.wordModel;
             const weights = model && model.weights;
             const totalWeight = (model && model.totalWeight) || spans.length;
