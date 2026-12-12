@@ -2296,7 +2296,7 @@
             file: "BadKids.mp3",
             album: "HOOD POET",
             meta: "2024 · STREET ANTHEM",
-            pacingStyle: "rap-fast",
+            pacingStyle: "anthem",
             artistWindows: [],
             beatSensitivity: 1.0,
             scrollLerp: 22,
@@ -4336,10 +4336,10 @@
         ) {
           const out = this.pacingScratch;
           const prof = getPacingProfile(this.currentSong);
-          const isFastRap =
-            !this.currentSong ||
-            !this.currentSong.pacingStyle ||
-            this.currentSong.pacingStyle === "rap-fast";
+          const pacingStyle =
+            (this.currentSong && this.currentSong.pacingStyle) || "rap-fast";
+          const isFastRap = pacingStyle === "rap-fast";
+          const isAnthem = pacingStyle === "anthem";
           const model = line && line.wordModel;
           const totalWeight = model ? model.totalWeight : 1;
           const lineStart =
@@ -4386,11 +4386,16 @@
             ? VocalOnsetAnalyzer.sampleWarpLUT(lut, linearRatio)
             : linearRatio;
 
-          if (isFastRap) {
-            const directTarget = Math.min(
-              1,
-              Math.max(0, warpedTarget * 0.65 + linearRatio * 0.35),
-            );
+          if (isFastRap || isAnthem) {
+            const directTarget = isAnthem
+              ? Math.min(
+                  1,
+                  Math.max(0, warpedTarget * 0.88 + linearRatio * 0.12),
+                )
+              : Math.min(
+                  1,
+                  Math.max(0, warpedTarget * 0.65 + linearRatio * 0.35),
+                );
             let state = this.linePacer.get(lineIdx);
             if (!state) {
               state = {
@@ -4405,14 +4410,21 @@
               state.progress = directTarget;
               state.lastTime = effectiveTime;
               out.progress = state.progress;
-              out.modeTag = isPlaying ? "RAP LOCK" : "READY";
+              out.modeTag = isPlaying ? (isAnthem ? "ANTHEM LOCK" : "RAP LOCK") : "READY";
               return out;
             }
             state.lastTime = effectiveTime;
             const h = Math.min(0.05, Math.max(0.002, dtSec || 1 / 60));
-            const blend = 1 - Math.exp(-48 * h);
+            const blend = 1 - Math.exp(-(isAnthem ? 36 : 48) * h);
             let nextProg = state.progress + (directTarget - state.progress) * blend;
-            if (directTarget - nextProg > 0.04) {
+            if (isAnthem) {
+              if (nextProg - directTarget > 0.015) {
+                nextProg = directTarget + 0.015;
+              }
+              if (directTarget - nextProg > 0.03) {
+                nextProg = directTarget - 0.03;
+              }
+            } else if (directTarget - nextProg > 0.04) {
               nextProg = directTarget - 0.04;
             }
             if (linearRatio >= 0.995) {
@@ -4420,7 +4432,7 @@
             }
             state.progress = Math.min(1, Math.max(0, nextProg));
             out.progress = state.progress;
-            out.modeTag = "RAP LOCK";
+            out.modeTag = isAnthem ? "ANTHEM LOCK" : "RAP LOCK";
             return out;
           }
 
