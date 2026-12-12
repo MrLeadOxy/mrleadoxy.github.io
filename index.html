@@ -59,14 +59,15 @@
       }
 
       html {
-        min-height: 100%;
+        height: 100%;
+        overflow: hidden;
         background: var(--bg);
       }
 
       body {
-        min-height: 100svh;
+        height: 100svh;
         margin: 0;
-        overflow-x: hidden;
+        overflow: hidden;
         color: var(--ink);
         font-family: var(--body);
         -webkit-font-smoothing: antialiased;
@@ -321,54 +322,6 @@
         box-shadow: 0 0 10px rgba(234, 88, 12, 0.85);
       }
 
-      /* Symmetrical section switcher bar inside cards */
-      .card-section-bar {
-        display: grid;
-        grid-template-columns: repeat(6, minmax(0, 1fr));
-        gap: 5px;
-        margin-bottom: 16px;
-        padding: 4px;
-        border-radius: 14px;
-        border: 1px solid rgba(234, 88, 12, 0.22);
-        background: rgba(8, 7, 10, 0.88);
-      }
-
-      .sec-nav-pill {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        min-height: 28px;
-        padding: 4px 6px;
-        border-radius: 10px;
-        color: var(--muted);
-        text-decoration: none;
-        font: 600 0.56rem var(--mono);
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        transition:
-          color 0.15s ease,
-          background 0.15s ease,
-          border-color 0.15s ease;
-      }
-
-      .sec-nav-pill:hover {
-        color: #ffffff;
-        background: rgba(234, 88, 12, 0.14);
-      }
-
-      .sec-nav-pill.is-current {
-        color: var(--accent-3);
-        background: linear-gradient(
-          145deg,
-          rgba(234, 88, 12, 0.32),
-          rgba(124, 45, 18, 0.24)
-        );
-        box-shadow: inset 0 1px rgba(255, 237, 213, 0.18);
-      }
-
       .enter-screen {
         position: fixed;
         inset: 0;
@@ -432,6 +385,8 @@
 
       .page-section {
         min-height: 100svh;
+        height: 100svh;
+        overflow: hidden;
         padding: clamp(24px, 3vh, 44px) clamp(12px, 2vw, 32px);
         display: flex;
         flex-direction: column;
@@ -800,7 +755,6 @@
         stroke-linejoin: round;
       }
 
-      /* Clean 2-column footer without LIVE DECK */
       .footer {
         display: flex;
         align-items: center;
@@ -827,7 +781,6 @@
         stroke-width: 1.5;
       }
 
-      /* Shared layout for upgraded sections */
       .section-stack {
         display: flex;
         flex-direction: column;
@@ -1777,10 +1730,6 @@
         .section-rail {
           display: none;
         }
-        .sec-nav-pill {
-          font-size: 0.5rem;
-          padding: 4px 3px;
-        }
       }
 
       @media (max-width: 420px) {
@@ -1900,7 +1849,6 @@
     <!-- 1. PROFILE CARD -->
     <section class="page-section" id="profile-section">
       <main class="glass-card profile-card" id="profile-card">
-        <div class="card-section-bar" data-section-bar></div>
         <div class="topline">digital presence</div>
         <div class="avatar-wrap">
           <div
@@ -1979,7 +1927,6 @@
     <!-- 2. LIVE GAMES -->
     <section class="page-section" id="games-section">
       <div class="glass-card" id="games-card">
-        <div class="card-section-bar" data-section-bar></div>
         <div class="topline">live games</div>
         <div class="section-stack" id="games-list"></div>
       </div>
@@ -1988,7 +1935,6 @@
     <!-- 3. ABOUT ME -->
     <section class="page-section" id="about-section">
       <div class="glass-card" id="about-card">
-        <div class="card-section-bar" data-section-bar></div>
         <div class="topline">about me</div>
         <div class="about-panel">
           <p class="about-body" id="about-text"></p>
@@ -2000,7 +1946,6 @@
     <!-- 4. PROMOTED DISCORD SERVERS -->
     <section class="page-section" id="servers-section">
       <div class="glass-card" id="servers-card">
-        <div class="card-section-bar" data-section-bar></div>
         <div class="topline">discord servers</div>
         <div class="section-stack" id="servers-list"></div>
       </div>
@@ -2009,7 +1954,6 @@
     <!-- 5. MUSIC & LYRICS -->
     <section class="page-section" id="music-section">
       <div class="glass-card spotify-card" id="spotify-card">
-        <div class="card-section-bar" data-section-bar></div>
         <div class="topline">music &amp; lyrics</div>
 
         <div class="now-playing-header">
@@ -2209,7 +2153,6 @@
     <!-- 6. FRIENDS STATUS -->
     <section class="page-section" id="friends-section">
       <div class="glass-card" id="friends-card">
-        <div class="card-section-bar" data-section-bar></div>
         <div class="topline">friends status</div>
         <div class="section-stack" id="friends-list"></div>
       </div>
@@ -2601,69 +2544,34 @@
       }
 
       const SECTION_MAP = [
-        { dotId: "rail-profile", secId: "profile-section", tabLabel: "01", el: profileSection },
-        { dotId: "rail-games", secId: "games-section", tabLabel: "02", el: gamesSection },
-        { dotId: "rail-about", secId: "about-section", tabLabel: "03", el: aboutSection },
-        { dotId: "rail-servers", secId: "servers-section", tabLabel: "04", el: serversSection },
-        { dotId: "rail-music", secId: "music-section", tabLabel: "05", el: musicSection },
-        { dotId: "rail-friends", secId: "friends-section", tabLabel: "06", el: friendsSection },
+        { dotId: "rail-profile", secId: "profile-section", el: profileSection },
+        { dotId: "rail-games", secId: "games-section", el: gamesSection },
+        { dotId: "rail-about", secId: "about-section", el: aboutSection },
+        { dotId: "rail-servers", secId: "servers-section", el: serversSection },
+        { dotId: "rail-music", secId: "music-section", el: musicSection },
+        { dotId: "rail-friends", secId: "friends-section", el: friendsSection },
       ];
 
       let hasEntered = false;
-      let programmaticNavUntil = 0;
-      let scrollCheckRafId = null;
+      let touchStartY = null;
 
       function setActiveRailDot(activeId) {
         for (const item of SECTION_MAP) {
           const el = $(item.dotId);
           if (el) el.classList.toggle("is-active", item.secId === activeId);
         }
-        document.querySelectorAll("[data-section-bar]").forEach((bar) => {
-          bar.querySelectorAll(".sec-nav-pill").forEach((pill) => {
-            pill.classList.toggle(
-              "is-current",
-              pill.dataset.targetSec === activeId,
-            );
-          });
-        });
       }
 
       function jumpToSection(targetEl, secId) {
         if (!targetEl) return;
-        programmaticNavUntil = Date.now() + 700;
-        targetEl.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth" });
+        targetEl.scrollIntoView({ behavior: "auto" });
+        window.scrollTo({ top: targetEl.offsetTop, behavior: "auto" });
         setActiveRailDot(secId);
         if (secId === "music-section") {
           MusicEngine.onEnterMusicSection(hasEntered);
         } else {
           MusicEngine.onLeaveMusicSection();
         }
-      }
-
-      function renderSectionBars() {
-        document.querySelectorAll("[data-section-bar]").forEach((bar) => {
-          const parentSec = bar.closest(".page-section");
-          const currentSecId = parentSec ? parentSec.id : "profile-section";
-          const frag = document.createDocumentFragment();
-
-          SECTION_MAP.forEach((sec) => {
-            const a = document.createElement("a");
-            a.className = "sec-nav-pill";
-            if (sec.secId === currentSecId) a.classList.add("is-current");
-            a.href = `#${sec.secId}`;
-            a.dataset.targetSec = sec.secId;
-            a.textContent = sec.tabLabel;
-            a.title = sec.secId.replace("-section", "");
-            a.addEventListener("click", (e) => {
-              e.preventDefault();
-              hasEntered = true;
-              jumpToSection(sec.el, sec.secId);
-            });
-            frag.appendChild(a);
-          });
-
-          bar.replaceChildren(frag);
-        });
       }
 
       function renderGamesSection() {
@@ -4844,7 +4752,6 @@
       });
       socialsNav.replaceChildren(socialFrag);
 
-      renderSectionBars();
       renderGamesSection();
       renderAboutSection();
       renderServersSection();
@@ -4921,39 +4828,45 @@
       }
       initEmbers();
 
-      function checkSectionState() {
-        scrollCheckRafId = null;
-        if (!hasEntered || Date.now() < programmaticNavUntil) return;
-        const vh = window.innerHeight;
-        let currentSec = SECTION_MAP[0];
-
-        for (const item of SECTION_MAP) {
-          if (!item.el) continue;
-          const rect = item.el.getBoundingClientRect();
-          if (rect.top <= vh * 0.45) {
-            currentSec = item;
-          }
-        }
-
-        setActiveRailDot(currentSec.secId);
-        if (currentSec.secId === "music-section") {
-          if (!MusicEngine.inSection) {
-            MusicEngine.onEnterMusicSection(hasEntered);
-          }
-        } else if (MusicEngine.inSection) {
-          MusicEngine.onLeaveMusicSection();
-        }
-      }
+      window.addEventListener(
+        "wheel",
+        (e) => {
+          if (e.target && e.target.closest("#lyrics-box")) return;
+          e.preventDefault();
+        },
+        { passive: false },
+      );
 
       window.addEventListener(
-        "scroll",
-        () => {
-          if (scrollCheckRafId === null) {
-            scrollCheckRafId = requestAnimationFrame(checkSectionState);
-          }
+        "touchstart",
+        (e) => {
+          if (e.target && e.target.closest("#lyrics-box")) return;
+          touchStartY = e.touches && e.touches[0] ? e.touches[0].clientY : null;
         },
         { passive: true },
       );
+
+      window.addEventListener(
+        "touchmove",
+        (e) => {
+          if (e.target && e.target.closest("#lyrics-box")) return;
+          const curY = e.touches && e.touches[0] ? e.touches[0].clientY : null;
+          if (touchStartY !== null && curY !== null && Math.abs(curY - touchStartY) > 4) {
+            e.preventDefault();
+          }
+        },
+        { passive: false },
+      );
+
+      window.addEventListener("scroll", () => {
+        const activeDot = document.querySelector(".section-rail .rail-dot.is-active");
+        const activeId = activeDot ? activeDot.id : "rail-profile";
+        const currentItem =
+          SECTION_MAP.find((s) => s.dotId === activeId) || SECTION_MAP[0];
+        if (currentItem && currentItem.el) {
+          window.scrollTo({ top: currentItem.el.offsetTop, behavior: "auto" });
+        }
+      });
 
       $("enter-button").addEventListener("click", () => {
         window.scrollTo({ top: 0, behavior: "auto" });
@@ -5086,6 +4999,19 @@
           e.altKey
         ) {
           return;
+        }
+        if (
+          e.key === "ArrowDown" ||
+          e.key === "ArrowUp" ||
+          e.key === "PageDown" ||
+          e.key === "PageUp" ||
+          e.key === "Home" ||
+          e.key === "End"
+        ) {
+          if (document.activeElement !== scrubberTrack) {
+            e.preventDefault();
+            return;
+          }
         }
         if (e.code === "Space") {
           e.preventDefault();
@@ -5599,7 +5525,6 @@
         MusicEngine.stopAllMusicOnLeave();
         PresenceController.closeSocket();
         if (rafEmber !== null) cancelAnimationFrame(rafEmber);
-        if (scrollCheckRafId !== null) cancelAnimationFrame(scrollCheckRafId);
         clearInterval(clockIntervalId);
         clearInterval(bioIntervalId);
         clearInterval(presenceWatchTimer);
