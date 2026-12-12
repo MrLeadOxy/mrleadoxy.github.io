@@ -2262,9 +2262,9 @@
             file: "248.mp3",
             album: "JCYW2",
             meta: "2020 · STREET / PAIN",
-            pacingStyle: "melodic",
+            pacingStyle: "rap-fast",
             beatSensitivity: 1.0,
-            scrollLerp: 20,
+            scrollLerp: 22,
             lyricOffsetSec: 0,
           },
           "pelle-coat": {
@@ -2273,9 +2273,9 @@
             file: "pelle-coat.mp3",
             album: "ALMOST HEALED",
             meta: "2023 · MELODIC PAIN",
-            pacingStyle: "melodic",
+            pacingStyle: "rap-fast",
             beatSensitivity: 0.96,
-            scrollLerp: 20,
+            scrollLerp: 22,
             lyricOffsetSec: 0,
           },
           "opps-on-deck": {
@@ -2296,10 +2296,10 @@
             file: "BadKids.mp3",
             album: "HOOD POET",
             meta: "2024 · STREET ANTHEM",
-            pacingStyle: "anthem",
+            pacingStyle: "rap-fast",
             artistWindows: [],
             beatSensitivity: 1.0,
-            scrollLerp: 20,
+            scrollLerp: 22,
             lyricOffsetSec: 0,
           },
         },
@@ -2357,7 +2357,7 @@
         reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
       const OVERRIDE_STORAGE_KEY = "mrleadoxy_artist_overrides_v1";
-      const CALIBRATION_STORAGE_KEY = "mrleadoxy_track_calibration_v6";
+      const CALIBRATION_STORAGE_KEY = "mrleadoxy_track_calibration_v7";
       const ENVELOPE_FPS = 50;
 
       function setDeckStatus(text) {
@@ -2450,8 +2450,8 @@
           trackCalibrationBySong && typeof trackCalibrationBySong === "object"
             ? trackCalibrationBySong[songKey]
             : null;
-        const baseOffset = Math.min(
-          0.04,
+        const baseOffset = Math.max(
+          0,
           Number((song && song.lyricOffsetSec) || 0),
         );
 
@@ -2480,7 +2480,7 @@
           entry &&
           typeof entry.lyricOffsetSec === "number" &&
           Number.isFinite(entry.lyricOffsetSec)
-            ? Math.min(0.04, Math.max(-3.0, entry.lyricOffsetSec))
+            ? Math.max(0, Math.min(0.15, entry.lyricOffsetSec))
             : baseOffset;
         const lineRates =
           entry && entry.lineRates && typeof entry.lineRates === "object"
@@ -2809,19 +2809,19 @@
         },
 
         estimateAutoOffset(lines, env) {
-          if (!env || !Array.isArray(lines) || lines.length < 4) return null;
+          if (!env || !Array.isArray(lines) || lines.length < 4) return 0;
           const validLines = lines.filter(
             (l) => typeof l.time === "number" && l.time > 0.5 && !l.isTagHit,
           );
-          if (validLines.length < 4) return null;
+          if (validLines.length < 4) return 0;
 
           let bestOffset = 0;
           let bestScore = -Infinity;
 
-          for (let off = -2.0; off <= 0.04; off += 0.04) {
+          for (let off = 0; off <= 0.12; off += 0.02) {
             let score = 0;
             for (let i = 0; i < validLines.length; i += 1) {
-              const t = validLines[i].time - off;
+              const t = validLines[i].time + off;
               const f = Math.round(t * env.fps);
               if (f < 2 || f >= env.vocalEnv.length - 4) continue;
 
@@ -2848,7 +2848,7 @@
             }
           }
 
-          return Number(Math.min(0.04, bestOffset).toFixed(3));
+          return Number(Math.max(0, Math.min(0.12, bestOffset)).toFixed(3));
         },
 
         computeLocalDriftOffset(lines, centerIdx, baseOffset, env) {
@@ -2866,11 +2866,11 @@
 
           let bestDelta = 0;
           let bestScore = -Infinity;
-          for (let d = -0.75; d <= 0.04; d += 0.05) {
+          for (let d = 0; d <= 0.12; d += 0.03) {
             let score = 0;
-            const totalOff = Math.min(0.04, baseOffset + d);
+            const totalOff = Math.max(0, baseOffset + d);
             for (let i = 0; i < sample.length; i += 1) {
-              const t = sample[i].time - totalOff;
+              const t = sample[i].time + totalOff;
               const f = Math.round(t * env.fps);
               if (f < 2 || f >= env.vocalEnv.length - 3) continue;
               const pre = env.vocalEnv[Math.max(0, f - 2)];
@@ -2884,7 +2884,7 @@
               bestDelta = d;
             }
           }
-          return Number(Math.min(0.04, bestDelta).toFixed(3));
+          return Number(Math.max(0, Math.min(0.12, bestDelta)).toFixed(3));
         },
 
         buildDpSyllableWarpLUT(line, lineStart, lineEnd, env, profile = null) {
@@ -3116,7 +3116,7 @@
         airEnergy: 0,
         history: new Float32Array(24).fill(0.08),
         bandsScratch: { overall: 0, low: 0, vocal: 0, air: 0 },
-        pacingScratch: { progress: 0, modeTag: "DP ONSET" },
+        pacingScratch: { progress: 0, modeTag: "RAP LOCK" },
 
         init() {
           this.buildDropdown();
@@ -3197,7 +3197,7 @@
               Math.min(1.45, Math.max(0.75, this.calibratedRate)).toFixed(4),
             ),
             lyricOffsetSec: Number(
-              Math.min(0.04, Math.max(-3.0, this.activeOffsetSec)).toFixed(3),
+              Math.max(0, Math.min(0.15, this.activeOffsetSec)).toFixed(3),
             ),
             autoOffsetApplied: Boolean(this.autoOffsetApplied),
             fingerprint: this.currentFingerprint || null,
@@ -3602,13 +3602,13 @@
             const gapToNext = nextStart != null ? nextStart - line.time : null;
             const effectiveWindow =
               gapToNext != null
-                ? Math.min(gapToNext, Math.max(1.05, words.length * 0.52 + 0.8))
-                : Math.max(1.9, words.length * 0.4);
+                ? Math.min(gapToNext, Math.max(0.85, words.length * 0.42 + 0.55))
+                : Math.max(1.5, words.length * 0.34);
             const lineEnd = Math.max(
-              line.time + 0.55,
+              line.time + 0.45,
               line.time + effectiveWindow,
             );
-            const vocalSpan = Math.max(0.45, lineEnd - line.time);
+            const vocalSpan = Math.max(0.4, lineEnd - line.time);
             const isAdlibStack =
               i > 0 && Math.abs(line.time - raw[i - 1].time) <= eps;
             const customPairs =
@@ -4117,7 +4117,7 @@
                   env,
                 );
                 if (typeof autoOff === "number" && Number.isFinite(autoOff)) {
-                  this.activeOffsetSec = Math.min(0.04, autoOff);
+                  this.activeOffsetSec = Math.max(0, Math.min(0.12, autoOff));
                   this.autoOffsetApplied = true;
                   this.persistTrackCalibration(key);
                 }
@@ -4337,7 +4337,9 @@
           const out = this.pacingScratch;
           const prof = getPacingProfile(this.currentSong);
           const isFastRap =
-            this.currentSong && this.currentSong.pacingStyle === "rap-fast";
+            !this.currentSong ||
+            !this.currentSong.pacingStyle ||
+            this.currentSong.pacingStyle === "rap-fast";
           const model = line && line.wordModel;
           const totalWeight = model ? model.totalWeight : 1;
           const lineStart =
@@ -4387,7 +4389,7 @@
           if (isFastRap) {
             const directTarget = Math.min(
               1,
-              Math.max(0, warpedTarget * 0.72 + linearRatio * 0.28),
+              Math.max(0, warpedTarget * 0.65 + linearRatio * 0.35),
             );
             let state = this.linePacer.get(lineIdx);
             if (!state) {
@@ -4399,21 +4401,26 @@
               };
               this.linePacer.set(lineIdx, state);
             }
-            if (!isPlaying) {
+            if (!isPlaying || effectiveTime + 0.08 < state.lastTime) {
               state.progress = directTarget;
+              state.lastTime = effectiveTime;
               out.progress = state.progress;
-              out.modeTag = "READY";
+              out.modeTag = isPlaying ? "RAP LOCK" : "READY";
               return out;
             }
+            state.lastTime = effectiveTime;
             const h = Math.min(0.05, Math.max(0.002, dtSec || 1 / 60));
-            const blend = 1 - Math.exp(-36 * h);
-            state.progress = Math.max(
-              state.progress,
-              state.progress + (directTarget - state.progress) * blend,
-            );
-            if (linearRatio >= 0.99) state.progress = 1;
+            const blend = 1 - Math.exp(-48 * h);
+            let nextProg = state.progress + (directTarget - state.progress) * blend;
+            if (directTarget - nextProg > 0.04) {
+              nextProg = directTarget - 0.04;
+            }
+            if (linearRatio >= 0.995) {
+              nextProg = 1;
+            }
+            state.progress = Math.min(1, Math.max(0, nextProg));
             out.progress = state.progress;
-            out.modeTag = "FAST LOCK";
+            out.modeTag = "RAP LOCK";
             return out;
           }
 
@@ -4663,7 +4670,7 @@
           }
           const h = Math.min(0.05, Math.max(0.002, dtSec));
           const omega =
-            (this.currentSong && this.currentSong.scrollLerp) || 20;
+            (this.currentSong && this.currentSong.scrollLerp) || 22;
           const disp = lyricsBox.scrollTop - this.targetScrollTop;
 
           if (
@@ -4713,7 +4720,7 @@
                 this.trackEnvelope,
               );
               if (typeof autoOff === "number" && Number.isFinite(autoOff)) {
-                this.activeOffsetSec = Math.min(0.04, autoOff);
+                this.activeOffsetSec = Math.max(0, Math.min(0.12, autoOff));
                 this.autoOffsetApplied = true;
                 this.persistTrackCalibration(this.currentKey);
               }
@@ -4784,8 +4791,8 @@
               }
 
               if (synced && line.time != null) {
-                const offset = Math.min(
-                  0.04,
+                const offset = Math.max(
+                  0,
                   Number(this.activeOffsetSec || 0) +
                     Number(this.localDriftSec || 0),
                 );
@@ -4990,8 +4997,8 @@
           this.updateProgress(t);
           if (!this.lines.length) return;
 
-          const offset = Math.min(
-            0.04,
+          const offset = Math.max(
+            0,
             Number(this.activeOffsetSec || 0) + Number(this.localDriftSec || 0),
           );
           const effectiveTime = Math.max(
