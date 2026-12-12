@@ -1372,6 +1372,7 @@
         display: inline-block;
         padding-right: 0.06em;
         color: var(--lyric-dim);
+        transition: color 0.35s ease;
       }
 
       .lyric-word::after {
@@ -1400,7 +1401,7 @@
       }
 
       .lyric-line:hover .lyric-word {
-        color: #ffd7b5;
+        color: var(--lyric-sung);
       }
 
       .lyrics-box.is-user-scrolling .lyric-line:not(.is-active) {
@@ -1409,10 +1410,11 @@
       }
 
       .music-footer-bar {
-        display: grid;
-        grid-template-columns: auto 1fr auto;
+        display: flex;
         align-items: center;
-        gap: 10px;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 8px;
         margin-top: 12px;
         padding-top: 12px;
         border-top: 1px solid rgba(234, 88, 12, 0.18);
@@ -1453,13 +1455,29 @@
         font-variant-numeric: tabular-nums;
       }
 
+      .color-mode-btn {
+        padding: 3px 8px;
+        border-radius: 6px;
+        border: 1px solid color-mix(in srgb, var(--lyric-sung) 42%, transparent);
+        background: color-mix(in srgb, var(--lyric-sung) 14%, transparent);
+        color: var(--lyric-sung);
+        font: 600 0.56rem var(--mono);
+        letter-spacing: 0.06em;
+        cursor: pointer;
+        transition: border-color 0.18s, background 0.18s, color 0.18s;
+      }
+
+      .color-mode-btn:hover {
+        border-color: var(--lyric-sung);
+        background: color-mix(in srgb, var(--lyric-sung) 24%, transparent);
+        color: #ffffff;
+      }
+
       #sync-mode-label {
-        justify-self: end;
         text-align: right;
       }
 
       .jump-link {
-        justify-self: start;
         color: #d6c9bf;
         text-decoration: none;
         transition: color 0.2s;
@@ -1528,14 +1546,6 @@
         }
         .song-select {
           max-width: 112px;
-        }
-        .music-footer-bar {
-          grid-template-columns: 1fr 1fr;
-        }
-        #sync-mode-label {
-          grid-column: 1 / -1;
-          justify-self: center;
-          text-align: center;
         }
       }
 
@@ -1859,6 +1869,15 @@
               +
             </button>
           </div>
+          <button
+            class="color-mode-btn"
+            id="color-mode-btn"
+            type="button"
+            aria-label="Toggle lyric colors between song and artist"
+            title="Switch lyric color source (C)"
+          >
+            COLOR: SONG
+          </button>
           <span id="sync-mode-label">even focus sync</span>
         </div>
       </div>
@@ -1902,6 +1921,39 @@
         lyricLeadInSec: 0.04,
         simultaneousAdlibEps: 0.05,
         playbackRates: [1.0, 1.15, 0.85],
+        defaultLyricColorMode: "song", // "song" or "artist"
+        artistColors: {
+          "Lil Durk": {
+            dim: "rgba(234, 88, 12, 0.44)",
+            mid: "rgba(251, 146, 60, 0.76)",
+            sung: "#ffba75",
+          },
+          "Vonoff1700": {
+            dim: "rgba(225, 29, 72, 0.44)",
+            mid: "rgba(251, 113, 133, 0.76)",
+            sung: "#fda4af",
+          },
+          "Polo G": {
+            dim: "rgba(56, 189, 248, 0.42)",
+            mid: "rgba(125, 211, 252, 0.76)",
+            sung: "#bae6fd",
+          },
+          "Polo G feat. GloRilla": {
+            dim: "rgba(56, 189, 248, 0.42)",
+            mid: "rgba(125, 211, 252, 0.76)",
+            sung: "#bae6fd",
+          },
+          "EST Gee": {
+            dim: "rgba(168, 85, 247, 0.44)",
+            mid: "rgba(216, 180, 254, 0.76)",
+            sung: "#e9d5ff",
+          },
+          "EST Gee feat. Bloodhound Q50": {
+            dim: "rgba(168, 85, 247, 0.44)",
+            mid: "rgba(216, 180, 254, 0.76)",
+            sung: "#e9d5ff",
+          },
+        },
         socials: [
           {
             label: "Discord",
@@ -1950,6 +2002,11 @@
             accent: "#ea580c",
             deep: "#9a3412",
             glow: "rgba(234, 88, 12, 0.55)",
+            lyricColor: {
+              dim: "rgba(234, 88, 12, 0.44)",
+              mid: "rgba(251, 146, 60, 0.76)",
+              sung: "#ffba75",
+            },
             beatSensitivity: 1.18,
             scrollLerp: 5.4,
             lyricOffsetSec: 0,
@@ -1969,6 +2026,11 @@
             accent: "#ff6b00",
             deep: "#7c2d12",
             glow: "rgba(255, 107, 0, 0.52)",
+            lyricColor: {
+              dim: "rgba(217, 119, 6, 0.44)",
+              mid: "rgba(252, 211, 77, 0.76)",
+              sung: "#fde68a",
+            },
             beatSensitivity: 1.05,
             scrollLerp: 5.0,
             lyricOffsetSec: 0,
@@ -1988,6 +2050,11 @@
             accent: "#f97316",
             deep: "#7c2d12",
             glow: "rgba(249, 115, 22, 0.54)",
+            lyricColor: {
+              dim: "rgba(225, 29, 72, 0.45)",
+              mid: "rgba(251, 113, 133, 0.78)",
+              sung: "#fecdd3",
+            },
             beatSensitivity: 1.24,
             scrollLerp: 5.6,
             lyricOffsetSec: 0,
@@ -2008,6 +2075,11 @@
             accent: "#fb923c",
             deep: "#7c2d12",
             glow: "rgba(251, 146, 60, 0.54)",
+            lyricColor: {
+              dim: "rgba(45, 212, 191, 0.42)",
+              mid: "rgba(94, 234, 212, 0.76)",
+              sung: "#99f6e4",
+            },
             beatSensitivity: 1.18,
             scrollLerp: 5.4,
             lyricOffsetSec: 0,
@@ -2029,6 +2101,11 @@
             accent: "#f97316",
             deep: "#6c2710",
             glow: "rgba(249, 115, 22, 0.55)",
+            lyricColor: {
+              dim: "rgba(192, 132, 252, 0.44)",
+              mid: "rgba(216, 180, 254, 0.78)",
+              sung: "#f3e8ff",
+            },
             beatSensitivity: 1.22,
             scrollLerp: 5.5,
             lyricOffsetSec: 0,
@@ -2077,6 +2154,7 @@
         offsetMinus = $("offset-minus"),
         offsetPlus = $("offset-plus"),
         offsetReadout = $("offset-readout"),
+        colorModeBtn = $("color-mode-btn"),
         syncModeLabel = $("sync-mode-label"),
         muteBtn = $("mute-btn"),
         muteIcon = $("mute-icon"),
@@ -2085,10 +2163,55 @@
 
       let currentSongKey = "248";
       let currentSongConfig = CONFIG.songs["248"];
+      let lyricColorMode =
+        CONFIG.defaultLyricColorMode === "artist" ? "artist" : "song";
       let speedIndex = 0;
       let autoCenterLocked = true;
       let lastMeterRenderMs = 0;
       let intentionalPause = false;
+
+      function applyLyricPalette(song) {
+        const rootStyle = document.documentElement.style;
+        const artistPalette =
+          (CONFIG.artistColors &&
+            (CONFIG.artistColors[song.artist] ||
+              (song.lyricArtist && CONFIG.artistColors[song.lyricArtist]))) ||
+          null;
+        const songPalette = song.lyricColor || null;
+        const fallbackPalette = {
+          dim: "rgba(190, 92, 32, 0.44)",
+          mid: "rgba(238, 126, 56, 0.72)",
+          sung: "#ffba75",
+        };
+
+        const activePalette =
+          lyricColorMode === "artist"
+            ? artistPalette || songPalette || fallbackPalette
+            : songPalette || artistPalette || fallbackPalette;
+
+        rootStyle.setProperty("--lyric-dim", activePalette.dim);
+        rootStyle.setProperty("--lyric-mid", activePalette.mid);
+        rootStyle.setProperty("--lyric-sung", activePalette.sung);
+
+        if (colorModeBtn) {
+          colorModeBtn.textContent =
+            lyricColorMode === "artist" ? "COLOR: ARTIST" : "COLOR: SONG";
+        }
+      }
+
+      function toggleLyricColorMode() {
+        lyricColorMode = lyricColorMode === "song" ? "artist" : "song";
+        applyLyricPalette(currentSongConfig);
+        showToast(
+          lyricColorMode === "artist"
+            ? `Artist lyric colors (${currentSongConfig.lyricArtist || currentSongConfig.artist})`
+            : `Song lyric colors (${currentSongConfig.title})`,
+        );
+      }
+
+      if (colorModeBtn) {
+        colorModeBtn.addEventListener("click", toggleLyricColorMode);
+      }
 
       function setDeckStatus(text) {
         if (deckStatusNote && deckStatusNote.textContent !== text) {
@@ -2798,6 +2921,7 @@
       syncMuteIcon();
       syncPlayIcon();
       updateOffsetUI();
+      applyLyricPalette(currentSongConfig);
       AudioAnalyzer.render({ overall: 0, low: 0, vocal: 0 }, true);
 
       muteBtn.addEventListener("click", () => {
@@ -3321,6 +3445,7 @@
         );
         trackAlbum.textContent = song.album || "ALBUM";
         lyricsEra.textContent = song.meta || "TRACK";
+        applyLyricPalette(song);
         updateOffsetUI();
       }
 
@@ -3638,6 +3763,8 @@
           if (!songPlayer.muted && songPlayer.volume === 0) songPlayer.volume = 1;
           syncMuteIcon();
           showToast(songPlayer.muted ? "Muted" : "Unmuted");
+        } else if (e.key === "c" || e.key === "C") {
+          toggleLyricColorMode();
         } else if (e.key === "n" || e.key === "N") {
           hasEntered = true;
           userPickedSong = true;
