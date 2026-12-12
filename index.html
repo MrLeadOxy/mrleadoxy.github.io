@@ -1464,6 +1464,10 @@
           scale(1.025);
       }
 
+      .lyric-line.is-active.is-vocal-hold {
+        transform: translate3d(0, 0, 0) scale(1.015);
+      }
+
       .lyric-line.is-tag-hit.is-active {
         transform: translate3d(0, 0, 0) scale(1.04);
       }
@@ -1946,7 +1950,7 @@
           <a class="jump-link" id="back-to-profile-link" href="#profile-section"
             >↑ profile</a
           >
-          <span id="sync-mode-label">VOCAL CUE · PAUSE HOLD</span>
+          <span id="sync-mode-label">VOCAL GATE · READY</span>
         </div>
       </div>
     </section>
@@ -2411,7 +2415,7 @@
         const items = tokens.map((token, idx) => {
           const syl = countWordSyllables(token);
           const clean = token.toLowerCase().replace(/[^a-z0-9'*∗＊#]/g, "");
-          const weight = Math.max(0.75, clean.length * 0.08 + syl * 0.38 + 0.3);
+          const weight = Math.max(0.85, clean.length * 0.09 + syl * 0.42 + 0.35);
           const pauseAfterSec = /[.!?…]+$/.test(token)
             ? 0.45
             : /[,;—–]+$/.test(token)
@@ -2439,8 +2443,9 @@
           totalPauseSec += it.pauseAfterSec;
         }
 
-        const effectiveSpan = Math.max(0.45, vocalSpanSec);
-        const vocalBudget = Math.max(0.35, effectiveSpan - totalPauseSec);
+        // Give each word a measured, realistic delivery window so the glow never races
+        const effectiveSpan = Math.max(0.65, vocalSpanSec);
+        const vocalBudget = Math.max(0.45, effectiveSpan - totalPauseSec);
 
         let cursor = lineStartSec;
         return items.map((it) => {
@@ -2502,11 +2507,15 @@
         lastCenteredAnchor: -1,
         smoothTimeSec: 0,
         lastAudioSampleSec: -1,
-        // Vocal-gated highlight clock: freezes when artist stops or slows down
+
+        // Vocal Cadence & Glow Controller state:
+        // cueTimeSec advances ONLY while vocals are actively being delivered.
+        // When the artist stops talking or slows down, cueTimeSec freezes in place.
         cueTimeSec: 0,
         prevEffectiveClock: null,
-        peakVocalRef: 0.18,
-        isVocalStoppedOrSlow: false,
+        peakVocalRef: 0.22,
+        vocalAction: "ACTIVE", // "ACTIVE" | "SLOW" | "STOPPED"
+        lockedActiveIndices: null,
         targetScrollTop: 0,
         scrollVel: 0,
         hasTargetScroll: false,
@@ -2775,7 +2784,7 @@
             const isTagHit = isProducerTagLine(cleanText);
             const vocalSpan = isTagHit
               ? 0.25
-              : Math.max(0.45, line.vocalSpan || 2.2);
+              : Math.max(0.55, line.vocalSpan || 2.4);
 
             return {
               ...line,
@@ -2821,11 +2830,11 @@
               }
             }
             const gapToNext =
-              nextStart != null ? Math.max(0.35, nextStart - line.time) : 2.6;
+              nextStart != null ? Math.max(0.45, nextStart - line.time) : 2.8;
             const words = line.text.trim().split(/\s+/).filter(Boolean);
             const estVocalSec = Math.max(
-              0.75,
-              Math.min(4.2, words.length * 0.28 + 0.45),
+              0.9,
+              Math.min(4.6, words.length * 0.34 + 0.5),
             );
             const vocalSpan = Math.min(gapToNext, estVocalSec);
             const isAdlibStack =
@@ -2857,8 +2866,8 @@
           try {
             this.audioCtx = new AudioCtx();
             this.analyser = this.audioCtx.createAnalyser();
-            this.analyser.fftSize = 256;
-            this.analyser.smoothingTimeConstant = 0.55;
+            this.analyser.fftSize = 512;
+            this.analyser.smoothingTimeConstant = 0.42;
             const src = this.audioCtx.createMediaElementSource(songPlayer);
             src.connect(this.analyser);
             this.analyser.connect(this.audioCtx.destination);
@@ -2886,9 +2895,10 @@
             try {
               this.analyser.getByteFrequencyData(this.freqData);
               const len = this.freqData.length;
-              // Low/808 band (bins 1..8)
+
+              // Sub/808 & kick band (bins 1..14)
               let lowSum = 0;
-              const lowEnd = Math.min(len, 9);
+              const lowEnd = Math.min(len, 15);
               for (let i = 1; i < lowEnd; i += 1) {
                 lowSum += this.freqData[i] / 255;
               }
@@ -2897,24 +2907,26 @@
                 (lowSum / Math.max(1, lowEnd - 1)) * 0.95 * sens,
               );
 
-              // Vocal presence/mid-high band (bins 10..68)
+              // Vocal fundamental + formants + consonant articulation (bins 16..135)
               let vocalSum = 0;
-              let vocalPeak = 0;
-              const vStart = Math.min(len - 1, 10);
-              const vEnd = Math.min(len, 68);
+              let vocalSqSum = 0;
+              const vStart = Math.min(len - 1, 16);
+              const vEnd = Math.min(len, 136);
+              const vCount = Math.max(1, vEnd - vStart);
               for (let i = vStart; i < vEnd; i += 1) {
                 const v = this.freqData[i] / 255;
                 vocalSum += v;
-                if (v > vocalPeak) vocalPeak = v;
+                vocalSqSum += v * v;
               }
-              const vocalAvg = vocalSum / Math.max(1, vEnd - vStart);
+              const vocalMean = vocalSum / vCount;
+              const vocalRms = Math.sqrt(vocalSqSum / vCount);
               const vocal = Math.min(
                 1,
-                (vocalAvg * 0.65 + vocalPeak * 0.45) * 1.15 * sens,
+                (vocalMean * 0.5 + vocalRms * 0.65) * 1.25 * sens,
               );
 
               return {
-                overall: Math.min(1, low * 0.45 + vocal * 0.65),
+                overall: Math.min(1, low * 0.42 + vocal * 0.68),
                 low,
                 vocal,
               };
@@ -2931,7 +2943,7 @@
             Math.min(0.85, (0.42 + 0.28 * Math.cos(t * 3.7)) * sens),
           );
           return {
-            overall: Math.min(1, low * 0.45 + vocal * 0.65),
+            overall: Math.min(1, low * 0.42 + vocal * 0.68),
             low,
             vocal,
           };
@@ -2939,7 +2951,7 @@
 
         renderMeter(bands, force = false) {
           const attack = (cur, target) =>
-            cur + (target - cur) * (target > cur ? 0.38 : 0.22);
+            cur + (target - cur) * (target > cur ? 0.45 : 0.26);
 
           this.overallEnergy = attack(this.overallEnergy, bands.overall);
           this.lowEnergy = attack(this.lowEnergy, bands.low);
@@ -2963,9 +2975,12 @@
           energyReadout.textContent = `${pct}%`;
 
           if (pct === 0) energyLabel.textContent = "BAR GAIN";
-          else if (this.isVocalStoppedOrSlow) energyLabel.textContent = "VOCAL HOLD";
+          else if (this.vocalAction === "STOPPED")
+            energyLabel.textContent = "PAUSED / STOP";
+          else if (this.vocalAction === "SLOW")
+            energyLabel.textContent = "SLOW FLOW";
           else if (this.lowEnergy >= 0.65) energyLabel.textContent = "LOW / 808";
-          else if (this.vocalEnergy >= 0.55)
+          else if (this.vocalEnergy >= 0.52)
             energyLabel.textContent = "VOCAL HEAT";
           else energyLabel.textContent = "IN POCKET";
 
@@ -3044,23 +3059,25 @@
           return Math.max(0, this.smoothTimeSec);
         },
 
-        // Computes vocal-gated cue clock: freezes when vocals drop or artist slows down,
-        // even while the beat/808s keep playing.
+        // Determines whether the rapper is actively rapping, slowing down, or stopped,
+        // and updates `cueTimeSec` so the glow NEVER outruns the vocals.
         computeVocalCueTime(rawEffectiveTime, snap = false) {
           if (snap || this.prevEffectiveClock === null) {
             this.prevEffectiveClock = rawEffectiveTime;
             this.cueTimeSec = rawEffectiveTime;
-            this.isVocalStoppedOrSlow = false;
+            this.vocalAction = "ACTIVE";
+            this.lockedActiveIndices = null;
             return this.cueTimeSec;
           }
 
           const delta = rawEffectiveTime - this.prevEffectiveClock;
           this.prevEffectiveClock = rawEffectiveTime;
 
-          // Seeked or jumped -> snap cue clock
+          // User seeked or jumped -> snap everything cleanly
           if (delta < -0.05 || delta > 0.6) {
             this.cueTimeSec = rawEffectiveTime;
-            this.isVocalStoppedOrSlow = false;
+            this.vocalAction = "ACTIVE";
+            this.lockedActiveIndices = null;
             return this.cueTimeSec;
           }
 
@@ -3069,28 +3086,48 @@
           }
 
           if (this.audioGraphReady && !songPlayer.paused) {
-            // Track active vocal level relative to recent vocal peak so beat/808s don't fool it
+            // Update vocal ceiling slowly when strong vocals are present
             if (this.vocalEnergy > this.peakVocalRef) {
-              this.peakVocalRef += (this.vocalEnergy - this.peakVocalRef) * 0.35;
+              this.peakVocalRef += (this.vocalEnergy - this.peakVocalRef) * 0.25;
             } else {
               this.peakVocalRef = Math.max(
-                0.12,
-                this.peakVocalRef - delta * 0.04,
+                0.15,
+                this.peakVocalRef - delta * 0.025,
               );
             }
 
-            const relVocal = this.vocalEnergy / Math.max(0.12, this.peakVocalRef);
-            const vocalDominance = this.vocalEnergy - this.lowEnergy * 0.65;
+            const relVocal =
+              this.vocalEnergy / Math.max(0.15, this.peakVocalRef);
+            const vocalOverBeat = this.vocalEnergy - this.lowEnergy * 0.72;
 
-            // Stopped talking or slowed down: vocal energy drops sharply below peak/beat
-            if (relVocal < 0.42 || vocalDominance < 0.04 || this.vocalEnergy < 0.13) {
-              this.isVocalStoppedOrSlow = true;
-              // Freeze cueTimeSec completely while he stops or slows down
+            // Stopped talking / dead air / beat-only: FREEZE cueTimeSec completely
+            if (
+              this.vocalEnergy < 0.14 ||
+              relVocal < 0.45 ||
+              vocalOverBeat < 0.02
+            ) {
+              this.vocalAction = "STOPPED";
+              if (!this.lockedActiveIndices && this.lines.length) {
+                this.lockedActiveIndices = this.getActiveIndices(this.cueTimeSec);
+              }
               return this.cueTimeSec;
             }
 
-            this.isVocalStoppedOrSlow = false;
-            const paceScale = Math.min(1.2, Math.max(0.55, relVocal * 0.95));
+            // Slowed down delivery: advance very slowly (0.28x) and lock line transition
+            if (relVocal < 0.68 || this.vocalEnergy < 0.23) {
+              this.vocalAction = "SLOW";
+              this.lockedActiveIndices = null;
+              this.cueTimeSec = Math.min(
+                rawEffectiveTime,
+                this.cueTimeSec + delta * 0.28,
+              );
+              return this.cueTimeSec;
+            }
+
+            // Active rapping: keep glow paced so it never races ahead of delivery
+            this.vocalAction = "ACTIVE";
+            this.lockedActiveIndices = null;
+            const paceScale = Math.min(1.0, Math.max(0.55, relVocal * 0.85));
             this.cueTimeSec = Math.min(
               rawEffectiveTime,
               this.cueTimeSec + delta * paceScale,
@@ -3098,7 +3135,8 @@
             return this.cueTimeSec;
           }
 
-          this.isVocalStoppedOrSlow = false;
+          this.vocalAction = "ACTIVE";
+          this.lockedActiveIndices = null;
           this.cueTimeSec = rawEffectiveTime;
           return this.cueTimeSec;
         },
@@ -3198,7 +3236,8 @@
             this.rafId = null;
           }
           this.lastTickMs = null;
-          this.isVocalStoppedOrSlow = false;
+          this.vocalAction = "ACTIVE";
+          this.lockedActiveIndices = null;
           this.renderMeter({ overall: 0, low: 0, vocal: 0 }, true);
         },
 
@@ -3210,7 +3249,8 @@
             if (document.hidden || songPlayer.paused || songPlayer.ended) {
               this.rafId = null;
               this.lastTickMs = null;
-              this.isVocalStoppedOrSlow = false;
+              this.vocalAction = "ACTIVE";
+              this.lockedActiveIndices = null;
               this.renderMeter({ overall: 0, low: 0, vocal: 0 }, true);
               return;
             }
@@ -3274,7 +3314,8 @@
           songPlayer.currentTime = targetTime;
           this.getExactTime(0, true);
           this.prevEffectiveClock = null;
-          this.peakVocalRef = 0.18;
+          this.peakVocalRef = 0.22;
+          this.lockedActiveIndices = null;
           this.clearManualScroll();
           this.lastCenteredAnchor = -1;
           this.lastPct = -1;
@@ -3291,7 +3332,8 @@
           songPlayer.currentTime = next;
           this.getExactTime(0, true);
           this.prevEffectiveClock = null;
-          this.peakVocalRef = 0.18;
+          this.peakVocalRef = 0.22;
+          this.lockedActiveIndices = null;
           this.clearManualScroll();
           this.lastCenteredAnchor = -1;
           this.lastPct = -1;
@@ -3325,8 +3367,9 @@
           this.lastAudioSampleSec = -1;
           this.cueTimeSec = 0;
           this.prevEffectiveClock = null;
-          this.peakVocalRef = 0.18;
-          this.isVocalStoppedOrSlow = false;
+          this.peakVocalRef = 0.22;
+          this.vocalAction = "ACTIVE";
+          this.lockedActiveIndices = null;
           this.lastSec = -1;
           this.lastPct = -1;
           this.lastCadenceText = "";
@@ -3379,6 +3422,9 @@
 
         getActiveIndices(effectiveTime) {
           if (!this.lines.length) return [];
+          if (this.lockedActiveIndices && this.lockedActiveIndices.length) {
+            return this.lockedActiveIndices;
+          }
           if (this.lines[0].time == null || effectiveTime < this.lines[0].time)
             return [0];
 
@@ -3415,6 +3461,8 @@
           const hasActive = activeIndices.length > 0;
           const minA = hasActive ? activeIndices[0] : 9999;
           const maxA = hasActive ? activeIndices[activeIndices.length - 1] : -1;
+          const isHolding =
+            this.vocalAction === "STOPPED" || this.vocalAction === "SLOW";
 
           for (let i = 0; i < this.lineEls.length; i += 1) {
             const el = this.lineEls[i];
@@ -3436,6 +3484,7 @@
             const isFar = !isActive && hasActive && dist >= 3;
 
             el.classList.toggle("is-active", isActive);
+            el.classList.toggle("is-vocal-hold", isActive && isHolding);
             el.classList.toggle("is-past", isPast);
             el.classList.toggle("is-near", isNear);
             el.classList.toggle("is-far", isFar);
@@ -3451,10 +3500,9 @@
           }
         },
 
-        applyWordSweep(activeIndices, currentTime, isPausedOrSlow = false) {
+        applyWordSweep(activeIndices, currentTime) {
           this.setLineStates(activeIndices);
           let primaryLine = null;
-          let anyInPause = isPausedOrSlow;
 
           for (const idx of activeIndices) {
             const line = this.lines[idx];
@@ -3482,14 +3530,8 @@
                 span.style.setProperty("--wipe-stop", "0%");
               } else if (currentTime >= wp.endSec) {
                 span.style.setProperty("--wipe-stop", "128%");
-                if (
-                  wp.holdUntilSec > wp.endSec &&
-                  currentTime < wp.holdUntilSec
-                ) {
-                  anyInPause = true;
-                }
               } else {
-                const dur = Math.max(0.05, wp.endSec - wp.startSec);
+                const dur = Math.max(0.08, wp.endSec - wp.startSec);
                 const localProg = Math.max(
                   0,
                   Math.min(1, (currentTime - wp.startSec) / dur),
@@ -3509,9 +3551,11 @@
           ) {
             const label = primaryLine.isTagHit
               ? "PRODUCER TAG · HIGHLIGHTED"
-              : anyInPause
-                ? "VOCAL PAUSE · FROZEN"
-                : "VOCAL CUE · PAUSE HOLD";
+              : this.vocalAction === "STOPPED"
+                ? "FROZEN · VOCAL STOP"
+                : this.vocalAction === "SLOW"
+                  ? "SLOWED · HOLDING"
+                  : "ACTIVE · VOCAL SYNC";
             if (label !== this.lastCadenceText) {
               this.lastCadenceText = label;
               syncModeLabel.textContent = label;
@@ -3641,7 +3685,7 @@
               buildBurstWordPlan(
                 line.text,
                 line.time || 0,
-                line.vocalSpan || 2.2,
+                line.vocalSpan || 2.4,
                 null,
               );
             const spans = [];
@@ -3685,7 +3729,8 @@
                 this.clearManualScroll();
                 this.lastCenteredAnchor = -1;
                 this.prevEffectiveClock = null;
-                this.peakVocalRef = 0.18;
+                this.peakVocalRef = 0.22;
+                this.lockedActiveIndices = null;
                 this.programmaticScrollUntil = Date.now() + 180;
                 this.lastPct = -1;
                 songPlayer.currentTime = seekTarget;
@@ -3839,18 +3884,14 @@
           const cueEffective = this.computeVocalCueTime(rawEffective, snap);
           const activeIndices = this.getActiveIndices(cueEffective);
 
-          this.applyWordSweep(
-            activeIndices,
-            cueEffective,
-            this.isVocalStoppedOrSlow,
-          );
+          this.applyWordSweep(activeIndices, cueEffective);
 
           if (
             !this.tagMode &&
             activeIndices.length > 0 &&
             this.autoLock &&
             Date.now() > this.manualScrollUntil &&
-            !this.isVocalStoppedOrSlow
+            this.vocalAction === "ACTIVE"
           ) {
             this.queueCenterScroll(activeIndices, snap);
           }
@@ -3922,7 +3963,8 @@
               songPlayer.currentTime = 0;
               this.getExactTime(0, true);
               this.prevEffectiveClock = null;
-              this.peakVocalRef = 0.18;
+              this.peakVocalRef = 0.22;
+              this.lockedActiveIndices = null;
               this.clearManualScroll();
               this.lastCenteredAnchor = -1;
               this.lastPct = -1;
@@ -4085,7 +4127,8 @@
               songPlayer.currentTime = 0;
               this.getExactTime(0, true);
               this.prevEffectiveClock = null;
-              this.peakVocalRef = 0.18;
+              this.peakVocalRef = 0.22;
+              this.lockedActiveIndices = null;
               this.clearManualScroll();
               this.lastCenteredAnchor = -1;
               this.play();
@@ -4101,7 +4144,8 @@
           songPlayer.addEventListener("seeked", () => {
             const t = this.getExactTime(0, true);
             this.prevEffectiveClock = null;
-            this.peakVocalRef = 0.18;
+            this.peakVocalRef = 0.22;
+            this.lockedActiveIndices = null;
             this.clearManualScroll();
             this.lastCenteredAnchor = -1;
             this.lastPct = -1;
