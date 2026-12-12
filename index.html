@@ -1317,6 +1317,9 @@
       }
 
       .lyric-line {
+        --line-dim: var(--lyric-dim);
+        --line-mid: var(--lyric-mid);
+        --line-sung: var(--lyric-sung);
         margin: 0 auto;
         max-width: 100%;
         padding: 10px 8px;
@@ -1328,9 +1331,9 @@
         transform: translate3d(0, 0, 0) scale(0.985);
         filter: blur(0px);
         transition:
-          opacity 0.25s cubic-bezier(0.22, 1, 0.36, 1),
-          transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
-          filter 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+          opacity 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+          transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+          filter 0.2s cubic-bezier(0.22, 1, 0.36, 1);
         cursor: pointer;
         user-select: none;
       }
@@ -1357,7 +1360,7 @@
         opacity: 1;
         transform: translate3d(0, 0, 0) scale(1.05);
         filter: blur(0px);
-        text-shadow: 0 0 24px color-mix(in srgb, var(--lyric-sung) 45%, transparent);
+        text-shadow: 0 0 24px color-mix(in srgb, var(--line-sung) 45%, transparent);
       }
 
       .lyric-line.is-adlib-stack {
@@ -1372,19 +1375,19 @@
         position: relative;
         display: inline-block;
         padding-right: 0.06em;
-        color: var(--lyric-dim);
-        transition: color 0.2s ease;
+        color: var(--line-dim);
+        transition: color 0.16s ease;
       }
 
       .lyric-line.is-active .lyric-word {
-        color: var(--lyric-mid);
+        color: var(--line-mid);
       }
 
       .lyric-word::after {
         content: attr(data-word);
         position: absolute;
         inset: 0;
-        color: var(--lyric-sung);
+        color: var(--line-sung);
         pointer-events: none;
         clip-path: inset(-22% calc(100% - var(--wipe)) -22% 0%);
         -webkit-clip-path: inset(-22% calc(100% - var(--wipe)) -22% 0%);
@@ -1392,7 +1395,7 @@
 
       .lyric-line.is-near .lyric-word,
       .lyric-line.is-past .lyric-word {
-        color: var(--lyric-mid);
+        color: var(--line-mid);
       }
 
       .lyric-line:not(.is-active) .lyric-word::after {
@@ -1400,11 +1403,11 @@
       }
 
       .lyric-line.is-far .lyric-word {
-        color: var(--lyric-dim);
+        color: var(--line-dim);
       }
 
       .lyric-line:hover .lyric-word {
-        color: var(--lyric-sung);
+        color: var(--line-sung);
       }
 
       .lyrics-box.is-user-scrolling .lyric-line:not(.is-active) {
@@ -1854,7 +1857,7 @@
               +
             </button>
           </div>
-          <span id="sync-mode-label">LRCLIB focus sync</span>
+          <span id="sync-mode-label">LRCLIB ultra-smooth sync</span>
         </div>
       </div>
     </section>
@@ -1882,6 +1885,52 @@
         "/css2?family=JetBrains+Mono:wght@500;600&family=Space+Grotesk:wght@500;700&display=swap",
       );
       document.head.appendChild(fontLink);
+
+      const ARTIST_COLOR_PALETTES = [
+        {
+          dim: "rgba(251, 146, 60, 0.44)",
+          mid: "rgba(253, 186, 116, 0.82)",
+          sung: "#ffedd5",
+        },
+        {
+          dim: "rgba(56, 189, 248, 0.44)",
+          mid: "rgba(125, 211, 252, 0.82)",
+          sung: "#e0f2fe",
+        },
+        {
+          dim: "rgba(244, 114, 182, 0.44)",
+          mid: "rgba(249, 168, 212, 0.82)",
+          sung: "#fce7f3",
+        },
+        {
+          dim: "rgba(52, 211, 153, 0.44)",
+          mid: "rgba(110, 231, 183, 0.82)",
+          sung: "#d1fae5",
+        },
+        {
+          dim: "rgba(192, 132, 252, 0.44)",
+          mid: "rgba(216, 180, 254, 0.82)",
+          sung: "#f3e8ff",
+        },
+        {
+          dim: "rgba(250, 204, 21, 0.44)",
+          mid: "rgba(253, 224, 71, 0.82)",
+          sung: "#fef9c3",
+        },
+      ];
+
+      function getGeneratedArtistPalette(artistName) {
+        const clean = String(artistName || "").trim().toLowerCase();
+        if (!clean) return ARTIST_COLOR_PALETTES[0];
+        let hash = 2166136261;
+        for (let i = 0; i < clean.length; i += 1) {
+          hash ^= clean.charCodeAt(i);
+          hash = Math.imul(hash, 16777619);
+        }
+        return ARTIST_COLOR_PALETTES[
+          Math.abs(hash) % ARTIST_COLOR_PALETTES.length
+        ];
+      }
 
       const CONFIG = {
         discordId: "304018371509485568",
@@ -1950,8 +1999,15 @@
               mid: "rgba(251, 146, 60, 0.78)",
               sung: "#ffba75",
             },
+            artistColors: {
+              "Lil Durk": {
+                dim: "rgba(251, 146, 60, 0.44)",
+                mid: "rgba(253, 186, 116, 0.82)",
+                sung: "#ffedd5",
+              },
+            },
             beatSensitivity: 1.18,
-            scrollLerp: 5.4,
+            scrollLerp: 7.2,
             lyricOffsetSec: 0,
           },
           "pelle-coat": {
@@ -1968,8 +2024,15 @@
               mid: "rgba(252, 211, 77, 0.78)",
               sung: "#fde68a",
             },
+            artistColors: {
+              "Lil Durk": {
+                dim: "rgba(251, 191, 36, 0.44)",
+                mid: "rgba(253, 224, 71, 0.82)",
+                sung: "#fef9c3",
+              },
+            },
             beatSensitivity: 1.05,
-            scrollLerp: 5.0,
+            scrollLerp: 7.0,
             lyricOffsetSec: 0,
           },
           "opps-on-deck": {
@@ -1986,8 +2049,15 @@
               mid: "rgba(251, 113, 133, 0.8)",
               sung: "#fecdd3",
             },
+            artistColors: {
+              Vonoff1700: {
+                dim: "rgba(251, 113, 133, 0.45)",
+                mid: "rgba(253, 164, 175, 0.84)",
+                sung: "#ffe4e6",
+              },
+            },
             beatSensitivity: 1.24,
-            scrollLerp: 5.6,
+            scrollLerp: 7.4,
             lyricOffsetSec: 0,
           },
           "bad-kids": {
@@ -2005,8 +2075,20 @@
               mid: "rgba(94, 234, 212, 0.78)",
               sung: "#99f6e4",
             },
+            artistColors: {
+              "Polo G": {
+                dim: "rgba(56, 189, 248, 0.44)",
+                mid: "rgba(125, 211, 252, 0.84)",
+                sung: "#e0f2fe",
+              },
+              GloRilla: {
+                dim: "rgba(244, 114, 182, 0.45)",
+                mid: "rgba(249, 168, 212, 0.84)",
+                sung: "#fce7f3",
+              },
+            },
             beatSensitivity: 1.18,
-            scrollLerp: 5.4,
+            scrollLerp: 7.2,
             lyricOffsetSec: 0,
           },
           flash: {
@@ -2024,8 +2106,20 @@
               mid: "rgba(216, 180, 254, 0.8)",
               sung: "#ffffff",
             },
+            artistColors: {
+              "EST Gee": {
+                dim: "rgba(251, 146, 60, 0.44)",
+                mid: "rgba(253, 186, 116, 0.84)",
+                sung: "#ffedd5",
+              },
+              "Bloodhound Q50": {
+                dim: "rgba(192, 132, 252, 0.45)",
+                mid: "rgba(216, 180, 254, 0.84)",
+                sung: "#f3e8ff",
+              },
+            },
             beatSensitivity: 1.22,
-            scrollLerp: 5.5,
+            scrollLerp: 7.4,
             lyricOffsetSec: 0,
           },
         },
@@ -2090,6 +2184,93 @@
         rootStyle.setProperty("--lyric-sung", p.sung);
       }
 
+      function splitSongArtists(song) {
+        const raw = [song.lyricArtist, song.artist]
+          .filter(Boolean)
+          .join(" ")
+          .split(/\s*(?:feat\.?|ft\.?|featuring|with|x|&|,|\+)\s*/i)
+          .map((s) => s.trim())
+          .filter(Boolean);
+        return Array.from(new Set(raw));
+      }
+
+      function resolveArtistPalette(song, artistName) {
+        const map = (song && song.artistColors) || {};
+        if (artistName) {
+          if (map[artistName]) return map[artistName];
+          const lower = artistName.toLowerCase();
+          const matchedKey = Object.keys(map).find(
+            (k) =>
+              k.toLowerCase() === lower ||
+              lower.includes(k.toLowerCase()) ||
+              k.toLowerCase().includes(lower),
+          );
+          if (matchedKey) return map[matchedKey];
+          return getGeneratedArtistPalette(artistName);
+        }
+        const artists = splitSongArtists(song || currentSongConfig);
+        const primary = artists[0] || "";
+        if (primary && map[primary]) return map[primary];
+        return (
+          (song && song.lyricColor) || {
+            dim: "rgba(190, 92, 32, 0.44)",
+            mid: "rgba(238, 126, 56, 0.78)",
+            sung: "#ffba75",
+          }
+        );
+      }
+
+      function extractLineArtistCue(rawText, song) {
+        let text = String(rawText || "").trim();
+        let detectedArtist = null;
+
+        // Match leading [Artist] or (Artist) or Artist:
+        const bracketCue = text.match(/^\[([^\]]{1,40})\]\s*(.+)$/);
+        if (bracketCue) {
+          detectedArtist = bracketCue[1].trim();
+          text = bracketCue[2].trim();
+        } else {
+          const colonCue = text.match(/^([A-Za-z0-9 .&'_-]{1,32}):\s+(.+)$/);
+          if (colonCue) {
+            const candidate = colonCue[1].trim().toLowerCase();
+            const isKnownArtist = splitSongArtists(song).some(
+              (a) =>
+                a.toLowerCase() === candidate ||
+                a.toLowerCase().includes(candidate),
+            );
+            const hasExplicitMap =
+              song &&
+              song.artistColors &&
+              Object.keys(song.artistColors).some(
+                (k) => k.toLowerCase() === candidate,
+              );
+            if (isKnownArtist || hasExplicitMap) {
+              detectedArtist = colonCue[1].trim();
+              text = colonCue[2].trim();
+            }
+          }
+        }
+
+        // Also check inline (Artist) or [Artist] cues if no prefix was found
+        if (!detectedArtist && song && song.artistColors) {
+          const inlineCue = text.match(/[\[(]([A-Za-z0-9 .&'_-]{2,32})[\])]/);
+          if (inlineCue) {
+            const cueVal = inlineCue[1].trim().toLowerCase();
+            const matchedKey = Object.keys(song.artistColors).find(
+              (k) =>
+                k.toLowerCase() === cueVal ||
+                cueVal.includes(k.toLowerCase()) ||
+                k.toLowerCase().includes(cueVal),
+            );
+            if (matchedKey) {
+              detectedArtist = matchedKey;
+            }
+          }
+        }
+
+        return { text, artist: detectedArtist };
+      }
+
       function setDeckStatus(text) {
         if (deckStatusNote && deckStatusNote.textContent !== text) {
           deckStatusNote.textContent = text;
@@ -2112,7 +2293,6 @@
         );
         currentSongConfig.lyricOffsetSec = next;
         updateOffsetUI();
-        lastActiveGroupKey = "";
         updateSyncedLyrics(true);
         showToast(`Lyric offset: ${offsetReadout.textContent}`);
       }
@@ -2313,10 +2493,10 @@
         smoothMediaClock += dtSec * rate;
         const drift = actual - smoothMediaClock;
 
-        if (Math.abs(drift) > 0.35) {
+        if (Math.abs(drift) > 0.28) {
           smoothMediaClock = actual;
         } else {
-          smoothMediaClock += drift * Math.min(1, dtSec * 12);
+          smoothMediaClock += drift * Math.min(1, dtSec * 16);
         }
 
         return Math.max(0, smoothMediaClock);
@@ -2428,7 +2608,6 @@
       let manualLyricScrollUntil = 0;
       let programmaticLyricScrollUntil = 0;
       let manualScrollClearTimer = null;
-      let lastActiveGroupKey = "";
       let lastRenderedSec = -1;
       let lastRenderedPct = -1;
       let loopCurrentTrack = false;
@@ -2538,12 +2717,13 @@
           return;
         }
         const diff = targetLyricScrollTop - lyricsBox.scrollTop;
-        programmaticLyricScrollUntil = Date.now() + 180;
-        if (Math.abs(diff) < 0.25) {
+        if (Math.abs(diff) < 0.2) {
+          programmaticLyricScrollUntil = Date.now() + 90;
           lyricsBox.scrollTop = targetLyricScrollTop;
           hasTargetLyricScroll = false;
         } else {
-          const lerpRate = currentSongConfig.scrollLerp || 5.4;
+          programmaticLyricScrollUntil = Date.now() + 90;
+          const lerpRate = currentSongConfig.scrollLerp || 7.2;
           const alpha = reducedMotion
             ? 1
             : 1 - Math.exp(-lerpRate * Math.min(0.05, Math.max(0.004, dtSec)));
@@ -2602,7 +2782,6 @@
         songPlayer.currentTime = nextTime;
         resetSmoothMediaClock(nextTime);
         clearManualLyricScroll();
-        lastActiveGroupKey = "";
         lastRenderedPct = -1;
         updateSyncedLyrics(true, nextTime);
       }
@@ -2685,9 +2864,8 @@
         autolockBtn.setAttribute("aria-pressed", String(autoCenterLocked));
         if (autoCenterLocked) {
           clearManualLyricScroll();
-          lastActiveGroupKey = "";
           updateSyncedLyrics(true);
-          syncModeLabel.textContent = "LRCLIB focus sync";
+          syncModeLabel.textContent = "LRCLIB ultra-smooth sync";
           showToast("Lyric auto-center locked");
         } else {
           hasTargetLyricScroll = false;
@@ -2705,7 +2883,6 @@
           songPlayer.currentTime = 0;
           resetSmoothMediaClock(0);
           clearManualLyricScroll();
-          lastActiveGroupKey = "";
           lastRenderedPct = -1;
           updateSyncedLyrics(true, 0);
         } else {
@@ -2747,7 +2924,6 @@
           songPlayer.currentTime = 0;
           resetSmoothMediaClock(0);
           clearManualLyricScroll();
-          lastActiveGroupKey = "";
           songPlayer.play().catch(() => {});
           return;
         }
@@ -2898,7 +3074,41 @@
         return c * c * c * (c * (c * 6 - 15) + 10);
       }
 
-      function parseLrc(lrc, songKey) {
+      function assignLineArtists(parsedLines, song) {
+        const artists = splitSongArtists(song);
+        const mappedArtists = Object.keys((song && song.artistColors) || {});
+        const roster = Array.from(new Set([...mappedArtists, ...artists]));
+
+        let currentArtist = roster[0] || song.lyricArtist || song.artist || "";
+        return parsedLines.map((line) => {
+          const cue = extractLineArtistCue(line.text, song);
+          const cleanText = cue.text || line.text;
+          if (cue.artist) {
+            currentArtist = cue.artist;
+          } else if (roster.length > 1 && !line.isAdlibStack) {
+            // Alternate cleanly if multiple song artists exist and no explicit cue is present
+            const idx = roster.indexOf(currentArtist);
+            if (idx === -1) {
+              currentArtist = roster[0];
+            }
+          }
+          const palette = resolveArtistPalette(song, currentArtist);
+          return {
+            ...line,
+            text: cleanText,
+            artist: currentArtist,
+            palette,
+            wordPlan: buildWordPlan(
+              cleanText,
+              line.time,
+              line.endTime,
+              line.customPairs,
+            ),
+          };
+        });
+      }
+
+      function parseLrc(lrc, songKey, song = currentSongConfig) {
         const sameTimeEps = CONFIG.simultaneousAdlibEps || 0.05;
         const raw = String(lrc || "")
           .split(/\r?\n/)
@@ -2919,7 +3129,7 @@
           .filter(Boolean)
           .sort((a, b) => a.time - b.time || a.origIdx - b.origIdx);
 
-        return raw.map((line, i) => {
+        const baseParsed = raw.map((line, i) => {
           let nextStartTime = null;
           for (let j = i + 1; j < raw.length; j += 1) {
             if (raw[j].time - line.time > sameTimeEps) {
@@ -2942,15 +3152,17 @@
             text: line.text,
             windowSec,
             isAdlibStack,
-            wordPlan: buildWordPlan(line.text, line.time, endTime, customPairs),
+            customPairs,
           };
         });
+
+        return assignLineArtists(baseParsed, song);
       }
 
       function markManualLyricScroll() {
         if (Date.now() <= programmaticLyricScrollUntil) return;
         hasTargetLyricScroll = false;
-        manualLyricScrollUntil = Date.now() + 4200;
+        manualLyricScrollUntil = Date.now() + 2600;
         lyricsBox.classList.add("is-user-scrolling");
         if (autoCenterLocked) {
           syncModeLabel.textContent = "paused while scrolling";
@@ -2959,9 +3171,9 @@
         manualScrollClearTimer = setTimeout(() => {
           lyricsBox.classList.remove("is-user-scrolling");
           if (autoCenterLocked) {
-            syncModeLabel.textContent = "LRCLIB focus sync";
+            syncModeLabel.textContent = "LRCLIB ultra-smooth sync";
           }
-        }, 4200);
+        }, 2600);
       }
 
       function clearManualLyricScroll() {
@@ -2969,7 +3181,7 @@
         clearTimeout(manualScrollClearTimer);
         lyricsBox.classList.remove("is-user-scrolling");
         if (autoCenterLocked) {
-          syncModeLabel.textContent = "LRCLIB focus sync";
+          syncModeLabel.textContent = "LRCLIB ultra-smooth sync";
         }
       }
 
@@ -3013,10 +3225,6 @@
       }
 
       function setLineClasses(activeIndices) {
-        const groupKey = activeIndices.join(",");
-        if (groupKey === lastActiveGroupKey) return;
-        lastActiveGroupKey = groupKey;
-
         const activeSet = new Set(activeIndices);
         const hasActive = activeIndices.length > 0;
         const minActive = hasActive ? activeIndices[0] : 9999;
@@ -3121,8 +3329,8 @@
           Math.max(0, groupMid - lyricsBox.clientHeight * 0.5),
         );
 
-        programmaticLyricScrollUntil = Date.now() + 260;
         if (snapImmediate || reducedMotion) {
+          programmaticLyricScrollUntil = Date.now() + 140;
           lyricsBox.scrollTop = targetLyricScrollTop;
           hasTargetLyricScroll = false;
         } else {
@@ -3136,7 +3344,6 @@
         lyricLines = lines;
         lyricElements = [];
         lyricWordSpans = [];
-        lastActiveGroupKey = "";
         hasTargetLyricScroll = false;
 
         if (!lines.length) {
@@ -3152,6 +3359,16 @@
           element.className = line.isAdlibStack
             ? "lyric-line is-adlib-stack"
             : "lyric-line";
+          const palette = line.palette || resolveArtistPalette(currentSongConfig, line.artist);
+          if (palette) {
+            element.style.setProperty("--line-dim", palette.dim);
+            element.style.setProperty("--line-mid", palette.mid);
+            element.style.setProperty("--line-sung", palette.sung);
+          }
+          if (line.artist) {
+            element.title = line.artist;
+          }
+
           const plan =
             line.wordPlan ||
             buildWordPlan(line.text, line.time || 0, line.endTime || 3.6);
@@ -3178,8 +3395,7 @@
               const offsetSec = Number(currentSongConfig.lyricOffsetSec || 0);
               const seekTarget = Math.max(0, line.time - offsetSec);
               clearManualLyricScroll();
-              programmaticLyricScrollUntil = Date.now() + 350;
-              lastActiveGroupKey = "";
+              programmaticLyricScrollUntil = Date.now() + 220;
               lastRenderedPct = -1;
               songPlayer.currentTime = seekTarget;
               resetSmoothMediaClock(seekTarget);
@@ -3195,9 +3411,8 @@
           lyricWordSpans.push(spans);
         });
 
-        programmaticLyricScrollUntil = Date.now() + 250;
+        programmaticLyricScrollUntil = Date.now() + 180;
         lyricsBox.scrollTop = 0;
-        lastActiveGroupKey = "";
         updateSyncedLyrics(true, songPlayer.currentTime || 0);
       }
 
@@ -3273,12 +3488,12 @@
           }
 
           if (data.syncedLyrics) {
-            const parsed = parseLrc(data.syncedLyrics, songKey);
+            const parsed = parseLrc(data.syncedLyrics, songKey, song);
             if (!parsed.length) throw new Error("Empty parsed LRC");
             lyricsCache.set(cacheKey, { lines: parsed, synced: true });
             renderLyrics(parsed, true, token);
           } else if (data.plainLyrics) {
-            const plain = data.plainLyrics
+            const rawPlain = data.plainLyrics
               .split(/\r?\n/)
               .map((text) => sanitizeLyricText(text))
               .filter(Boolean)
@@ -3288,8 +3503,8 @@
                 text: trimmed,
                 windowSec: 3.8,
                 isAdlibStack: false,
-                wordPlan: buildWordPlan(trimmed, idx * 3.8, (idx + 1) * 3.8),
               }));
+            const plain = assignLineArtists(rawPlain, song);
             if (!plain.length) throw new Error("Empty plain lyrics");
             lyricsCache.set(cacheKey, { lines: plain, synced: true });
             renderLyrics(plain, true, token);
@@ -3316,12 +3531,10 @@
         const offsetSec = Number(currentSongConfig.lyricOffsetSec || 0);
         const effectiveTime = Math.max(0, baseTime + leadIn + offsetSec);
         const activeIndices = getActiveIndicesAtTime(effectiveTime);
-        const nextGroupKey = activeIndices.join(",");
-        const groupChanged = nextGroupKey !== lastActiveGroupKey;
 
         applyAppleSweep(activeIndices, effectiveTime);
 
-        if (activeIndices.length > 0 && (groupChanged || snapScroll)) {
+        if (activeIndices.length > 0) {
           if (autoCenterLocked && Date.now() > manualLyricScrollUntil) {
             queueGroupCenterScroll(activeIndices, snapScroll);
           }
@@ -3335,7 +3548,6 @@
         const t = songPlayer.currentTime || 0;
         resetSmoothMediaClock(t);
         clearManualLyricScroll();
-        lastActiveGroupKey = "";
         lastRenderedPct = -1;
         updateSyncedLyrics(true, t);
       });
@@ -3379,7 +3591,6 @@
         clearManualLyricScroll();
         stopLyricLoop();
         resetSmoothMediaClock(0);
-        lastActiveGroupKey = "";
         lastRenderedSec = -1;
         lastRenderedPct = -1;
         hasTargetLyricScroll = false;
@@ -3711,7 +3922,6 @@
             const nextT = Math.max(0, songPlayer.currentTime - 5);
             songPlayer.currentTime = nextT;
             resetSmoothMediaClock(nextT);
-            lastActiveGroupKey = "";
             lastRenderedPct = -1;
             updateSyncedLyrics(true, nextT);
           }
@@ -3726,7 +3936,6 @@
             );
             songPlayer.currentTime = nextT;
             resetSmoothMediaClock(nextT);
-            lastActiveGroupKey = "";
             lastRenderedPct = -1;
             updateSyncedLyrics(true, nextT);
           }
