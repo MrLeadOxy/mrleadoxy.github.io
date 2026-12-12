@@ -42,6 +42,7 @@
         --radius: 28px;
         --card-w: 416px;
         --player-w: 448px;
+        --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
         --body: "Space Grotesk", ui-sans-serif, system-ui, -apple-system, sans-serif;
         --mono: "JetBrains Mono", ui-monospace, monospace;
       }
@@ -216,32 +217,32 @@
         flex: 0 0 auto;
         width: 34px;
         height: 34px;
-        border: 1px solid rgba(234, 88, 12, 0.34);
+        border: 1px solid rgba(234, 88, 12, 0.45);
         border-radius: 10px;
-        color: var(--ink);
+        color: var(--accent-2);
         background: linear-gradient(
           145deg,
-          rgba(28, 21, 17, 0.94),
-          rgba(11, 11, 16, 0.96)
+          rgba(234, 88, 12, 0.2),
+          rgba(18, 11, 7, 0.96)
         );
         cursor: pointer;
         transition:
-          transform 0.14s cubic-bezier(0.22, 1, 0.36, 1),
-          border-color 0.14s,
-          background 0.14s,
-          color 0.14s;
+          transform 0.16s var(--ease-smooth),
+          border-color 0.16s var(--ease-smooth),
+          background 0.16s var(--ease-smooth),
+          color 0.16s var(--ease-smooth);
       }
 
       .mute-inline-btn:hover {
         transform: translate3d(0, -1px, 0);
-        border-color: var(--accent);
-        background: rgba(234, 88, 12, 0.22);
-        color: #ffffff;
+        border-color: var(--accent-2);
+        background: rgba(234, 88, 12, 0.28);
+        color: var(--accent-3);
       }
 
       .mute-inline-btn.is-muted {
         color: var(--muted);
-        border-color: rgba(234, 88, 12, 0.18);
+        border-color: rgba(234, 88, 12, 0.24);
       }
 
       .mute-inline-btn svg {
@@ -254,72 +255,77 @@
         stroke-linejoin: round;
       }
 
-      .section-rail {
-        position: fixed;
-        right: max(14px, env(safe-area-inset-right));
-        top: 50%;
-        transform: translate3d(0, -50%, 0);
-        z-index: 14;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 8px;
-        padding: 10px 6px;
-        border: 1px solid var(--line);
-        border-radius: 999px;
-        background: rgba(11, 11, 16, 0.86);
-        box-shadow:
-          0 12px 30px rgba(0, 0, 0, 0.5),
-          inset 0 1px rgba(234, 88, 12, 0.14);
-        backdrop-filter: blur(10px);
-      }
-
-      @media (min-width: 1440px) {
-        .section-rail {
-          right: 28px;
-          gap: 12px;
-          padding: 14px 8px;
-        }
-        .rail-dot {
-          width: 28px;
-          height: 28px;
-        }
-      }
-
-      .rail-dot {
-        position: relative;
+      .section-jump-bar {
         display: grid;
-        place-items: center;
-        width: 22px;
-        height: 22px;
-        border-radius: 50%;
-        color: var(--muted);
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+        width: 100%;
+        margin-top: 12px;
+      }
+
+      .jump-pill-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        width: 100%;
+        height: 32px;
+        padding: 0 12px;
+        border-radius: 10px;
+        border: 1px solid rgba(234, 88, 12, 0.48);
+        background: linear-gradient(
+          150deg,
+          rgba(234, 88, 12, 0.24),
+          rgba(124, 45, 18, 0.18)
+        );
+        box-shadow:
+          0 6px 18px rgba(0, 0, 0, 0.36),
+          inset 0 1px rgba(255, 237, 213, 0.14);
+        color: var(--accent-2);
+        font: 600 0.7rem var(--mono);
+        letter-spacing: 0.03em;
+        text-transform: lowercase;
         text-decoration: none;
+        white-space: nowrap;
+        cursor: pointer;
         transition:
-          color 0.16s cubic-bezier(0.22, 1, 0.36, 1),
-          background 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+          transform 0.2s var(--ease-smooth),
+          background 0.2s var(--ease-smooth),
+          border-color 0.2s var(--ease-smooth),
+          color 0.2s var(--ease-smooth),
+          box-shadow 0.2s var(--ease-smooth);
       }
 
-      .rail-dot::before {
-        width: 6px;
-        height: 6px;
-        border-radius: 50%;
-        background: currentColor;
-        content: "";
-        transition:
-          transform 0.16s cubic-bezier(0.22, 1, 0.36, 1),
-          box-shadow 0.16s ease;
+      .jump-pill-btn:hover {
+        transform: translate3d(0, -1.5px, 0);
+        background: linear-gradient(
+          150deg,
+          rgba(234, 88, 12, 0.38),
+          rgba(154, 52, 18, 0.24)
+        );
+        border-color: var(--accent-2);
+        color: var(--accent-3);
+        box-shadow:
+          0 10px 24px rgba(234, 88, 12, 0.22),
+          inset 0 1px rgba(255, 237, 213, 0.24);
       }
 
-      .rail-dot:hover,
-      .rail-dot.is-active {
-        color: #ffffff;
-        background: rgba(234, 88, 12, 0.24);
+      .jump-pill-btn:active {
+        transform: translate3d(0, 0.5px, 0) scale(0.985);
       }
 
-      .rail-dot.is-active::before {
-        background: var(--accent);
-        box-shadow: 0 0 10px rgba(234, 88, 12, 0.85);
+      .jump-arrow {
+        color: var(--accent-3);
+        font-weight: 700;
+        transition: transform 0.2s var(--ease-smooth);
+      }
+
+      .jump-pill-btn:hover .jump-arrow--up {
+        transform: translate3d(0, -2px, 0);
+      }
+
+      .jump-pill-btn:hover .jump-arrow--down {
+        transform: translate3d(0, 2px, 0);
       }
 
       .enter-screen {
@@ -338,7 +344,7 @@
           rgba(5, 5, 8, 0.94);
         backdrop-filter: blur(12px);
         transition:
-          opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+          opacity 0.28s var(--ease-smooth),
           visibility 0.28s ease;
       }
 
@@ -366,7 +372,7 @@
         letter-spacing: 0.24em;
         text-transform: uppercase;
         font: 600 clamp(0.74rem, 0.85vw, 0.86rem) var(--mono);
-        transition: 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+        transition: 0.18s var(--ease-smooth);
       }
 
       .enter-button:hover {
@@ -413,9 +419,18 @@
         box-shadow:
           0 28px 72px rgba(0, 0, 0, 0.82),
           inset 0 1px rgba(234, 88, 12, 0.24);
+        opacity: 0.92;
+        transform: translate3d(0, 12px, 0) scale(0.992);
         transition:
-          border-color 0.18s ease,
-          box-shadow 0.18s ease;
+          opacity 0.42s var(--ease-smooth),
+          transform 0.46s var(--ease-smooth),
+          border-color 0.2s var(--ease-smooth),
+          box-shadow 0.2s var(--ease-smooth);
+      }
+
+      .glass-card.is-section-active {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
       }
 
       .glass-card::before {
@@ -440,15 +455,15 @@
       .profile-card {
         text-align: center;
         opacity: 0;
-        transform: translate3d(0, 14px, 0);
+        transform: translate3d(0, 16px, 0) scale(0.99);
         transition:
-          opacity 0.35s cubic-bezier(0.22, 1, 0.36, 1),
-          transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+          opacity 0.44s var(--ease-smooth),
+          transform 0.48s var(--ease-smooth);
       }
 
       .profile-card.is-visible {
         opacity: 1;
-        transform: translate3d(0, 0, 0);
+        transform: translate3d(0, 0, 0) scale(1);
       }
 
       .topline {
@@ -602,8 +617,8 @@
         font: 500 clamp(0.75rem, 0.85vw, 0.88rem) var(--mono);
         letter-spacing: 0.06em;
         transition:
-          opacity 0.22s cubic-bezier(0.22, 1, 0.36, 1),
-          transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+          opacity 0.22s var(--ease-smooth),
+          transform 0.22s var(--ease-smooth);
       }
 
       .subtitle.is-fading {
@@ -639,7 +654,7 @@
         cursor: pointer;
         text-align: left;
         transition:
-          transform 0.16s cubic-bezier(0.22, 1, 0.36, 1),
+          transform 0.16s var(--ease-smooth),
           border-color 0.16s,
           background 0.16s;
         font-family: var(--body);
@@ -733,7 +748,7 @@
           rgba(234, 88, 12, 0.03)
         );
         transition:
-          transform 0.16s cubic-bezier(0.22, 1, 0.36, 1),
+          transform 0.16s var(--ease-smooth),
           background 0.16s,
           border-color 0.16s;
       }
@@ -800,7 +815,7 @@
           rgba(234, 88, 12, 0.035)
         );
         transition:
-          transform 0.16s cubic-bezier(0.22, 1, 0.36, 1),
+          transform 0.16s var(--ease-smooth),
           border-color 0.16s ease,
           background 0.16s ease;
       }
@@ -1261,8 +1276,8 @@
         transform: translate3d(-50%, -50%, 0);
         pointer-events: none;
         transition:
-          height 0.12s cubic-bezier(0.22, 1, 0.36, 1),
-          width 0.12s cubic-bezier(0.22, 1, 0.36, 1);
+          height 0.12s var(--ease-smooth),
+          width 0.12s var(--ease-smooth);
       }
 
       .scrubber-track:hover .scrubber-thumb,
@@ -1330,7 +1345,7 @@
         background: rgba(255, 255, 255, 0.04);
         cursor: pointer;
         transition:
-          transform 0.12s cubic-bezier(0.22, 1, 0.36, 1),
+          transform 0.12s var(--ease-smooth),
           color 0.12s ease,
           background 0.12s ease,
           border-color 0.12s ease;
@@ -1393,7 +1408,7 @@
         box-shadow: 0 0 12px var(--track-glow), 0 6px 16px rgba(0, 0, 0, 0.45);
         cursor: pointer;
         transition:
-          transform 0.14s cubic-bezier(0.22, 1, 0.36, 1),
+          transform 0.14s var(--ease-smooth),
           filter 0.14s ease;
       }
 
@@ -1715,7 +1730,7 @@
         opacity: 0;
         pointer-events: none;
         transform: translate3d(-50%, 12px, 0);
-        transition: 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+        transition: 0.18s var(--ease-smooth);
       }
 
       .toast.show {
@@ -1726,9 +1741,6 @@
       @media (max-width: 600px) {
         .spotify-card {
           width: min(100%, 500px);
-        }
-        .section-rail {
-          display: none;
         }
       }
 
@@ -1795,51 +1807,6 @@
     <div class="orb orb-one" aria-hidden="true"></div>
     <div class="orb orb-two" aria-hidden="true"></div>
 
-    <nav class="section-rail" aria-label="Section quick navigation">
-      <a
-        class="rail-dot is-active"
-        id="rail-profile"
-        href="#profile-section"
-        aria-label="Profile section"
-        title="Profile (1)"
-      ></a>
-      <a
-        class="rail-dot"
-        id="rail-games"
-        href="#games-section"
-        aria-label="Live games section"
-        title="Live Games (2)"
-      ></a>
-      <a
-        class="rail-dot"
-        id="rail-about"
-        href="#about-section"
-        aria-label="About me section"
-        title="About Me (3)"
-      ></a>
-      <a
-        class="rail-dot"
-        id="rail-servers"
-        href="#servers-section"
-        aria-label="Promoted Discord servers section"
-        title="Discord Servers (4)"
-      ></a>
-      <a
-        class="rail-dot"
-        id="rail-music"
-        href="#music-section"
-        aria-label="Music and lyrics section"
-        title="Music &amp; Lyrics (5)"
-      ></a>
-      <a
-        class="rail-dot"
-        id="rail-friends"
-        href="#friends-section"
-        aria-label="Friends status section"
-        title="Friends Status (6)"
-      ></a>
-    </nav>
-
     <div class="enter-screen" id="enter-screen">
       <button class="enter-button" id="enter-button" type="button">
         ✦ &nbsp; click to enter &nbsp; ✦
@@ -1848,7 +1815,7 @@
 
     <!-- 1. PROFILE CARD -->
     <section class="page-section" id="profile-section">
-      <main class="glass-card profile-card" id="profile-card">
+      <main class="glass-card profile-card is-section-active" id="profile-card">
         <div class="topline">digital presence</div>
         <div class="avatar-wrap">
           <div
@@ -1921,6 +1888,12 @@
           </div>
           <span id="local-clock">--:-- EST</span>
         </div>
+
+        <div
+          class="section-jump-bar"
+          data-section-jump="profile-section"
+          aria-label="Section jump buttons"
+        ></div>
       </main>
     </section>
 
@@ -1929,6 +1902,11 @@
       <div class="glass-card" id="games-card">
         <div class="topline">live games</div>
         <div class="section-stack" id="games-list"></div>
+        <div
+          class="section-jump-bar"
+          data-section-jump="games-section"
+          aria-label="Section jump buttons"
+        ></div>
       </div>
     </section>
 
@@ -1940,6 +1918,11 @@
           <p class="about-body" id="about-text"></p>
           <div class="about-tags" id="about-tags"></div>
         </div>
+        <div
+          class="section-jump-bar"
+          data-section-jump="about-section"
+          aria-label="Section jump buttons"
+        ></div>
       </div>
     </section>
 
@@ -1948,6 +1931,11 @@
       <div class="glass-card" id="servers-card">
         <div class="topline">discord servers</div>
         <div class="section-stack" id="servers-list"></div>
+        <div
+          class="section-jump-bar"
+          data-section-jump="servers-section"
+          aria-label="Section jump buttons"
+        ></div>
       </div>
     </section>
 
@@ -2146,6 +2134,11 @@
           <div class="ember-wave-stage" aria-hidden="true">
             <canvas id="ember-wave-canvas"></canvas>
           </div>
+          <div
+            class="section-jump-bar"
+            data-section-jump="music-section"
+            aria-label="Section jump buttons"
+          ></div>
         </div>
       </div>
     </section>
@@ -2155,6 +2148,11 @@
       <div class="glass-card" id="friends-card">
         <div class="topline">friends status</div>
         <div class="section-stack" id="friends-list"></div>
+        <div
+          class="section-jump-bar"
+          data-section-jump="friends-section"
+          aria-label="Section jump buttons"
+        ></div>
       </div>
     </section>
 
@@ -2168,7 +2166,7 @@
       if ("scrollRestoration" in history) {
         history.scrollRestoration = "manual";
       }
-      window.scrollTo({ top: 0, behavior: "auto" });
+      window.scrollTo(0, 0);
 
       function buildUrl(hostParts, path, protocol = "https://") {
         return [protocol, hostParts.join("."), path || ""].join("");
@@ -2544,34 +2542,152 @@
       }
 
       const SECTION_MAP = [
-        { dotId: "rail-profile", secId: "profile-section", el: profileSection },
-        { dotId: "rail-games", secId: "games-section", el: gamesSection },
-        { dotId: "rail-about", secId: "about-section", el: aboutSection },
-        { dotId: "rail-servers", secId: "servers-section", el: serversSection },
-        { dotId: "rail-music", secId: "music-section", el: musicSection },
-        { dotId: "rail-friends", secId: "friends-section", el: friendsSection },
+        { secId: "profile-section", label: "profile", el: profileSection },
+        { secId: "games-section", label: "games", el: gamesSection },
+        { secId: "about-section", label: "about", el: aboutSection },
+        { secId: "servers-section", label: "servers", el: serversSection },
+        { secId: "music-section", label: "music", el: musicSection },
+        { secId: "friends-section", label: "friends", el: friendsSection },
       ];
 
-      let hasEntered = false;
-      let touchStartY = null;
+      // Two balanced jump targets per section:
+      // - Quick jump to profile or step back up
+      // - Step down or return to profile
+      const SECTION_JUMP_PAIRS = {
+        "profile-section": [
+          { targetId: "games-section", dir: "down", text: "games" },
+          { targetId: "music-section", dir: "down", text: "music" },
+        ],
+        "games-section": [
+          { targetId: "profile-section", dir: "up", text: "profile" },
+          { targetId: "about-section", dir: "down", text: "about" },
+        ],
+        "about-section": [
+          { targetId: "games-section", dir: "up", text: "games" },
+          { targetId: "servers-section", dir: "down", text: "servers" },
+        ],
+        "servers-section": [
+          { targetId: "profile-section", dir: "up", text: "profile" },
+          { targetId: "music-section", dir: "down", text: "music" },
+        ],
+        "music-section": [
+          { targetId: "profile-section", dir: "up", text: "profile" },
+          { targetId: "friends-section", dir: "down", text: "friends" },
+        ],
+        "friends-section": [
+          { targetId: "music-section", dir: "up", text: "music" },
+          { targetId: "profile-section", dir: "up", text: "profile" },
+        ],
+      };
 
-      function setActiveRailDot(activeId) {
-        for (const item of SECTION_MAP) {
-          const el = $(item.dotId);
-          if (el) el.classList.toggle("is-active", item.secId === activeId);
+      let hasEntered = false;
+      let currentSectionId = "profile-section";
+      let touchStartY = null;
+      let sectionGlideRaf = null;
+
+      function setActiveCardState(activeId) {
+        const cards = document.querySelectorAll(".glass-card");
+        cards.forEach((c) => {
+          const hostSec = c.closest(".page-section");
+          const isMatch = hostSec && hostSec.id === activeId;
+          c.classList.toggle("is-section-active", Boolean(isMatch));
+        });
+      }
+
+      function glideWindowTo(targetY, onComplete = null) {
+        if (sectionGlideRaf !== null) {
+          cancelAnimationFrame(sectionGlideRaf);
+          sectionGlideRaf = null;
         }
+        const startY = window.scrollY || window.pageYOffset || 0;
+        const clampedTarget = Math.max(0, targetY);
+        const delta = clampedTarget - startY;
+
+        if (reducedMotion || Math.abs(delta) < 1) {
+          window.scrollTo(0, clampedTarget);
+          if (onComplete) onComplete();
+          return;
+        }
+
+        const duration = Math.min(460, Math.max(260, Math.abs(delta) * 0.24));
+        const startMs = performance.now();
+
+        const step = (now) => {
+          const rawT = Math.min(1, (now - startMs) / duration);
+          // Smooth out-quint spring-like deceleration
+          const eased = 1 - Math.pow(1 - rawT, 4);
+          window.scrollTo(0, startY + delta * eased);
+
+          if (rawT < 1) {
+            sectionGlideRaf = requestAnimationFrame(step);
+          } else {
+            sectionGlideRaf = null;
+            window.scrollTo(0, clampedTarget);
+            if (onComplete) onComplete();
+          }
+        };
+
+        sectionGlideRaf = requestAnimationFrame(step);
       }
 
       function jumpToSection(targetEl, secId) {
         if (!targetEl) return;
-        targetEl.scrollIntoView({ behavior: "auto" });
-        window.scrollTo({ top: targetEl.offsetTop, behavior: "auto" });
-        setActiveRailDot(secId);
+        currentSectionId = secId;
+        setActiveCardState(secId);
+
         if (secId === "music-section") {
           MusicEngine.onEnterMusicSection(hasEntered);
         } else {
           MusicEngine.onLeaveMusicSection();
         }
+
+        glideWindowTo(targetEl.offsetTop);
+      }
+
+      function createJumpButton(spec) {
+        const targetEntry = SECTION_MAP.find((s) => s.secId === spec.targetId);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "jump-pill-btn";
+
+        const arrow = document.createElement("span");
+        arrow.className =
+          spec.dir === "up"
+            ? "jump-arrow jump-arrow--up"
+            : "jump-arrow jump-arrow--down";
+        arrow.setAttribute("aria-hidden", "true");
+        arrow.textContent = spec.dir === "up" ? "↑" : "↓";
+
+        const label = document.createElement("span");
+        label.textContent = spec.text.toLowerCase();
+
+        btn.appendChild(arrow);
+        btn.appendChild(label);
+
+        if (targetEntry) {
+          btn.addEventListener("click", () => {
+            hasEntered = true;
+            jumpToSection(targetEntry.el, targetEntry.secId);
+          });
+        }
+        return btn;
+      }
+
+      function renderSectionJumpBars() {
+        const bars = document.querySelectorAll("[data-section-jump]");
+        bars.forEach((bar) => {
+          const hostSecId = bar.getAttribute("data-section-jump");
+          const pair = SECTION_JUMP_PAIRS[hostSecId] || [
+            { targetId: "profile-section", dir: "up", text: "profile" },
+            { targetId: "music-section", dir: "down", text: "music" },
+          ];
+          const frag = document.createDocumentFragment();
+          pair.slice(0, 2).forEach((spec) => {
+            frag.appendChild(createJumpButton(spec));
+          });
+          bar.replaceChildren(frag);
+        });
+        setActiveCardState(currentSectionId);
       }
 
       function renderGamesSection() {
@@ -4756,6 +4872,7 @@
       renderAboutSection();
       renderServersSection();
       renderFriendsSection();
+      renderSectionJumpBars();
       MusicEngine.init();
 
       let rafEmber = null;
@@ -4859,20 +4976,19 @@
       );
 
       window.addEventListener("scroll", () => {
-        const activeDot = document.querySelector(".section-rail .rail-dot.is-active");
-        const activeId = activeDot ? activeDot.id : "rail-profile";
+        if (sectionGlideRaf !== null) return;
         const currentItem =
-          SECTION_MAP.find((s) => s.dotId === activeId) || SECTION_MAP[0];
+          SECTION_MAP.find((s) => s.secId === currentSectionId) || SECTION_MAP[0];
         if (currentItem && currentItem.el) {
-          window.scrollTo({ top: currentItem.el.offsetTop, behavior: "auto" });
+          window.scrollTo(0, currentItem.el.offsetTop);
         }
       });
 
       $("enter-button").addEventListener("click", () => {
-        window.scrollTo({ top: 0, behavior: "auto" });
+        window.scrollTo(0, 0);
         $("enter-screen").classList.add("is-hidden");
         card.classList.add("is-visible");
-        setActiveRailDot("profile-section");
+        setActiveCardState("profile-section");
         hasEntered = true;
         PresenceController.startSocket();
         PresenceController.syncRest();
@@ -4881,16 +4997,6 @@
         if (bgVideo && bgVideo.style.display !== "none") {
           bgVideo.play().catch(() => {});
         }
-      });
-
-      SECTION_MAP.forEach((item) => {
-        const dot = $(item.dotId);
-        if (!dot) return;
-        dot.addEventListener("click", (e) => {
-          e.preventDefault();
-          hasEntered = true;
-          jumpToSection(item.el, item.secId);
-        });
       });
 
       function updateClock() {
@@ -5525,6 +5631,7 @@
         MusicEngine.stopAllMusicOnLeave();
         PresenceController.closeSocket();
         if (rafEmber !== null) cancelAnimationFrame(rafEmber);
+        if (sectionGlideRaf !== null) cancelAnimationFrame(sectionGlideRaf);
         clearInterval(clockIntervalId);
         clearInterval(bioIntervalId);
         clearInterval(presenceWatchTimer);
