@@ -2147,8 +2147,12 @@
                 sung: "#fbcfe8",
               },
             },
-            // Optional time windows [startSec, endSec, artistName] for exact verse switches
-            artistWindows: [[0, 75, "Polo G"]],
+            // Define exact [startSec, endSec, "Artist"] ranges for each verse/feature
+            artistWindows: [
+              [0, 68, "Polo G"],
+              [68, 122, "GloRilla"],
+              [122, 999, "Polo G"],
+            ],
             beatSensitivity: 1.0,
             scrollLerp: 14,
             lyricOffsetSec: 0,
@@ -2183,6 +2187,12 @@
                 sung: "#e9d5ff",
               },
             },
+            // Define exact [startSec, endSec, "Artist"] ranges for each verse/feature
+            artistWindows: [
+              [0, 72, "EST Gee"],
+              [72, 135, "Bloodhound Q50"],
+              [135, 999, "EST Gee"],
+            ],
             beatSensitivity: 1.0,
             scrollLerp: 14,
             lyricOffsetSec: 0,
