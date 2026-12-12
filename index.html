@@ -1216,9 +1216,6 @@
         letter-spacing: 0.1em;
       }
 
-      /* =========================================================
-         DUAL-LAYER VECTOR APPLE-STYLE LYRICS (ZERO PIXELATION)
-         ========================================================= */
       .lyrics-box {
         position: relative;
         overflow-y: auto;
@@ -1281,8 +1278,8 @@
         letter-spacing: -0.025em;
         opacity: 0.56;
         transition:
-          opacity 0.55s cubic-bezier(0.25, 0.8, 0.25, 1),
-          transform 0.55s cubic-bezier(0.25, 0.8, 0.25, 1);
+          opacity 0.45s cubic-bezier(0.25, 0.8, 0.25, 1),
+          transform 0.45s cubic-bezier(0.25, 0.8, 0.25, 1);
         cursor: pointer;
         user-select: none;
       }
@@ -1311,15 +1308,14 @@
         font-style: italic;
       }
 
-      /* Pure vector dual-layer text: base layer = dim vector glyphs, ::after = lit vector glyphs */
       .lyric-word {
         --wipe: 0%;
         position: relative;
         display: inline-block;
         color: var(--lyric-dim);
         transition:
-          color 0.4s ease,
-          transform 0.35s cubic-bezier(0.25, 0.8, 0.25, 1);
+          color 0.35s ease,
+          transform 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
       }
 
       .lyric-word::after {
@@ -2151,8 +2147,13 @@
       }
 
       function updateProgressUI() {
-        const cur = songPlayer.currentTime || 0;
-        const dur = songPlayer.duration || 0;
+        const cur = Number.isFinite(songPlayer.currentTime)
+          ? Math.max(0, songPlayer.currentTime)
+          : 0;
+        const dur =
+          Number.isFinite(songPlayer.duration) && songPlayer.duration > 0
+            ? songPlayer.duration
+            : 0;
         const wholeSec = Math.floor(cur);
         if (wholeSec !== lastRenderedSec) {
           lastRenderedSec = wholeSec;
@@ -2180,7 +2181,7 @@
           return;
         }
         const diff = targetLyricScrollTop - lyricsBox.scrollTop;
-        if (Math.abs(diff) < 0.25) {
+        if (Math.abs(diff) < 0.35) {
           lyricsBox.scrollTop = targetLyricScrollTop;
           hasTargetLyricScroll = false;
         } else {
@@ -2212,7 +2213,7 @@
 
           const rawEnergy = sampleLiveEnergy(nowMs);
           renderEnergyMeter(rawEnergy);
-          updateSyncedLyrics();
+          updateSyncedLyrics(false);
           stepSmoothLyricScroll(dtSec);
 
           if (!songPlayer.paused && !songPlayer.ended && inMusicView) {
@@ -2232,6 +2233,7 @@
         const clamped = Math.min(1, Math.max(0, ratio));
         songPlayer.currentTime = clamped * songPlayer.duration;
         clearManualLyricScroll();
+        lastActiveGroupKey = "";
         lastRenderedPct = -1;
         updateSyncedLyrics(true);
       }
@@ -2314,6 +2316,7 @@
         if (songPlayer.currentTime > 3) {
           songPlayer.currentTime = 0;
           clearManualLyricScroll();
+          lastActiveGroupKey = "";
           lastRenderedPct = -1;
           updateSyncedLyrics(true);
         } else {
@@ -2351,6 +2354,7 @@
         autolockBtn.setAttribute("aria-pressed", String(autoCenterLocked));
         if (autoCenterLocked) {
           clearManualLyricScroll();
+          lastActiveGroupKey = "";
           updateSyncedLyrics(true);
           showToast("Lyric auto-center locked");
         } else {
@@ -2365,6 +2369,7 @@
         if (loopCurrentTrack) {
           songPlayer.currentTime = 0;
           clearManualLyricScroll();
+          lastActiveGroupKey = "";
           songPlayer.play().catch(() => {});
           return;
         }
@@ -2374,12 +2379,13 @@
         resumeAudioEnergyContext();
         songPlayer.playbackRate = (CONFIG.playbackRates || [1.0])[speedIndex] || 1.0;
         syncPlayIcon();
+        updateSyncedLyrics(false);
         startLyricLoop();
       });
       songPlayer.addEventListener("pause", () => {
         stopLyricLoop();
         syncPlayIcon();
-        updateSyncedLyrics();
+        updateSyncedLyrics(false);
       });
 
       playToggleBtn.addEventListener("click", () => {
@@ -2477,7 +2483,7 @@
         const overlapEps = CONFIG.overlapThresholdSec || 0.35;
         const raw = lrc
           .split(/\r?\n/)
-          .map((line) => {
+          .map((line, idx) => {
             const match = line.match(
               /^\[(\d{1,2}):(\d{2})(?:[.:](\d{2,3}))?\](.*)$/,
             );
@@ -2485,13 +2491,14 @@
             const milliseconds = match[3]
               ? Number(match[3].padEnd(3, "0"))
               : 0;
-            return {
-              time:
-                Number(match[1]) * 60 + Number(match[2]) + milliseconds / 1000,
-              text: match[4].trim(),
-            };
+            const time =
+              Number(match[1]) * 60 + Number(match[2]) + milliseconds / 1000;
+            const text = match[4].trim();
+            if (!text || !Number.isFinite(time)) return null;
+            return { time, text, origIdx: idx };
           })
-          .filter((line) => line && line.text);
+          .filter(Boolean)
+          .sort((a, b) => a.time - b.time || a.origIdx - b.origIdx);
 
         return raw.map((line, i) => {
           let nextDistinctTime = null;
@@ -2511,7 +2518,8 @@
               Math.abs(raw[i + 1].time - line.time) <= overlapEps);
 
           return {
-            ...line,
+            time: line.time,
+            text: line.text,
             windowSec,
             isAdlibStack,
             wordPlan: buildWordPlan(line.text),
@@ -2543,6 +2551,9 @@
       });
 
       function getActiveIndicesAtTime(effectiveTime) {
+        if (!lyricLines.length || lyricLines[0].time == null) return [];
+        if (effectiveTime < lyricLines[0].time) return [];
+
         const overlapEps = CONFIG.overlapThresholdSec || 0.35;
         let anchorIndex = -1;
         for (let i = 0; i < lyricLines.length; i += 1) {
@@ -2580,8 +2591,9 @@
         lastActiveGroupKey = groupKey;
 
         const activeSet = new Set(activeIndices);
-        const minActive = activeIndices.length ? activeIndices[0] : 9999;
-        const maxActive = activeIndices.length
+        const hasActive = activeIndices.length > 0;
+        const minActive = hasActive ? activeIndices[0] : 9999;
+        const maxActive = hasActive
           ? activeIndices[activeIndices.length - 1]
           : -1;
 
@@ -2592,7 +2604,7 @@
           let isPast = false;
           let isNear = false;
 
-          if (!isActive && activeIndices.length > 0) {
+          if (!isActive && hasActive) {
             if (i < minActive) {
               dist = minActive - i;
               isPast = dist <= 2;
@@ -2601,7 +2613,7 @@
               isNear = dist <= 2;
             }
           }
-          const isFar = !isActive && activeIndices.length > 0 && dist >= 3;
+          const isFar = !isActive && hasActive && dist >= 3;
 
           el.classList.toggle("is-active", isActive);
           el.classList.toggle("is-past", isPast);
@@ -2623,16 +2635,29 @@
       function applyAppleSweep(activeIndices, currentTime) {
         setLineClasses(activeIndices);
         const activeSet = new Set(activeIndices);
+        const minActive = activeIndices.length ? activeIndices[0] : 9999;
         const maxActive = activeIndices.length
           ? activeIndices[activeIndices.length - 1]
           : -1;
 
         for (const prevIdx of lastSweptLineSet) {
           if (!activeSet.has(prevIdx)) {
-            finalizeLineSpans(prevIdx, prevIdx < maxActive);
+            finalizeLineSpans(prevIdx, prevIdx <= maxActive);
           }
         }
         lastSweptLineSet.clear();
+
+        // Keep lines before active group completed and lines after active group reset
+        for (let i = 0; i < lyricWordSpans.length; i += 1) {
+          if (activeSet.has(i)) continue;
+          if (activeIndices.length === 0) {
+            finalizeLineSpans(i, false);
+          } else if (i < minActive) {
+            finalizeLineSpans(i, true);
+          } else if (i > maxActive) {
+            finalizeLineSpans(i, false);
+          }
+        }
 
         for (const lineIndex of activeIndices) {
           const lineData = lyricLines[lineIndex];
@@ -2679,7 +2704,14 @@
         const groupTop = firstEl.offsetTop;
         const groupBottom = lastEl.offsetTop + lastEl.offsetHeight;
         const groupMid = (groupTop + groupBottom) * 0.5;
-        targetLyricScrollTop = Math.max(0, groupMid - lyricsBox.clientHeight * 0.5);
+        const maxScroll = Math.max(
+          0,
+          lyricsBox.scrollHeight - lyricsBox.clientHeight,
+        );
+        targetLyricScrollTop = Math.min(
+          maxScroll,
+          Math.max(0, groupMid - lyricsBox.clientHeight * 0.5),
+        );
 
         if (snapImmediate || reducedMotion) {
           lyricsBox.scrollTop = targetLyricScrollTop;
@@ -2732,6 +2764,7 @@
               resumeAudioEnergyContext();
               songPlayer.currentTime = line.time;
               clearManualLyricScroll();
+              lastActiveGroupKey = "";
               lastRenderedPct = -1;
               songPlayer.play().catch(() => {});
               updateSyncedLyrics(true);
@@ -2828,8 +2861,11 @@
         updateProgressUI();
         if (!lyricLines.length || lyricLines[0].time == null) return;
 
+        const curTime = Number.isFinite(songPlayer.currentTime)
+          ? Math.max(0, songPlayer.currentTime)
+          : 0;
         const leadIn = CONFIG.lyricLeadInSec || 0;
-        const effectiveTime = (songPlayer.currentTime || 0) + leadIn;
+        const effectiveTime = curTime + leadIn;
         const activeIndices = getActiveIndicesAtTime(effectiveTime);
         const nextGroupKey = activeIndices.join(",");
         const groupChanged = nextGroupKey !== lastActiveGroupKey;
@@ -2846,6 +2882,7 @@
       songPlayer.addEventListener("timeupdate", () => updateSyncedLyrics(false));
       songPlayer.addEventListener("seeked", () => {
         clearManualLyricScroll();
+        lastActiveGroupKey = "";
         lastRenderedPct = -1;
         updateSyncedLyrics(true);
       });
@@ -2853,6 +2890,7 @@
         lastRenderedSec = -1;
         lastRenderedPct = -1;
         updateProgressUI();
+        updateSyncedLyrics(true);
       });
       songPlayer.addEventListener("error", () => {
         stopLyricLoop();
@@ -3193,6 +3231,7 @@
         ) {
           if (Number.isFinite(songPlayer.duration) && songPlayer.duration > 0) {
             songPlayer.currentTime = Math.max(0, songPlayer.currentTime - 5);
+            lastActiveGroupKey = "";
             lastRenderedPct = -1;
             updateSyncedLyrics(true);
           }
@@ -3205,6 +3244,7 @@
               songPlayer.duration,
               songPlayer.currentTime + 5,
             );
+            lastActiveGroupKey = "";
             lastRenderedPct = -1;
             updateSyncedLyrics(true);
           }
