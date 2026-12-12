@@ -61,7 +61,6 @@
         min-height: 100%;
         background: var(--bg);
         scroll-behavior: smooth;
-        scroll-snap-type: y proximity;
       }
 
       body {
@@ -414,7 +413,6 @@
         justify-content: center;
         position: relative;
         perspective: 1200px;
-        scroll-snap-align: start;
       }
 
       .glass-card {
@@ -2066,6 +2064,7 @@
       let speedIndex = 0;
       let autoCenterLocked = true;
       let lastMeterRenderMs = 0;
+      let intentionalPause = false;
 
       function setDeckStatus(text) {
         if (deckStatusNote && deckStatusNote.textContent !== text) {
@@ -2411,6 +2410,7 @@
       const lyricsCache = new Map();
 
       function fadeToPause() {
+        intentionalPause = true;
         if (fadeRafId !== null) {
           cancelAnimationFrame(fadeRafId);
           fadeRafId = null;
@@ -2523,7 +2523,7 @@
 
       function startLyricLoop() {
         stopLyricLoop();
-        if (songPlayer.paused || songPlayer.ended || !inMusicView) return;
+        if (songPlayer.paused || songPlayer.ended) return;
         lastClockWallMs = performance.now();
         smoothMediaClock = Number.isFinite(songPlayer.currentTime)
           ? Math.max(0, songPlayer.currentTime)
@@ -2540,7 +2540,7 @@
           updateSyncedLyrics(false, smoothTime);
           stepSmoothLyricScroll(dtSec);
 
-          if (!songPlayer.paused && !songPlayer.ended && inMusicView) {
+          if (!songPlayer.paused && !songPlayer.ended) {
             lyricRafId = requestAnimationFrame(tick);
           } else {
             lyricRafId = null;
@@ -2630,6 +2630,7 @@
       }
 
       function stepTrack(delta) {
+        intentionalPause = false;
         const keys = Object.keys(CONFIG.songs);
         const currentIndex = keys.indexOf(songSelect.value);
         const nextIndex = (currentIndex + delta + keys.length) % keys.length;
@@ -2654,6 +2655,7 @@
       }
 
       prevBtn.addEventListener("click", () => {
+        intentionalPause = false;
         userPickedSong = true;
         hasPlayedInCurrentVisit = true;
         AudioAnalyzer.resume();
@@ -2670,6 +2672,7 @@
       });
 
       nextBtn.addEventListener("click", () => {
+        intentionalPause = false;
         userPickedSong = true;
         hasPlayedInCurrentVisit = true;
         AudioAnalyzer.resume();
@@ -2709,6 +2712,7 @@
         stepTrack(1);
       });
       songPlayer.addEventListener("play", () => {
+        intentionalPause = false;
         AudioAnalyzer.resume();
         songPlayer.playbackRate = (CONFIG.playbackRates || [1.0])[speedIndex] || 1.0;
         resetSmoothMediaClock(songPlayer.currentTime || 0);
@@ -2720,12 +2724,26 @@
         stopLyricLoop();
         syncPlayIcon();
         updateSyncedLyrics(false);
+        // Guard against unexpected browser/scroll pauses mid-song while in music section
+        if (!intentionalPause && inMusicView && !songPlayer.ended && document.visibilityState === "visible") {
+          songPlayer.play().catch(() => {});
+        }
+      });
+      songPlayer.addEventListener("waiting", () => {
+        if (!songPlayer.paused) {
+          setDeckStatus("BUFFERING");
+        }
+      });
+      songPlayer.addEventListener("playing", () => {
+        setDeckStatus("PLAYING");
+        startLyricLoop();
       });
 
       playToggleBtn.addEventListener("click", () => {
         hasPlayedInCurrentVisit = true;
         AudioAnalyzer.resume();
         if (songPlayer.paused) {
+          intentionalPause = false;
           songPlayer.play().catch(() => setDeckStatus("NO AUDIO FILE"));
         } else {
           fadeToPause();
@@ -3102,6 +3120,7 @@
 
           if (synced && line.time != null) {
             element.addEventListener("click", () => {
+              intentionalPause = false;
               AudioAnalyzer.resume();
               const offsetSec = Number(currentSongConfig.lyricOffsetSec || 0);
               const seekTarget = Math.max(0, line.time - offsetSec);
@@ -3279,6 +3298,7 @@
         const song = CONFIG.songs[key];
         currentSongKey = key;
         const token = ++activeSongToken;
+        intentionalPause = !autoplay;
         clearManualLyricScroll();
         stopLyricLoop();
         resetSmoothMediaClock(0);
@@ -3318,10 +3338,11 @@
       selectSong(pickRandomSongKey(), false);
 
       function enterMusicSection() {
-        if (!hasEntered || inMusicView) return;
+        if (!hasEntered) return;
         inMusicView = true;
         if (!hasPlayedInCurrentVisit) {
           hasPlayedInCurrentVisit = true;
+          intentionalPause = false;
           if (!userPickedSong) {
             const nextRandom = pickRandomSongKey(songSelect.value);
             selectSong(nextRandom, true);
@@ -3335,13 +3356,14 @@
       }
 
       function returnToProfileSection() {
-        stopLyricLoop();
         if (!inMusicView && songPlayer.paused) return;
         inMusicView = false;
         hasPlayedInCurrentVisit = false;
         userPickedSong = false;
         if (!songPlayer.paused) {
           fadeToPause();
+        } else {
+          stopLyricLoop();
         }
       }
 
@@ -3375,14 +3397,11 @@
         const profileRect = profileSection.getBoundingClientRect();
         const vh = window.innerHeight;
 
-        const musicCentered =
-          musicRect.top <= vh * 0.45 && musicRect.bottom >= vh * 0.55;
-        const profileCentered =
-          profileRect.top <= vh * 0.45 && profileRect.bottom >= vh * 0.55;
-
-        if (musicCentered) {
+        if (musicRect.top <= vh * 0.45 && musicRect.bottom >= vh * 0.35) {
+          setActiveRailDot("music-section");
           enterMusicSection();
-        } else if (profileCentered) {
+        } else if (profileRect.bottom >= vh * 0.72) {
+          setActiveRailDot("profile-section");
           returnToProfileSection();
         }
       }
@@ -3393,12 +3412,6 @@
       }
 
       window.addEventListener("scroll", scheduleSectionScrollCheck, {
-        passive: true,
-      });
-      window.addEventListener("wheel", scheduleSectionScrollCheck, {
-        passive: true,
-      });
-      window.addEventListener("touchmove", scheduleSectionScrollCheck, {
         passive: true,
       });
 
@@ -3420,8 +3433,6 @@
             if (!hasEntered) return;
             if (entry.target === musicSection) {
               enterMusicSection();
-            } else if (entry.target === profileSection) {
-              returnToProfileSection();
             }
           });
         },
@@ -3584,8 +3595,12 @@
           hasEntered = true;
           hasPlayedInCurrentVisit = true;
           AudioAnalyzer.resume();
-          if (songPlayer.paused) songPlayer.play().catch(() => {});
-          else fadeToPause();
+          if (songPlayer.paused) {
+            intentionalPause = false;
+            songPlayer.play().catch(() => {});
+          } else {
+            fadeToPause();
+          }
         } else if (e.key === "m" || e.key === "M") {
           AudioAnalyzer.resume();
           songPlayer.muted = !songPlayer.muted;
@@ -3962,6 +3977,10 @@
       document.addEventListener("visibilitychange", () => {
         if (document.visibilityState === "visible") {
           refreshLiveStateInPlace();
+          if (!songPlayer.paused && !songPlayer.ended) {
+            resetSmoothMediaClock(songPlayer.currentTime || 0);
+            startLyricLoop();
+          }
         } else {
           stopLyricLoop();
         }
