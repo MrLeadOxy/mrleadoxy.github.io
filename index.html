@@ -28,9 +28,9 @@
         --track-accent: #ea580c;
         --track-deep: #9a3412;
         --track-glow: rgba(255, 107, 0, 0.45);
-        --lyric-dim: rgba(214, 130, 74, 0.62);
-        --lyric-mid: rgba(248, 166, 104, 0.88);
-        --lyric-sung: #ffbe7b;
+        --lyric-dim: rgba(251, 146, 60, 0.58);
+        --lyric-mid: rgba(253, 186, 116, 0.92);
+        --lyric-sung: #ffedd5;
         --energy: 0.15;
         --low-energy: 0;
         --vocal-energy: 0;
@@ -1946,7 +1946,7 @@
           <a class="jump-link" id="back-to-profile-link" href="#profile-section"
             >↑ profile</a
           >
-          <span id="sync-mode-label">EXACT CUE · LOCKED</span>
+          <span id="sync-mode-label">EXACT CUE · PAUSE HOLD</span>
         </div>
       </div>
     </section>
@@ -1975,24 +1975,19 @@
       );
       document.head.appendChild(fontLink);
 
-      const ARTIST_COLOR_PALETTES = [
+      // Male rapper palettes (amber/orange, sky blue, violet, emerald)
+      const MALE_ARTIST_PALETTES = [
+        {
+          swatch: "#fb923c",
+          dim: "rgba(251, 146, 60, 0.58)",
+          mid: "rgba(253, 186, 116, 0.92)",
+          sung: "#ffedd5",
+        },
         {
           swatch: "#38bdf8",
           dim: "rgba(56, 189, 248, 0.56)",
           mid: "rgba(125, 211, 252, 0.92)",
           sung: "#e0f2fe",
-        },
-        {
-          swatch: "#f472b6",
-          dim: "rgba(244, 114, 182, 0.58)",
-          mid: "rgba(249, 168, 212, 0.92)",
-          sung: "#fce7f3",
-        },
-        {
-          swatch: "#fb923c",
-          dim: "rgba(251, 146, 60, 0.6)",
-          mid: "rgba(253, 186, 116, 0.92)",
-          sung: "#ffedd5",
         },
         {
           swatch: "#c084fc",
@@ -2006,6 +2001,28 @@
           mid: "rgba(110, 231, 183, 0.92)",
           sung: "#d1fae5",
         },
+      ];
+
+      // Female rapper palettes (rose/pink, fuchsia/magenta, warm gold)
+      const FEMALE_ARTIST_PALETTES = [
+        {
+          swatch: "#f472b6",
+          dim: "rgba(244, 114, 182, 0.58)",
+          mid: "rgba(249, 168, 212, 0.92)",
+          sung: "#fce7f3",
+        },
+        {
+          swatch: "#e879f9",
+          dim: "rgba(232, 121, 249, 0.58)",
+          mid: "rgba(240, 171, 252, 0.92)",
+          sung: "#fae8ff",
+        },
+        {
+          swatch: "#fb7185",
+          dim: "rgba(251, 113, 133, 0.58)",
+          mid: "rgba(253, 164, 175, 0.92)",
+          sung: "#ffe4e6",
+        },
         {
           swatch: "#facc15",
           dim: "rgba(250, 204, 21, 0.58)",
@@ -2014,17 +2031,79 @@
         },
       ];
 
-      function getGeneratedArtistPalette(artistName) {
-        const clean = String(artistName || "").trim().toLowerCase();
-        if (!clean) return ARTIST_COLOR_PALETTES[0];
+      const KNOWN_FEMALE_ARTISTS = new Set([
+        "glorilla",
+        "nicki minaj",
+        "cardi b",
+        "ice spice",
+        "latto",
+        "megan thee stallion",
+        "doja cat",
+        "sexyy redd",
+        "flo milli",
+        "rico nasty",
+        "monaleo",
+        "bia",
+        "coi leray",
+        "cherish",
+        "sza",
+      ]);
+
+      // Global rapper color assignments shared across every song
+      const GLOBAL_RAPPER_COLORS = {
+        "Lil Durk": MALE_ARTIST_PALETTES[0],
+        Vonoff1700: MALE_ARTIST_PALETTES[2],
+        "Polo G": MALE_ARTIST_PALETTES[1],
+        "EST Gee": MALE_ARTIST_PALETTES[0],
+        "Bloodhound Q50": MALE_ARTIST_PALETTES[2],
+        GloRilla: FEMALE_ARTIST_PALETTES[0],
+      };
+
+      function isFemaleArtist(artistName) {
+        const clean = String(artistName || "")
+          .trim()
+          .toLowerCase();
+        if (!clean) return false;
+        if (KNOWN_FEMALE_ARTISTS.has(clean)) return true;
+        for (const name of KNOWN_FEMALE_ARTISTS) {
+          if (clean.includes(name)) return true;
+        }
+        return false;
+      }
+
+      function hashArtistName(artistName) {
+        const clean = String(artistName || "")
+          .trim()
+          .toLowerCase();
         let hash = 2166136261;
         for (let i = 0; i < clean.length; i += 1) {
           hash ^= clean.charCodeAt(i);
           hash = Math.imul(hash, 16777619);
         }
-        return ARTIST_COLOR_PALETTES[
-          Math.abs(hash) % ARTIST_COLOR_PALETTES.length
-        ];
+        return Math.abs(hash);
+      }
+
+      function getGlobalArtistPalette(artistName) {
+        const clean = String(artistName || "").trim();
+        if (!clean) return MALE_ARTIST_PALETTES[0];
+
+        if (GLOBAL_RAPPER_COLORS[clean]) {
+          return GLOBAL_RAPPER_COLORS[clean];
+        }
+        const lower = clean.toLowerCase();
+        const exactKey = Object.keys(GLOBAL_RAPPER_COLORS).find(
+          (k) => k.toLowerCase() === lower,
+        );
+        if (exactKey) {
+          return GLOBAL_RAPPER_COLORS[exactKey];
+        }
+
+        const pool = isFemaleArtist(clean)
+          ? FEMALE_ARTIST_PALETTES
+          : MALE_ARTIST_PALETTES;
+        const assigned = pool[hashArtistName(clean) % pool.length];
+        GLOBAL_RAPPER_COLORS[clean] = assigned;
+        return assigned;
       }
 
       const CONFIG = {
@@ -2089,20 +2168,6 @@
             accent: "#ea580c",
             deep: "#9a3412",
             glow: "rgba(234, 88, 12, 0.55)",
-            lyricColor: {
-              swatch: "#fb923c",
-              dim: "rgba(251, 146, 60, 0.6)",
-              mid: "rgba(253, 186, 116, 0.92)",
-              sung: "#ffedd5",
-            },
-            artistColors: {
-              "Lil Durk": {
-                swatch: "#fb923c",
-                dim: "rgba(251, 146, 60, 0.6)",
-                mid: "rgba(253, 186, 116, 0.92)",
-                sung: "#ffedd5",
-              },
-            },
             beatSensitivity: 1.0,
             scrollLerp: 14,
             lyricOffsetSec: 0,
@@ -2116,20 +2181,6 @@
             accent: "#ff6b00",
             deep: "#7c2d12",
             glow: "rgba(255, 107, 0, 0.52)",
-            lyricColor: {
-              swatch: "#facc15",
-              dim: "rgba(250, 204, 21, 0.58)",
-              mid: "rgba(253, 224, 71, 0.92)",
-              sung: "#fef9c3",
-            },
-            artistColors: {
-              "Lil Durk": {
-                swatch: "#facc15",
-                dim: "rgba(250, 204, 21, 0.58)",
-                mid: "rgba(253, 224, 71, 0.92)",
-                sung: "#fef9c3",
-              },
-            },
             beatSensitivity: 0.95,
             scrollLerp: 14,
             lyricOffsetSec: 0,
@@ -2143,20 +2194,6 @@
             accent: "#f97316",
             deep: "#7c2d12",
             glow: "rgba(249, 115, 22, 0.54)",
-            lyricColor: {
-              swatch: "#f472b6",
-              dim: "rgba(244, 114, 182, 0.6)",
-              mid: "rgba(249, 168, 212, 0.92)",
-              sung: "#fce7f3",
-            },
-            artistColors: {
-              Vonoff1700: {
-                swatch: "#f472b6",
-                dim: "rgba(244, 114, 182, 0.6)",
-                mid: "rgba(249, 168, 212, 0.92)",
-                sung: "#fce7f3",
-              },
-            },
             beatSensitivity: 1.0,
             scrollLerp: 14,
             lyricOffsetSec: 0,
@@ -2171,26 +2208,6 @@
             accent: "#fb923c",
             deep: "#7c2d12",
             glow: "rgba(251, 146, 60, 0.54)",
-            lyricColor: {
-              swatch: "#38bdf8",
-              dim: "rgba(56, 189, 248, 0.58)",
-              mid: "rgba(125, 211, 252, 0.92)",
-              sung: "#e0f2fe",
-            },
-            artistColors: {
-              "Polo G": {
-                swatch: "#38bdf8",
-                dim: "rgba(56, 189, 248, 0.58)",
-                mid: "rgba(125, 211, 252, 0.92)",
-                sung: "#e0f2fe",
-              },
-              GloRilla: {
-                swatch: "#f472b6",
-                dim: "rgba(244, 114, 182, 0.6)",
-                mid: "rgba(249, 168, 212, 0.92)",
-                sung: "#fce7f3",
-              },
-            },
             artistWindows: [],
             beatSensitivity: 1.0,
             scrollLerp: 14,
@@ -2206,26 +2223,6 @@
             accent: "#f97316",
             deep: "#6c2710",
             glow: "rgba(249, 115, 22, 0.55)",
-            lyricColor: {
-              swatch: "#fb923c",
-              dim: "rgba(251, 146, 60, 0.6)",
-              mid: "rgba(253, 186, 116, 0.92)",
-              sung: "#ffedd5",
-            },
-            artistColors: {
-              "EST Gee": {
-                swatch: "#fb923c",
-                dim: "rgba(251, 146, 60, 0.6)",
-                mid: "rgba(253, 186, 116, 0.92)",
-                sung: "#ffedd5",
-              },
-              "Bloodhound Q50": {
-                swatch: "#c084fc",
-                dim: "rgba(192, 132, 252, 0.6)",
-                mid: "rgba(216, 180, 254, 0.92)",
-                sung: "#f3e8ff",
-              },
-            },
             artistWindows: [],
             beatSensitivity: 1.0,
             scrollLerp: 14,
@@ -2341,8 +2338,8 @@
       }
 
       function getRosterForSong(song) {
-        const mapped = Object.keys((song && song.artistColors) || {});
         const split = splitSongArtists(song);
+        const mapped = Object.keys((song && song.artistColors) || {});
         const combined = Array.from(new Set([...split, ...mapped]));
         return combined.length > 0
           ? combined
@@ -2350,27 +2347,13 @@
       }
 
       function resolveArtistPalette(song, artistName) {
-        const roster = getRosterForSong(song);
-        const map = (song && song.artistColors) || {};
-        if (artistName) {
-          if (map[artistName]) return map[artistName];
-          const lower = artistName.toLowerCase();
-          const matchedKey = Object.keys(map).find(
-            (k) =>
-              k.toLowerCase() === lower ||
-              lower.includes(k.toLowerCase()) ||
-              k.toLowerCase().includes(lower),
-          );
-          if (matchedKey) return map[matchedKey];
-          const idx = roster.findIndex((r) => r.toLowerCase() === lower);
-          if (idx >= 0) {
-            return ARTIST_COLOR_PALETTES[idx % ARTIST_COLOR_PALETTES.length];
-          }
-          return getGeneratedArtistPalette(artistName);
+        if (artistName && String(artistName).trim()) {
+          return getGlobalArtistPalette(artistName);
         }
-        const primary = roster[0] || "";
-        if (primary && map[primary]) return map[primary];
-        return song.lyricColor || ARTIST_COLOR_PALETTES[2];
+        const roster = getRosterForSong(song);
+        const primary = roster[0] || song.lyricArtist || song.artist || "";
+        if (primary) return getGlobalArtistPalette(primary);
+        return song.lyricColor || MALE_ARTIST_PALETTES[0];
       }
 
       function sanitizeLyricText(rawText) {
@@ -2389,7 +2372,6 @@
       function isProducerTagLine(text) {
         const clean = String(text || "").trim();
         if (!clean) return false;
-        // Explicit producer tag markers or short tag callouts
         if (/^(?:prod\.?|producer|tag|beat\s*by)[:\s]/i.test(clean)) {
           return true;
         }
@@ -2416,66 +2398,78 @@
         return Math.max(1, groups ? groups.length : 1);
       }
 
-      function computeLineCadence(text, activeVocalSec) {
-        const words = String(text || "")
-          .trim()
-          .split(/\s+/)
-          .filter(Boolean);
-        let syllables = 0;
-        for (const w of words) {
-          syllables += countWordSyllables(w);
-        }
-        const safeSec = Math.max(0.4, Math.min(8.0, Number(activeVocalSec) || 2.0));
-        const sps = syllables / safeSec;
-        return {
-          syllables,
-          syllablesPerSec: sps,
-          cadenceLabel: isProducerTagLine(text) ? "TAG HIT" : "ON CUE",
-        };
-      }
-
-      function computeHoldWeight(token) {
-        const clean = token.toLowerCase().replace(/[^a-z0-9'*∗＊#]/g, "");
-        if (!clean) return 1;
-        const syl = countWordSyllables(clean);
-        return Math.max(0.7, clean.length * 0.1 + syl * 0.35 + 0.35);
-      }
-
-      function buildWordPlan(
+      // Splits a line into vocal bursts separated by pauses (punctuation or breath breaks)
+      // so the highlight freezes when the rapper pauses mid-line.
+      function buildBurstWordPlan(
         text,
         lineStartSec,
-        activeVocalEndSec,
+        vocalSpanSec,
         customPairs = null,
       ) {
         const tokens = text.trim().split(/\s+/).filter(Boolean);
-        let totalWeight = 0;
-        const words = tokens.map((token, idx) => {
-          const weight = computeHoldWeight(token);
-          totalWeight += weight;
+        if (!tokens.length) return [];
+
+        const items = tokens.map((token, idx) => {
+          const syl = countWordSyllables(token);
+          const clean = token.toLowerCase().replace(/[^a-z0-9'*∗＊#]/g, "");
+          const weight = Math.max(0.75, clean.length * 0.08 + syl * 0.38 + 0.3);
+          const endsPause = /[,;—–…]+$/.test(token) || (idx > 0 && /[.!?]+$/.test(tokens[idx - 1]));
+          const pauseAfterSec = /[.!?…]+$/.test(token)
+            ? 0.42
+            : /[,;—–]+$/.test(token)
+              ? 0.24
+              : 0;
           const pair =
             Array.isArray(customPairs) && Array.isArray(customPairs[idx])
               ? customPairs[idx]
               : null;
-          return { token, weight, pair };
-        });
-        let acc = 0;
-        return words.map((w) => {
-          const startRatio = totalWeight > 0 ? acc / totalWeight : 0;
-          acc += w.weight;
-          const endRatio = totalWeight > 0 ? acc / totalWeight : 1;
-          const exactStart =
-            w.pair && typeof w.pair[0] === "number" ? w.pair[0] : null;
-          const exactEnd =
-            w.pair && typeof w.pair[1] === "number" ? w.pair[1] : null;
+
           return {
-            token: w.token,
-            weight: w.weight,
-            startRatio,
-            endRatio,
-            exactStart,
-            exactEnd,
-            lineStartSec,
-            activeVocalEndSec,
+            token,
+            weight,
+            endsPause,
+            pauseAfterSec,
+            exactStart: pair && typeof pair[0] === "number" ? pair[0] : null,
+            exactEnd: pair && typeof pair[1] === "number" ? pair[1] : null,
+          };
+        });
+
+        let totalPauseSec = 0;
+        let totalVocalWeight = 0;
+        for (const it of items) {
+          totalVocalWeight += it.weight;
+          totalPauseSec += it.pauseAfterSec;
+        }
+
+        const effectiveSpan = Math.max(0.45, vocalSpanSec);
+        const vocalBudget = Math.max(0.35, effectiveSpan - totalPauseSec);
+
+        let cursor = lineStartSec;
+        return items.map((it) => {
+          if (it.exactStart !== null && it.exactEnd !== null) {
+            return {
+              token: it.token,
+              startSec: it.exactStart,
+              endSec: it.exactEnd,
+              holdUntilSec: it.exactEnd,
+            };
+          }
+
+          const segDur =
+            totalVocalWeight > 0
+              ? (it.weight / totalVocalWeight) * vocalBudget
+              : effectiveSpan / items.length;
+          const startSec = cursor;
+          const endSec = startSec + segDur;
+          // While in a pause after punctuation, holdUntilSec keeps the sweep frozen until vocal resumes
+          const holdUntilSec = endSec + it.pauseAfterSec;
+          cursor = holdUntilSec;
+
+          return {
+            token: it.token,
+            startSec,
+            endSec,
+            holdUntilSec,
           };
         });
       }
@@ -2487,7 +2481,6 @@
         return `${mins}:${secs < 10 ? "0" : ""}${secs}`;
       }
 
-      // Dedicated, self-contained Music & Lyrics Engine
       const MusicEngine = {
         currentKey: "248",
         currentSong: CONFIG.songs["248"],
@@ -2619,7 +2612,7 @@
             song.glow || "rgba(255, 107, 0, 0.5)",
           );
 
-          const pal = song.lyricColor || ARTIST_COLOR_PALETTES[2];
+          const pal = resolveArtistPalette(song, null);
           style.setProperty("--lyric-dim", pal.dim);
           style.setProperty("--lyric-mid", pal.mid);
           style.setProperty("--lyric-sung", pal.sung);
@@ -2636,10 +2629,8 @@
           if (!artistLegend) return;
           const roster = getRosterForSong(song);
           const frag = document.createDocumentFragment();
-          roster.forEach((artistName, idx) => {
-            const palette =
-              resolveArtistPalette(song, artistName) ||
-              ARTIST_COLOR_PALETTES[idx % ARTIST_COLOR_PALETTES.length];
+          roster.forEach((artistName) => {
+            const palette = resolveArtistPalette(song, artistName);
             const item = document.createElement("span");
             item.className = "artist-legend-item";
 
@@ -2696,7 +2687,9 @@
         getLineOverride(songKey, line, idx) {
           const map = artistOverridesBySong[songKey];
           if (!map) return null;
-          return map[this.getLineOverrideKey(line, idx)] || map[`idx:${idx}`] || null;
+          return (
+            map[this.getLineOverrideKey(line, idx)] || map[`idx:${idx}`] || null
+          );
         },
 
         setLineOverride(songKey, line, idx, artistName) {
@@ -2733,13 +2726,13 @@
             }
           }
 
-          if (!detected && song && song.artistColors) {
+          if (!detected && song) {
             const inlineCue = text.match(
               /[\[(]([A-Za-z0-9 .&'_-]{2,32})[\])]/,
             );
             if (inlineCue) {
               const cueVal = inlineCue[1].trim().toLowerCase();
-              const matched = Object.keys(song.artistColors).find(
+              const matched = getRosterForSong(song).find(
                 (k) =>
                   k.toLowerCase() === cueVal ||
                   cueVal.includes(k.toLowerCase()) ||
@@ -2781,7 +2774,6 @@
             const vocalSpan = isTagHit
               ? 0.25
               : Math.max(0.45, line.vocalSpan || 2.2);
-            const cadence = computeLineCadence(cleanText, vocalSpan);
 
             return {
               ...line,
@@ -2790,11 +2782,10 @@
               palette,
               isTagHit,
               vocalSpan,
-              cadence,
-              wordPlan: buildWordPlan(
+              wordPlan: buildBurstWordPlan(
                 cleanText,
                 line.time,
-                line.time + vocalSpan,
+                vocalSpan,
                 line.customPairs,
               ),
             };
@@ -2834,7 +2825,6 @@
               0.75,
               Math.min(4.2, words.length * 0.28 + 0.45),
             );
-            // Cap vocal sweep so long gaps/producer tags/beat drops never drag words out
             const vocalSpan = Math.min(gapToNext, estVocalSec);
             const isAdlibStack =
               i > 0 && Math.abs(line.time - raw[i - 1].time) <= eps;
@@ -2888,7 +2878,8 @@
           if (songPlayer.paused || songPlayer.ended) {
             return { overall: 0, low: 0, vocal: 0 };
           }
-          const sens = (this.currentSong && this.currentSong.beatSensitivity) || 1;
+          const sens =
+            (this.currentSong && this.currentSong.beatSensitivity) || 1;
           if (this.audioGraphReady && this.analyser && this.freqData) {
             try {
               this.analyser.getByteFrequencyData(this.freqData);
@@ -2982,7 +2973,10 @@
           const h = energyCanvas.clientHeight || 20;
           const targetW = Math.floor(w * dpr);
           const targetH = Math.floor(h * dpr);
-          if (energyCanvas.width !== targetW || energyCanvas.height !== targetH) {
+          if (
+            energyCanvas.width !== targetW ||
+            energyCanvas.height !== targetH
+          ) {
             energyCanvas.width = targetW;
             energyCanvas.height = targetH;
           }
@@ -3152,7 +3146,10 @@
             }
             const dt =
               this.lastTickMs !== null
-                ? Math.min(0.05, Math.max(0.001, (nowMs - this.lastTickMs) / 1000))
+                ? Math.min(
+                    0.05,
+                    Math.max(0.001, (nowMs - this.lastTickMs) / 1000),
+                  )
                 : 1 / 60;
             this.lastTickMs = nowMs;
 
@@ -3324,7 +3321,9 @@
 
           const active = [anchor];
           for (let i = anchor - 1; i >= 0; i -= 1) {
-            if (Math.abs(this.lines[i].time - this.lines[anchor].time) <= eps) {
+            if (
+              Math.abs(this.lines[i].time - this.lines[anchor].time) <= eps
+            ) {
               active.unshift(i);
             } else {
               break;
@@ -3377,6 +3376,7 @@
         applyWordSweep(activeIndices, currentTime) {
           this.setLineStates(activeIndices);
           let primaryLine = null;
+          let anyInPause = false;
 
           for (const idx of activeIndices) {
             const line = this.lines[idx];
@@ -3384,7 +3384,6 @@
             if (!primaryLine) primaryLine = line;
             if (!spans.length) continue;
 
-            // Producer tags / short tag lines highlight immediately when hit
             if (line && line.isTagHit) {
               for (const span of spans) {
                 span.style.setProperty("--wipe-stop", "128%");
@@ -3393,53 +3392,49 @@
               continue;
             }
 
-            const startT = line && line.time != null ? line.time : 0;
-            const vocalSpan = Math.max(0.45, (line && line.vocalSpan) || 2.2);
-            const elapsed = Math.max(0, currentTime - startT);
-
-            // Once past the vocal window (e.g., into a beat drop or gap), snap full & stop moving
-            if (elapsed >= vocalSpan) {
-              for (const span of spans) {
-                span.style.setProperty("--wipe-stop", "128%");
-                span.style.setProperty("--word-lift", "0px");
-              }
-              continue;
-            }
-
-            const prog = Math.max(0, Math.min(1, elapsed / vocalSpan));
             const plan = (line && line.wordPlan) || [];
-
             for (let w = 0; w < spans.length; w += 1) {
               const span = spans[w];
               const wp = plan[w];
               if (!wp) continue;
               span.style.setProperty("--soft-band", "8%");
+              span.style.setProperty("--word-lift", "0px");
 
-              let localProg = 0;
-              if (wp.exactStart !== null && wp.exactEnd !== null) {
-                const dur = Math.max(0.05, wp.exactEnd - wp.exactStart);
-                if (currentTime >= wp.exactEnd) localProg = 1;
-                else if (currentTime > wp.exactStart) {
-                  localProg = (currentTime - wp.exactStart) / dur;
+              if (currentTime <= wp.startSec) {
+                span.style.setProperty("--wipe-stop", "0%");
+              } else if (currentTime >= wp.endSec) {
+                span.style.setProperty("--wipe-stop", "128%");
+                // Freeze sweep during pause between bursts instead of advancing
+                if (
+                  wp.holdUntilSec > wp.endSec &&
+                  currentTime < wp.holdUntilSec
+                ) {
+                  anyInPause = true;
                 }
               } else {
-                const spanLen = Math.max(0.08, wp.endRatio - wp.startRatio);
-                if (prog >= wp.endRatio) localProg = 1;
-                else if (prog > wp.startRatio) {
-                  localProg = (prog - wp.startRatio) / spanLen;
-                }
+                const dur = Math.max(0.05, wp.endSec - wp.startSec);
+                const localProg = Math.max(
+                  0,
+                  Math.min(1, (currentTime - wp.startSec) / dur),
+                );
+                span.style.setProperty(
+                  "--wipe-stop",
+                  `${(localProg * 128).toFixed(1)}%`,
+                );
               }
-
-              const stop = Math.max(0, Math.min(1, localProg)) * 128;
-              span.style.setProperty("--wipe-stop", `${stop.toFixed(1)}%`);
-              span.style.setProperty("--word-lift", "0px");
             }
           }
 
-          if (primaryLine && !this.tagMode && Date.now() > this.manualScrollUntil) {
+          if (
+            primaryLine &&
+            !this.tagMode &&
+            Date.now() > this.manualScrollUntil
+          ) {
             const label = primaryLine.isTagHit
               ? "PRODUCER TAG · HIGHLIGHTED"
-              : "EXACT CUE · LOCKED";
+              : anyInPause
+                ? "ARTIST PAUSE · FROZEN"
+                : "EXACT CUE · PAUSE HOLD";
             if (label !== this.lastCadenceText) {
               this.lastCadenceText = label;
               syncModeLabel.textContent = label;
@@ -3450,8 +3445,11 @@
         queueCenterScroll(activeIndices, snap = false) {
           if (this.tagMode || !this.autoLock || !activeIndices.length) return;
           const anchorIdx = activeIndices[0];
-          // Only recompute scroll target when the active line actually changes
-          if (!snap && anchorIdx === this.lastCenteredAnchor && this.hasTargetScroll) {
+          if (
+            !snap &&
+            anchorIdx === this.lastCenteredAnchor &&
+            this.hasTargetScroll
+          ) {
             return;
           }
           this.lastCenteredAnchor = anchorIdx;
@@ -3460,7 +3458,8 @@
           const last = this.lineEls[activeIndices[activeIndices.length - 1]];
           if (!first || !last) return;
 
-          const mid = (first.offsetTop + last.offsetTop + last.offsetHeight) * 0.5;
+          const mid =
+            (first.offsetTop + last.offsetTop + last.offsetHeight) * 0.5;
           const maxScroll = Math.max(
             0,
             lyricsBox.scrollHeight - lyricsBox.clientHeight,
@@ -3493,7 +3492,8 @@
             return;
           }
           const h = Math.min(0.05, Math.max(0.002, dtSec));
-          const omega = (this.currentSong && this.currentSong.scrollLerp) || 14;
+          const omega =
+            (this.currentSong && this.currentSong.scrollLerp) || 14;
           const disp = lyricsBox.scrollTop - this.targetScrollTop;
 
           if (
@@ -3550,7 +3550,8 @@
               el.classList.add("is-tag-hit");
             }
             const pal =
-              line.palette || resolveArtistPalette(this.currentSong, line.artist);
+              line.palette ||
+              resolveArtistPalette(this.currentSong, line.artist);
             if (pal) {
               el.style.setProperty("--line-dim", pal.dim);
               el.style.setProperty("--line-mid", pal.mid);
@@ -3560,10 +3561,10 @@
 
             const plan =
               line.wordPlan ||
-              buildWordPlan(
+              buildBurstWordPlan(
                 line.text,
                 line.time || 0,
-                (line.time || 0) + (line.vocalSpan || 2.2),
+                line.vocalSpan || 2.2,
                 null,
               );
             const spans = [];
