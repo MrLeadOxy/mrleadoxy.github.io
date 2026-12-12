@@ -1711,6 +1711,8 @@
             <option value="248">248</option>
             <option value="pelle-coat">Pelle Coat</option>
             <option value="opps-on-deck">Opps On Deck</option>
+            <option value="bad-kids">Bad Kids</option>
+            <option value="flash">Flash</option>
           </select>
         </div>
 
@@ -1994,6 +1996,48 @@
               "[00:09.20]No hesitation when the night get gritty",
               "[00:13.50]Keep the energy high and the circle real",
               "[00:17.80]Every move calculated for the way we feel",
+            ],
+          },
+          "bad-kids": {
+            title: "Bad Kids",
+            artist: "Polo G feat. GloRilla",
+            lyricArtist: "Polo G",
+            file: "bad-kids.mp3",
+            album: "HOOD POET",
+            meta: "2024 · STREET ANTHEM",
+            accent: "#fb923c",
+            deep: "#7c2d12",
+            glow: "rgba(251, 146, 60, 0.54)",
+            beatSensitivity: 1.18,
+            scrollLerp: 5.4,
+            lyricOffsetSec: 0,
+            rawLrc: [],
+            fallbackLines: [
+              "[00:06.00]Day one crew rolling deep through the late night",
+              "[00:10.50]Loud bass knocking when the city lights shine bright",
+              "[00:15.00]Never switch up on the people in your corner",
+              "[00:19.50]Keep the momentum rolling straight through the storm",
+            ],
+          },
+          "flash": {
+            title: "Flash",
+            artist: "EST Gee feat. Bloodhound Q50",
+            lyricArtist: "EST Gee",
+            file: "flash.mp3",
+            album: "I AINT FEELING YOU",
+            meta: "2025 · STREET / DRILL",
+            accent: "#f97316",
+            deep: "#6c2710",
+            glow: "rgba(249, 115, 22, 0.55)",
+            beatSensitivity: 1.22,
+            scrollLerp: 5.5,
+            lyricOffsetSec: 0,
+            rawLrc: [],
+            fallbackLines: [
+              "[00:06.00]Move quick when the cameras start to flash",
+              "[00:10.50]Keep your focus sharp and never let it crash",
+              "[00:15.00]Heavy steppers moving quiet in the night",
+              "[00:19.50]Ten toes planted till the morning light",
             ],
           },
         },
@@ -2766,8 +2810,21 @@
       });
       songPlayer.addEventListener("volumechange", syncMuteIcon);
 
+      function sanitizeLyricText(rawText) {
+        return String(rawText || "")
+          .replace(/\[(?:censored|explicit|bleep|expletive)\]/gi, "")
+          .replace(/\s{2,}/g, " ")
+          .trim();
+      }
+
+      function hasCensoredMarkers(text) {
+        return /\[(?:censored|explicit|bleep|expletive)\]|\*{2,}|∗{2,}|＃{2,}|#{2,}/i.test(
+          String(text || ""),
+        );
+      }
+
       function computeHoldWeight(token) {
-        const clean = token.toLowerCase().replace(/[^a-z0-9]/g, "");
+        const clean = token.toLowerCase().replace(/[^a-z0-9'*∗＊#]/g, "");
         if (!clean) return 1;
         return Math.max(1, clean.length * 0.16 + 0.65);
       }
@@ -2825,7 +2882,7 @@
               : 0;
             const time =
               Number(match[1]) * 60 + Number(match[2]) + milliseconds / 1000;
-            const text = match[4].trim();
+            const text = sanitizeLyricText(match[4]);
             if (!text || !Number.isFinite(time)) return null;
             return { time, text, origIdx: idx };
           })
@@ -3114,6 +3171,12 @@
         lyricsTitle.textContent = `Lyrics — ${song.title}`;
         lyricsEra.textContent = song.meta || "TRACK";
 
+        if (Array.isArray(song.rawLrc) && song.rawLrc.length) {
+          const uncensoredParsed = parseLrc(song.rawLrc.join("\n"), songKey);
+          renderLyrics(uncensoredParsed, true, token);
+          return;
+        }
+
         if (lyricsCache.has(cacheKey)) {
           const cached = lyricsCache.get(cacheKey);
           renderLyrics(cached.lines, cached.synced, token);
@@ -3150,6 +3213,11 @@
           if (token !== activeSongToken) return;
           if (!data) throw new Error("Not found");
 
+          const sourceText = data.syncedLyrics || data.plainLyrics || "";
+          if (hasCensoredMarkers(sourceText)) {
+            throw new Error("Censored LRCLIB entry");
+          }
+
           if (data.syncedLyrics) {
             const parsed = parseLrc(data.syncedLyrics, songKey);
             lyricsCache.set(cacheKey, { lines: parsed, synced: true });
@@ -3157,7 +3225,7 @@
           } else if (data.plainLyrics) {
             const plain = data.plainLyrics
               .split(/\r?\n/)
-              .map((text) => text.trim())
+              .map((text) => sanitizeLyricText(text))
               .filter(Boolean)
               .map((trimmed) => ({
                 time: null,
@@ -3174,11 +3242,12 @@
           }
         } catch {
           if (token !== activeSongToken) return;
-          if (Array.isArray(song.fallbackLines) && song.fallbackLines.length) {
-            const fallbackParsed = parseLrc(
-              song.fallbackLines.join("\n"),
-              songKey,
-            );
+          const fallbackSource =
+            Array.isArray(song.rawLrc) && song.rawLrc.length
+              ? song.rawLrc
+              : song.fallbackLines;
+          if (Array.isArray(fallbackSource) && fallbackSource.length) {
+            const fallbackParsed = parseLrc(fallbackSource.join("\n"), songKey);
             renderLyrics(fallbackParsed, true, token);
           } else {
             const empty = document.createElement("p");
