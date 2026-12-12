@@ -16,7 +16,7 @@
       :root {
         color-scheme: dark;
         --bg: #050508;
-        --surface-1: rgba(26, 17, 12, 0.97);
+        --surface-1: rgba(28, 18, 12, 0.97);
         --surface-2: rgba(9, 9, 13, 0.99);
         --line: rgba(234, 88, 12, 0.28);
         --line-hot: rgba(234, 88, 12, 0.72);
@@ -1028,13 +1028,14 @@
         flex-direction: column;
         gap: 7px;
         padding: 9px 11px;
-        border: 1px solid rgba(234, 88, 12, 0.26);
+        border: 1px solid rgba(234, 88, 12, 0.28);
         border-radius: 15px;
         background: linear-gradient(
           180deg,
-          rgba(16, 10, 7, 0.92),
-          rgba(9, 7, 6, 0.94)
+          rgba(18, 11, 7, 0.94),
+          rgba(9, 7, 6, 0.96)
         );
+        box-shadow: inset 0 1px rgba(255, 237, 213, 0.05);
       }
 
       .timeline-row {
@@ -1076,7 +1077,7 @@
         height: 12px;
         border-radius: 50%;
         background: var(--accent-3);
-        box-shadow: 0 0 8px var(--track-glow);
+        box-shadow: 0 0 10px var(--track-glow);
         transform: translate3d(-50%, -50%, 0);
         pointer-events: none;
         transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1);
@@ -1111,34 +1112,40 @@
         justify-self: end;
       }
 
+      /* Distinct top transient pulse & peak-hold strip */
       .energy-strip {
         display: grid;
-        grid-template-columns: 78px minmax(0, 1fr) 44px;
+        grid-template-columns: 64px minmax(0, 1fr) 54px;
         align-items: center;
-        gap: 10px;
-        padding: 5px 10px;
-        border-radius: 10px;
-        border: 1px solid rgba(234, 88, 12, 0.24);
-        background: rgba(124, 45, 18, 0.2);
+        gap: 9px;
+        padding: 6px 10px;
+        border-radius: 11px;
+        border: 1px solid rgba(251, 146, 60, 0.28);
+        background:
+          linear-gradient(
+            90deg,
+            rgba(234, 88, 12, 0.16),
+            rgba(18, 11, 8, 0.92) 48%,
+            rgba(124, 45, 18, 0.22)
+          );
       }
 
       .energy-tag {
-        font: 600 0.56rem var(--mono);
+        font: 700 0.56rem var(--mono);
         letter-spacing: 0.12em;
         text-transform: uppercase;
-        color: var(--accent);
+        color: var(--accent-2);
         text-align: left;
-        transition: color 0.16s ease;
       }
 
       .energy-canvas {
-        height: 18px;
+        height: 16px;
         display: block;
         width: 100%;
       }
 
       .energy-readout {
-        font: 600 0.58rem var(--mono);
+        font: 700 0.58rem var(--mono);
         font-variant-numeric: tabular-nums;
         color: var(--accent-3);
         text-align: right;
@@ -1474,7 +1481,6 @@
         opacity: 0.88;
       }
 
-      /* Upgraded bottom stage: pure orange & dark-orange spectrum */
       .music-footer-block {
         margin-top: 10px;
         padding-top: 10px;
@@ -1817,8 +1823,8 @@
             <span id="time-total">0:00</span>
           </div>
 
-          <div class="energy-strip" aria-label="Dual-band audio energy meter">
-            <span class="energy-tag" id="energy-label">BAR GAIN</span>
+          <div class="energy-strip" aria-label="Transient pulse and peak meter">
+            <span class="energy-tag" id="energy-label">PULSE</span>
             <canvas class="energy-canvas" id="energy-canvas"></canvas>
             <span class="energy-readout" id="energy-readout">0%</span>
           </div>
@@ -2331,6 +2337,8 @@
         waveDpr: 0,
         activeOffsetSec: 0,
         lyricPulse: 0,
+        peakHold: 0,
+        transientSpike: 0,
 
         targetScrollTop: 0,
         scrollVel: 0,
@@ -2350,7 +2358,6 @@
         lowEnergy: 0,
         vocalEnergy: 0,
         airEnergy: 0,
-        history: new Float32Array(24).fill(0.08),
         specBins: new Float32Array(32).fill(0),
         bandsScratch: { overall: 0, low: 0, vocal: 0, air: 0 },
         pacingScratch: { progress: 0 },
@@ -2372,6 +2379,8 @@
           this.userSelectedTrack = false;
           this.pausedByUser = true;
           this.lyricPulse = 0;
+          this.peakHold = 0;
+          this.transientSpike = 0;
           this.stopLoop();
           try {
             songPlayer.pause();
@@ -2893,11 +2902,9 @@
             stageModeLabel.textContent = nextStageTag;
           }
 
-          // Subtle dark-orange baseline rail
           ctx.fillStyle = "rgba(234, 88, 12, 0.18)";
           ctx.fillRect(padX, baseLineY, innerW, 1.5);
 
-          // Top lyric sweep rail locked to orange -> bright orange
           const sweepW = active ? innerW * Math.min(1, this.lyricPulse) : 0;
           ctx.fillStyle = "rgba(124, 45, 18, 0.36)";
           ctx.fillRect(padX, 3, innerW, 2);
@@ -2912,7 +2919,6 @@
             ctx.fill();
           }
 
-          // Frequency bars in dark orange (center/mid) and bright orange (edges/peaks)
           for (let i = 0; i < n; i += 1) {
             const rawBin = active ? bins[i] : 0;
             const centerDist = Math.abs(i - (n - 1) * 0.5) / ((n - 1) * 0.5);
@@ -2955,7 +2961,6 @@
             }
           }
 
-          // Orange & dark-orange harmonic contour curve across the spectrum
           if (active && this.overallEnergy > 0.02) {
             const lineGrad = ctx.createLinearGradient(padX, 0, padX + innerW, 0);
             lineGrad.addColorStop(0, BASE_SITE_BRIGHT);
@@ -2980,6 +2985,7 @@
         },
 
         renderMeter(bands, force = false, dtSec = 1 / 60) {
+          const prevOverall = this.overallEnergy;
           const attack = (cur, target) =>
             target < cur
               ? cur + (target - cur) * 0.92
@@ -2990,6 +2996,26 @@
           this.vocalEnergy = attack(this.vocalEnergy, bands.vocal);
           this.airEnergy = attack(this.airEnergy, bands.air || 0);
 
+          const jump = Math.max(0, this.overallEnergy - prevOverall);
+          if (jump > 0.035) {
+            this.transientSpike = Math.min(1, this.transientSpike + jump * 2.6);
+          } else {
+            this.transientSpike = Math.max(
+              0,
+              this.transientSpike - dtSec * 3.2,
+            );
+          }
+
+          const liveLevel = Math.min(
+            1,
+            this.overallEnergy * 0.78 + this.transientSpike * 0.35,
+          );
+          if (liveLevel >= this.peakHold) {
+            this.peakHold = liveLevel;
+          } else {
+            this.peakHold = Math.max(0, this.peakHold - dtSec * 0.42);
+          }
+
           if (bands.vocal === 0 || this.vocalEnergy < 0.04) {
             this.vocalEnergy = 0;
           }
@@ -2999,6 +3025,8 @@
             this.vocalEnergy = 0;
             this.airEnergy = 0;
             this.lyricPulse = 0;
+            this.peakHold = 0;
+            this.transientSpike = 0;
           }
 
           const lowCss = this.lowEnergy.toFixed(3);
@@ -3013,7 +3041,7 @@
             spotifyCard.style.setProperty("--vocal-energy", vocalCss);
           }
 
-          const pct = Math.round(this.overallEnergy * 100);
+          const pct = Math.round(liveLevel * 100);
           if (pct !== this.lastEnergyPct) {
             this.lastEnergyPct = pct;
             energyReadout.textContent = `${pct}%`;
@@ -3021,14 +3049,12 @@
 
           const nextTag =
             pct === 0
-              ? "BAR GAIN"
-              : this.lowEnergy >= 0.66
-                ? "LOW / 808"
+              ? "PULSE"
+              : this.transientSpike >= 0.45
+                ? "KICK HIT"
                 : this.vocalEnergy >= 0.54
                   ? "VOCAL HEAT"
-                  : this.airEnergy >= 0.45
-                    ? "SHARP FLOW"
-                    : "IN POCKET";
+                  : "SURGE";
           if (nextTag !== this.lastEnergyTag) {
             this.lastEnergyTag = nextTag;
             energyLabel.textContent = nextTag;
@@ -3038,12 +3064,6 @@
           if (!force && now - this.lastMeterMs < 24) return;
           this.lastMeterMs = now;
 
-          const histLen = this.history.length;
-          for (let i = 0; i < histLen - 1; i += 1) {
-            this.history[i] = this.history[i + 1];
-          }
-          this.history[histLen - 1] = this.overallEnergy;
-
           this.renderReactiveStage(force);
 
           if (!energyCanvas || !energyCtx) return;
@@ -3051,7 +3071,7 @@
 
           const dpr = Math.min(window.devicePixelRatio || 1, 2);
           const w = energyCanvas.clientWidth || 160;
-          const h = energyCanvas.clientHeight || 18;
+          const h = energyCanvas.clientHeight || 16;
           if (w !== this.meterW || h !== this.meterH || dpr !== this.meterDpr) {
             this.meterW = w;
             this.meterH = h;
@@ -3064,21 +3084,55 @@
           energyCtx.scale(dpr, dpr);
           energyCtx.clearRect(0, 0, w, h);
 
-          const gap = 3;
-          const barW = Math.max(2, (w - gap * (histLen - 1)) / histLen);
-          energyCtx.fillStyle = BASE_SITE_ACCENT;
+          // Distinct top meter: continuous hot-ember capsule + peak marker + transient spark
+          const midY = h * 0.5;
+          const trackH = 6;
+          const trackY = midY - trackH * 0.5;
+          const radius = trackH * 0.5;
 
-          for (let i = 0; i < histLen; i += 1) {
-            const val = this.history[i];
-            const barH = Math.max(2, val * (h - 2));
-            const x = i * (barW + gap);
-            const y = h - barH;
-            energyCtx.globalAlpha = Math.min(1, 0.3 + val * 0.7);
+          energyCtx.fillStyle = "rgba(124, 45, 18, 0.42)";
+          energyCtx.beginPath();
+          energyCtx.roundRect(2, trackY, Math.max(4, w - 4), trackH, radius);
+          energyCtx.fill();
+
+          const fillW = Math.max(0, (w - 4) * liveLevel);
+          if (fillW > 1) {
+            const grad = energyCtx.createLinearGradient(2, 0, 2 + fillW, 0);
+            grad.addColorStop(0, BASE_SITE_DEEP);
+            grad.addColorStop(0.6, BASE_SITE_ACCENT);
+            grad.addColorStop(1, BASE_SITE_BRIGHT);
+            energyCtx.fillStyle = grad;
             energyCtx.beginPath();
-            energyCtx.roundRect(x, y, barW, barH, 2);
+            energyCtx.roundRect(2, trackY, fillW, trackH, radius);
             energyCtx.fill();
           }
-          energyCtx.globalAlpha = 1;
+
+          if (this.peakHold > 0.05) {
+            const peakX = 2 + Math.min(w - 5, (w - 4) * this.peakHold);
+            energyCtx.fillStyle = "#ffedd5";
+            energyCtx.fillRect(peakX, 2, 2.2, h - 4);
+          }
+
+          if (this.transientSpike > 0.08) {
+            const tipX = 2 + Math.min(w - 6, fillW);
+            const glowR = 3 + this.transientSpike * 5;
+            const spark = energyCtx.createRadialGradient(
+              tipX,
+              midY,
+              0,
+              tipX,
+              midY,
+              glowR,
+            );
+            spark.addColorStop(0, "rgba(255, 237, 213, 0.95)");
+            spark.addColorStop(0.5, "rgba(251, 146, 60, 0.55)");
+            spark.addColorStop(1, "rgba(234, 88, 12, 0)");
+            energyCtx.fillStyle = spark;
+            energyCtx.beginPath();
+            energyCtx.arc(tipX, midY, glowR, 0, Math.PI * 2);
+            energyCtx.fill();
+          }
+
           energyCtx.restore();
         },
 
@@ -3311,6 +3365,8 @@
           this.currentSong = song;
           this.activeOffsetSec = Number(song.lyricOffsetSec || 0);
           this.lyricPulse = 0;
+          this.peakHold = 0;
+          this.transientSpike = 0;
           this.stopLoop();
           this.clearManualScroll();
           this.hasTargetScroll = false;
