@@ -28,8 +28,8 @@
         --track-accent: #ea580c;
         --track-deep: #7c2d12;
         --track-glow: rgba(234, 88, 12, 0.45);
-        --lyric-dim: rgba(154, 52, 18, 0.34);
-        --lyric-mid: rgba(251, 146, 60, 0.62);
+        --lyric-dim: rgba(168, 162, 158, 0.36);
+        --lyric-mid: rgba(231, 229, 228, 0.62);
         --lyric-sung: #ffffff;
         --energy: 0.15;
         --low-energy: 0;
@@ -42,7 +42,7 @@
         --radius: 28px;
         --card-w: 416px;
         --player-w: 448px;
-        --body: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+        --body: "Space Grotesk", ui-sans-serif, system-ui, -apple-system, sans-serif;
         --mono: "JetBrains Mono", ui-monospace, monospace;
       }
 
@@ -1374,39 +1374,40 @@
         border-color: var(--track-accent);
       }
 
+      /* Smooth Apple Music / guns.lol-style lyric stage */
       .lyrics-box {
         position: relative;
         overflow-y: auto;
-        height: min(48vh, 420px);
-        min-height: 240px;
-        padding: 86px 18px 98px;
+        height: min(50vh, 430px);
+        min-height: 245px;
+        padding: 88px 20px 102px;
         border: 1px solid rgba(234, 88, 12, 0.32);
         border-radius: 20px;
         background:
           linear-gradient(
             180deg,
-            rgba(7, 6, 10, 0.99),
+            rgba(8, 7, 11, 0.99),
             rgba(15, 11, 9, 0.98) 50%,
-            rgba(7, 6, 10, 0.99)
+            rgba(8, 7, 11, 0.99)
           );
         box-shadow: inset 0 1px rgba(234, 88, 12, 0.18);
         text-align: center;
         scrollbar-width: none;
         overscroll-behavior: contain;
         scroll-behavior: auto;
-        contain: layout style;
+        -webkit-overflow-scrolling: touch;
         -webkit-mask-image: linear-gradient(
           to bottom,
           transparent 0%,
-          #000 13%,
-          #000 87%,
+          #000 14%,
+          #000 86%,
           transparent 100%
         );
         mask-image: linear-gradient(
           to bottom,
           transparent 0%,
-          #000 13%,
-          #000 87%,
+          #000 14%,
+          #000 86%,
           transparent 100%
         );
       }
@@ -1420,8 +1421,8 @@
 
       @media (min-width: 1440px) {
         .lyrics-box {
-          height: min(46vh, 440px);
-          padding: 116px 28px 128px;
+          height: min(48vh, 450px);
+          padding: 118px 30px 132px;
         }
       }
 
@@ -1430,25 +1431,31 @@
       }
 
       .lyric-line {
-        --line-dim: var(--lyric-dim);
-        --line-mid: var(--lyric-mid);
-        --line-sung: var(--lyric-sung);
+        --line-dim: rgba(168, 162, 158, 0.38);
+        --line-mid: rgba(231, 229, 228, 0.62);
+        --line-sung: #ffffff;
         margin: 0 auto;
         max-width: 100%;
-        padding: 11px 6px;
-        font-size: clamp(1.16rem, 1.42vw, 1.58rem);
+        padding: 12px 6px;
+        font-size: clamp(1.2rem, 1.48vw, 1.62rem);
         font-weight: 700;
-        line-height: 1.36;
-        letter-spacing: -0.028em;
-        opacity: 0.34;
-        transform: translateZ(0);
-        contain: layout style;
+        line-height: 1.38;
+        letter-spacing: -0.025em;
+        color: var(--line-dim);
+        opacity: 0.42;
+        transform: translate3d(0, 0, 0) scale(0.985);
+        transform-origin: center center;
+        transition:
+          opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+          transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+          color 0.24s ease;
         cursor: pointer;
         user-select: none;
       }
 
       .lyrics-box.is-tag-mode .lyric-line {
         opacity: 0.96;
+        transform: translate3d(0, 0, 0) scale(1);
         border-radius: 10px;
         margin-bottom: 4px;
         border: 1px dashed var(--line-mid);
@@ -1460,73 +1467,63 @@
       }
 
       .lyric-line.is-near {
+        color: var(--line-mid);
         opacity: 0.62;
+        transform: translate3d(0, 0, 0) scale(0.99);
       }
 
       .lyric-line.is-past {
-        opacity: 0.44;
+        color: var(--line-mid);
+        opacity: 0.46;
+        transform: translate3d(0, 0, 0) scale(0.985);
       }
 
       .lyric-line.is-far {
-        opacity: 0.2;
+        color: var(--line-dim);
+        opacity: 0.24;
+        transform: translate3d(0, 0, 0) scale(0.975);
       }
 
       .lyric-line.is-active,
       .lyric-line.is-active.is-vocal-hold,
       .lyric-line.is-tag-hit.is-active {
+        color: var(--line-sung);
         opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1.02);
       }
 
       .lyric-line.is-adlib-stack {
         padding-top: 2px;
         padding-bottom: 10px;
-        font-size: clamp(0.98rem, 1.18vw, 1.28rem);
+        font-size: clamp(1rem, 1.22vw, 1.32rem);
         font-style: italic;
       }
 
+      /* Crisp, anti-aliased words without -webkit-background-clip jaggedness */
       .lyric-word {
-        --wipe-stop: 0%;
-        --soft-band: 0.6%;
-        position: relative;
         display: inline;
-        padding-right: 0.05em;
-        color: var(--line-dim);
-        transform: none !important;
-        transition: none !important;
-        animation: none !important;
+        padding-right: 0.04em;
+        color: inherit;
+        transition: color 0.16s cubic-bezier(0.22, 1, 0.36, 1);
       }
 
-      .lyric-line.is-active .lyric-word {
-        color: transparent;
-        background-image: linear-gradient(
-          90deg,
-          var(--line-sung) 0%,
-          var(--line-sung) calc(var(--wipe-stop) - var(--soft-band)),
-          var(--line-mid) calc(var(--wipe-stop) + var(--soft-band)),
-          var(--line-mid) 100%
-        );
-        -webkit-background-clip: text;
-        background-clip: text;
-      }
-
-      .lyric-line.is-active.is-tag-hit .lyric-word,
-      .lyric-line.is-active.is-instant .lyric-word {
-        color: var(--line-sung);
-        background-image: none;
-      }
-
-      .lyric-line.is-near .lyric-word,
-      .lyric-line.is-past .lyric-word {
+      .lyric-line.is-active .lyric-word.is-upcoming {
         color: var(--line-mid);
       }
 
-      .lyric-line.is-far .lyric-word {
-        color: var(--line-dim);
+      .lyric-line.is-active .lyric-word.is-sung,
+      .lyric-line.is-active.is-tag-hit .lyric-word,
+      .lyric-line.is-active.is-instant .lyric-word {
+        color: var(--line-sung);
+      }
+
+      .lyric-line:hover {
+        color: var(--line-sung);
+        opacity: 1;
       }
 
       .lyric-line:hover .lyric-word {
         color: var(--line-sung);
-        background-image: none;
       }
 
       .lyrics-box.is-user-scrolling .lyric-line:not(.is-active) {
@@ -1654,9 +1651,9 @@
           height: 41px;
         }
         .lyrics-box {
-          height: min(50vh, 390px);
-          min-height: 230px;
-          padding: 68px 14px 76px;
+          height: min(52vh, 400px);
+          min-height: 235px;
+          padding: 70px 14px 78px;
         }
         .song-select-btn {
           width: 108px;
@@ -2074,25 +2071,25 @@
       const ARTIST_PALETTES = {
         "Lil Durk": {
           swatch: "#fb923c",
-          dim: "rgba(154, 52, 18, 0.34)",
-          mid: "rgba(251, 146, 60, 0.62)",
+          dim: "rgba(180, 120, 90, 0.36)",
+          mid: "rgba(251, 146, 60, 0.64)",
           sung: "#ffffff",
         },
         "Vonoff1700": {
           swatch: "#38bdf8",
-          dim: "rgba(14, 116, 144, 0.34)",
+          dim: "rgba(100, 150, 175, 0.36)",
           mid: "rgba(56, 189, 248, 0.64)",
           sung: "#ffffff",
         },
         "Polo G": {
           swatch: "#c084fc",
-          dim: "rgba(107, 33, 168, 0.34)",
+          dim: "rgba(145, 115, 175, 0.36)",
           mid: "rgba(192, 132, 252, 0.64)",
           sung: "#ffffff",
         },
         "GloRilla": {
           swatch: "#f472b6",
-          dim: "rgba(157, 23, 77, 0.34)",
+          dim: "rgba(170, 110, 140, 0.36)",
           mid: "rgba(244, 114, 182, 0.64)",
           sung: "#ffffff",
         },
@@ -2101,31 +2098,31 @@
       const FALLBACK_ARTIST_PALETTES = [
         {
           swatch: "#fb923c",
-          dim: "rgba(154, 52, 18, 0.34)",
-          mid: "rgba(251, 146, 60, 0.62)",
+          dim: "rgba(180, 120, 90, 0.36)",
+          mid: "rgba(251, 146, 60, 0.64)",
           sung: "#ffffff",
         },
         {
           swatch: "#38bdf8",
-          dim: "rgba(14, 116, 144, 0.34)",
+          dim: "rgba(100, 150, 175, 0.36)",
           mid: "rgba(56, 189, 248, 0.64)",
           sung: "#ffffff",
         },
         {
           swatch: "#c084fc",
-          dim: "rgba(107, 33, 168, 0.34)",
+          dim: "rgba(145, 115, 175, 0.36)",
           mid: "rgba(192, 132, 252, 0.64)",
           sung: "#ffffff",
         },
         {
           swatch: "#f472b6",
-          dim: "rgba(157, 23, 77, 0.34)",
+          dim: "rgba(170, 110, 140, 0.36)",
           mid: "rgba(244, 114, 182, 0.64)",
           sung: "#ffffff",
         },
         {
           swatch: "#facc15",
-          dim: "rgba(161, 98, 7, 0.34)",
+          dim: "rgba(165, 150, 90, 0.36)",
           mid: "rgba(250, 204, 21, 0.64)",
           sung: "#ffffff",
         },
@@ -4349,13 +4346,14 @@
 
             if (!isActive && this.wordSpans[i]) {
               const filled = hasActive && i < minA;
-              const targetStr = filled ? "100%" : "0%";
+              const targetClass = filled ? "is-sung" : "is-upcoming";
               const spans = this.wordSpans[i];
               for (let s = 0; s < spans.length; s += 1) {
                 const span = spans[s];
-                if (span._lastWipe !== targetStr) {
-                  span._lastWipe = targetStr;
-                  span.style.setProperty("--wipe-stop", targetStr);
+                if (span._lastState !== targetClass) {
+                  span._lastState = targetClass;
+                  span.classList.toggle("is-sung", filled);
+                  span.classList.toggle("is-upcoming", !filled);
                 }
               }
             }
@@ -4629,9 +4627,10 @@
             if (line && line.isTagHit) {
               for (let w = 0; w < spans.length; w += 1) {
                 const span = spans[w];
-                if (span._lastWipe !== "100%") {
-                  span._lastWipe = "100%";
-                  span.style.setProperty("--wipe-stop", "100%");
+                if (span._lastState !== "is-sung") {
+                  span._lastState = "is-sung";
+                  span.classList.add("is-sung");
+                  span.classList.remove("is-upcoming");
                 }
               }
               continue;
@@ -4658,29 +4657,15 @@
             for (let w = 0; w < spans.length; w += 1) {
               const span = spans[w];
               const wordW = weights && weights[w] != null ? weights[w] : 1;
-              const startW = accum;
-              const endW = accum + wordW;
-              accum = endW;
+              const midW = accum + wordW * 0.45;
+              accum += wordW;
 
-              let frac = 0;
-              if (targetWeightPos <= startW) {
-                frac = 0;
-              } else if (targetWeightPos >= endW) {
-                frac = 1;
-              } else {
-                frac = Math.min(
-                  1,
-                  Math.max(
-                    0,
-                    (targetWeightPos - startW) / Math.max(0.05, wordW),
-                  ),
-                );
-              }
-
-              const nextWipe = `${(frac * 100).toFixed(1)}%`;
-              if (span._lastWipe !== nextWipe) {
-                span._lastWipe = nextWipe;
-                span.style.setProperty("--wipe-stop", nextWipe);
+              const isSung = targetWeightPos >= midW;
+              const nextState = isSung ? "is-sung" : "is-upcoming";
+              if (span._lastState !== nextState) {
+                span._lastState = nextState;
+                span.classList.toggle("is-sung", isSung);
+                span.classList.toggle("is-upcoming", !isSung);
               }
             }
           }
@@ -4834,8 +4819,8 @@
             for (let wIdx = 0; wIdx < tokens.length; wIdx += 1) {
               if (wIdx > 0) el.appendChild(document.createTextNode(" "));
               const span = document.createElement("span");
-              span.className = "lyric-word";
-              span._lastWipe = "0%";
+              span.className = "lyric-word is-upcoming";
+              span._lastState = "is-upcoming";
               span.textContent = tokens[wIdx];
               el.appendChild(span);
               spans.push(span);
