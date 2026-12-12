@@ -18,18 +18,18 @@
         --bg: #050508;
         --surface-1: rgba(24, 17, 13, 0.95);
         --surface-2: rgba(9, 9, 13, 0.98);
-        --line: rgba(255, 148, 72, 0.24);
-        --line-hot: rgba(255, 128, 34, 0.68);
+        --line: rgba(234, 88, 12, 0.28);
+        --line-hot: rgba(234, 88, 12, 0.72);
         --ink: #fcfaf8;
         --muted: #b0b0bc;
-        --accent: #ff6b00;
+        --accent: #ea580c;
         --accent-2: #fb923c;
-        --accent-3: #fdba74;
-        --track-accent: #ff6b00;
-        --track-deep: #9a3412;
-        --track-glow: rgba(255, 107, 0, 0.48);
-        --lyric-dim: rgba(234, 88, 12, 0.45);
-        --lyric-mid: rgba(251, 146, 60, 0.88);
+        --accent-3: #ffedd5;
+        --track-accent: #ea580c;
+        --track-deep: #7c2d12;
+        --track-glow: rgba(234, 88, 12, 0.45);
+        --lyric-dim: rgba(154, 52, 18, 0.48);
+        --lyric-mid: rgba(234, 88, 12, 0.86);
         --lyric-sung: #ffedd5;
         --energy: 0.15;
         --low-energy: 0;
@@ -80,12 +80,12 @@
           ),
           radial-gradient(
             ellipse 55% 45% at 15% 22%,
-            rgba(255, 90, 0, 0.12),
+            rgba(154, 52, 18, 0.16),
             transparent 55%
           ),
           radial-gradient(
             ellipse 60% 50% at 85% 82%,
-            rgba(154, 52, 18, 0.22),
+            rgba(124, 45, 18, 0.24),
             transparent 58%
           ),
           linear-gradient(155deg, #050508, #0d0a10 50%, #050508);
@@ -134,7 +134,7 @@
             from 180deg at 50% 45%,
             rgba(234, 88, 12, 0.22),
             rgba(251, 146, 60, 0.03),
-            rgba(154, 52, 18, 0.2),
+            rgba(124, 45, 18, 0.22),
             rgba(234, 88, 12, 0.22)
           );
         will-change: transform;
@@ -176,8 +176,8 @@
         z-index: -1;
         opacity: 0.12;
         background-image:
-          linear-gradient(rgba(255, 175, 110, 0.045) 1px, transparent 1px),
-          linear-gradient(90deg, rgba(255, 175, 110, 0.045) 1px, transparent 1px);
+          linear-gradient(rgba(234, 88, 12, 0.05) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(234, 88, 12, 0.05) 1px, transparent 1px);
         background-size: 28px 28px;
       }
 
@@ -230,7 +230,7 @@
         );
         box-shadow:
           0 10px 24px rgba(0, 0, 0, 0.55),
-          inset 0 1px rgba(255, 185, 120, 0.16);
+          inset 0 1px rgba(234, 88, 12, 0.22);
         backdrop-filter: blur(10px);
         cursor: pointer;
         transition:
@@ -256,8 +256,8 @@
 
       .mute-button:hover {
         transform: translate3d(0, -2px, 0) scale(1.03);
-        border-color: var(--accent-2);
-        background: rgba(255, 107, 0, 0.2);
+        border-color: var(--accent);
+        background: rgba(234, 88, 12, 0.2);
         color: white;
       }
 
@@ -291,7 +291,7 @@
         background: rgba(11, 11, 16, 0.86);
         box-shadow:
           0 12px 30px rgba(0, 0, 0, 0.5),
-          inset 0 1px rgba(255, 185, 120, 0.1);
+          inset 0 1px rgba(234, 88, 12, 0.14);
         backdrop-filter: blur(10px);
       }
 
@@ -335,12 +335,12 @@
       .rail-dot:hover,
       .rail-dot.is-active {
         color: #ffffff;
-        background: rgba(255, 107, 0, 0.24);
+        background: rgba(234, 88, 12, 0.24);
       }
 
       .rail-dot.is-active::before {
-        background: var(--accent-2);
-        box-shadow: 0 0 10px rgba(255, 146, 60, 0.85);
+        background: var(--accent);
+        box-shadow: 0 0 10px rgba(234, 88, 12, 0.85);
         transform: scale(1.4);
       }
 
@@ -354,7 +354,7 @@
         background:
           radial-gradient(
             circle at 50% 45%,
-            rgba(255, 107, 0, 0.16),
+            rgba(234, 88, 12, 0.18),
             transparent 55%
           ),
           rgba(5, 5, 8, 0.94);
@@ -373,17 +373,17 @@
       .enter-button {
         position: relative;
         padding: clamp(17px, 1.4vw, 22px) clamp(30px, 2.5vw, 42px);
-        border: 1px solid rgba(255, 145, 65, 0.58);
+        border: 1px solid rgba(234, 88, 12, 0.62);
         border-radius: 999px;
         color: white;
         background: linear-gradient(
           145deg,
-          rgba(255, 107, 0, 0.24),
-          rgba(234, 88, 12, 0.1)
+          rgba(234, 88, 12, 0.26),
+          rgba(154, 52, 18, 0.14)
         );
         box-shadow:
-          0 0 42px rgba(255, 107, 0, 0.26),
-          inset 0 1px rgba(255, 220, 185, 0.3);
+          0 0 42px rgba(234, 88, 12, 0.26),
+          inset 0 1px rgba(255, 237, 213, 0.3);
         cursor: pointer;
         letter-spacing: 0.24em;
         text-transform: uppercase;
@@ -393,7 +393,7 @@
 
       .enter-button:hover {
         transform: translate3d(0, -2px, 0) scale(1.03);
-        background: rgba(255, 107, 0, 0.3);
+        background: rgba(234, 88, 12, 0.32);
         border-color: var(--accent-3);
       }
 
@@ -405,7 +405,7 @@
       a:focus-visible,
       select:focus-visible,
       [role="slider"]:focus-visible {
-        outline: 2px solid var(--accent-2);
+        outline: 2px solid var(--accent);
         outline-offset: 3px;
       }
 
@@ -436,7 +436,7 @@
         );
         box-shadow:
           0 28px 72px rgba(0, 0, 0, 0.82),
-          inset 0 1px rgba(255, 190, 125, 0.22);
+          inset 0 1px rgba(234, 88, 12, 0.24);
         backdrop-filter: blur(12px);
         transform: translate3d(0, 0, 0);
         transition:
@@ -445,7 +445,7 @@
       }
 
       .glass-card:hover {
-        border-color: rgba(255, 146, 62, 0.42);
+        border-color: rgba(234, 88, 12, 0.45);
       }
 
       .profile-card {
@@ -478,7 +478,7 @@
       .topline::after {
         width: clamp(28px, 2.5vw, 44px);
         height: 1px;
-        background: linear-gradient(90deg, transparent, rgba(255, 132, 36, 0.85));
+        background: linear-gradient(90deg, transparent, rgba(234, 88, 12, 0.85));
         content: "";
       }
 
@@ -499,10 +499,10 @@
         border-radius: 50%;
         background: conic-gradient(
           from 120deg,
-          var(--accent-2),
-          rgba(255, 107, 0, 0.15) 38%,
+          var(--accent),
+          rgba(154, 52, 18, 0.18) 38%,
           var(--accent-3) 68%,
-          rgba(255, 107, 0, 0.12)
+          rgba(154, 52, 18, 0.14)
         );
         -webkit-mask: radial-gradient(
           farthest-side,
@@ -539,7 +539,7 @@
         background-size: cover;
         font-weight: 700;
         box-shadow:
-          0 0 0 2px rgba(255, 142, 56, 0.34),
+          0 0 0 2px rgba(234, 88, 12, 0.36),
           0 14px 30px rgba(0, 0, 0, 0.65);
       }
 
@@ -582,7 +582,7 @@
         font-size: clamp(1.88rem, 2.3vw, 2.68rem);
         font-weight: 700;
         letter-spacing: -0.04em;
-        text-shadow: 0 4px 20px rgba(255, 107, 0, 0.32);
+        text-shadow: 0 4px 20px rgba(234, 88, 12, 0.34);
       }
 
       .cursor {
@@ -626,7 +626,7 @@
         background: linear-gradient(
           90deg,
           transparent,
-          rgba(255, 134, 38, 0.48),
+          rgba(234, 88, 12, 0.52),
           transparent
         );
       }
@@ -643,7 +643,7 @@
         background: linear-gradient(
           145deg,
           rgba(255, 255, 255, 0.042),
-          rgba(255, 107, 0, 0.03)
+          rgba(234, 88, 12, 0.04)
         );
         cursor: pointer;
         text-align: left;
@@ -657,7 +657,7 @@
       .discord-card:hover {
         transform: translate3d(0, -2px, 0);
         border-color: var(--line-hot);
-        background: rgba(255, 107, 0, 0.11);
+        background: rgba(234, 88, 12, 0.12);
       }
 
       .discord-card:active {
@@ -700,7 +700,7 @@
       .discord-subdetail {
         overflow: hidden;
         margin-top: 2px;
-        color: rgba(251, 146, 60, 0.72);
+        color: rgba(234, 88, 12, 0.82);
         font: 500 clamp(0.6rem, 0.7vw, 0.7rem) var(--mono);
         text-overflow: ellipsis;
         white-space: nowrap;
@@ -708,10 +708,10 @@
 
       .copy-label {
         padding: 6px 10px;
-        border: 1px solid rgba(255, 146, 66, 0.32);
+        border: 1px solid rgba(234, 88, 12, 0.36);
         border-radius: 9px;
         color: #fff6ed;
-        background: rgba(255, 107, 0, 0.16);
+        background: rgba(234, 88, 12, 0.18);
         font: 600 clamp(0.6rem, 0.72vw, 0.72rem) var(--mono);
         letter-spacing: 0.06em;
         transition:
@@ -720,8 +720,8 @@
       }
 
       .discord-card:hover .copy-label {
-        border-color: var(--accent-2);
-        background: rgba(255, 107, 0, 0.26);
+        border-color: var(--accent);
+        background: rgba(234, 88, 12, 0.28);
       }
 
       .socials {
@@ -743,7 +743,7 @@
         background: linear-gradient(
           160deg,
           rgba(255, 255, 255, 0.042),
-          rgba(255, 107, 0, 0.02)
+          rgba(234, 88, 12, 0.03)
         );
         transition:
           transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
@@ -754,8 +754,8 @@
       .social:hover {
         transform: translate3d(0, -3px, 0) scale(1.04);
         color: white;
-        background: rgba(255, 107, 0, 0.22);
-        border-color: var(--accent-2);
+        background: rgba(234, 88, 12, 0.22);
+        border-color: var(--accent);
       }
 
       .social:active {
@@ -778,7 +778,7 @@
         align-items: center;
         gap: 10px;
         padding-top: 14px;
-        border-top: 1px solid rgba(255, 130, 36, 0.2);
+        border-top: 1px solid rgba(234, 88, 12, 0.24);
         color: #9f9fa9;
         font: 500 clamp(0.66rem, 0.78vw, 0.78rem) var(--mono);
         font-variant-numeric: tabular-nums;
@@ -793,7 +793,7 @@
 
       .footer-center {
         justify-self: center;
-        color: rgba(251, 146, 60, 0.65);
+        color: rgba(234, 88, 12, 0.75);
         letter-spacing: 0.14em;
         text-transform: uppercase;
         font-size: 0.58rem;
@@ -807,7 +807,7 @@
         width: 14px;
         height: 14px;
         fill: none;
-        stroke: var(--accent-2);
+        stroke: var(--accent);
         stroke-width: 1.5;
       }
 
@@ -829,7 +829,7 @@
       }
 
       .scroll-cue:hover {
-        color: var(--accent-2);
+        color: var(--accent);
         transform: translate3d(0, 2px, 0);
       }
 
@@ -864,8 +864,8 @@
         background:
           repeating-radial-gradient(
             circle at 50% 50%,
-            rgba(255, 107, 0, 0.22) 0px,
-            rgba(255, 107, 0, 0.22) 2px,
+            rgba(234, 88, 12, 0.24) 0px,
+            rgba(234, 88, 12, 0.24) 2px,
             rgba(10, 6, 4, 0.95) 3px,
             rgba(10, 6, 4, 0.95) 4px
           );
@@ -920,7 +920,7 @@
       .track-artist {
         min-width: 0;
         font: 500 clamp(0.62rem, 0.74vw, 0.76rem) var(--mono);
-        color: var(--accent-2);
+        color: var(--accent);
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
@@ -931,8 +931,8 @@
         flex: 0 0 auto;
         padding: 2px 6px;
         border-radius: 999px;
-        border: 1px solid rgba(255, 107, 0, 0.45);
-        background: rgba(255, 107, 0, 0.16);
+        border: 1px solid rgba(234, 88, 12, 0.45);
+        background: rgba(234, 88, 12, 0.16);
         color: var(--accent-3);
         font: 600 0.52rem var(--mono);
         letter-spacing: 0.07em;
@@ -953,12 +953,12 @@
         width: clamp(114px, 11vw, 152px);
         height: 34px;
         padding: 0 10px;
-        border: 1px solid rgba(255, 107, 0, 0.34);
+        border: 1px solid rgba(234, 88, 12, 0.36);
         border-radius: 11px;
         color: #fff7ef;
         background: linear-gradient(
           155deg,
-          rgba(154, 52, 18, 0.35),
+          rgba(124, 45, 18, 0.42),
           rgba(12, 11, 15, 0.98)
         );
         font: 600 clamp(0.64rem, 0.74vw, 0.75rem) var(--mono);
@@ -972,7 +972,7 @@
       .song-select-btn:hover,
       .song-select-btn[aria-expanded="true"] {
         border-color: var(--track-accent);
-        background: rgba(255, 107, 0, 0.18);
+        background: rgba(234, 88, 12, 0.18);
       }
 
       .song-select-label {
@@ -984,7 +984,7 @@
         flex: 0 0 auto;
         width: 12px;
         height: 12px;
-        stroke: var(--accent-2);
+        stroke: var(--accent);
         fill: none;
         stroke-width: 2;
         transition: transform 0.2s ease;
@@ -1001,7 +1001,7 @@
         z-index: 40;
         width: max(100%, 172px);
         padding: 5px;
-        border: 1px solid rgba(255, 107, 0, 0.36);
+        border: 1px solid rgba(234, 88, 12, 0.38);
         border-radius: 13px;
         background: linear-gradient(
           165deg,
@@ -1034,12 +1034,12 @@
       }
 
       .song-option:hover {
-        background: rgba(255, 107, 0, 0.18);
+        background: rgba(234, 88, 12, 0.18);
         color: #ffffff;
       }
 
       .song-option.is-selected {
-        background: rgba(255, 107, 0, 0.26);
+        background: rgba(234, 88, 12, 0.28);
         color: var(--accent-3);
       }
 
@@ -1061,7 +1061,7 @@
         flex-direction: column;
         gap: 8px;
         padding: 11px 12px;
-        border: 1px solid rgba(255, 107, 0, 0.22);
+        border: 1px solid rgba(234, 88, 12, 0.24);
         border-radius: 14px;
         background: rgba(10, 7, 6, 0.85);
       }
@@ -1076,7 +1076,7 @@
         flex: 1;
         height: 6px;
         border-radius: 999px;
-        background: rgba(255, 107, 0, 0.22);
+        background: rgba(234, 88, 12, 0.24);
         cursor: pointer;
         touch-action: none;
         user-select: none;
@@ -1093,7 +1093,7 @@
         inset: 0 auto 0 0;
         width: 0%;
         border-radius: 999px;
-        background: linear-gradient(90deg, var(--track-deep), var(--track-accent), var(--accent-2));
+        background: linear-gradient(90deg, var(--track-deep), var(--track-accent), var(--accent-3));
         pointer-events: none;
       }
 
@@ -1132,7 +1132,7 @@
 
       .deck-status-note {
         justify-self: center;
-        color: var(--accent-2);
+        color: var(--accent);
         font-size: 0.58rem;
         letter-spacing: 0.08em;
         text-transform: uppercase;
@@ -1153,15 +1153,15 @@
         gap: 10px;
         padding: 6px 10px;
         border-radius: 10px;
-        border: 1px solid rgba(255, 107, 0, 0.22);
-        background: rgba(154, 52, 18, 0.16);
+        border: 1px solid rgba(234, 88, 12, 0.24);
+        background: rgba(124, 45, 18, 0.2);
       }
 
       .energy-tag {
         font: 600 0.56rem var(--mono);
         letter-spacing: 0.12em;
         text-transform: uppercase;
-        color: var(--accent-2);
+        color: var(--accent);
         text-align: left;
         transition: color 0.22s ease;
       }
@@ -1192,7 +1192,7 @@
         place-items: center;
         width: 32px;
         height: 32px;
-        border: 1px solid rgba(255, 107, 0, 0.26);
+        border: 1px solid rgba(234, 88, 12, 0.28);
         border-radius: 50%;
         color: #eae8e6;
         background: rgba(255, 255, 255, 0.04);
@@ -1207,7 +1207,7 @@
       .transport-btn:hover {
         transform: scale(1.06);
         color: #ffffff;
-        background: rgba(255, 107, 0, 0.24);
+        background: rgba(234, 88, 12, 0.24);
         border-color: var(--track-accent);
       }
 
@@ -1218,7 +1218,7 @@
       .transport-btn.is-active {
         color: var(--accent-3);
         border-color: var(--track-accent);
-        background: rgba(255, 107, 0, 0.24);
+        background: rgba(234, 88, 12, 0.26);
       }
 
       .transport-btn svg {
@@ -1231,7 +1231,7 @@
         padding: 0 9px;
         height: 28px;
         border-radius: 999px;
-        border: 1px solid rgba(255, 107, 0, 0.26);
+        border: 1px solid rgba(234, 88, 12, 0.28);
         background: rgba(255, 255, 255, 0.04);
         color: #dedbd7;
         font: 600 0.58rem var(--mono);
@@ -1257,7 +1257,7 @@
       .deck-chip-btn.is-active {
         color: var(--accent-3);
         border-color: var(--track-accent);
-        background: rgba(255, 107, 0, 0.24);
+        background: rgba(234, 88, 12, 0.26);
       }
 
       .play-toggle-btn {
@@ -1265,7 +1265,7 @@
         place-items: center;
         width: 40px;
         height: 40px;
-        border: 1px solid rgba(255, 180, 120, 0.65);
+        border: 1px solid rgba(255, 237, 213, 0.65);
         border-radius: 50%;
         color: #ffffff;
         background: linear-gradient(150deg, var(--track-accent), var(--track-deep));
@@ -1297,7 +1297,7 @@
         align-items: center;
         gap: 10px;
         margin: 12px 2px 6px;
-        color: var(--accent-2);
+        color: var(--accent);
         font: 600 clamp(0.58rem, 0.68vw, 0.68rem) var(--mono);
         letter-spacing: 0.15em;
         text-transform: uppercase;
@@ -1320,7 +1320,7 @@
         padding: 6px 10px;
         border-radius: 11px;
         background: rgba(14, 11, 10, 0.88);
-        border: 1px solid rgba(255, 107, 0, 0.22);
+        border: 1px solid rgba(234, 88, 12, 0.24);
         font: 600 0.56rem var(--mono);
         letter-spacing: 0.08em;
         text-transform: uppercase;
@@ -1369,7 +1369,7 @@
         height: min(44vh, 390px);
         min-height: 220px;
         padding: 76px 16px 88px;
-        border: 1px solid rgba(255, 107, 0, 0.3);
+        border: 1px solid rgba(234, 88, 12, 0.32);
         border-radius: 20px;
         background:
           linear-gradient(
@@ -1378,7 +1378,7 @@
             rgba(18, 12, 9, 0.96) 50%,
             rgba(9, 8, 12, 0.97)
           );
-        box-shadow: inset 0 1px rgba(255, 107, 0, 0.18);
+        box-shadow: inset 0 1px rgba(234, 88, 12, 0.18);
         text-align: center;
         scrollbar-width: none;
         overscroll-behavior: contain;
@@ -1487,7 +1487,7 @@
 
       .lyric-word {
         --wipe-stop: 0%;
-        --soft-band: 4%;
+        --soft-band: 3%;
         --word-lift: 0px;
         position: relative;
         display: inline-block;
@@ -1535,15 +1535,51 @@
       }
 
       .music-footer-bar {
-        display: flex;
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto;
         align-items: center;
-        justify-content: space-between;
         gap: 10px;
         margin-top: 12px;
         padding-top: 12px;
-        border-top: 1px solid rgba(255, 107, 0, 0.22);
+        border-top: 1px solid rgba(234, 88, 12, 0.24);
         font: 500 clamp(0.6rem, 0.72vw, 0.72rem) var(--mono);
         color: var(--muted);
+      }
+
+      .deck-bottom-controls {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        min-width: 0;
+      }
+
+      .nudge-btn {
+        height: 22px;
+        padding: 0 6px;
+        border-radius: 7px;
+        border: 1px solid rgba(234, 88, 12, 0.26);
+        background: rgba(255, 255, 255, 0.04);
+        color: #e4d8ce;
+        font: 600 0.54rem var(--mono);
+        cursor: pointer;
+        transition:
+          color 0.15s ease,
+          border-color 0.15s ease,
+          background 0.15s ease;
+      }
+
+      .nudge-btn:hover {
+        color: #ffffff;
+        border-color: var(--track-accent);
+        background: rgba(234, 88, 12, 0.22);
+      }
+
+      .volume-slider {
+        width: 66px;
+        height: 4px;
+        accent-color: var(--track-accent);
+        cursor: pointer;
       }
 
       #sync-mode-label {
@@ -1551,7 +1587,7 @@
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
-        color: var(--accent-2);
+        color: var(--accent);
       }
 
       .jump-link {
@@ -1561,7 +1597,7 @@
       }
 
       .jump-link:hover {
-        color: var(--accent-2);
+        color: var(--accent);
       }
 
       .toast {
@@ -1570,7 +1606,7 @@
         left: 50%;
         z-index: 30;
         padding: 10px 18px;
-        border: 1px solid rgba(255, 155, 78, 0.72);
+        border: 1px solid rgba(234, 88, 12, 0.72);
         border-radius: 999px;
         color: white;
         background: linear-gradient(
@@ -1625,6 +1661,9 @@
           width: 108px;
           height: 32px;
           padding: 0 9px;
+        }
+        .volume-slider {
+          width: 48px;
         }
       }
 
@@ -1957,6 +1996,34 @@
           <a class="jump-link" id="back-to-profile-link" href="#profile-section"
             >↑ profile</a
           >
+          <div class="deck-bottom-controls" aria-label="Fine playback controls">
+            <button
+              class="nudge-btn"
+              id="back-5-btn"
+              type="button"
+              title="Back 5 seconds (Left Arrow)"
+            >
+              -5s
+            </button>
+            <button
+              class="nudge-btn"
+              id="fwd-5-btn"
+              type="button"
+              title="Forward 5 seconds (Right Arrow)"
+            >
+              +5s
+            </button>
+            <input
+              class="volume-slider"
+              id="volume-slider"
+              type="range"
+              min="0"
+              max="100"
+              value="100"
+              aria-label="Volume"
+              title="Volume"
+            />
+          </div>
           <span id="sync-mode-label">VOCAL GATE · READY</span>
         </div>
       </div>
@@ -1986,12 +2053,12 @@
       );
       document.head.appendChild(fontLink);
 
-      // Distinct per-artist lyric palettes; Lil Durk set to dark orange
+      // Lil Durk dark orange palette (#9a3412 / #ea580c / #ffedd5)
       const ARTIST_PALETTES = {
         "Lil Durk": {
           swatch: "#ea580c",
-          dim: "rgba(234, 88, 12, 0.45)",
-          mid: "rgba(251, 146, 60, 0.88)",
+          dim: "rgba(154, 52, 18, 0.48)",
+          mid: "rgba(234, 88, 12, 0.88)",
           sung: "#ffedd5",
         },
         "Vonoff1700": {
@@ -2029,8 +2096,8 @@
       const FALLBACK_ARTIST_PALETTES = [
         {
           swatch: "#ea580c",
-          dim: "rgba(234, 88, 12, 0.45)",
-          mid: "rgba(251, 146, 60, 0.88)",
+          dim: "rgba(154, 52, 18, 0.48)",
+          mid: "rgba(234, 88, 12, 0.88)",
           sung: "#ffedd5",
         },
         {
@@ -2072,9 +2139,9 @@
         return FALLBACK_ARTIST_PALETTES[idx % FALLBACK_ARTIST_PALETTES.length];
       }
 
-      const BASE_SITE_ACCENT = "#ff6b00";
-      const BASE_SITE_DEEP = "#9a3412";
-      const BASE_SITE_GLOW = "rgba(255, 107, 0, 0.52)";
+      const BASE_SITE_ACCENT = "#ea580c";
+      const BASE_SITE_DEEP = "#7c2d12";
+      const BASE_SITE_GLOW = "rgba(234, 88, 12, 0.45)";
 
       const CONFIG = {
         discordId: "304018371509485568",
@@ -2222,6 +2289,9 @@
         energyCanvas = $("energy-canvas"),
         energyLabel = $("energy-label"),
         energyReadout = $("energy-readout"),
+        back5Btn = $("back-5-btn"),
+        fwd5Btn = $("fwd-5-btn"),
+        volumeSlider = $("volume-slider"),
         syncModeLabel = $("sync-mode-label"),
         muteBtn = $("mute-btn"),
         muteIcon = $("mute-icon"),
@@ -2434,6 +2504,9 @@
         lastPct: -1,
         lastCadenceText: "",
         lastCenteredAnchor: -1,
+
+        // Vocal-modulated word highlight progress per line
+        lineWordProgress: new Map(),
 
         targetScrollTop: 0,
         scrollVel: 0,
@@ -2996,6 +3069,12 @@
             muted ? "Unmute music" : "Mute music",
           );
           muteBtn.title = muted ? "Unmute music (M)" : "Mute music (M)";
+          if (volumeSlider) {
+            const sliderVal = muted ? 0 : Math.round(songPlayer.volume * 100);
+            if (Number(volumeSlider.value) !== sliderVal) {
+              volumeSlider.value = String(sliderVal);
+            }
+          }
           if (muted) {
             setSvgPaths(muteIcon, [
               { tag: "path", attrs: { d: "M11 5 6 9H3v6h3l5 4V5Z" } },
@@ -3074,7 +3153,7 @@
               const bands = this.sampleBands(nowMs);
               this.renderMeter(bands, false);
               const t = this.getExactTime();
-              this.syncLyrics(false, t);
+              this.syncLyrics(false, t, dt);
               this.stepScroll(dt);
             }
 
@@ -3120,11 +3199,12 @@
             return;
           const clamped = Math.min(1, Math.max(0, ratio));
           const targetTime = clamped * songPlayer.duration;
+          this.lineWordProgress.clear();
           songPlayer.currentTime = targetTime;
           this.clearManualScroll();
           this.lastCenteredAnchor = -1;
           this.lastPct = -1;
-          this.syncLyrics(true, targetTime);
+          this.syncLyrics(true, targetTime, 0);
         },
 
         seekBySeconds(deltaSec) {
@@ -3134,11 +3214,12 @@
             songPlayer.duration,
             Math.max(0, songPlayer.currentTime + deltaSec),
           );
+          this.lineWordProgress.clear();
           songPlayer.currentTime = next;
           this.clearManualScroll();
           this.lastCenteredAnchor = -1;
           this.lastPct = -1;
-          this.syncLyrics(true, next);
+          this.syncLyrics(true, next, 0);
         },
 
         stepTrack(delta) {
@@ -3161,6 +3242,7 @@
           this.currentSong = song;
           this.stopLoop();
           this.clearManualScroll();
+          this.lineWordProgress.clear();
           this.hasTargetScroll = false;
           this.scrollVel = 0;
           this.lastCenteredAnchor = -1;
@@ -3202,7 +3284,7 @@
             this.lastCenteredAnchor = -1;
             this.lastCadenceText = "";
             if (this.autoLock && !this.tagMode) {
-              this.syncLyrics(true, this.getExactTime());
+              this.syncLyrics(true, this.getExactTime(), 0);
             }
           }, 2600);
         },
@@ -3289,9 +3371,14 @@
           }
         },
 
-        applyWordSweep(activeIndices, currentTime) {
+        // Highlight stops when vocal energy drops and slows down when vocal energy is low
+        applyWordSweep(activeIndices, currentTime, dtSec = 0) {
           this.setLineStates(activeIndices);
           let primaryLine = null;
+          const isPlaying = !songPlayer.paused && !songPlayer.ended;
+          const vocalLevel = this.vocalEnergy;
+          const isVocalPaused = isPlaying && vocalLevel < 0.08;
+          const isVocalSlow = isPlaying && !isVocalPaused && vocalLevel < 0.28;
 
           for (const idx of activeIndices) {
             const line = this.lines[idx];
@@ -3308,6 +3395,19 @@
             }
 
             const plan = (line && line.wordPlan) || [];
+            let wordStates = this.lineWordProgress.get(idx);
+            if (!wordStates || wordStates.length !== spans.length) {
+              wordStates = new Array(spans.length).fill(0);
+              this.lineWordProgress.set(idx, wordStates);
+            }
+
+            // Pace multiplier tied to artist vocal presence (0 = stop, 0.35..1.0 = slow to full)
+            const paceScale = !isPlaying
+              ? 0
+              : isVocalPaused
+                ? 0
+                : Math.min(1, Math.max(0.25, vocalLevel * 1.45));
+
             for (let w = 0; w < spans.length; w += 1) {
               const span = spans[w];
               const wp = plan[w];
@@ -3315,29 +3415,37 @@
               span.style.setProperty("--soft-band", "3%");
               span.style.setProperty("--word-lift", "0px");
 
-              if (currentTime <= wp.startSec) {
-                span.style.setProperty("--wipe-stop", "0%");
-              } else if (currentTime >= wp.endSec) {
-                span.style.setProperty("--wipe-stop", "100%");
-              } else {
-                const dur = Math.max(0.08, wp.endSec - wp.startSec);
-                const prog = Math.max(
-                  0,
-                  Math.min(1, (currentTime - wp.startSec) / dur),
-                );
-                span.style.setProperty(
-                  "--wipe-stop",
-                  `${(prog * 100).toFixed(1)}%`,
-                );
+              const dur = Math.max(0.12, wp.endSec - wp.startSec);
+              if (currentTime < wp.startSec) {
+                wordStates[w] = 0;
+              } else if (dtSec > 0 && paceScale > 0 && wordStates[w] < 1) {
+                const advance = (dtSec / dur) * paceScale;
+                wordStates[w] = Math.min(1, wordStates[w] + advance);
+              } else if (!isPlaying && wordStates[w] === 0 && currentTime >= wp.startSec) {
+                const target = Math.min(1, (currentTime - wp.startSec) / dur);
+                wordStates[w] = target;
               }
+
+              span.style.setProperty(
+                "--wipe-stop",
+                `${(wordStates[w] * 100).toFixed(1)}%`,
+              );
             }
           }
 
           if (!this.tagMode && Date.now() > this.manualScrollUntil) {
-            const label =
+            const artistTag =
               primaryLine && primaryLine.artist
-                ? `${primaryLine.artist.toUpperCase()} · SYNCED`
-                : "ACTIVE · VOCAL SYNC";
+                ? primaryLine.artist.toUpperCase()
+                : "VOCAL";
+            const paceTag = !isPlaying
+              ? "READY"
+              : isVocalPaused
+                ? "PAUSED"
+                : isVocalSlow
+                  ? "SLOW"
+                  : "SYNCED";
+            const label = `${artistTag} · ${paceTag}`;
             if (label !== this.lastCadenceText) {
               this.lastCadenceText = label;
               syncModeLabel.textContent = label;
@@ -3428,6 +3536,7 @@
           this.lines = lines;
           this.lineEls = [];
           this.wordSpans = [];
+          this.lineWordProgress.clear();
           this.hasTargetScroll = false;
           this.scrollVel = 0;
           this.lastCenteredAnchor = -1;
@@ -3503,13 +3612,14 @@
                   (this.currentSong && this.currentSong.lyricOffsetSec) || 0,
                 );
                 const seekTarget = Math.max(0, line.time - offset);
+                this.lineWordProgress.clear();
                 this.clearManualScroll();
                 this.lastCenteredAnchor = -1;
                 this.programmaticScrollUntil = Date.now() + 180;
                 this.lastPct = -1;
                 songPlayer.currentTime = seekTarget;
                 this.play();
-                this.syncLyrics(true, seekTarget);
+                this.syncLyrics(true, seekTarget, 0);
               }
             });
 
@@ -3527,7 +3637,7 @@
           } else {
             this.programmaticScrollUntil = Date.now() + 150;
             lyricsBox.scrollTop = 0;
-            this.syncLyrics(true, this.getExactTime());
+            this.syncLyrics(true, this.getExactTime(), 0);
           }
         },
 
@@ -3639,7 +3749,7 @@
           }
         },
 
-        syncLyrics(snap = false, explicitTimeSec = null) {
+        syncLyrics(snap = false, explicitTimeSec = null, dtSec = 0) {
           const t =
             explicitTimeSec != null
               ? Math.max(0, explicitTimeSec)
@@ -3656,7 +3766,7 @@
           );
           const activeIndices = this.getActiveIndices(effectiveTime);
 
-          this.applyWordSweep(activeIndices, effectiveTime);
+          this.applyWordSweep(activeIndices, effectiveTime, dtSec);
 
           if (
             !this.tagMode &&
@@ -3731,11 +3841,12 @@
           prevBtn.addEventListener("click", () => {
             this.wakeAudioContext();
             if (songPlayer.currentTime > 3) {
+              this.lineWordProgress.clear();
               songPlayer.currentTime = 0;
               this.clearManualScroll();
               this.lastCenteredAnchor = -1;
               this.lastPct = -1;
-              this.syncLyrics(true, 0);
+              this.syncLyrics(true, 0, 0);
             } else {
               this.stepTrack(-1);
             }
@@ -3761,7 +3872,7 @@
             speedBtn.textContent = `${rate.toFixed(2).replace(/\.00$/, ".0")}x`;
             speedBtn.classList.toggle("is-active", rate !== 1.0);
             this.lastCadenceText = "";
-            this.syncLyrics(true, this.getExactTime());
+            this.syncLyrics(true, this.getExactTime(), 0);
             showToast(`Speed: ${speedBtn.textContent}`);
           });
 
@@ -3772,7 +3883,7 @@
             if (this.autoLock) {
               this.clearManualScroll();
               this.lastCenteredAnchor = -1;
-              this.syncLyrics(true, this.getExactTime());
+              this.syncLyrics(true, this.getExactTime(), 0);
               showToast("Lyric auto-center locked");
             } else {
               this.hasTargetScroll = false;
@@ -3795,10 +3906,32 @@
             } else {
               this.lastCenteredAnchor = -1;
               this.lastCadenceText = "";
-              this.syncLyrics(true, this.getExactTime());
+              this.syncLyrics(true, this.getExactTime(), 0);
               showToast("Tag mode OFF");
             }
           });
+
+          if (back5Btn) {
+            back5Btn.addEventListener("click", () => {
+              this.seekBySeconds(-5);
+            });
+          }
+
+          if (fwd5Btn) {
+            fwd5Btn.addEventListener("click", () => {
+              this.seekBySeconds(5);
+            });
+          }
+
+          if (volumeSlider) {
+            volumeSlider.addEventListener("input", () => {
+              this.wakeAudioContext();
+              const v = Math.min(1, Math.max(0, Number(volumeSlider.value) / 100));
+              songPlayer.volume = v;
+              songPlayer.muted = v === 0;
+              this.syncMuteIcon();
+            });
+          }
 
           muteBtn.addEventListener("click", () => {
             this.wakeAudioContext();
@@ -3877,20 +4010,21 @@
             this.wakeAudioContext();
             songPlayer.playbackRate = this.getPlaybackRate();
             this.syncPlayIcon();
-            this.syncLyrics(true, this.getExactTime());
+            this.syncLyrics(true, this.getExactTime(), 0);
             this.startLoop();
           });
 
           songPlayer.addEventListener("pause", () => {
             this.stopLoop();
             this.syncPlayIcon();
-            this.syncLyrics(false, this.getExactTime());
+            this.syncLyrics(false, this.getExactTime(), 0);
           });
 
           songPlayer.addEventListener("ended", () => {
             this.stopLoop();
             this.syncPlayIcon();
             if (this.loop) {
+              this.lineWordProgress.clear();
               songPlayer.currentTime = 0;
               this.clearManualScroll();
               this.lastCenteredAnchor = -1;
@@ -3901,7 +4035,7 @@
           });
 
           songPlayer.addEventListener("timeupdate", () => {
-            this.syncLyrics(false, this.getExactTime());
+            this.syncLyrics(false, this.getExactTime(), 0);
           });
 
           songPlayer.addEventListener("seeking", () => {
@@ -3910,11 +4044,12 @@
 
           songPlayer.addEventListener("seeked", () => {
             const t = this.getExactTime();
+            this.lineWordProgress.clear();
             this.clearManualScroll();
             this.lastCenteredAnchor = -1;
             this.lastPct = -1;
             this.syncPlayIcon();
-            this.syncLyrics(true, t);
+            this.syncLyrics(true, t, 0);
           });
 
           songPlayer.addEventListener("loadedmetadata", () => {
@@ -3922,7 +4057,7 @@
             this.lastSec = -1;
             this.lastPct = -1;
             if (songPlayer.paused) setDeckStatus("READY");
-            this.syncLyrics(true, t);
+            this.syncLyrics(true, t, 0);
           });
 
           songPlayer.addEventListener("waiting", () => {
