@@ -16,8 +16,8 @@
       :root {
         color-scheme: dark;
         --bg: #050508;
-        --surface-1: rgba(24, 17, 13, 0.94);
-        --surface-2: rgba(9, 9, 13, 0.97);
+        --surface-1: rgba(24, 17, 13, 0.95);
+        --surface-2: rgba(9, 9, 13, 0.98);
         --line: rgba(255, 148, 72, 0.24);
         --line-hot: rgba(255, 128, 34, 0.68);
         --ink: #fcfaf8;
@@ -27,7 +27,7 @@
         --accent-3: #fdba74;
         --track-accent: #ea580c;
         --track-deep: #9a3412;
-        --track-glow: rgba(255, 107, 0, 0.5);
+        --track-glow: rgba(255, 107, 0, 0.45);
         --lyric-dim: rgba(214, 130, 74, 0.62);
         --lyric-mid: rgba(248, 166, 104, 0.88);
         --lyric-sung: #ffbe7b;
@@ -61,7 +61,6 @@
       html {
         min-height: 100%;
         background: var(--bg);
-        scroll-behavior: smooth;
       }
 
       body {
@@ -72,25 +71,32 @@
         font-family: var(--body);
         -webkit-font-smoothing: antialiased;
         -moz-osx-font-smoothing: grayscale;
-        text-rendering: geometricPrecision;
+        text-rendering: optimizeLegibility;
         background:
           radial-gradient(
             ellipse 80% 50% at 50% -8%,
-            color-mix(in srgb, var(--track-accent) calc(20% + var(--vocal-energy) * 12%), transparent),
+            rgba(234, 88, 12, 0.2),
             transparent 65%
           ),
           radial-gradient(
             ellipse 55% 45% at 15% 22%,
-            rgba(255, 90, 0, 0.14),
+            rgba(255, 90, 0, 0.12),
             transparent 55%
           ),
           radial-gradient(
             ellipse 60% 50% at 85% 82%,
-            color-mix(in srgb, var(--track-deep) calc(28% + var(--low-energy) * 14%), transparent),
+            rgba(154, 52, 18, 0.22),
             transparent 58%
           ),
           linear-gradient(155deg, #050508, #0d0a10 50%, #050508);
-        transition: background 0.5s ease;
+      }
+
+      body.is-hidden-tab .aurora,
+      body.is-hidden-tab .orb,
+      body.is-hidden-tab .avatar-wrap::before,
+      body.is-hidden-tab .vinyl-disc.is-spinning,
+      body.is-hidden-tab .cursor {
+        animation-play-state: paused !important;
       }
 
       #bg-video,
@@ -105,37 +111,39 @@
       #bg-video {
         z-index: -4;
         object-fit: cover;
-        opacity: 0.34;
-        filter: brightness(0.5) contrast(1.12) saturate(0.92);
-        transform: scale(1.03) translateZ(0);
+        opacity: 0.3;
+        filter: brightness(0.48) contrast(1.08) saturate(0.9);
+        transform: translateZ(0);
       }
 
       #ember-canvas {
         z-index: -2;
-        opacity: 0.7;
+        opacity: 0.65;
+        transform: translateZ(0);
       }
 
       .aurora {
         position: fixed;
-        inset: -20%;
+        inset: -15%;
         z-index: -3;
         pointer-events: none;
-        opacity: 0.52;
-        filter: blur(65px);
+        opacity: 0.36;
+        filter: blur(48px);
         background:
           conic-gradient(
             from 180deg at 50% 45%,
-            color-mix(in srgb, var(--track-accent) 26%, transparent),
-            rgba(251, 146, 60, 0.04),
-            color-mix(in srgb, var(--track-deep) 24%, transparent),
-            color-mix(in srgb, var(--track-accent) 26%, transparent)
+            rgba(234, 88, 12, 0.22),
+            rgba(251, 146, 60, 0.03),
+            rgba(154, 52, 18, 0.2),
+            rgba(234, 88, 12, 0.22)
           );
-        animation: auroraSpin 26s linear infinite;
+        will-change: transform;
+        animation: auroraSpin 32s linear infinite;
       }
 
       @keyframes auroraSpin {
         to {
-          transform: rotate(360deg);
+          transform: rotate(360deg) translateZ(0);
         }
       }
 
@@ -152,8 +160,8 @@
         background:
           radial-gradient(
             circle at 50% 35%,
-            transparent 20%,
-            rgba(5, 5, 8, 0.72) 100%
+            transparent 22%,
+            rgba(5, 5, 8, 0.74) 100%
           ),
           linear-gradient(
             180deg,
@@ -166,7 +174,7 @@
       .grain {
         inset: 0;
         z-index: -1;
-        opacity: 0.14;
+        opacity: 0.12;
         background-image:
           linear-gradient(rgba(255, 175, 110, 0.045) 1px, transparent 1px),
           linear-gradient(90deg, rgba(255, 175, 110, 0.045) 1px, transparent 1px);
@@ -175,13 +183,13 @@
 
       .orb {
         z-index: -1;
-        width: clamp(340px, 28vw, 520px);
-        height: clamp(340px, 28vw, 520px);
+        width: clamp(320px, 26vw, 480px);
+        height: clamp(320px, 26vw, 480px);
         border-radius: 50%;
-        filter: blur(86px);
-        opacity: 0.2;
+        filter: blur(68px);
+        opacity: 0.18;
         will-change: transform;
-        animation: drift 14s ease-in-out infinite alternate;
+        animation: drift 16s ease-in-out infinite alternate;
       }
 
       .orb-one {
@@ -194,12 +202,12 @@
         right: -120px;
         bottom: -130px;
         background: var(--track-deep);
-        animation-delay: -5s;
+        animation-delay: -6s;
       }
 
       @keyframes drift {
         to {
-          transform: translate3d(44px, 34px, 0) scale(1.14);
+          transform: translate3d(36px, 28px, 0) scale(1.1);
         }
       }
 
@@ -223,14 +231,13 @@
         box-shadow:
           0 10px 24px rgba(0, 0, 0, 0.55),
           inset 0 1px rgba(255, 185, 120, 0.16);
-        backdrop-filter: blur(12px);
+        backdrop-filter: blur(10px);
         cursor: pointer;
         transition:
-          transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
-          border-color 0.22s,
-          background 0.22s,
-          color 0.22s,
-          box-shadow 0.22s;
+          transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+          border-color 0.2s,
+          background 0.2s,
+          color 0.2s;
       }
 
       @media (min-width: 1440px) {
@@ -248,10 +255,9 @@
       }
 
       .mute-button:hover {
-        transform: translateY(-2px) scale(1.03);
+        transform: translate3d(0, -2px, 0) scale(1.03);
         border-color: var(--accent-2);
         background: rgba(255, 107, 0, 0.2);
-        box-shadow: 0 14px 30px rgba(255, 107, 0, 0.28);
         color: white;
       }
 
@@ -273,7 +279,7 @@
         position: fixed;
         right: max(14px, env(safe-area-inset-right));
         top: 50%;
-        transform: translateY(-50%);
+        transform: translate3d(0, -50%, 0);
         z-index: 14;
         display: flex;
         flex-direction: column;
@@ -282,11 +288,11 @@
         padding: 10px 6px;
         border: 1px solid var(--line);
         border-radius: 999px;
-        background: rgba(11, 11, 16, 0.85);
+        background: rgba(11, 11, 16, 0.86);
         box-shadow:
           0 12px 30px rgba(0, 0, 0, 0.5),
           inset 0 1px rgba(255, 185, 120, 0.1);
-        backdrop-filter: blur(14px);
+        backdrop-filter: blur(10px);
       }
 
       @media (min-width: 1440px) {
@@ -311,9 +317,8 @@
         color: var(--muted);
         text-decoration: none;
         transition:
-          color 0.22s cubic-bezier(0.22, 1, 0.36, 1),
-          background 0.22s cubic-bezier(0.22, 1, 0.36, 1),
-          transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+          color 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+          background 0.2s cubic-bezier(0.22, 1, 0.36, 1);
       }
 
       .rail-dot::before {
@@ -323,8 +328,8 @@
         background: currentColor;
         content: "";
         transition:
-          transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
-          box-shadow 0.25s ease;
+          transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+          box-shadow 0.22s ease;
       }
 
       .rail-dot:hover,
@@ -335,7 +340,7 @@
 
       .rail-dot.is-active::before {
         background: var(--accent-2);
-        box-shadow: 0 0 12px rgba(255, 146, 60, 0.9);
+        box-shadow: 0 0 10px rgba(255, 146, 60, 0.85);
         transform: scale(1.4);
       }
 
@@ -353,10 +358,10 @@
             transparent 55%
           ),
           rgba(5, 5, 8, 0.94);
-        backdrop-filter: blur(16px);
+        backdrop-filter: blur(12px);
         transition:
-          opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1),
-          visibility 0.45s ease;
+          opacity 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+          visibility 0.38s ease;
       }
 
       .enter-screen.is-hidden {
@@ -377,24 +382,23 @@
           rgba(234, 88, 12, 0.1)
         );
         box-shadow:
-          0 0 48px rgba(255, 107, 0, 0.28),
+          0 0 42px rgba(255, 107, 0, 0.26),
           inset 0 1px rgba(255, 220, 185, 0.3);
         cursor: pointer;
         letter-spacing: 0.24em;
         text-transform: uppercase;
         font: 600 clamp(0.74rem, 0.85vw, 0.86rem) var(--mono);
-        transition: 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+        transition: 0.22s cubic-bezier(0.22, 1, 0.36, 1);
       }
 
       .enter-button:hover {
-        transform: translateY(-2px) scale(1.03);
+        transform: translate3d(0, -2px, 0) scale(1.03);
         background: rgba(255, 107, 0, 0.3);
         border-color: var(--accent-3);
-        box-shadow: 0 0 60px rgba(255, 107, 0, 0.42);
       }
 
       .enter-button:active {
-        transform: translateY(0) scale(0.98);
+        transform: scale(0.98);
       }
 
       button:focus-visible,
@@ -413,7 +417,6 @@
         align-items: center;
         justify-content: center;
         position: relative;
-        perspective: 1200px;
       }
 
       .glass-card {
@@ -432,49 +435,31 @@
           rgba(18, 11, 7, 0.98)
         );
         box-shadow:
-          0 32px 88px rgba(0, 0, 0, 0.85),
-          0 0 32px rgba(255, 107, 0, 0.08),
-          inset 0 1px rgba(255, 190, 125, 0.24);
-        backdrop-filter: blur(18px);
-        transform-style: preserve-3d;
-        transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+          0 28px 72px rgba(0, 0, 0, 0.82),
+          inset 0 1px rgba(255, 190, 125, 0.22);
+        backdrop-filter: blur(12px);
+        transform: translate3d(0, 0, 0);
         transition:
-          transform 0.26s cubic-bezier(0.22, 1, 0.36, 1),
-          border-color 0.26s ease,
-          box-shadow 0.26s ease;
+          border-color 0.22s ease,
+          box-shadow 0.22s ease;
       }
 
       .glass-card:hover {
         border-color: rgba(255, 146, 62, 0.42);
       }
 
-      .glass-card::before {
-        position: absolute;
-        inset: 0;
-        z-index: -1;
-        border-radius: inherit;
-        background: radial-gradient(
-          520px circle at var(--mx, 50%) var(--my, 0%),
-          color-mix(in srgb, var(--track-accent) 24%, transparent),
-          transparent 52%
-        );
-        content: "";
-        pointer-events: none;
-      }
-
       .profile-card {
         text-align: center;
         opacity: 0;
-        transform: translate3d(0, 18px, 0) scale(0.985);
+        transform: translate3d(0, 16px, 0);
         transition:
-          opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
-          transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+          opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+          transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
       }
 
       .profile-card.is-visible {
         opacity: 1;
-        transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg))
-          translate3d(0, 0, 0) scale(1);
+        transform: translate3d(0, 0, 0);
       }
 
       .topline {
@@ -529,14 +514,15 @@
           transparent calc(100% - 2px),
           #000 calc(100% - 1px)
         );
-        animation: ringRotate 12s linear infinite;
+        will-change: transform;
+        animation: ringRotate 14s linear infinite;
         content: "";
         pointer-events: none;
       }
 
       @keyframes ringRotate {
         to {
-          transform: rotate(360deg);
+          transform: rotate(360deg) translateZ(0);
         }
       }
 
@@ -554,7 +540,7 @@
         font-weight: 700;
         box-shadow:
           0 0 0 2px rgba(255, 142, 56, 0.34),
-          0 16px 34px rgba(0, 0, 0, 0.7);
+          0 14px 30px rgba(0, 0, 0, 0.65);
       }
 
       .avatar {
@@ -583,7 +569,6 @@
         border: 4px solid #0c0c10;
         border-radius: 50%;
         background: var(--offline);
-        box-shadow: 0 0 14px rgba(0, 0, 0, 0.7);
         transition: background 0.25s ease;
       }
 
@@ -597,7 +582,7 @@
         font-size: clamp(1.88rem, 2.3vw, 2.68rem);
         font-weight: 700;
         letter-spacing: -0.04em;
-        text-shadow: 0 6px 28px rgba(255, 107, 0, 0.38);
+        text-shadow: 0 4px 20px rgba(255, 107, 0, 0.32);
       }
 
       .cursor {
@@ -626,13 +611,13 @@
         font: 500 clamp(0.75rem, 0.85vw, 0.88rem) var(--mono);
         letter-spacing: 0.06em;
         transition:
-          opacity 0.35s cubic-bezier(0.22, 1, 0.36, 1),
-          transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+          opacity 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+          transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
       }
 
       .subtitle.is-fading {
         opacity: 0;
-        transform: translateY(3px);
+        transform: translate3d(0, 3px, 0);
       }
 
       .divider {
@@ -663,22 +648,20 @@
         cursor: pointer;
         text-align: left;
         transition:
-          transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
-          border-color 0.22s,
-          background 0.22s,
-          box-shadow 0.22s;
+          transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+          border-color 0.2s,
+          background 0.2s;
         font-family: var(--body);
       }
 
       .discord-card:hover {
-        transform: translateY(-2px);
+        transform: translate3d(0, -2px, 0);
         border-color: var(--line-hot);
         background: rgba(255, 107, 0, 0.11);
-        box-shadow: 0 14px 28px rgba(0, 0, 0, 0.42);
       }
 
       .discord-card:active {
-        transform: translateY(0) scale(0.99);
+        transform: scale(0.99);
       }
 
       .discord-avatar-wrap {
@@ -763,22 +746,20 @@
           rgba(255, 107, 0, 0.02)
         );
         transition:
-          transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
-          background 0.22s,
-          border-color 0.22s,
-          box-shadow 0.22s;
+          transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+          background 0.2s,
+          border-color 0.2s;
       }
 
       .social:hover {
-        transform: translateY(-3px) scale(1.04);
+        transform: translate3d(0, -3px, 0) scale(1.04);
         color: white;
         background: rgba(255, 107, 0, 0.22);
         border-color: var(--accent-2);
-        box-shadow: 0 10px 24px rgba(255, 107, 0, 0.3);
       }
 
       .social:active {
-        transform: translateY(0) scale(0.97);
+        transform: scale(0.97);
       }
 
       .social svg {
@@ -843,24 +824,19 @@
         text-transform: uppercase;
         opacity: 0.9;
         transition:
-          color 0.22s,
-          transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+          color 0.2s,
+          transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
       }
 
       .scroll-cue:hover {
         color: var(--accent-2);
-        transform: translateY(2px);
+        transform: translate3d(0, 2px, 0);
       }
 
       .spotify-card {
         width: min(100%, var(--player-w));
         padding: clamp(16px, 1.5vw, 24px) clamp(16px, 1.7vw, 26px);
-        border-color: color-mix(in srgb, var(--track-accent) 36%, transparent);
-        box-shadow:
-          0 32px 88px rgba(0, 0, 0, 0.85),
-          0 0 calc(20px + var(--energy) * 20px + var(--low-energy) * 10px)
-            color-mix(in srgb, var(--track-accent) 22%, transparent),
-          inset 0 1px rgba(255, 190, 125, 0.24);
+        border-color: var(--line);
       }
 
       .spotify-card .topline {
@@ -884,29 +860,27 @@
         border-radius: 50%;
         display: grid;
         place-items: center;
-        border: 1px solid color-mix(in srgb, var(--track-accent) 65%, transparent);
+        border: 1px solid var(--track-accent);
         background:
           repeating-radial-gradient(
             circle at 50% 50%,
-            color-mix(in srgb, var(--track-accent) 18%, transparent) 0px,
-            color-mix(in srgb, var(--track-accent) 18%, transparent) 2px,
+            rgba(234, 88, 12, 0.18) 0px,
+            rgba(234, 88, 12, 0.18) 2px,
             rgba(10, 6, 4, 0.95) 3px,
             rgba(10, 6, 4, 0.95) 4px
           );
         box-shadow: 0 6px 16px rgba(0, 0, 0, 0.55);
-        transform: scale(calc(1 + var(--low-energy) * 0.035));
-        transition: border-color 0.25s ease, box-shadow 0.25s ease;
+        transform: scale(calc(1 + var(--low-energy) * 0.03));
+        will-change: transform;
       }
 
       .vinyl-disc.is-spinning {
         animation: discSpin 6s linear infinite;
-        box-shadow: 0 0 calc(8px + var(--low-energy) * 18px)
-          color-mix(in srgb, var(--track-accent) calc(20% + var(--low-energy) * 34%), transparent);
       }
 
       @keyframes discSpin {
         to {
-          transform: rotate(360deg) scale(calc(1 + var(--low-energy) * 0.035));
+          transform: rotate(360deg) scale(calc(1 + var(--low-energy) * 0.03));
         }
       }
 
@@ -949,15 +923,15 @@
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
-        transition: color 0.3s ease;
+        transition: color 0.25s ease;
       }
 
       .track-album-pill {
         flex: 0 0 auto;
         padding: 2px 6px;
         border-radius: 999px;
-        border: 1px solid color-mix(in srgb, var(--track-accent) 42%, transparent);
-        background: color-mix(in srgb, var(--track-accent) 14%, transparent);
+        border: 1px solid rgba(251, 146, 60, 0.35);
+        background: rgba(234, 88, 12, 0.14);
         color: #ffd7b5;
         font: 600 0.52rem var(--mono);
         letter-spacing: 0.07em;
@@ -978,7 +952,7 @@
         width: clamp(114px, 11vw, 152px);
         height: 34px;
         padding: 0 10px;
-        border: 1px solid color-mix(in srgb, var(--track-accent) 46%, transparent);
+        border: 1px solid var(--line);
         border-radius: 11px;
         color: #fff7ef;
         background: linear-gradient(
@@ -986,14 +960,12 @@
           rgba(32, 20, 13, 0.96),
           rgba(12, 11, 15, 0.98)
         );
-        box-shadow: inset 0 1px rgba(255, 195, 130, 0.14);
         font: 600 clamp(0.64rem, 0.74vw, 0.75rem) var(--mono);
         cursor: pointer;
         white-space: nowrap;
         transition:
           border-color 0.2s,
-          background 0.2s,
-          transform 0.18s ease;
+          background 0.2s;
       }
 
       .song-select-btn:hover,
@@ -1028,17 +1000,15 @@
         z-index: 40;
         width: max(100%, 172px);
         padding: 5px;
-        border: 1px solid color-mix(in srgb, var(--track-accent) 48%, transparent);
+        border: 1px solid var(--line);
         border-radius: 13px;
         background: linear-gradient(
           165deg,
           rgba(24, 16, 12, 0.99),
           rgba(9, 9, 13, 0.99)
         );
-        box-shadow:
-          0 20px 44px rgba(0, 0, 0, 0.85),
-          0 0 24px rgba(255, 107, 0, 0.16);
-        backdrop-filter: blur(18px);
+        box-shadow: 0 20px 44px rgba(0, 0, 0, 0.85);
+        backdrop-filter: blur(14px);
       }
 
       .song-dropdown-menu[hidden] {
@@ -1083,7 +1053,6 @@
 
       .song-option.is-selected .song-option-dot {
         opacity: 1;
-        box-shadow: 0 0 8px var(--accent-2);
       }
 
       .player-deck {
@@ -1091,10 +1060,9 @@
         flex-direction: column;
         gap: 8px;
         padding: 11px 12px;
-        border: 1px solid color-mix(in srgb, var(--track-accent) 28%, transparent);
+        border: 1px solid rgba(255, 148, 72, 0.18);
         border-radius: 14px;
-        background: rgba(10, 7, 6, 0.82);
-        transition: border-color 0.3s ease;
+        background: rgba(10, 7, 6, 0.85);
       }
 
       .timeline-row {
@@ -1107,11 +1075,11 @@
         flex: 1;
         height: 6px;
         border-radius: 999px;
-        background: color-mix(in srgb, var(--track-accent) 26%, transparent);
+        background: rgba(255, 148, 72, 0.2);
         cursor: pointer;
         touch-action: none;
         user-select: none;
-        transition: height 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+        transition: height 0.16s cubic-bezier(0.22, 1, 0.36, 1);
       }
 
       .scrubber-track:hover,
@@ -1136,10 +1104,11 @@
         height: 12px;
         border-radius: 50%;
         background: #ffb36b;
-        box-shadow: 0 0 10px color-mix(in srgb, var(--track-accent) 90%, transparent);
+        box-shadow: 0 0 8px rgba(255, 146, 60, 0.75);
         transform: translate3d(-50%, -50%, 0);
         pointer-events: none;
-        transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+        will-change: transform;
+        transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
       }
 
       .scrubber-track:hover .scrubber-thumb,
@@ -1183,8 +1152,8 @@
         gap: 10px;
         padding: 6px 10px;
         border-radius: 10px;
-        border: 1px solid color-mix(in srgb, var(--track-accent) 26%, transparent);
-        background: rgba(18, 9, 4, 0.76);
+        border: 1px solid rgba(255, 148, 72, 0.18);
+        background: rgba(18, 9, 4, 0.78);
       }
 
       .energy-tag {
@@ -1221,22 +1190,22 @@
         place-items: center;
         width: 32px;
         height: 32px;
-        border: 1px solid color-mix(in srgb, var(--track-accent) 28%, transparent);
+        border: 1px solid rgba(255, 148, 72, 0.22);
         border-radius: 50%;
         color: #eae8e6;
         background: rgba(255, 255, 255, 0.04);
         cursor: pointer;
         transition:
-          transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
-          color 0.18s ease,
-          background 0.18s ease,
-          border-color 0.18s ease;
+          transform 0.16s cubic-bezier(0.22, 1, 0.36, 1),
+          color 0.16s ease,
+          background 0.16s ease,
+          border-color 0.16s ease;
       }
 
       .transport-btn:hover {
         transform: scale(1.06);
         color: #ffffff;
-        background: color-mix(in srgb, var(--track-accent) 24%, transparent);
+        background: rgba(234, 88, 12, 0.24);
         border-color: var(--track-accent);
       }
 
@@ -1246,8 +1215,8 @@
 
       .transport-btn.is-active {
         color: var(--track-accent);
-        border-color: color-mix(in srgb, var(--track-accent) 62%, transparent);
-        background: color-mix(in srgb, var(--track-accent) 20%, transparent);
+        border-color: var(--track-accent);
+        background: rgba(234, 88, 12, 0.2);
       }
 
       .transport-btn svg {
@@ -1260,17 +1229,17 @@
         padding: 0 9px;
         height: 28px;
         border-radius: 999px;
-        border: 1px solid color-mix(in srgb, var(--track-accent) 28%, transparent);
+        border: 1px solid rgba(255, 148, 72, 0.22);
         background: rgba(255, 255, 255, 0.04);
         color: #dedbd7;
         font: 600 0.58rem var(--mono);
         letter-spacing: 0.06em;
         cursor: pointer;
         transition:
-          color 0.18s ease,
-          border-color 0.18s ease,
-          background 0.18s ease,
-          transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+          color 0.16s ease,
+          border-color 0.16s ease,
+          background 0.16s ease,
+          transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
       }
 
       .deck-chip-btn:hover {
@@ -1285,8 +1254,8 @@
 
       .deck-chip-btn.is-active {
         color: #ffd7b5;
-        border-color: color-mix(in srgb, var(--track-accent) 62%, transparent);
-        background: color-mix(in srgb, var(--track-accent) 22%, transparent);
+        border-color: var(--track-accent);
+        background: rgba(234, 88, 12, 0.22);
       }
 
       .play-toggle-btn {
@@ -1298,11 +1267,11 @@
         border-radius: 50%;
         color: #ffffff;
         background: linear-gradient(150deg, var(--track-accent), var(--track-deep));
-        box-shadow: 0 6px 18px color-mix(in srgb, var(--track-accent) 45%, transparent);
+        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
         cursor: pointer;
         transition:
-          transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
-          filter 0.2s ease;
+          transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+          filter 0.18s ease;
       }
 
       .play-toggle-btn:hover {
@@ -1393,27 +1362,16 @@
         height: min(44vh, 390px);
         min-height: 220px;
         padding: 76px 16px 88px;
-        border: 1px solid color-mix(in srgb, var(--track-accent) 38%, transparent);
+        border: 1px solid rgba(255, 148, 72, 0.28);
         border-radius: 20px;
         background:
-          radial-gradient(
-            circle at 50% 50%,
-            color-mix(
-              in srgb,
-              var(--track-accent) calc(10% + var(--vocal-energy) * 12% + var(--low-energy) * 7%),
-              transparent
-            ),
-            transparent 68%
-          ),
           linear-gradient(
             180deg,
-            rgba(10, 6, 4, 0.96),
-            rgba(24, 11, 5, 0.94) 50%,
-            rgba(10, 6, 4, 0.96)
+            rgba(10, 6, 4, 0.97),
+            rgba(24, 11, 5, 0.95) 50%,
+            rgba(10, 6, 4, 0.97)
           );
-        box-shadow:
-          inset 0 1px rgba(251, 146, 60, 0.16),
-          inset 0 0 36px rgba(0, 0, 0, 0.65);
+        box-shadow: inset 0 1px rgba(251, 146, 60, 0.14);
         text-align: center;
         scrollbar-width: none;
         overscroll-behavior: contain;
@@ -1468,18 +1426,17 @@
         letter-spacing: -0.025em;
         opacity: 0.72;
         transform: translate3d(0, 0, 0) scale(0.99);
-        filter: none;
         will-change: transform, opacity;
         transition:
-          opacity 0.2s cubic-bezier(0.22, 1, 0.36, 1),
-          transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+          opacity 0.18s cubic-bezier(0.22, 1, 0.36, 1),
+          transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
         cursor: pointer;
         user-select: none;
       }
 
       .lyrics-box.is-tag-mode .lyric-line {
         opacity: 0.96;
-        transform: none;
+        transform: translate3d(0, 0, 0);
         border-radius: 10px;
         margin-bottom: 4px;
         border: 1px dashed rgba(255, 255, 255, 0.16);
@@ -1507,10 +1464,8 @@
 
       .lyric-line.is-active {
         opacity: 1;
-        transform: translate3d(0, calc(var(--vocal-energy) * -2px), 0)
-          scale(calc(1.032 + var(--vocal-energy) * 0.014));
-        text-shadow: 0 0 calc(16px + var(--vocal-energy) * 14px)
-          color-mix(in srgb, var(--line-sung) 48%, transparent);
+        transform: translate3d(0, calc(var(--vocal-energy) * -1.5px), 0)
+          scale(calc(1.03 + var(--vocal-energy) * 0.012));
       }
 
       .lyric-line.is-adlib-stack {
@@ -1520,9 +1475,10 @@
         font-style: italic;
       }
 
+      /* Anti-aliased gradient text sweep — zero mask rasterization & zero stair-step pixelation */
       .lyric-word {
-        --wipe-pos: -18%;
-        --feather: 22%;
+        --wipe-stop: 0%;
+        --soft-band: 14%;
         --word-lift: 0px;
         position: relative;
         display: inline-block;
@@ -1533,36 +1489,21 @@
       }
 
       .lyric-line.is-active .lyric-word {
-        color: var(--line-mid);
-      }
-
-      .lyric-word::after {
-        content: attr(data-word);
-        position: absolute;
-        inset: 0;
-        color: var(--line-sung);
-        pointer-events: none;
-        -webkit-mask-image: linear-gradient(
+        color: transparent;
+        background-image: linear-gradient(
           90deg,
-          #000 0%,
-          #000 calc(var(--wipe-pos) - var(--feather)),
-          transparent calc(var(--wipe-pos) + var(--feather))
+          var(--line-sung) 0%,
+          var(--line-sung) calc(var(--wipe-stop) - var(--soft-band)),
+          var(--line-mid) calc(var(--wipe-stop) + var(--soft-band)),
+          var(--line-mid) 100%
         );
-        mask-image: linear-gradient(
-          90deg,
-          #000 0%,
-          #000 calc(var(--wipe-pos) - var(--feather)),
-          transparent calc(var(--wipe-pos) + var(--feather))
-        );
+        -webkit-background-clip: text;
+        background-clip: text;
       }
 
       .lyric-line.is-near .lyric-word,
       .lyric-line.is-past .lyric-word {
         color: var(--line-mid);
-      }
-
-      .lyric-line:not(.is-active) .lyric-word::after {
-        display: none;
       }
 
       .lyric-line.is-far .lyric-word {
@@ -1571,6 +1512,7 @@
 
       .lyric-line:hover .lyric-word {
         color: var(--line-sung);
+        background-image: none;
       }
 
       .lyrics-box.is-user-scrolling .lyric-line:not(.is-active) {
@@ -1624,13 +1566,13 @@
         font: 500 0.72rem var(--mono);
         opacity: 0;
         pointer-events: none;
-        transform: translate(-50%, 12px);
-        transition: 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+        transform: translate3d(-50%, 12px, 0);
+        transition: 0.22s cubic-bezier(0.22, 1, 0.36, 1);
       }
 
       .toast.show {
         opacity: 1;
-        transform: translate(-50%, 0);
+        transform: translate3d(-50%, 0, 0);
       }
 
       @media (max-width: 600px) {
@@ -1684,8 +1626,7 @@
         .lyric-line,
         .lyric-word,
         .vinyl-disc {
-          transform: none !important;
-          filter: none !important;
+          transform: translate3d(0, 0, 0) !important;
         }
         #ember-canvas {
           display: none;
@@ -1862,7 +1803,7 @@
           </div>
         </div>
 
-        <audio id="song-player" src="248.mp3" preload="auto"></audio>
+        <audio id="song-player" src="248.mp3" preload="metadata"></audio>
 
         <div class="player-deck">
           <div class="timeline-row">
@@ -2327,6 +2268,7 @@
         muteBtn = $("mute-btn"),
         muteIcon = $("mute-icon"),
         emberCanvas = $("ember-canvas"),
+        bgVideo = $("bg-video"),
         reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
       let currentSongKey = "248";
@@ -2336,11 +2278,21 @@
       let tagModeEnabled = false;
       let lastMeterRenderMs = 0;
       let intentionalPause = false;
+      let programmaticNavUntil = 0;
       const OVERRIDE_STORAGE_KEY = "mrleadoxy_artist_overrides_v1";
+
+      function scrollToSectionClean(targetEl, afterScrollCb) {
+        if (!targetEl) return;
+        programmaticNavUntil = Date.now() + 900;
+        targetEl.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth" });
+        if (typeof afterScrollCb === "function") {
+          setTimeout(afterScrollCb, 120);
+        }
+      }
 
       function buildSongDropdown() {
         if (!songDropdownMenu) return;
-        songDropdownMenu.replaceChildren();
+        const frag = document.createDocumentFragment();
         Object.entries(CONFIG.songs).forEach(([key, song]) => {
           const opt = document.createElement("button");
           opt.type = "button";
@@ -2365,8 +2317,9 @@
             selectSong(key, true);
           });
 
-          songDropdownMenu.appendChild(opt);
+          frag.appendChild(opt);
         });
+        songDropdownMenu.replaceChildren(frag);
         syncSongDropdownSelection();
       }
 
@@ -2536,7 +2489,7 @@
       function renderArtistLegend(song) {
         if (!artistLegend) return;
         const roster = getRosterForSong(song);
-        artistLegend.replaceChildren();
+        const frag = document.createDocumentFragment();
         roster.forEach((artistName, idx) => {
           const palette =
             resolveArtistPalette(song, artistName) ||
@@ -2547,7 +2500,6 @@
           const swatch = document.createElement("span");
           swatch.className = "artist-legend-swatch";
           swatch.style.background = palette.swatch || palette.sung;
-          swatch.style.boxShadow = `0 0 8px ${palette.swatch || palette.sung}`;
 
           const label = document.createElement("span");
           label.textContent = artistName;
@@ -2555,7 +2507,7 @@
 
           item.appendChild(swatch);
           item.appendChild(label);
-          artistLegend.appendChild(item);
+          frag.appendChild(item);
         });
 
         const hasOverrides = Boolean(
@@ -2580,8 +2532,9 @@
             }
             showToast("Cleared custom artist tags");
           });
-          artistLegend.appendChild(resetBtn);
+          frag.appendChild(resetBtn);
         }
+        artistLegend.replaceChildren(frag);
       }
 
       function extractLineArtistCue(rawText, song) {
@@ -2656,7 +2609,7 @@
             this.ctx = new AudioContextCtor();
             this.analyser = this.ctx.createAnalyser();
             this.analyser.fftSize = 128;
-            this.analyser.smoothingTimeConstant = 0.8;
+            this.analyser.smoothingTimeConstant = 0.82;
             const source = this.ctx.createMediaElementSource(songPlayer);
             source.connect(this.analyser);
             this.analyser.connect(this.ctx.destination);
@@ -2680,35 +2633,37 @@
           }
           const sens = currentSongConfig.beatSensitivity || 1.0;
           if (this.ready && this.analyser && this.freqData) {
-            this.analyser.getByteFrequencyData(this.freqData);
-            const len = this.freqData.length;
+            try {
+              this.analyser.getByteFrequencyData(this.freqData);
+              const len = this.freqData.length;
 
-            let lowSum = 0;
-            const lowEnd = Math.min(len, 8);
-            for (let i = 1; i < lowEnd; i += 1) {
-              lowSum += this.freqData[i] / 255;
-            }
-            const lowRaw = Math.min(
-              1,
-              (lowSum / Math.max(1, lowEnd - 1)) * 0.95 * sens,
-            );
+              let lowSum = 0;
+              const lowEnd = Math.min(len, 8);
+              for (let i = 1; i < lowEnd; i += 1) {
+                lowSum += this.freqData[i] / 255;
+              }
+              const lowRaw = Math.min(
+                1,
+                (lowSum / Math.max(1, lowEnd - 1)) * 0.95 * sens,
+              );
 
-            let vocalSum = 0;
-            const vocalStart = Math.min(len - 1, 8);
-            const vocalEnd = Math.min(len, 36);
-            for (let i = vocalStart; i < vocalEnd; i += 1) {
-              vocalSum += this.freqData[i] / 255;
-            }
-            const vocalRaw = Math.min(
-              1,
-              (vocalSum / Math.max(1, vocalEnd - vocalStart)) * 0.9 * sens,
-            );
+              let vocalSum = 0;
+              const vocalStart = Math.min(len - 1, 8);
+              const vocalEnd = Math.min(len, 36);
+              for (let i = vocalStart; i < vocalEnd; i += 1) {
+                vocalSum += this.freqData[i] / 255;
+              }
+              const vocalRaw = Math.min(
+                1,
+                (vocalSum / Math.max(1, vocalEnd - vocalStart)) * 0.9 * sens,
+              );
 
-            return {
-              overall: Math.min(1, lowRaw * 0.45 + vocalRaw * 0.65),
-              low: lowRaw,
-              vocal: vocalRaw,
-            };
+              return {
+                overall: Math.min(1, lowRaw * 0.45 + vocalRaw * 0.65),
+                low: lowRaw,
+                vocal: vocalRaw,
+              };
+            } catch {}
           }
 
           const t = nowMs * 0.0035;
@@ -2742,7 +2697,6 @@
           }
 
           const pct = Math.round(this.overall * 100);
-          spotifyCard.style.setProperty("--energy", this.overall.toFixed(3));
           spotifyCard.style.setProperty("--low-energy", this.low.toFixed(3));
           spotifyCard.style.setProperty("--vocal-energy", this.vocal.toFixed(3));
           energyReadout.textContent = `${pct}%`;
@@ -2758,7 +2712,7 @@
           }
 
           const now = performance.now();
-          if (!force && now - lastMeterRenderMs < 24) return;
+          if (!force && now - lastMeterRenderMs < 32) return;
           lastMeterRenderMs = now;
 
           if (!energyCanvas) return;
@@ -2835,6 +2789,7 @@
         return Math.max(0, interpolatedTimeSec);
       }
 
+      let rafEmber = null;
       function initEmbers() {
         if (reducedMotion || !emberCanvas) return;
         const ctx = emberCanvas.getContext("2d");
@@ -2843,17 +2798,16 @@
         let width = 0;
         let height = 0;
         let dpr = 1;
-        let rafEmber = null;
-        const count = window.innerWidth >= 1440 ? 22 : 14;
+        const count = window.innerWidth >= 1440 ? 18 : 12;
 
         const particles = Array.from({ length: count }, () => ({
           x: Math.random(),
           y: Math.random(),
-          r: 0.9 + Math.random() * 1.5,
-          vy: 0.00018 + Math.random() * 0.00028,
-          drift: (Math.random() - 0.5) * 0.00018,
+          r: 0.9 + Math.random() * 1.4,
+          vy: 0.00018 + Math.random() * 0.00026,
+          drift: (Math.random() - 0.5) * 0.00016,
           phase: Math.random() * Math.PI * 2,
-          alpha: 0.16 + Math.random() * 0.28,
+          alpha: 0.15 + Math.random() * 0.25,
         }));
 
         const resize = () => {
@@ -2869,12 +2823,12 @@
         window.addEventListener("resize", resize, { passive: true });
 
         const step = (now) => {
-          if (document.visibilityState === "visible") {
+          if (!document.hidden && document.visibilityState === "visible") {
             ctx.clearRect(0, 0, width, height);
             for (const p of particles) {
               p.y -= p.vy * 16.67;
               p.x +=
-                p.drift * 16.67 + Math.sin(now * 0.001 + p.phase) * 0.07;
+                p.drift * 16.67 + Math.sin(now * 0.001 + p.phase) * 0.06;
               if (p.y < -0.04) {
                 p.y = 1.04;
                 p.x = Math.random();
@@ -2896,14 +2850,11 @@
         };
 
         rafEmber = requestAnimationFrame(step);
-        window.addEventListener("beforeunload", () => {
-          if (rafEmber !== null) cancelAnimationFrame(rafEmber);
-        });
       }
       initEmbers();
 
       function setSvgPaths(svgEl, pathSpecs) {
-        svgEl.replaceChildren();
+        const frag = document.createDocumentFragment();
         for (const spec of pathSpecs) {
           const el = document.createElementNS(
             "http://www.w3.org/2000/svg",
@@ -2912,11 +2863,13 @@
           for (const [k, v] of Object.entries(spec.attrs)) {
             el.setAttribute(k, v);
           }
-          svgEl.appendChild(el);
+          frag.appendChild(el);
         }
+        svgEl.replaceChildren(frag);
       }
 
       const socialsNav = $("socials-nav");
+      const socialFrag = document.createDocumentFragment();
       CONFIG.socials.forEach((item) => {
         const a = document.createElement("a");
         a.className = "social";
@@ -2926,8 +2879,9 @@
         a.setAttribute("aria-label", item.label);
         a.title = item.label;
         a.innerHTML = `<svg viewBox="0 0 24 24">${item.svg}</svg>`;
-        socialsNav.appendChild(a);
+        socialFrag.appendChild(a);
       });
+      socialsNav.replaceChildren(socialFrag);
 
       let activeSongToken = 0;
       let lyricRafId = null;
@@ -2946,14 +2900,14 @@
       let lastCadenceLabel = "";
       const lyricsCache = new Map();
 
-      function setWordWipePos(span, progress01) {
+      function setWordWipeStop(span, progress01) {
         const clamped = Math.max(0, Math.min(1, progress01));
-        const posPct = -22 + clamped * 144;
-        span.style.setProperty("--wipe-pos", `${posPct.toFixed(2)}%`);
+        const stopPct = clamped * 128;
+        span.style.setProperty("--wipe-stop", `${stopPct.toFixed(2)}%`);
       }
 
       function setWordInstantFilled(span, filled) {
-        span.style.setProperty("--wipe-pos", filled ? "135%" : "-22%");
+        span.style.setProperty("--wipe-stop", filled ? "128%" : "0%");
         span.style.setProperty("--word-lift", "0px");
       }
 
@@ -2969,7 +2923,7 @@
         }
         const startVol = songPlayer.volume;
         const startMs = performance.now();
-        const durMs = 110;
+        const durMs = 100;
         const step = (now) => {
           const t = Math.min(1, (now - startMs) / durMs);
           songPlayer.volume = Math.max(0, startVol * (1 - t));
@@ -3094,9 +3048,15 @@
 
       function startLyricLoop() {
         stopLyricLoop();
-        if (songPlayer.paused || songPlayer.ended) return;
+        if (songPlayer.paused || songPlayer.ended || document.hidden) return;
 
         const tick = (nowMs) => {
+          if (document.hidden || songPlayer.paused || songPlayer.ended) {
+            lyricRafId = null;
+            lastLyricTickMs = null;
+            AudioAnalyzer.render({ overall: 0, low: 0, vocal: 0 }, true);
+            return;
+          }
           const dtSec =
             lastLyricTickMs !== null
               ? Math.min(0.05, Math.max(0.001, (nowMs - lastLyricTickMs) / 1000))
@@ -3109,13 +3069,7 @@
           updateSyncedLyrics(false, smoothTime);
           stepSmoothLyricScroll(dtSec);
 
-          if (!songPlayer.paused && !songPlayer.ended) {
-            lyricRafId = requestAnimationFrame(tick);
-          } else {
-            lyricRafId = null;
-            lastLyricTickMs = null;
-            AudioAnalyzer.render({ overall: 0, low: 0, vocal: 0 }, true);
-          }
+          lyricRafId = requestAnimationFrame(tick);
         };
         lyricRafId = requestAnimationFrame(tick);
       }
@@ -3312,6 +3266,7 @@
           !intentionalPause &&
           inMusicView &&
           !songPlayer.ended &&
+          !document.hidden &&
           document.visibilityState === "visible"
         ) {
           songPlayer.play().catch(() => {});
@@ -3413,7 +3368,6 @@
         }
         const safeWin = Math.max(0.45, Math.min(10.0, Number(windowSec) || 2.8));
         const sps = syllables / safeWin;
-        // True cadence range: slow drawl (~1.2 syl/s) -> ~0.48x, pocket (~3.0 syl/s) -> ~1.00x, double-time (~6.2+ syl/s) -> ~1.48x
         let rawFactor;
         if (sps < 3.0) {
           const slowRatio = Math.max(0, Math.min(1, (sps - 1.1) / 1.9));
@@ -3439,7 +3393,6 @@
         const clean = token.toLowerCase().replace(/[^a-z0-9'*∗＊#]/g, "");
         if (!clean) return 1;
         const syl = countWordSyllables(clean);
-        // When artist slows down (cadenceFactor < 1), give longer syllables & holds extra time
         const slowStretch = cadenceFactor < 1 ? 1 + (1 - cadenceFactor) * 0.9 : 1;
         const sylSpread = syl * (0.34 / Math.sqrt(Math.max(0.45, cadenceFactor)));
         return (
@@ -3450,8 +3403,6 @@
       function shapeCadenceProgress(rawProg, cadenceFactor) {
         const c = Math.max(0, Math.min(1, rawProg));
         if (c <= 0 || c >= 1) return c;
-        // Slow delivery uses a heavier ease-in curve (> 1.0) so the synth noticeably drags & slows down;
-        // fast delivery uses a punchy front-loaded curve (< 1.0)
         const exponent =
           cadenceFactor < 0.72
             ? 1.72
@@ -3506,7 +3457,6 @@
       function smoothGlide(t, cadenceFactor = 1) {
         const c = Math.max(0, Math.min(1, t));
         if (cadenceFactor < 0.95) {
-          // Slower, gentler cubic glide when the artist slows down
           return c * c * (3 - 2 * c) * 0.65 + c * c * 0.35;
         }
         return c * c * (3 - 2 * c);
@@ -3742,14 +3692,6 @@
           };
           if (!primaryCadence) primaryCadence = cadence;
 
-          const lineEl = lyricElements[lineIndex];
-          if (lineEl) {
-            lineEl.style.setProperty(
-              "--line-cadence-scale",
-              String(cadence.cadenceFactor),
-            );
-          }
-
           if (!spans.length) continue;
 
           const startT = lineData && lineData.time != null ? lineData.time : 0;
@@ -3762,19 +3704,18 @@
           const prog = shapeCadenceProgress(rawProg, cadence.cadenceFactor);
           const plan = (lineData && lineData.wordPlan) || [];
 
-          // Wider, softer alpha feather when slowing down so transitions never look stepped/pixelated
-          const featherPct =
+          const softBandPct =
             cadence.cadenceFactor < 0.85
-              ? 30
+              ? 20
               : cadence.cadenceFactor > 1.15
-                ? 18
-                : 24;
+                ? 11
+                : 15;
 
           for (let w = 0; w < spans.length; w += 1) {
             const span = spans[w];
             const wp = plan[w];
             if (!wp) continue;
-            span.style.setProperty("--feather", `${featherPct}%`);
+            span.style.setProperty("--soft-band", `${softBandPct}%`);
 
             let localProg = 0;
             if (wp.exactStart !== null && wp.exactEnd !== null) {
@@ -3799,9 +3740,11 @@
               }
             }
 
-            setWordWipePos(span, localProg);
+            setWordWipeStop(span, localProg);
             const liftAmp =
-              cadence.cadenceFactor < 0.85 ? 1.1 : 1.5 + cadence.cadenceFactor * 0.85;
+              cadence.cadenceFactor < 0.85
+                ? 1.1
+                : 1.5 + cadence.cadenceFactor * 0.85;
             const liftPx =
               localProg > 0 && localProg < 1
                 ? Math.sin(localProg * Math.PI) * -liftAmp
@@ -3860,7 +3803,6 @@
       function renderLyrics(lines, synced, token) {
         if (token !== activeSongToken) return;
         const prevScroll = lyricsBox.scrollTop;
-        lyricsBox.replaceChildren();
         lyricLines = lines;
         lyricElements = [];
         lyricWordSpans = [];
@@ -3872,11 +3814,12 @@
           const empty = document.createElement("p");
           empty.className = "lyric-line is-active";
           empty.textContent = "Lyrics unavailable on LRCLIB.";
-          lyricsBox.appendChild(empty);
+          lyricsBox.replaceChildren(empty);
           return;
         }
 
         const roster = getRosterForSong(currentSongConfig);
+        const boxFrag = document.createDocumentFragment();
 
         lines.forEach((line, index) => {
           const element = document.createElement("p");
@@ -3916,7 +3859,6 @@
             const wordSpan = document.createElement("span");
             wordSpan.className = "lyric-word";
             wordSpan.textContent = wp.token;
-            wordSpan.dataset.word = wp.token;
             element.appendChild(wordSpan);
             spans.push(wordSpan);
           });
@@ -3961,10 +3903,12 @@
             }
           });
           element.dataset.index = String(index);
-          lyricsBox.appendChild(element);
+          boxFrag.appendChild(element);
           lyricElements.push(element);
           lyricWordSpans.push(spans);
         });
+
+        lyricsBox.replaceChildren(boxFrag);
 
         if (tagModeEnabled) {
           programmaticLyricScrollUntil = Date.now() + 150;
@@ -4234,9 +4178,9 @@
         PresenceController.startSocket();
         PresenceController.syncRest();
         loadVisitCount(true);
-        $("bg-video")
-          .play()
-          .catch(() => {});
+        if (bgVideo && bgVideo.style.display !== "none") {
+          bgVideo.play().catch(() => {});
+        }
       });
 
       function setActiveRailDot(activeId) {
@@ -4251,7 +4195,7 @@
 
       function checkSectionScrollState() {
         scrollCheckRafId = null;
-        if (!hasEntered) return;
+        if (!hasEntered || Date.now() < programmaticNavUntil) return;
         const musicRect = musicSection.getBoundingClientRect();
         const profileRect = profileSection.getBoundingClientRect();
         const vh = window.innerHeight;
@@ -4274,14 +4218,32 @@
         passive: true,
       });
 
-      $("to-music-cue").addEventListener("click", () => {
+      $("to-music-cue").addEventListener("click", (e) => {
+        e.preventDefault();
         hasEntered = true;
-        enterMusicSection();
+        setActiveRailDot("music-section");
+        scrollToSectionClean(musicSection, enterMusicSection);
       });
 
-      $("back-to-profile-link").addEventListener("click", () => {
+      $("back-to-profile-link").addEventListener("click", (e) => {
+        e.preventDefault();
         hasEntered = true;
-        returnToProfileSection();
+        setActiveRailDot("profile-section");
+        scrollToSectionClean(profileSection, returnToProfileSection);
+      });
+
+      $("rail-profile").addEventListener("click", (e) => {
+        e.preventDefault();
+        hasEntered = true;
+        setActiveRailDot("profile-section");
+        scrollToSectionClean(profileSection, returnToProfileSection);
+      });
+
+      $("rail-music").addEventListener("click", (e) => {
+        e.preventDefault();
+        hasEntered = true;
+        setActiveRailDot("music-section");
+        scrollToSectionClean(musicSection, enterMusicSection);
       });
 
       const sectionObserver = new IntersectionObserver(
@@ -4289,7 +4251,7 @@
           entries.forEach((entry) => {
             if (!entry.isIntersecting || entry.intersectionRatio < 0.55) return;
             setActiveRailDot(entry.target.id);
-            if (!hasEntered) return;
+            if (!hasEntered || Date.now() < programmaticNavUntil) return;
             if (entry.target === musicSection) {
               enterMusicSection();
             }
@@ -4322,12 +4284,20 @@
         }
       }
       updateClock();
-      setInterval(updateClock, 5000);
+      const clockIntervalId = setInterval(updateClock, 10000);
+
+      let nameTimerId = null;
+      let bioIntervalId = null;
+      let bioFadeTimerId = null;
 
       if (!reducedMotion) {
         let nameIndex = CONFIG.displayName.length,
           deleting = true;
         function typeName() {
+          if (document.hidden) {
+            nameTimerId = setTimeout(typeName, 600);
+            return;
+          }
           nameIndex += deleting ? -1 : 1;
           $("typed-name").textContent = CONFIG.displayName.slice(0, nameIndex);
           let delay = deleting ? 65 : 105;
@@ -4338,62 +4308,22 @@
             deleting = false;
             delay = 400;
           }
-          setTimeout(typeName, delay);
+          nameTimerId = setTimeout(typeName, delay);
         }
-        setTimeout(typeName, 2400);
+        nameTimerId = setTimeout(typeName, 2400);
 
         let bioIndex = 0;
-        let bioFadeTimer = null;
-        setInterval(() => {
+        bioIntervalId = setInterval(() => {
+          if (document.hidden) return;
           const bio = $("moving-bio");
           bio.classList.add("is-fading");
-          clearTimeout(bioFadeTimer);
-          bioFadeTimer = setTimeout(() => {
+          clearTimeout(bioFadeTimerId);
+          bioFadeTimerId = setTimeout(() => {
             bioIndex = (bioIndex + 1) % CONFIG.bioLines.length;
             bio.textContent = CONFIG.bioLines[bioIndex];
             bio.classList.remove("is-fading");
-          }, 350);
-        }, 3600);
-      }
-
-      if (
-        !reducedMotion &&
-        matchMedia("(hover: hover) and (pointer:fine)").matches
-      ) {
-        [card, spotifyCard].forEach((target) => {
-          let pointerRaf = null;
-          target.addEventListener("pointermove", (event) => {
-            if (pointerRaf !== null) return;
-            const cx = event.clientX;
-            const cy = event.clientY;
-            pointerRaf = requestAnimationFrame(() => {
-              pointerRaf = null;
-              const rect = target.getBoundingClientRect();
-              const px = (cx - rect.left) / rect.width;
-              const py = (cy - rect.top) / rect.height;
-              target.style.setProperty("--mx", `${(px * 100).toFixed(1)}%`);
-              target.style.setProperty("--my", `${(py * 100).toFixed(1)}%`);
-              target.style.setProperty(
-                "--ry",
-                `${((px - 0.5) * 4.5).toFixed(2)}deg`,
-              );
-              target.style.setProperty(
-                "--rx",
-                `${((0.5 - py) * 3.5).toFixed(2)}deg`,
-              );
-            });
-          });
-          target.addEventListener("pointerleave", () => {
-            if (pointerRaf !== null) {
-              cancelAnimationFrame(pointerRaf);
-              pointerRaf = null;
-            }
-            target.style.setProperty("--mx", "50%");
-            target.style.setProperty("--my", "0%");
-            target.style.setProperty("--rx", "0deg");
-            target.style.setProperty("--ry", "0deg");
-          });
-        });
+          }, 320);
+        }, 4000);
       }
 
       function showToast(message) {
@@ -4514,12 +4444,12 @@
           }
         } else if (e.key === "1") {
           hasEntered = true;
-          returnToProfileSection();
-          profileSection.scrollIntoView({ behavior: "smooth" });
+          setActiveRailDot("profile-section");
+          scrollToSectionClean(profileSection, returnToProfileSection);
         } else if (e.key === "2") {
           hasEntered = true;
-          musicSection.scrollIntoView({ behavior: "smooth" });
-          enterMusicSection();
+          setActiveRailDot("music-section");
+          scrollToSectionClean(musicSection, enterMusicSection);
         }
       });
 
@@ -4666,11 +4596,23 @@
           this.reconnectTimer = null;
         },
 
+        closeSocket() {
+          this.clearTimers();
+          if (this.ws) {
+            try {
+              this.ws.close();
+            } catch {}
+            this.ws = null;
+          }
+          this.connected = false;
+        },
+
         scheduleReconnect() {
+          if (document.hidden) return;
           clearTimeout(this.reconnectTimer);
           const delay = Math.min(
-            2500,
-            400 * Math.pow(1.4, this.reconnectAttempt),
+            4000,
+            600 * Math.pow(1.4, this.reconnectAttempt),
           );
           this.reconnectAttempt += 1;
           this.reconnectTimer = setTimeout(() => {
@@ -4680,6 +4622,7 @@
 
         startSocket() {
           if (
+            document.hidden ||
             typeof WebSocket === "undefined" ||
             (this.ws &&
               (this.ws.readyState === WebSocket.OPEN ||
@@ -4739,8 +4682,10 @@
               clearInterval(this.heartbeatTimer);
               this.heartbeatTimer = null;
               if (this.ws === socket) this.ws = null;
-              this.syncRest();
-              this.scheduleReconnect();
+              if (!document.hidden) {
+                this.syncRest();
+                this.scheduleReconnect();
+              }
             });
 
             socket.addEventListener("error", () => {
@@ -4832,36 +4777,66 @@
       PresenceController.startSocket();
       loadVisitCount(false);
 
-      setInterval(() => {
+      const presenceWatchTimer = setInterval(() => {
+        if (document.hidden) return;
         if (!PresenceController.connected) {
           PresenceController.syncRest();
           PresenceController.startSocket();
         }
-      }, 3000);
+      }, 6000);
 
-      setInterval(() => {
+      const visitPollTimer = setInterval(() => {
+        if (document.hidden) return;
         loadVisitCount(true);
-      }, 20000);
+      }, 45000);
 
       document.addEventListener("visibilitychange", () => {
-        if (document.visibilityState === "visible") {
+        if (document.hidden || document.visibilityState !== "visible") {
+          document.body.classList.add("is-hidden-tab");
+          stopLyricLoop();
+          PresenceController.closeSocket();
+          if (bgVideo && bgVideo.style.display !== "none") {
+            bgVideo.pause();
+          }
+        } else {
+          document.body.classList.remove("is-hidden-tab");
           refreshLiveStateInPlace();
+          if (bgVideo && bgVideo.style.display !== "none" && hasEntered) {
+            bgVideo.play().catch(() => {});
+          }
           if (!songPlayer.paused && !songPlayer.ended) {
             getExactMediaTime(0, true);
             startLyricLoop();
           }
-        } else {
-          stopLyricLoop();
         }
       });
 
       window.addEventListener("focus", () => {
-        refreshLiveStateInPlace();
+        if (!document.hidden) {
+          refreshLiveStateInPlace();
+        }
       });
 
-      $("bg-video").addEventListener("error", () => {
-        $("bg-video").style.display = "none";
+      window.addEventListener("pagehide", () => {
+        stopLyricLoop();
+        PresenceController.closeSocket();
+        if (rafEmber !== null) cancelAnimationFrame(rafEmber);
+        if (fadeRafId !== null) cancelAnimationFrame(fadeRafId);
+        if (scrollCheckRafId !== null) cancelAnimationFrame(scrollCheckRafId);
+        clearInterval(clockIntervalId);
+        clearInterval(bioIntervalId);
+        clearInterval(presenceWatchTimer);
+        clearInterval(visitPollTimer);
+        clearTimeout(nameTimerId);
+        clearTimeout(bioFadeTimerId);
       });
+
+      if (bgVideo) {
+        bgVideo.addEventListener("error", () => {
+          bgVideo.pause();
+          bgVideo.style.display = "none";
+        });
+      }
     </script>
   </body>
 </html>
