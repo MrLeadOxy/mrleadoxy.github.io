@@ -28,9 +28,9 @@
         --track-accent: #ff6b00;
         --track-deep: #9a3412;
         --track-glow: rgba(255, 107, 0, 0.48);
-        --lyric-dim: rgba(52, 211, 153, 0.45);
-        --lyric-mid: rgba(110, 231, 183, 0.88);
-        --lyric-sung: #d1fae5;
+        --lyric-dim: rgba(234, 88, 12, 0.45);
+        --lyric-mid: rgba(251, 146, 60, 0.88);
+        --lyric-sung: #ffedd5;
         --energy: 0.15;
         --low-energy: 0;
         --vocal-energy: 0;
@@ -1487,7 +1487,7 @@
 
       .lyric-word {
         --wipe-stop: 0%;
-        --soft-band: 6%;
+        --soft-band: 4%;
         --word-lift: 0px;
         position: relative;
         display: inline-block;
@@ -1986,13 +1986,13 @@
       );
       document.head.appendChild(fontLink);
 
-      // Distinct per-artist lyric palettes; everything else stays orange
+      // Distinct per-artist lyric palettes; Lil Durk set to dark orange
       const ARTIST_PALETTES = {
         "Lil Durk": {
-          swatch: "#34d399",
-          dim: "rgba(52, 211, 153, 0.44)",
-          mid: "rgba(110, 231, 183, 0.88)",
-          sung: "#d1fae5",
+          swatch: "#ea580c",
+          dim: "rgba(234, 88, 12, 0.45)",
+          mid: "rgba(251, 146, 60, 0.88)",
+          sung: "#ffedd5",
         },
         "Vonoff1700": {
           swatch: "#38bdf8",
@@ -2028,10 +2028,10 @@
 
       const FALLBACK_ARTIST_PALETTES = [
         {
-          swatch: "#34d399",
-          dim: "rgba(52, 211, 153, 0.44)",
-          mid: "rgba(110, 231, 183, 0.88)",
-          sung: "#d1fae5",
+          swatch: "#ea580c",
+          dim: "rgba(234, 88, 12, 0.45)",
+          mid: "rgba(251, 146, 60, 0.88)",
+          sung: "#ffedd5",
         },
         {
           swatch: "#38bdf8",
@@ -2358,9 +2358,9 @@
           const clean = token.toLowerCase().replace(/[^a-z0-9'*∗＊#]/g, "");
           const weight = Math.max(0.85, clean.length * 0.09 + syl * 0.42 + 0.35);
           const pauseAfterSec = /[.!?…]+$/.test(token)
-            ? 0.35
+            ? 0.3
             : /[,;—–]+$/.test(token)
-              ? 0.2
+              ? 0.16
               : 0;
           const pair =
             Array.isArray(customPairs) && Array.isArray(customPairs[idx])
@@ -2384,8 +2384,8 @@
           totalPauseSec += it.pauseAfterSec;
         }
 
-        const effectiveSpan = Math.max(0.65, vocalSpanSec);
-        const vocalBudget = Math.max(0.45, effectiveSpan - totalPauseSec);
+        const effectiveSpan = Math.max(0.6, vocalSpanSec);
+        const vocalBudget = Math.max(0.4, effectiveSpan - totalPauseSec);
 
         let cursor = lineStartSec;
         return items.map((it) => {
@@ -2445,10 +2445,7 @@
         lastPct: -1,
         lastCadenceText: "",
         lastCenteredAnchor: -1,
-        smoothTimeSec: 0,
-        lastAudioSampleSec: -1,
 
-        vocalAction: "ACTIVE",
         targetScrollTop: 0,
         scrollVel: 0,
         hasTargetScroll: false,
@@ -2953,33 +2950,12 @@
           ctx.restore();
         },
 
-        getExactTime(dtSec = 0, snap = false) {
+        // Strictly tied to actual audio playback time so the glow never runs ahead
+        getExactTime() {
           const raw = Number.isFinite(songPlayer.currentTime)
             ? Math.max(0, songPlayer.currentTime)
             : 0;
-
-          if (snap || songPlayer.paused || songPlayer.ended) {
-            this.smoothTimeSec = raw;
-            this.lastAudioSampleSec = raw;
-            return raw;
-          }
-
-          if (Math.abs(raw - this.lastAudioSampleSec) > 0.0005) {
-            this.lastAudioSampleSec = raw;
-            const drift = raw - this.smoothTimeSec;
-            if (Math.abs(drift) > 0.14) {
-              this.smoothTimeSec = raw;
-            } else {
-              this.smoothTimeSec += drift * 0.7;
-            }
-          } else if (dtSec > 0) {
-            this.smoothTimeSec = Math.min(
-              raw + 0.04,
-              this.smoothTimeSec + dtSec * (songPlayer.playbackRate || 1),
-            );
-          }
-
-          return Math.max(0, this.smoothTimeSec);
+          return raw;
         },
 
         syncPlayIcon() {
@@ -3044,7 +3020,7 @@
 
         updateProgress(timeSec = null) {
           const cur =
-            timeSec != null ? Math.max(0, timeSec) : this.getExactTime(0, false);
+            timeSec != null ? Math.max(0, timeSec) : this.getExactTime();
           const dur =
             Number.isFinite(songPlayer.duration) && songPlayer.duration > 0
               ? songPlayer.duration
@@ -3077,7 +3053,6 @@
             this.rafId = null;
           }
           this.lastTickMs = null;
-          this.vocalAction = "ACTIVE";
           this.renderMeter({ overall: 0, low: 0, vocal: 0 }, true);
         },
 
@@ -3089,7 +3064,6 @@
             if (document.hidden || songPlayer.paused || songPlayer.ended) {
               this.rafId = null;
               this.lastTickMs = null;
-              this.vocalAction = "ACTIVE";
               this.renderMeter({ overall: 0, low: 0, vocal: 0 }, true);
               return;
             }
@@ -3104,7 +3078,7 @@
 
             const bands = this.sampleBands(nowMs);
             this.renderMeter(bands, false);
-            const t = this.getExactTime(dt, false);
+            const t = this.getExactTime();
             this.syncLyrics(false, t);
             this.stepScroll(dt);
 
@@ -3151,7 +3125,6 @@
           const clamped = Math.min(1, Math.max(0, ratio));
           const targetTime = clamped * songPlayer.duration;
           songPlayer.currentTime = targetTime;
-          this.getExactTime(0, true);
           this.clearManualScroll();
           this.lastCenteredAnchor = -1;
           this.lastPct = -1;
@@ -3166,7 +3139,6 @@
             Math.max(0, songPlayer.currentTime + deltaSec),
           );
           songPlayer.currentTime = next;
-          this.getExactTime(0, true);
           this.clearManualScroll();
           this.lastCenteredAnchor = -1;
           this.lastPct = -1;
@@ -3196,9 +3168,6 @@
           this.hasTargetScroll = false;
           this.scrollVel = 0;
           this.lastCenteredAnchor = -1;
-          this.smoothTimeSec = 0;
-          this.lastAudioSampleSec = -1;
-          this.vocalAction = "ACTIVE";
           this.lastSec = -1;
           this.lastPct = -1;
           this.lastCadenceText = "";
@@ -3237,7 +3206,7 @@
             this.lastCenteredAnchor = -1;
             this.lastCadenceText = "";
             if (this.autoLock && !this.tagMode) {
-              this.syncLyrics(true, this.getExactTime(0, true));
+              this.syncLyrics(true, this.getExactTime());
             }
           }, 2600);
         },
@@ -3317,7 +3286,7 @@
             if (!isActive && this.wordSpans[i]) {
               const filled = hasActive && i < minA;
               for (const span of this.wordSpans[i]) {
-                span.style.setProperty("--wipe-stop", filled ? "105%" : "0%");
+                span.style.setProperty("--wipe-stop", filled ? "100%" : "0%");
                 span.style.setProperty("--word-lift", "0px");
               }
             }
@@ -3336,7 +3305,7 @@
 
             if (line && line.isTagHit) {
               for (const span of spans) {
-                span.style.setProperty("--wipe-stop", "105%");
+                span.style.setProperty("--wipe-stop", "100%");
                 span.style.setProperty("--word-lift", "0px");
               }
               continue;
@@ -3347,13 +3316,13 @@
               const span = spans[w];
               const wp = plan[w];
               if (!wp) continue;
-              span.style.setProperty("--soft-band", "5%");
+              span.style.setProperty("--soft-band", "4%");
               span.style.setProperty("--word-lift", "0px");
 
               if (currentTime <= wp.startSec) {
                 span.style.setProperty("--wipe-stop", "0%");
               } else if (currentTime >= wp.endSec) {
-                span.style.setProperty("--wipe-stop", "105%");
+                span.style.setProperty("--wipe-stop", "100%");
               } else {
                 const dur = Math.max(0.08, wp.endSec - wp.startSec);
                 const localProg = Math.max(
@@ -3362,7 +3331,7 @@
                 );
                 span.style.setProperty(
                   "--wipe-stop",
-                  `${(localProg * 105).toFixed(1)}%`,
+                  `${(localProg * 100).toFixed(1)}%`,
                 );
               }
             }
@@ -3543,7 +3512,6 @@
                 this.programmaticScrollUntil = Date.now() + 180;
                 this.lastPct = -1;
                 songPlayer.currentTime = seekTarget;
-                this.getExactTime(0, true);
                 this.play();
                 this.syncLyrics(true, seekTarget);
               }
@@ -3563,7 +3531,7 @@
           } else {
             this.programmaticScrollUntil = Date.now() + 150;
             lyricsBox.scrollTop = 0;
-            this.syncLyrics(true, this.getExactTime(0, true));
+            this.syncLyrics(true, this.getExactTime());
           }
         },
 
@@ -3679,20 +3647,20 @@
           const t =
             explicitTimeSec != null
               ? Math.max(0, explicitTimeSec)
-              : this.getExactTime(0, snap);
+              : this.getExactTime();
           this.updateProgress(t);
           if (!this.lines.length) return;
 
           const offset = Number(
             (this.currentSong && this.currentSong.lyricOffsetSec) || 0,
           );
-          const rawEffective = Math.max(
+          const effectiveTime = Math.max(
             0,
             t + (CONFIG.lyricLeadInSec || 0) + offset,
           );
-          const activeIndices = this.getActiveIndices(rawEffective);
+          const activeIndices = this.getActiveIndices(effectiveTime);
 
-          this.applyWordSweep(activeIndices, rawEffective);
+          this.applyWordSweep(activeIndices, effectiveTime);
 
           if (
             !this.tagMode &&
@@ -3768,7 +3736,6 @@
             this.wakeAudioContext();
             if (songPlayer.currentTime > 3) {
               songPlayer.currentTime = 0;
-              this.getExactTime(0, true);
               this.clearManualScroll();
               this.lastCenteredAnchor = -1;
               this.lastPct = -1;
@@ -3798,7 +3765,7 @@
             speedBtn.textContent = `${rate.toFixed(2).replace(/\.00$/, ".0")}x`;
             speedBtn.classList.toggle("is-active", rate !== 1.0);
             this.lastCadenceText = "";
-            this.syncLyrics(true, this.getExactTime(0, true));
+            this.syncLyrics(true, this.getExactTime());
             showToast(`Speed: ${speedBtn.textContent}`);
           });
 
@@ -3809,7 +3776,7 @@
             if (this.autoLock) {
               this.clearManualScroll();
               this.lastCenteredAnchor = -1;
-              this.syncLyrics(true, this.getExactTime(0, true));
+              this.syncLyrics(true, this.getExactTime());
               showToast("Lyric auto-center locked");
             } else {
               this.hasTargetScroll = false;
@@ -3832,7 +3799,7 @@
             } else {
               this.lastCenteredAnchor = -1;
               this.lastCadenceText = "";
-              this.syncLyrics(true, this.getExactTime(0, true));
+              this.syncLyrics(true, this.getExactTime());
               showToast("Tag mode OFF");
             }
           });
@@ -3914,14 +3881,14 @@
             this.wakeAudioContext();
             songPlayer.playbackRate = this.getPlaybackRate();
             this.syncPlayIcon();
-            this.syncLyrics(true, this.getExactTime(0, true));
+            this.syncLyrics(true, this.getExactTime());
             this.startLoop();
           });
 
           songPlayer.addEventListener("pause", () => {
             this.stopLoop();
             this.syncPlayIcon();
-            this.syncLyrics(false, this.getExactTime(0, true));
+            this.syncLyrics(false, this.getExactTime());
           });
 
           songPlayer.addEventListener("ended", () => {
@@ -3929,7 +3896,6 @@
             this.syncPlayIcon();
             if (this.loop) {
               songPlayer.currentTime = 0;
-              this.getExactTime(0, true);
               this.clearManualScroll();
               this.lastCenteredAnchor = -1;
               this.play();
@@ -3939,11 +3905,11 @@
           });
 
           songPlayer.addEventListener("timeupdate", () => {
-            this.syncLyrics(false, this.getExactTime(0, false));
+            this.syncLyrics(false, this.getExactTime());
           });
 
           songPlayer.addEventListener("seeked", () => {
-            const t = this.getExactTime(0, true);
+            const t = this.getExactTime();
             this.clearManualScroll();
             this.lastCenteredAnchor = -1;
             this.lastPct = -1;
@@ -3951,7 +3917,7 @@
           });
 
           songPlayer.addEventListener("loadedmetadata", () => {
-            const t = this.getExactTime(0, true);
+            const t = this.getExactTime();
             this.lastSec = -1;
             this.lastPct = -1;
             if (songPlayer.paused) setDeckStatus("READY");
@@ -4650,7 +4616,6 @@
             bgVideo.play().catch(() => {});
           }
           if (!songPlayer.paused && !songPlayer.ended) {
-            MusicEngine.getExactTime(0, true);
             MusicEngine.startLoop();
           }
         }
