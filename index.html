@@ -27,18 +27,18 @@
         --accent-3: #fdba74;
         --track-accent: #ea580c;
         --track-deep: #9a3412;
-        --lyric-dim: rgba(255, 247, 237, 0.32);
-        --lyric-mid: rgba(255, 247, 237, 0.52);
-        --lyric-sung: rgba(255, 247, 237, 0.92);
-        --lyric-sweep: #ffffff;
-        --lyric-glow: rgba(251, 146, 60, 0.42);
+        --lyric-dim: rgba(154, 52, 18, 0.56);
+        --lyric-mid: rgba(194, 65, 12, 0.72);
+        --lyric-sung: #ff6b00;
+        --lyric-sweep: #ffb36b;
+        --lyric-glow: rgba(255, 107, 0, 0.48);
         --online: #39d98a;
         --idle: #f5bd4f;
         --dnd: #ff4d6d;
         --offline: #727987;
         --radius: 28px;
         --card-w: 416px;
-        --player-w: 424px;
+        --player-w: 436px;
         --body: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
         --mono: "JetBrains Mono", ui-monospace, monospace;
       }
@@ -47,7 +47,7 @@
         :root {
           --radius: 34px;
           --card-w: 500px;
-          --player-w: 520px;
+          --player-w: 536px;
         }
       }
 
@@ -391,6 +391,7 @@
       button:focus-visible,
       a:focus-visible,
       select:focus-visible,
+      input:focus-visible,
       [role="slider"]:focus-visible {
         outline: 2px solid var(--accent-2);
         outline-offset: 4px;
@@ -873,8 +874,8 @@
       .vinyl-disc {
         position: relative;
         flex: 0 0 auto;
-        width: clamp(38px, 3.2vw, 48px);
-        height: clamp(38px, 3.2vw, 48px);
+        width: clamp(40px, 3.2vw, 48px);
+        height: clamp(40px, 3.2vw, 48px);
         border-radius: 50%;
         display: grid;
         place-items: center;
@@ -882,17 +883,18 @@
         background:
           repeating-radial-gradient(
             circle at 50% 50%,
-            color-mix(in srgb, var(--track-accent) 14%, transparent) 0px,
-            color-mix(in srgb, var(--track-accent) 14%, transparent) 2px,
+            color-mix(in srgb, var(--track-accent) 16%, transparent) 0px,
+            color-mix(in srgb, var(--track-accent) 16%, transparent) 2px,
             rgba(10, 6, 4, 0.95) 3px,
             rgba(10, 6, 4, 0.95) 4px
           );
         box-shadow: 0 6px 16px rgba(0, 0, 0, 0.55);
-        transition: border-color 0.3s ease;
+        transition: border-color 0.3s ease, box-shadow 0.3s ease;
       }
 
       .vinyl-disc.is-spinning {
         animation: discSpin 6s linear infinite;
+        box-shadow: 0 0 18px rgba(255, 107, 0, 0.25);
       }
 
       @keyframes discSpin {
@@ -961,7 +963,7 @@
       }
 
       .player-deck {
-        padding: 8px 10px 8px;
+        padding: 9px 11px 9px;
         border: 1px solid color-mix(in srgb, var(--track-accent) 26%, transparent);
         border-radius: 14px;
         background: rgba(10, 7, 6, 0.78);
@@ -976,12 +978,18 @@
       .scrubber-track {
         position: relative;
         flex: 1;
-        height: 5px;
+        height: 6px;
         border-radius: 999px;
-        background: color-mix(in srgb, var(--track-accent) 20%, transparent);
+        background: color-mix(in srgb, var(--track-accent) 22%, transparent);
         cursor: pointer;
         touch-action: none;
         user-select: none;
+        transition: height 0.15s ease;
+      }
+
+      .scrubber-track:hover,
+      .scrubber-track.is-scrubbing {
+        height: 8px;
       }
 
       .scrubber-fill {
@@ -997,42 +1005,58 @@
         position: absolute;
         top: 50%;
         left: 0%;
-        width: 11px;
-        height: 11px;
+        width: 12px;
+        height: 12px;
         border-radius: 50%;
-        background: #fb923c;
+        background: #ffb36b;
         box-shadow: 0 0 10px color-mix(in srgb, var(--track-accent) 90%, transparent);
         transform: translate3d(-50%, -50%, 0);
         pointer-events: none;
+        transition: transform 0.15s ease;
+      }
+
+      .scrubber-track:hover .scrubber-thumb,
+      .scrubber-track.is-scrubbing .scrubber-thumb {
+        transform: translate3d(-50%, -50%, 0) scale(1.2);
       }
 
       .wave-times {
         display: flex;
         justify-content: space-between;
         align-items: center;
-        margin-top: 5px;
+        margin-top: 6px;
         font: 500 clamp(0.6rem, 0.72vw, 0.72rem) var(--mono);
         font-variant-numeric: tabular-nums;
         color: var(--muted);
+      }
+
+      .transport-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-top: 7px;
       }
 
       .transport-controls {
         display: flex;
         align-items: center;
         justify-content: center;
-        gap: 14px;
-        margin-top: 6px;
+        gap: 8px;
       }
 
       .transport-btn {
         display: grid;
         place-items: center;
-        width: 30px;
+        min-width: 30px;
         height: 30px;
-        border: 1px solid rgba(234, 88, 12, 0.2);
-        border-radius: 50%;
+        padding: 0 6px;
+        border: 1px solid rgba(234, 88, 12, 0.24);
+        border-radius: 999px;
         color: #eae8e6;
         background: rgba(255, 255, 255, 0.04);
+        font: 600 0.58rem var(--mono);
+        letter-spacing: 0.02em;
         cursor: pointer;
         transition:
           transform 0.15s ease,
@@ -1042,16 +1066,16 @@
       }
 
       .transport-btn:hover {
-        transform: scale(1.08);
+        transform: scale(1.06);
         color: #ffffff;
-        background: rgba(234, 88, 12, 0.2);
-        border-color: var(--lyric-active);
+        background: rgba(234, 88, 12, 0.22);
+        border-color: var(--accent-2);
       }
 
       .transport-btn.is-active {
         color: var(--accent-2);
-        border-color: rgba(251, 146, 60, 0.55);
-        background: rgba(234, 88, 12, 0.18);
+        border-color: rgba(251, 146, 60, 0.58);
+        background: rgba(234, 88, 12, 0.2);
       }
 
       .transport-btn svg {
@@ -1065,11 +1089,11 @@
         place-items: center;
         width: 38px;
         height: 38px;
-        border: 1px solid rgba(251, 146, 60, 0.6);
+        border: 1px solid rgba(251, 146, 60, 0.65);
         border-radius: 50%;
         color: #ffffff;
         background: linear-gradient(150deg, var(--track-accent), var(--track-deep));
-        box-shadow: 0 6px 18px rgba(194, 65, 12, 0.42);
+        box-shadow: 0 6px 18px rgba(194, 65, 12, 0.45);
         cursor: pointer;
         transition:
           transform 0.15s ease,
@@ -1091,6 +1115,45 @@
         fill: currentColor;
       }
 
+      .volume-wrap {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        min-width: 78px;
+      }
+
+      .volume-slider {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 66px;
+        height: 4px;
+        border-radius: 999px;
+        background: rgba(251, 146, 60, 0.24);
+        outline: none;
+        cursor: pointer;
+      }
+
+      .volume-slider::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 11px;
+        height: 11px;
+        border-radius: 50%;
+        background: var(--accent-2);
+        box-shadow: 0 0 8px rgba(255, 107, 0, 0.65);
+        cursor: pointer;
+      }
+
+      .volume-slider::-moz-range-thumb {
+        width: 11px;
+        height: 11px;
+        border: none;
+        border-radius: 50%;
+        background: var(--accent-2);
+        box-shadow: 0 0 8px rgba(255, 107, 0, 0.65);
+        cursor: pointer;
+      }
+
       .lyrics-header {
         display: flex;
         justify-content: space-between;
@@ -1103,8 +1166,32 @@
         text-transform: uppercase;
       }
 
+      .follow-toggle {
+        padding: 3px 8px;
+        border: 1px solid rgba(251, 146, 60, 0.35);
+        border-radius: 999px;
+        color: var(--accent-2);
+        background: rgba(234, 88, 12, 0.14);
+        font: 600 0.56rem var(--mono);
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        cursor: pointer;
+        transition: background 0.15s, border-color 0.15s, color 0.15s;
+      }
+
+      .follow-toggle:hover,
+      .follow-toggle.is-following {
+        border-color: var(--accent-2);
+        background: rgba(255, 107, 0, 0.26);
+        color: #fff3e6;
+      }
+
+      .follow-toggle:not(.is-following) {
+        opacity: 0.68;
+      }
+
       /* =========================================================
-         APPLE MUSIC STYLE CONTINUOUS WORD SWEEP
+         ORANGE APPLE MUSIC STYLE CONTINUOUS WORD SWEEP
          ========================================================= */
       .lyrics-box {
         position: relative;
@@ -1112,23 +1199,23 @@
         height: min(42vh, 380px);
         min-height: 204px;
         padding: 92px 22px 104px;
-        border: 1px solid rgba(194, 65, 12, 0.34);
+        border: 1px solid rgba(234, 88, 12, 0.36);
         border-radius: 20px;
         background:
           radial-gradient(
             circle at 50% 50%,
-            rgba(234, 88, 12, 0.11),
+            rgba(255, 107, 0, 0.12),
             transparent 66%
           ),
           linear-gradient(
             180deg,
             rgba(8, 5, 3, 0.97),
-            rgba(20, 8, 3, 0.93) 50%,
+            rgba(22, 9, 3, 0.94) 50%,
             rgba(8, 5, 3, 0.97)
           );
         box-shadow:
-          inset 0 1px rgba(251, 146, 60, 0.14),
-          inset 0 0 42px rgba(0, 0, 0, 0.7);
+          inset 0 1px rgba(251, 146, 60, 0.16),
+          inset 0 0 42px rgba(0, 0, 0, 0.72);
         text-align: center;
         scrollbar-width: none;
         overscroll-behavior: contain;
@@ -1168,7 +1255,7 @@
         letter-spacing: -0.025em;
         transform-origin: center center;
         transform: translate3d(0, 0, 0) scale(0.95);
-        opacity: 0.42;
+        opacity: 0.56;
         transition:
           transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
           opacity 0.38s cubic-bezier(0.22, 1, 0.36, 1);
@@ -1177,17 +1264,17 @@
       }
 
       .lyric-line.is-near {
-        opacity: 0.62;
+        opacity: 0.74;
         transform: translate3d(0, 0, 0) scale(0.97);
       }
 
       .lyric-line.is-past {
-        opacity: 0.56;
+        opacity: 0.68;
         transform: translate3d(0, -1px, 0) scale(0.97);
       }
 
       .lyric-line.is-far {
-        opacity: 0.32;
+        opacity: 0.44;
         transform: translate3d(0, 0, 0) scale(0.94);
       }
 
@@ -1203,8 +1290,8 @@
           90deg,
           var(--lyric-sung) 0%,
           var(--lyric-sung) calc(var(--word-fill) - 10%),
-          var(--lyric-sweep) calc(var(--word-fill) - 2%),
-          var(--lyric-dim) calc(var(--word-fill) + 6%),
+          var(--lyric-sweep) calc(var(--word-fill) - 1.5%),
+          var(--lyric-dim) calc(var(--word-fill) + 7%),
           var(--lyric-dim) 100%
         );
         background-size: 100% 100%;
@@ -1252,8 +1339,8 @@
       }
 
       .lyric-line.is-active .lyric-word.is-sweeping {
-        transform: translate3d(0, -1.5px, 0) scale(1.035);
-        filter: drop-shadow(0 0 10px var(--lyric-glow));
+        transform: translate3d(0, -1.5px, 0) scale(1.04);
+        filter: drop-shadow(0 0 11px var(--lyric-glow));
       }
 
       .lyric-line:hover .lyric-word {
@@ -1261,7 +1348,7 @@
       }
 
       .lyrics-box.is-user-scrolling .lyric-line:not(.is-active) {
-        opacity: 0.76;
+        opacity: 0.82;
       }
 
       .music-footer-bar {
@@ -1320,6 +1407,12 @@
         .section-rail {
           display: none;
         }
+        .volume-slider {
+          width: 48px;
+        }
+        .volume-wrap {
+          min-width: 62px;
+        }
       }
 
       @media (max-width: 420px) {
@@ -1345,6 +1438,9 @@
         }
         .song-select {
           max-width: 120px;
+        }
+        .transport-controls {
+          gap: 5px;
         }
       }
 
@@ -1542,64 +1638,107 @@
             <span id="time-total">0:00</span>
           </div>
 
-          <div class="transport-controls">
-            <button
-              class="transport-btn"
-              id="prev-btn"
-              type="button"
-              aria-label="Previous song"
-              title="Previous song"
-            >
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M6 6h2v12H6zm3.5 6 8.5 6V6z" />
-              </svg>
-            </button>
+          <div class="transport-row">
+            <div class="transport-controls">
+              <button
+                class="transport-btn"
+                id="prev-btn"
+                type="button"
+                aria-label="Previous song"
+                title="Previous song"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M6 6h2v12H6zm3.5 6 8.5 6V6z" />
+                </svg>
+              </button>
 
-            <button
-              class="play-toggle-btn"
-              id="play-toggle-btn"
-              type="button"
-              aria-label="Play song"
-              title="Play / Pause (Space)"
-            >
-              <svg
-                id="play-toggle-icon"
-                viewBox="0 0 24 24"
-                aria-hidden="true"
-              ></svg>
-            </button>
+              <button
+                class="transport-btn"
+                id="rewind-10-btn"
+                type="button"
+                aria-label="Rewind 10 seconds"
+                title="Rewind 10s"
+              >
+                -10s
+              </button>
 
-            <button
-              class="transport-btn"
-              id="next-btn"
-              type="button"
-              aria-label="Next song"
-              title="Next song"
-            >
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M16 6h2v12h-2zm-10 12 8.5-6L6 6z" />
-              </svg>
-            </button>
+              <button
+                class="play-toggle-btn"
+                id="play-toggle-btn"
+                type="button"
+                aria-label="Play song"
+                title="Play / Pause (Space)"
+              >
+                <svg
+                  id="play-toggle-icon"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                ></svg>
+              </button>
 
-            <button
-              class="transport-btn"
-              id="loop-btn"
-              type="button"
-              aria-label="Toggle repeat current song"
-              aria-pressed="false"
-              title="Repeat track"
-            >
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path
-                  d="M17 2l4 4-4 4V7H7a3 3 0 0 0-3 3v1H2v-1a5 5 0 0 1 5-5h10V2zm5 12a5 5 0 0 1-5 5H7v3l-4-4 4-4v3h10a3 3 0 0 0 3-3v-1h2v1z"
-                />
-              </svg>
-            </button>
+              <button
+                class="transport-btn"
+                id="forward-10-btn"
+                type="button"
+                aria-label="Forward 10 seconds"
+                title="Forward 10s"
+              >
+                +10s
+              </button>
+
+              <button
+                class="transport-btn"
+                id="next-btn"
+                type="button"
+                aria-label="Next song"
+                title="Next song"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M16 6h2v12h-2zm-10 12 8.5-6L6 6z" />
+                </svg>
+              </button>
+
+              <button
+                class="transport-btn"
+                id="loop-btn"
+                type="button"
+                aria-label="Toggle repeat current song"
+                aria-pressed="false"
+                title="Repeat track"
+              >
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    d="M17 2l4 4-4 4V7H7a3 3 0 0 0-3 3v1H2v-1a5 5 0 0 1 5-5h10V2zm5 12a5 5 0 0 1-5 5H7v3l-4-4 4-4v3h10a3 3 0 0 0 3-3v-1h2v1z"
+                  />
+                </svg>
+              </button>
+            </div>
+
+            <div class="volume-wrap" title="Volume">
+              <input
+                class="volume-slider"
+                id="volume-slider"
+                type="range"
+                min="0"
+                max="100"
+                value="100"
+                aria-label="Volume"
+              />
+            </div>
           </div>
         </div>
 
         <div class="lyrics-header">
           <span id="lyrics-title">Lyrics — 248</span>
+          <button
+            class="follow-toggle is-following"
+            id="follow-toggle"
+            type="button"
+            aria-pressed="true"
+            title="Toggle automatic lyric centering"
+          >
+            Auto-Scroll: ON
+          </button>
         </div>
         <div
           class="lyrics-box"
@@ -1611,7 +1750,7 @@
           <a class="jump-link" id="back-to-profile-link" href="#profile-section"
             >↑ profile</a
           >
-          <span id="sync-mode-label">word sweep · live lrc</span>
+          <span id="sync-mode-label">click line to seek · orange sweep</span>
         </div>
       </div>
     </section>
@@ -1702,8 +1841,8 @@
             title: "Pelle Coat",
             artist: "Lil Durk",
             file: "pelle-coat.mp3",
-            accent: "#c2410c",
-            deep: "#7c2d12",
+            accent: "#ff6b00",
+            deep: "#9a3412",
           },
         },
       };
@@ -1715,6 +1854,7 @@
         musicSection = $("music-section"),
         lyricsBox = $("lyrics-box"),
         lyricsTitle = $("lyrics-title"),
+        followToggle = $("follow-toggle"),
         trackTitle = $("track-title"),
         trackArtist = $("track-artist"),
         vinylDisc = $("vinyl-disc"),
@@ -1722,7 +1862,10 @@
         songSelect = $("song-select"),
         prevBtn = $("prev-btn"),
         nextBtn = $("next-btn"),
+        rewind10Btn = $("rewind-10-btn"),
+        forward10Btn = $("forward-10-btn"),
         loopBtn = $("loop-btn"),
+        volumeSlider = $("volume-slider"),
         playToggleBtn = $("play-toggle-btn"),
         playToggleIcon = $("play-toggle-icon"),
         scrubberTrack = $("scrubber-track"),
@@ -1834,12 +1977,31 @@
       let scrollCheckRafId = null;
       let manualLyricScrollUntil = 0;
       let manualScrollClearTimer = null;
+      let autoFollowLyrics = true;
       let lastActiveLyricIndex = -1;
       let lastSweptLineIndex = -1;
       let lastRenderedSec = -1;
       let lastRenderedPct = -1;
       let loopCurrentTrack = false;
       const lyricsCache = new Map();
+
+      function syncFollowToggle() {
+        followToggle.classList.toggle("is-following", autoFollowLyrics);
+        followToggle.setAttribute("aria-pressed", String(autoFollowLyrics));
+        followToggle.textContent = autoFollowLyrics
+          ? "Auto-Scroll: ON"
+          : "Auto-Scroll: OFF";
+      }
+
+      followToggle.addEventListener("click", () => {
+        autoFollowLyrics = !autoFollowLyrics;
+        if (autoFollowLyrics) {
+          clearManualLyricScroll();
+          lastActiveLyricIndex = -1;
+          updateSyncedLyrics();
+        }
+        syncFollowToggle();
+      });
 
       function syncPlayIcon() {
         const isPlaying = !songPlayer.paused && !songPlayer.ended;
@@ -1911,14 +2073,22 @@
         lyricRafId = requestAnimationFrame(tick);
       }
 
-      function seekToRatio(ratio) {
+      function seekToSeconds(targetSec) {
         if (!Number.isFinite(songPlayer.duration) || songPlayer.duration <= 0)
           return;
-        const clamped = Math.min(1, Math.max(0, ratio));
-        songPlayer.currentTime = clamped * songPlayer.duration;
+        songPlayer.currentTime = Math.min(
+          songPlayer.duration,
+          Math.max(0, targetSec),
+        );
         clearManualLyricScroll();
         lastRenderedPct = -1;
         updateSyncedLyrics();
+      }
+
+      function seekToRatio(ratio) {
+        if (!Number.isFinite(songPlayer.duration) || songPlayer.duration <= 0)
+          return;
+        seekToSeconds(Math.min(1, Math.max(0, ratio)) * songPlayer.duration);
       }
 
       function seekFromPointer(clientX) {
@@ -1932,6 +2102,7 @@
       let isSeeking = false;
       scrubberTrack.addEventListener("pointerdown", (e) => {
         isSeeking = true;
+        scrubberTrack.classList.add("is-scrubbing");
         scrubberTrack.setPointerCapture(e.pointerId);
         seekFromPointer(e.clientX);
       });
@@ -1943,9 +2114,11 @@
           scrubberTrack.releasePointerCapture(e.pointerId);
         }
         isSeeking = false;
+        scrubberTrack.classList.remove("is-scrubbing");
       });
       scrubberTrack.addEventListener("pointercancel", () => {
         isSeeking = false;
+        scrubberTrack.classList.remove("is-scrubbing");
       });
 
       scrubberTrack.addEventListener("keydown", (e) => {
@@ -1993,13 +2166,20 @@
         userPickedSong = true;
         hasPlayedInCurrentVisit = true;
         if (songPlayer.currentTime > 3) {
-          songPlayer.currentTime = 0;
-          clearManualLyricScroll();
-          lastRenderedPct = -1;
-          updateSyncedLyrics();
+          seekToSeconds(0);
         } else {
           stepTrack(-1);
         }
+      });
+
+      rewind10Btn.addEventListener("click", () => {
+        hasPlayedInCurrentVisit = true;
+        seekToSeconds((songPlayer.currentTime || 0) - 10);
+      });
+
+      forward10Btn.addEventListener("click", () => {
+        hasPlayedInCurrentVisit = true;
+        seekToSeconds((songPlayer.currentTime || 0) + 10);
       });
 
       nextBtn.addEventListener("click", () => {
@@ -2053,6 +2233,7 @@
           muted ? "Unmute music" : "Mute music",
         );
         muteBtn.title = muted ? "Unmute music (M)" : "Mute music (M)";
+        volumeSlider.value = String(muted ? 0 : Math.round(songPlayer.volume * 100));
         if (muted) {
           setSvgPaths(muteIcon, [
             { tag: "path", attrs: { d: "M11 5 6 9H3v6h3l5 4V5Z" } },
@@ -2069,6 +2250,13 @@
       }
       syncMuteIcon();
       syncPlayIcon();
+
+      volumeSlider.addEventListener("input", () => {
+        const nextVol = Number(volumeSlider.value) / 100;
+        songPlayer.volume = nextVol;
+        songPlayer.muted = nextVol === 0;
+        syncMuteIcon();
+      });
 
       muteBtn.addEventListener("click", () => {
         songPlayer.muted = !songPlayer.muted;
@@ -2395,7 +2583,11 @@
 
         if (lineChanged) {
           const activeEl = activeIndex >= 0 ? lyricElements[activeIndex] : null;
-          if (activeEl && Date.now() > manualLyricScrollUntil) {
+          if (
+            activeEl &&
+            autoFollowLyrics &&
+            Date.now() > manualLyricScrollUntil
+          ) {
             scrollLyricToCenter(activeEl);
           }
         }
@@ -2740,23 +2932,12 @@
           e.key === "ArrowLeft" &&
           document.activeElement !== scrubberTrack
         ) {
-          if (Number.isFinite(songPlayer.duration) && songPlayer.duration > 0) {
-            songPlayer.currentTime = Math.max(0, songPlayer.currentTime - 5);
-            lastRenderedPct = -1;
-            updateSyncedLyrics();
-          }
+          seekToSeconds((songPlayer.currentTime || 0) - 5);
         } else if (
           e.key === "ArrowRight" &&
           document.activeElement !== scrubberTrack
         ) {
-          if (Number.isFinite(songPlayer.duration) && songPlayer.duration > 0) {
-            songPlayer.currentTime = Math.min(
-              songPlayer.duration,
-              songPlayer.currentTime + 5,
-            );
-            lastRenderedPct = -1;
-            updateSyncedLyrics();
-          }
+          seekToSeconds((songPlayer.currentTime || 0) + 5);
         } else if (e.key === "1") {
           hasEntered = true;
           returnToProfileSection();
