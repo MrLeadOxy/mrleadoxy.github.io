@@ -27,11 +27,12 @@
         --accent-3: #fdba74;
         --track-accent: #ea580c;
         --track-deep: #9a3412;
+        --track-glow: rgba(255, 107, 0, 0.5);
         --lyric-dim: rgba(154, 52, 18, 0.56);
         --lyric-mid: rgba(194, 65, 12, 0.74);
-        --lyric-sung: #ff6b00;
+        --lyric-sung: var(--track-accent);
         --lyric-sweep: #ffb36b;
-        --lyric-glow: rgba(255, 107, 0, 0.5);
+        --lyric-glow: var(--track-glow);
         --energy: 0.15;
         --online: #39d98a;
         --idle: #f5bd4f;
@@ -39,7 +40,7 @@
         --offline: #727987;
         --radius: 28px;
         --card-w: 416px;
-        --player-w: 428px;
+        --player-w: 432px;
         --body: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
         --mono: "JetBrains Mono", ui-monospace, monospace;
       }
@@ -48,7 +49,7 @@
         :root {
           --radius: 34px;
           --card-w: 500px;
-          --player-w: 524px;
+          --player-w: 528px;
         }
       }
 
@@ -74,20 +75,21 @@
         background:
           radial-gradient(
             ellipse 80% 50% at 50% -8%,
-            rgba(255, 122, 24, 0.25),
+            color-mix(in srgb, var(--track-accent) 24%, transparent),
             transparent 65%
           ),
           radial-gradient(
             ellipse 55% 45% at 12% 22%,
-            rgba(255, 90, 0, 0.18),
+            rgba(255, 90, 0, 0.16),
             transparent 55%
           ),
           radial-gradient(
             ellipse 60% 50% at 88% 82%,
-            rgba(234, 88, 12, 0.2),
+            color-mix(in srgb, var(--track-deep) 34%, transparent),
             transparent 58%
           ),
           linear-gradient(155deg, #050508, #0d0a10 50%, #050508);
+        transition: background 0.5s ease;
       }
 
       #bg-video,
@@ -122,10 +124,10 @@
         background:
           conic-gradient(
             from 180deg at 50% 45%,
-            rgba(255, 107, 0, 0.16),
+            color-mix(in srgb, var(--track-accent) 26%, transparent),
             rgba(251, 146, 60, 0.04),
-            rgba(220, 38, 38, 0.08),
-            rgba(255, 107, 0, 0.16)
+            color-mix(in srgb, var(--track-deep) 24%, transparent),
+            color-mix(in srgb, var(--track-accent) 26%, transparent)
           );
         animation: auroraSpin 26s linear infinite;
       }
@@ -184,13 +186,13 @@
       .orb-one {
         top: -120px;
         left: -90px;
-        background: #ff6b00;
+        background: var(--track-accent);
       }
 
       .orb-two {
         right: -120px;
         bottom: -130px;
-        background: #ea580c;
+        background: var(--track-deep);
         animation-delay: -5s;
       }
 
@@ -447,7 +449,7 @@
         z-index: -1;
         background: radial-gradient(
           520px circle at var(--mx, 50%) var(--my, 0%),
-          rgba(255, 130, 32, 0.22),
+          color-mix(in srgb, var(--track-accent) 26%, transparent),
           transparent 52%
         );
         content: "";
@@ -849,6 +851,12 @@
         width: min(100%, var(--player-w));
         padding: clamp(15px, 1.4vw, 22px) clamp(16px, 1.5vw, 24px)
           clamp(14px, 1.3vw, 20px);
+        border-color: color-mix(in srgb, var(--track-accent) 34%, transparent);
+        box-shadow:
+          0 32px 88px rgba(0, 0, 0, 0.85),
+          0 0 calc(24px + var(--energy) * 32px)
+            color-mix(in srgb, var(--track-accent) 24%, transparent),
+          inset 0 1px rgba(255, 190, 125, 0.24);
       }
 
       .spotify-card .topline {
@@ -879,12 +887,12 @@
         border-radius: 50%;
         display: grid;
         place-items: center;
-        border: 1px solid color-mix(in srgb, var(--track-accent) 62%, transparent);
+        border: 1px solid color-mix(in srgb, var(--track-accent) 65%, transparent);
         background:
           repeating-radial-gradient(
             circle at 50% 50%,
-            color-mix(in srgb, var(--track-accent) 16%, transparent) 0px,
-            color-mix(in srgb, var(--track-accent) 16%, transparent) 2px,
+            color-mix(in srgb, var(--track-accent) 18%, transparent) 0px,
+            color-mix(in srgb, var(--track-accent) 18%, transparent) 2px,
             rgba(10, 6, 4, 0.95) 3px,
             rgba(10, 6, 4, 0.95) 4px
           );
@@ -894,8 +902,8 @@
 
       .vinyl-disc.is-spinning {
         animation: discSpin 6s linear infinite;
-        box-shadow: 0 0 calc(8px + var(--energy) * 24px)
-          rgba(255, 107, 0, calc(0.18 + var(--energy) * 0.45));
+        box-shadow: 0 0 calc(8px + var(--energy) * 26px)
+          color-mix(in srgb, var(--track-accent) calc(22% + var(--energy) * 48%), transparent);
       }
 
       @keyframes discSpin {
@@ -928,14 +936,34 @@
         text-overflow: ellipsis;
       }
 
+      .track-subrow {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        margin-top: 2px;
+        min-width: 0;
+      }
+
       .track-artist {
-        margin-top: 1px;
         font: 500 clamp(0.65rem, 0.78vw, 0.78rem) var(--mono);
         color: var(--track-accent);
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
         transition: color 0.3s ease;
+      }
+
+      .track-vibe-pill {
+        flex: 0 0 auto;
+        padding: 1px 6px;
+        border-radius: 999px;
+        border: 1px solid color-mix(in srgb, var(--track-accent) 42%, transparent);
+        background: color-mix(in srgb, var(--track-accent) 14%, transparent);
+        color: #ffd7b5;
+        font: 600 0.54rem var(--mono);
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        white-space: nowrap;
       }
 
       .song-select {
@@ -965,7 +993,7 @@
 
       .player-deck {
         padding: 9px 11px 9px;
-        border: 1px solid color-mix(in srgb, var(--track-accent) 26%, transparent);
+        border: 1px solid color-mix(in srgb, var(--track-accent) 28%, transparent);
         border-radius: 14px;
         background: rgba(10, 7, 6, 0.78);
         transition: border-color 0.3s ease;
@@ -981,7 +1009,7 @@
         flex: 1;
         height: 6px;
         border-radius: 999px;
-        background: color-mix(in srgb, var(--track-accent) 22%, transparent);
+        background: color-mix(in srgb, var(--track-accent) 24%, transparent);
         cursor: pointer;
         touch-action: none;
         user-select: none;
@@ -1038,7 +1066,7 @@
         margin-top: 7px;
         padding: 6px 9px;
         border-radius: 10px;
-        border: 1px solid rgba(255, 107, 0, 0.22);
+        border: 1px solid color-mix(in srgb, var(--track-accent) 26%, transparent);
         background: rgba(18, 9, 4, 0.72);
       }
 
@@ -1047,8 +1075,8 @@
         font: 600 0.56rem var(--mono);
         letter-spacing: 0.12em;
         text-transform: uppercase;
-        color: var(--accent-2);
-        min-width: 52px;
+        color: var(--track-accent);
+        min-width: 56px;
       }
 
       .energy-canvas {
@@ -1071,7 +1099,7 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        gap: 14px;
+        gap: 10px;
         margin-top: 8px;
       }
 
@@ -1080,7 +1108,7 @@
         place-items: center;
         width: 30px;
         height: 30px;
-        border: 1px solid rgba(234, 88, 12, 0.22);
+        border: 1px solid color-mix(in srgb, var(--track-accent) 26%, transparent);
         border-radius: 50%;
         color: #eae8e6;
         background: rgba(255, 255, 255, 0.04);
@@ -1095,20 +1123,49 @@
       .transport-btn:hover {
         transform: scale(1.08);
         color: #ffffff;
-        background: rgba(234, 88, 12, 0.22);
-        border-color: var(--accent-2);
+        background: color-mix(in srgb, var(--track-accent) 24%, transparent);
+        border-color: var(--track-accent);
       }
 
       .transport-btn.is-active {
-        color: var(--accent-2);
-        border-color: rgba(251, 146, 60, 0.58);
-        background: rgba(234, 88, 12, 0.2);
+        color: var(--track-accent);
+        border-color: color-mix(in srgb, var(--track-accent) 62%, transparent);
+        background: color-mix(in srgb, var(--track-accent) 20%, transparent);
       }
 
       .transport-btn svg {
         width: 12px;
         height: 12px;
         fill: currentColor;
+      }
+
+      .deck-chip-btn {
+        padding: 0 8px;
+        height: 26px;
+        border-radius: 999px;
+        border: 1px solid color-mix(in srgb, var(--track-accent) 26%, transparent);
+        background: rgba(255, 255, 255, 0.04);
+        color: #d6d3d1;
+        font: 600 0.56rem var(--mono);
+        letter-spacing: 0.06em;
+        cursor: pointer;
+        transition:
+          color 0.15s ease,
+          border-color 0.15s ease,
+          background 0.15s ease,
+          transform 0.15s ease;
+      }
+
+      .deck-chip-btn:hover {
+        color: #ffffff;
+        border-color: var(--track-accent);
+        transform: scale(1.04);
+      }
+
+      .deck-chip-btn.is-active {
+        color: #ffd7b5;
+        border-color: color-mix(in srgb, var(--track-accent) 62%, transparent);
+        background: color-mix(in srgb, var(--track-accent) 20%, transparent);
       }
 
       .play-toggle-btn {
@@ -1120,7 +1177,7 @@
         border-radius: 50%;
         color: #ffffff;
         background: linear-gradient(150deg, var(--track-accent), var(--track-deep));
-        box-shadow: 0 6px 18px rgba(194, 65, 12, 0.45);
+        box-shadow: 0 6px 18px color-mix(in srgb, var(--track-accent) 45%, transparent);
         cursor: pointer;
         transition:
           transform 0.15s ease,
@@ -1148,14 +1205,19 @@
         align-items: center;
         gap: 8px;
         margin: 10px 4px 6px;
-        color: var(--accent-2);
+        color: var(--track-accent);
         font: 600 clamp(0.56rem, 0.68vw, 0.68rem) var(--mono);
         letter-spacing: 0.15em;
         text-transform: uppercase;
       }
 
+      .lyrics-era {
+        color: var(--muted);
+        letter-spacing: 0.1em;
+      }
+
       /* =========================================================
-         SILKY CONTINUOUS SWEEP + SMOOTH LERP SCROLL
+         PRO STUDIO SWEEP + ADLIB SYNC + PRECISION TRACKING
          ========================================================= */
       .lyrics-box {
         position: relative;
@@ -1163,12 +1225,12 @@
         height: min(42vh, 380px);
         min-height: 204px;
         padding: 92px 22px 104px;
-        border: 1px solid rgba(234, 88, 12, 0.36);
+        border: 1px solid color-mix(in srgb, var(--track-accent) 38%, transparent);
         border-radius: 20px;
         background:
           radial-gradient(
             circle at 50% 50%,
-            rgba(255, 107, 0, calc(0.08 + var(--energy) * 0.14)),
+            color-mix(in srgb, var(--track-accent) calc(9% + var(--energy) * 16%), transparent),
             transparent 66%
           ),
           linear-gradient(
@@ -1255,16 +1317,15 @@
         font-style: italic;
       }
 
-      /* No transition on --word-fill so RAF drives 60/120fps sub-pixel sweeps directly */
       .lyric-word {
         --word-fill: 0%;
         display: inline-block;
         background-image: linear-gradient(
           90deg,
           var(--lyric-sung) 0%,
-          var(--lyric-sung) calc(var(--word-fill) - 13%),
+          var(--lyric-sung) calc(var(--word-fill) - 14%),
           var(--lyric-sweep) calc(var(--word-fill) - 2%),
-          var(--lyric-dim) calc(var(--word-fill) + 11%),
+          var(--lyric-dim) calc(var(--word-fill) + 12%),
           var(--lyric-dim) 100%
         );
         background-size: 100% 100%;
@@ -1306,9 +1367,9 @@
         background-image: linear-gradient(
           90deg,
           var(--lyric-sung) 0%,
-          var(--lyric-sung) calc(var(--word-fill) - 13%),
+          var(--lyric-sung) calc(var(--word-fill) - 14%),
           var(--lyric-sweep) calc(var(--word-fill) - 2%),
-          var(--lyric-dim) calc(var(--word-fill) + 11%),
+          var(--lyric-dim) calc(var(--word-fill) + 12%),
           var(--lyric-dim) 100%
         );
       }
@@ -1573,7 +1634,10 @@
             <div class="vinyl-disc" id="vinyl-disc" aria-hidden="true"></div>
             <div class="track-titles">
               <div class="track-title" id="track-title">248</div>
-              <div class="track-artist" id="track-artist">Lil Durk</div>
+              <div class="track-subrow">
+                <span class="track-artist" id="track-artist">Lil Durk</span>
+                <span class="track-vibe-pill" id="track-vibe">STREET HEAT</span>
+              </div>
             </div>
           </div>
 
@@ -1666,11 +1730,33 @@
                 />
               </svg>
             </button>
+
+            <button
+              class="deck-chip-btn"
+              id="speed-btn"
+              type="button"
+              aria-label="Cycle playback speed"
+              title="Playback speed"
+            >
+              1.0x
+            </button>
+
+            <button
+              class="deck-chip-btn is-active"
+              id="autolock-btn"
+              type="button"
+              aria-pressed="true"
+              aria-label="Toggle lyric auto-center lock"
+              title="Lyric auto-center lock"
+            >
+              LOCK
+            </button>
           </div>
         </div>
 
         <div class="lyrics-header">
           <span id="lyrics-title">Lyrics — 248</span>
+          <span class="lyrics-era" id="lyrics-era">SINGLE · 2023</span>
         </div>
         <div
           class="lyrics-box"
@@ -1682,7 +1768,7 @@
           <a class="jump-link" id="back-to-profile-link" href="#profile-section"
             >↑ profile</a
           >
-          <span id="sync-mode-label">glide sweep · adlib sync</span>
+          <span id="sync-mode-label">pro sweep · adlib sync</span>
         </div>
       </div>
     </section>
@@ -1724,6 +1810,7 @@
         counterKey: "visits",
         lyricLeadInSec: 0.08,
         overlapThresholdSec: 0.35,
+        playbackRates: [1.0, 1.15, 0.85],
         socials: [
           {
             label: "Discord",
@@ -1767,15 +1854,25 @@
             title: "248",
             artist: "Lil Durk",
             file: "248.mp3",
+            vibe: "STREET HEAT",
+            era: "SINGLE · 2023",
             accent: "#ea580c",
             deep: "#9a3412",
+            glow: "rgba(234, 88, 12, 0.55)",
+            beatSensitivity: 1.18,
+            scrollLerp: 9.5,
           },
           "pelle-coat": {
             title: "Pelle Coat",
             artist: "Lil Durk",
             file: "pelle-coat.mp3",
+            vibe: "ALMOST HEALED",
+            era: "ALBUM · 2023",
             accent: "#ff6b00",
-            deep: "#9a3412",
+            deep: "#7c2d12",
+            glow: "rgba(255, 107, 0, 0.52)",
+            beatSensitivity: 1.05,
+            scrollLerp: 8.4,
           },
         },
       };
@@ -1787,14 +1884,18 @@
         musicSection = $("music-section"),
         lyricsBox = $("lyrics-box"),
         lyricsTitle = $("lyrics-title"),
+        lyricsEra = $("lyrics-era"),
         trackTitle = $("track-title"),
         trackArtist = $("track-artist"),
+        trackVibe = $("track-vibe"),
         vinylDisc = $("vinyl-disc"),
         songPlayer = $("song-player"),
         songSelect = $("song-select"),
         prevBtn = $("prev-btn"),
         nextBtn = $("next-btn"),
         loopBtn = $("loop-btn"),
+        speedBtn = $("speed-btn"),
+        autolockBtn = $("autolock-btn"),
         playToggleBtn = $("play-toggle-btn"),
         playToggleIcon = $("play-toggle-icon"),
         scrubberTrack = $("scrubber-track"),
@@ -1809,6 +1910,10 @@
         muteIcon = $("mute-icon"),
         emberCanvas = $("ember-canvas"),
         reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      let currentSongConfig = CONFIG.songs["248"];
+      let speedIndex = 0;
+      let autoCenterLocked = true;
 
       // =========================================================
       // LIVE VOCAL / BAR ENERGY ANALYZER
@@ -1855,6 +1960,7 @@
         if (songPlayer.paused || songPlayer.ended) {
           return 0;
         }
+        const sens = currentSongConfig.beatSensitivity || 1.0;
         if (audioGraphReady && analyser && freqData) {
           analyser.getByteFrequencyData(freqData);
           const startBin = 6;
@@ -1867,7 +1973,7 @@
             if (v > peak) peak = v;
           }
           const rms = Math.sqrt(sum / Math.max(1, endBin - startBin + 1));
-          return Math.min(1, rms * 1.15 + peak * 0.25);
+          return Math.min(1, (rms * 1.15 + peak * 0.25) * sens);
         }
         const t = nowMs * 0.0042;
         const wave =
@@ -1875,7 +1981,7 @@
           0.3 * Math.sin(t * 2.1) +
           0.15 * Math.cos(t * 4.7) +
           0.1 * Math.sin(t * 0.9);
-        return Math.max(0.12, Math.min(0.95, wave));
+        return Math.max(0.12, Math.min(0.98, wave * sens));
       }
 
       function renderEnergyMeter(rawEnergy) {
@@ -2035,6 +2141,7 @@
 
       let activeSongToken = 0;
       let lyricRafId = null;
+      let lastLyricTickMs = null;
       let scrollCheckRafId = null;
       let manualLyricScrollUntil = 0;
       let manualScrollClearTimer = null;
@@ -2095,16 +2202,24 @@
         }
       }
 
-      function stepSmoothLyricScroll() {
-        if (!hasTargetLyricScroll || Date.now() <= manualLyricScrollUntil) {
+      function stepSmoothLyricScroll(dtSec) {
+        if (
+          !autoCenterLocked ||
+          !hasTargetLyricScroll ||
+          Date.now() <= manualLyricScrollUntil
+        ) {
           return;
         }
         const diff = targetLyricScrollTop - lyricsBox.scrollTop;
-        if (Math.abs(diff) < 0.4) {
+        if (Math.abs(diff) < 0.35) {
           lyricsBox.scrollTop = targetLyricScrollTop;
           hasTargetLyricScroll = false;
         } else {
-          lyricsBox.scrollTop += diff * (reducedMotion ? 1 : 0.14);
+          const lerpRate = currentSongConfig.scrollLerp || 9.5;
+          const alpha = reducedMotion
+            ? 1
+            : 1 - Math.exp(-lerpRate * Math.min(0.05, Math.max(0.004, dtSec)));
+          lyricsBox.scrollTop += diff * alpha;
         }
       }
 
@@ -2113,6 +2228,7 @@
           cancelAnimationFrame(lyricRafId);
           lyricRafId = null;
         }
+        lastLyricTickMs = null;
         renderEnergyMeter(0);
       }
 
@@ -2121,14 +2237,20 @@
         if (songPlayer.paused || songPlayer.ended || !inMusicView) return;
 
         const tick = (nowMs) => {
+          const dtSec =
+            lastLyricTickMs !== null ? (nowMs - lastLyricTickMs) / 1000 : 1 / 60;
+          lastLyricTickMs = nowMs;
+
           const rawEnergy = sampleLiveEnergy(nowMs);
           renderEnergyMeter(rawEnergy);
           updateSyncedLyrics();
-          stepSmoothLyricScroll();
+          stepSmoothLyricScroll(dtSec);
+
           if (!songPlayer.paused && !songPlayer.ended && inMusicView) {
             lyricRafId = requestAnimationFrame(tick);
           } else {
             lyricRafId = null;
+            lastLyricTickMs = null;
             renderEnergyMeter(0);
           }
         };
@@ -2142,7 +2264,7 @@
         songPlayer.currentTime = clamped * songPlayer.duration;
         clearManualLyricScroll();
         lastRenderedPct = -1;
-        updateSyncedLyrics();
+        updateSyncedLyrics(true);
       }
 
       function seekFromPointer(clientX) {
@@ -2224,7 +2346,7 @@
           songPlayer.currentTime = 0;
           clearManualLyricScroll();
           lastRenderedPct = -1;
-          updateSyncedLyrics();
+          updateSyncedLyrics(true);
         } else {
           stepTrack(-1);
         }
@@ -2244,6 +2366,30 @@
         showToast(loopCurrentTrack ? "Repeating track" : "Auto-advance on");
       });
 
+      speedBtn.addEventListener("click", () => {
+        const rates = CONFIG.playbackRates || [1.0, 1.15, 0.85];
+        speedIndex = (speedIndex + 1) % rates.length;
+        const rate = rates[speedIndex];
+        songPlayer.playbackRate = rate;
+        speedBtn.textContent = `${rate.toFixed(2).replace(/\.00$/, ".0")}x`;
+        speedBtn.classList.toggle("is-active", rate !== 1.0);
+        showToast(`Speed: ${speedBtn.textContent}`);
+      });
+
+      autolockBtn.addEventListener("click", () => {
+        autoCenterLocked = !autoCenterLocked;
+        autolockBtn.classList.toggle("is-active", autoCenterLocked);
+        autolockBtn.setAttribute("aria-pressed", String(autoCenterLocked));
+        if (autoCenterLocked) {
+          clearManualLyricScroll();
+          updateSyncedLyrics(true);
+          showToast("Lyric auto-center locked");
+        } else {
+          hasTargetLyricScroll = false;
+          showToast("Free lyric scroll");
+        }
+      });
+
       songPlayer.addEventListener("ended", () => {
         stopLyricLoop();
         syncPlayIcon();
@@ -2257,6 +2403,7 @@
       });
       songPlayer.addEventListener("play", () => {
         resumeAudioEnergyContext();
+        songPlayer.playbackRate = (CONFIG.playbackRates || [1.0])[speedIndex] || 1.0;
         syncPlayIcon();
         startLyricLoop();
       });
@@ -2554,7 +2701,7 @@
       }
 
       function queueGroupCenterScroll(activeIndices, snapImmediate = false) {
-        if (!activeIndices.length) return;
+        if (!autoCenterLocked || !activeIndices.length) return;
         const firstEl = lyricElements[activeIndices[0]];
         const lastEl = lyricElements[activeIndices[activeIndices.length - 1]];
         if (!firstEl || !lastEl) return;
@@ -2635,6 +2782,7 @@
       async function loadLyrics(song, token) {
         const cacheKey = `${song.artist || "Lil Durk"}::${song.title}`;
         lyricsTitle.textContent = `Lyrics — ${song.title}`;
+        lyricsEra.textContent = song.era || "TRACK";
 
         if (lyricsCache.has(cacheKey)) {
           const cached = lyricsCache.get(cacheKey);
@@ -2718,7 +2866,7 @@
         applyAppleSweep(activeIndices, effectiveTime);
 
         if (groupChanged && activeIndices.length > 0) {
-          if (Date.now() > manualLyricScrollUntil) {
+          if (autoCenterLocked && Date.now() > manualLyricScrollUntil) {
             queueGroupCenterScroll(activeIndices, snapScroll);
           }
         }
@@ -2741,14 +2889,16 @@
       });
 
       function applyTrackMood(song) {
-        spotifyCard.style.setProperty(
-          "--track-accent",
-          song.accent || "#ea580c",
+        currentSongConfig = song;
+        const rootStyle = document.documentElement.style;
+        rootStyle.setProperty("--track-accent", song.accent || "#ea580c");
+        rootStyle.setProperty("--track-deep", song.deep || "#9a3412");
+        rootStyle.setProperty(
+          "--track-glow",
+          song.glow || "rgba(255, 107, 0, 0.5)",
         );
-        spotifyCard.style.setProperty(
-          "--track-deep",
-          song.deep || "#9a3412",
-        );
+        trackVibe.textContent = song.vibe || "FEATURED";
+        lyricsEra.textContent = song.era || "TRACK";
       }
 
       function selectSong(songKey, autoplay = false) {
@@ -2769,6 +2919,8 @@
 
         songPlayer.pause();
         songPlayer.src = song.file;
+        songPlayer.playbackRate =
+          (CONFIG.playbackRates || [1.0])[speedIndex] || 1.0;
         songPlayer.load();
         updateProgressUI();
         syncPlayIcon();
