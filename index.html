@@ -2466,8 +2466,10 @@
         meterH: 0,
         meterDpr: 0,
 
-        // Upgraded sub-band vocal + transient + cadence pacer state
+        // Upgraded sub-band vocal + transient + self-calibrating pacer state
         linePacer: new Map(),
+        calibratedLineIdx: -1,
+        calibratedRate: 1.0,
         vocalFloor: 0.12,
         vocalCeiling: 0.68,
         vocalSmooth: 0,
@@ -2507,6 +2509,8 @@
 
         resetAutoPacer() {
           this.linePacer.clear();
+          this.calibratedLineIdx = -1;
+          this.calibratedRate = 1.0;
           this.vocalFloor = 0.12;
           this.vocalCeiling = 0.68;
           this.vocalSmooth = 0;
@@ -2514,6 +2518,35 @@
           this.vocalFlux = 0;
           this.cadenceMomentum = 1.0;
           this.lastStateKey = "";
+        },
+
+        calibrateFromLineTransition(activeIndices, currentTime) {
+          if (!activeIndices.length || this.lines.length < 2) return;
+          const anchor = activeIndices[0];
+          if (anchor <= 0 || anchor === this.calibratedLineIdx) return;
+
+          const prevLine = this.lines[anchor - 1];
+          const curLine = this.lines[anchor];
+          if (
+            !prevLine ||
+            !curLine ||
+            typeof prevLine.time !== "number" ||
+            typeof curLine.time !== "number"
+          ) {
+            return;
+          }
+
+          const actualGap = curLine.time - prevLine.time;
+          const expectedSpan = prevLine.vocalSpan || 2.1;
+          if (actualGap > 0.6 && actualGap < 14 && expectedSpan > 0.5) {
+            const ratio = Math.min(
+              1.35,
+              Math.max(0.75, expectedSpan / actualGap),
+            );
+            this.calibratedRate =
+              this.calibratedRate * 0.65 + ratio * 0.35;
+            this.calibratedLineIdx = anchor;
+          }
         },
 
         pickRandomKey(excludeKey = null) {
@@ -2800,7 +2833,6 @@
             }
             const words = line.text.trim().split(/\s+/).filter(Boolean);
             const gapToNext = nextStart != null ? nextStart - line.time : null;
-            // Cap long silence gaps so drawn-out/silent tails don't drag out excessively
             const effectiveWindow =
               gapToNext != null
                 ? Math.min(gapToNext, Math.max(1.2, words.length * 0.55 + 0.9))
@@ -2871,7 +2903,6 @@
               this.analyser.getByteFrequencyData(this.freqData);
               const len = this.freqData.length;
 
-              // Sub-bass / 808 band (~20Hz - 180Hz on 1024 FFT)
               let lowSum = 0;
               const lowEnd = len < 14 ? len : 14;
               for (let i = 1; i < lowEnd; i += 1) {
@@ -2882,7 +2913,6 @@
                 (lowSum / 255 / Math.max(1, lowEnd - 1)) * 0.94 * sens,
               );
 
-              // Vocal fundamental & formant presence (~300Hz - 3.6kHz)
               let vocalSum = 0;
               let vocalPeak = 0;
               const vStart = len - 1 < 14 ? len - 1 : 14;
@@ -2899,7 +2929,6 @@
                 (vocalAvg * 0.65 + vocalPeak * 0.42) * 1.24 * sens,
               );
 
-              // Upper articulation / consonant clarity (~3.6kHz - 8kHz)
               let airSum = 0;
               const aStart = len - 1 < 168 ? len - 1 : 168;
               const aEnd = len < 360 ? len : 360;
@@ -3227,6 +3256,7 @@
           const clamped = Math.min(1, Math.max(0, ratio));
           const targetTime = clamped * songPlayer.duration;
           this.linePacer.clear();
+          this.calibratedLineIdx = -1;
           this.lastStateKey = "";
           songPlayer.currentTime = targetTime;
           this.clearManualScroll();
@@ -3243,6 +3273,7 @@
             Math.max(0, songPlayer.currentTime + deltaSec),
           );
           this.linePacer.clear();
+          this.calibratedLineIdx = -1;
           this.lastStateKey = "";
           songPlayer.currentTime = next;
           this.clearManualScroll();
@@ -3424,13 +3455,11 @@
             return 0;
           }
           const h = Math.min(0.05, Math.max(0.002, dtSec || 1 / 60));
-          // Isolate vocal presence above 808 bleed
           const raw = Math.max(
             0,
             this.vocalEnergy + this.airEnergy * 0.25 - this.lowEnergy * 0.2,
           );
 
-          // Positive onset flux detects syllable/word attacks
           const delta = Math.max(0, raw - this.prevVocalRaw);
           this.prevVocalRaw = raw;
           this.vocalFlux =
@@ -3536,7 +3565,7 @@
           }
 
           const stepSec = dtAudio > 0 ? dtAudio : Math.min(0.05, dtSec || 1 / 60);
-          const baseRatePerSec = 1 / lineSpan;
+          const baseRatePerSec = (1 / lineSpan) * this.calibratedRate;
           const hasVocal =
             normVocal > 0.14 ||
             this.vocalEnergy > 0.09 ||
@@ -3548,18 +3577,15 @@
           let modeTag = "AUTO PACE";
 
           if (!hasVocal && lagBehind < 0.055) {
-            // Genuine vocal pause / breath gap -> hold cleanly
             targetMult = 0.06;
             modeTag = "AUTO PAUSE";
           } else if (lagBehind > 0.13) {
-            // Fast flow / rapid cadence -> catch up smoothly
             targetMult = Math.min(2.35, 1.32 + lagBehind * 4.6);
             modeTag = "AUTO CATCH-UP";
           } else if (lagBehind > 0.03) {
             targetMult = 1.04 + lagBehind * 3.1 + this.vocalFlux * 0.16;
             modeTag = "AUTO FLOW";
           } else if (leadAhead > 0.11 && !hasVocal) {
-            // Drawn-out or quiet tail -> ease back
             targetMult = Math.max(0.32, 1.0 - leadAhead * 2.8);
             modeTag = "AUTO STRETCH";
           } else if (leadAhead > 0.045 && normVocal < 0.34) {
@@ -3596,6 +3622,7 @@
 
         applyWordSweep(activeIndices, currentTime, dtSec = 0) {
           this.setLineStates(activeIndices);
+          this.calibrateFromLineTransition(activeIndices, currentTime);
           const normVocal = this.updateVocalEnvelope(dtSec);
           let primaryLine = null;
           let primaryTag = "AUTO PACE";
@@ -3762,6 +3789,8 @@
           this.lineEls = [];
           this.wordSpans = [];
           this.linePacer.clear();
+          this.calibratedLineIdx = -1;
+          this.calibratedRate = 1.0;
           this.lastStateKey = "";
           this.hasTargetScroll = false;
           this.scrollVel = 0;
@@ -3835,6 +3864,7 @@
                 );
                 const seekTarget = Math.max(0, line.time - offset);
                 this.linePacer.clear();
+                this.calibratedLineIdx = -1;
                 this.lastStateKey = "";
                 this.clearManualScroll();
                 this.lastCenteredAnchor = -1;
@@ -4125,6 +4155,7 @@
             this.wakeAudioContext();
             if (songPlayer.currentTime > 3) {
               this.linePacer.clear();
+              this.calibratedLineIdx = -1;
               this.lastStateKey = "";
               songPlayer.currentTime = 0;
               this.clearManualScroll();
@@ -4312,6 +4343,7 @@
             this.syncPlayIcon();
             if (this.loop) {
               this.linePacer.clear();
+              this.calibratedLineIdx = -1;
               this.lastStateKey = "";
               songPlayer.currentTime = 0;
               this.clearManualScroll();
@@ -4333,6 +4365,7 @@
           songPlayer.addEventListener("seeked", () => {
             const t = this.getExactTime();
             this.linePacer.clear();
+            this.calibratedLineIdx = -1;
             this.lastStateKey = "";
             this.clearManualScroll();
             this.lastCenteredAnchor = -1;
