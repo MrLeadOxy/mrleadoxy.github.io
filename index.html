@@ -93,7 +93,6 @@
 
       body.is-hidden-tab .aurora,
       body.is-hidden-tab .orb,
-      body.is-hidden-tab .avatar-wrap::before,
       body.is-hidden-tab .vinyl-disc.is-spinning,
       body.is-hidden-tab .cursor {
         animation-play-state: paused !important;
@@ -458,43 +457,12 @@
         transform: rotate(180deg);
       }
 
+      /* Frameless avatar */
       .avatar-wrap {
         position: relative;
         width: clamp(104px, 8.2vw, 128px);
         height: clamp(104px, 8.2vw, 128px);
         margin: 0 auto 14px;
-      }
-
-      .avatar-wrap::before {
-        position: absolute;
-        inset: -7px;
-        border-radius: 50%;
-        background: conic-gradient(
-          from 120deg,
-          var(--accent),
-          rgba(154, 52, 18, 0.18) 38%,
-          var(--accent-3) 68%,
-          rgba(154, 52, 18, 0.14)
-        );
-        -webkit-mask: radial-gradient(
-          farthest-side,
-          transparent calc(100% - 2px),
-          #000 calc(100% - 1px)
-        );
-        mask: radial-gradient(
-          farthest-side,
-          transparent calc(100% - 2px),
-          #000 calc(100% - 1px)
-        );
-        animation: ringRotate 14s linear infinite;
-        content: "";
-        pointer-events: none;
-      }
-
-      @keyframes ringRotate {
-        to {
-          transform: rotate(360deg);
-        }
       }
 
       .avatar,
@@ -509,9 +477,7 @@
         background-position: center;
         background-size: cover;
         font-weight: 700;
-        box-shadow:
-          0 0 0 2px rgba(234, 88, 12, 0.36),
-          0 14px 30px rgba(0, 0, 0, 0.65);
+        box-shadow: 0 12px 26px rgba(0, 0, 0, 0.62);
       }
 
       .avatar {
@@ -519,28 +485,46 @@
         font-size: 2.05rem;
       }
 
-      .avatar-decoration,
-      .discord-decoration {
-        position: absolute;
-        inset: -10%;
-        z-index: 2;
-        width: 120%;
-        height: 120%;
-        object-fit: contain;
-        pointer-events: none;
-      }
-
+      /* Discord status badge (supports online dot, idle moon, dnd bar, offline hollow) */
       .presence {
         position: absolute;
         right: 1px;
-        bottom: 4px;
+        bottom: 3px;
         z-index: 3;
-        width: clamp(20px, 1.5vw, 24px);
-        height: clamp(20px, 1.5vw, 24px);
-        border: 4px solid #0c0c10;
+        display: grid;
+        place-items: center;
+        width: clamp(22px, 1.6vw, 26px);
+        height: clamp(22px, 1.6vw, 26px);
+        border: 3px solid #0c0c10;
         border-radius: 50%;
-        background: var(--offline);
-        transition: background 0.2s ease;
+        background: #0c0c10;
+        color: var(--offline);
+        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.65);
+        transition:
+          color 0.16s ease,
+          transform 0.16s ease;
+      }
+
+      .presence svg {
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+
+      .presence[data-status="online"] {
+        color: var(--online);
+      }
+
+      .presence[data-status="idle"] {
+        color: var(--idle);
+      }
+
+      .presence[data-status="dnd"] {
+        color: var(--dnd);
+      }
+
+      .presence[data-status="offline"] {
+        color: var(--offline);
       }
 
       h1 {
@@ -653,6 +637,32 @@
         gap: 6px;
         font-size: clamp(0.92rem, 1.05vw, 1.08rem);
         font-weight: 700;
+      }
+
+      .discord-status-pill {
+        padding: 1px 6px;
+        border-radius: 999px;
+        border: 1px solid rgba(234, 88, 12, 0.28);
+        background: rgba(255, 255, 255, 0.05);
+        color: var(--muted);
+        font: 600 0.56rem var(--mono);
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+      }
+
+      .discord-status-pill[data-status="online"] {
+        color: var(--online);
+        border-color: rgba(57, 217, 138, 0.35);
+      }
+
+      .discord-status-pill[data-status="idle"] {
+        color: var(--idle);
+        border-color: rgba(245, 189, 79, 0.35);
+      }
+
+      .discord-status-pill[data-status="dnd"] {
+        color: var(--dnd);
+        border-color: rgba(255, 77, 109, 0.35);
       }
 
       .discord-status {
@@ -1038,7 +1048,6 @@
         box-shadow: inset 0 1px rgba(255, 237, 213, 0.05);
       }
 
-      /* Dynamic time & scrubber rail */
       .timeline-row {
         position: relative;
         display: flex;
@@ -1697,17 +1706,12 @@
           >
             M
           </div>
-          <img
-            class="avatar-decoration"
-            id="main-decoration"
-            alt=""
-            aria-hidden="true"
-            hidden
-          />
           <span
             class="presence"
             id="main-presence"
-            title="Discord status: loading"
+            data-status="offline"
+            title="Discord status: offline"
+            aria-label="Discord status: offline"
           ></span>
         </div>
         <h1 aria-label="MrLeadOxy">
@@ -1726,17 +1730,17 @@
             <div class="discord-avatar" id="discord-avatar" aria-hidden="true">
               M
             </div>
-            <img
-              class="discord-decoration"
-              id="discord-decoration"
-              alt=""
-              aria-hidden="true"
-              hidden
-            />
           </div>
           <div class="discord-copy">
             <div class="discord-name">
               <span>mrleadoxy</span>
+              <span
+                class="discord-status-pill"
+                id="discord-status-badge"
+                data-status="offline"
+              >
+                OFFLINE
+              </span>
             </div>
             <div class="discord-status" id="discord-status" aria-live="polite">
               Connecting to Discord…
@@ -1990,7 +1994,6 @@
       );
       document.head.appendChild(fontLink);
 
-      // Per-artist color palettes (add any extra artists here or per-song in artistColors)
       const ARTIST_PALETTES = {
         "Lil Durk": {
           swatch: "#fb923c",
@@ -2129,13 +2132,6 @@
             svg: '<circle cx="12" cy="12" r="9" /><path d="M7 9.2c3.5-1 7.2-.6 10.2 1.2M8 12.2c2.8-.7 5.8-.3 8.2 1.1M9 15.1c2.1-.5 4.2-.2 6 .8" />',
           },
         ],
-        /*
-         * Add new songs here:
-         * - `artists`: optional array of artists on the song (otherwise split from `artist`)
-         * - `artistWindows`: optional [[startSec, endSec, "Artist Name"], ...]
-         * - `lyricArtists`: optional array mapping exact lyric line index -> "Artist Name"
-         * - Or toggle TAG mode and click any lyric line directly to assign its artist!
-         */
         songs: {
           "248": {
             title: "248",
@@ -2237,6 +2233,67 @@
           frag.appendChild(el);
         }
         svgEl.replaceChildren(frag);
+      }
+
+      function renderStatusBadgeIcon(el, status) {
+        if (!el) return;
+        const normalized = ["online", "idle", "dnd", "offline"].includes(status)
+          ? status
+          : "offline";
+        el.dataset.status = normalized;
+
+        let svg = el.querySelector("svg");
+        if (!svg) {
+          svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+          svg.setAttribute("viewBox", "0 0 24 24");
+          svg.setAttribute("aria-hidden", "true");
+          el.replaceChildren(svg);
+        }
+
+        if (normalized === "online") {
+          setSvgPaths(svg, [
+            { tag: "circle", attrs: { cx: "12", cy: "12", r: "7.5", fill: "currentColor" } },
+          ]);
+        } else if (normalized === "idle") {
+          setSvgPaths(svg, [
+            {
+              tag: "path",
+              attrs: {
+                d: "M12 3.5a8.5 8.5 0 1 0 8.5 8.5 6.8 6.8 0 0 1-8.5-8.5Z",
+                fill: "currentColor",
+              },
+            },
+          ]);
+        } else if (normalized === "dnd") {
+          setSvgPaths(svg, [
+            { tag: "circle", attrs: { cx: "12", cy: "12", r: "8.2", fill: "currentColor" } },
+            {
+              tag: "rect",
+              attrs: {
+                x: "6.5",
+                y: "10.3",
+                width: "11",
+                height: "3.4",
+                rx: "1.7",
+                fill: "#0c0c10",
+              },
+            },
+          ]);
+        } else {
+          setSvgPaths(svg, [
+            {
+              tag: "circle",
+              attrs: {
+                cx: "12",
+                cy: "12",
+                r: "6.4",
+                fill: "#0c0c10",
+                stroke: "currentColor",
+                "stroke-width": "3.2",
+              },
+            },
+          ]);
+        }
       }
 
       function loadArtistOverrides() {
@@ -2380,7 +2437,7 @@
         speedIndex: 0,
         autoLock: true,
         tagMode: false,
-        timeMode: 0, // 0 = progress %, 1 = remaining -M:SS, 2 = speed & rate
+        timeMode: 0,
         inSection: false,
         playedThisVisit: false,
         userSelectedTrack: false,
@@ -4526,9 +4583,10 @@
         }
       }
 
-      $("copy-discord").addEventListener("click", () =>
-        copyText(CONFIG.discordHandle, `Copied @${CONFIG.discordHandle}`),
-      );
+      $("copy-discord").addEventListener("click", () => {
+        PresenceController.syncRest();
+        copyText(CONFIG.discordHandle, `Copied @${CONFIG.discordHandle}`);
+      });
 
       document.addEventListener("keydown", (e) => {
         const tag = document.activeElement && document.activeElement.tagName;
@@ -4591,6 +4649,13 @@
         ),
         DISCORD_CDN = buildUrl(["cdn", "discordapp", "com"], "");
 
+      const STATUS_LABELS = {
+        online: "ONLINE",
+        idle: "IDLE",
+        dnd: "DO NOT DISTURB",
+        offline: "OFFLINE",
+      };
+
       const PresenceController = {
         syncInFlight: false,
         ws: null,
@@ -4604,18 +4669,27 @@
           if (!data) return;
           this.lastMessageMs = Date.now();
           const dot = $("main-presence"),
+            badge = $("discord-status-badge"),
             statusText = $("discord-status"),
             subDetail = $("discord-subdetail");
 
-          const status = data.discord_status || "offline",
-            colors = {
-              online: "var(--online)",
-              idle: "var(--idle)",
-              dnd: "var(--dnd)",
-              offline: "var(--offline)",
-            };
-          dot.style.background = colors[status] || colors.offline;
-          dot.title = `Discord status: ${status}`;
+          const status = ["online", "idle", "dnd", "offline"].includes(
+            data.discord_status,
+          )
+            ? data.discord_status
+            : "offline";
+
+          renderStatusBadgeIcon(dot, status);
+          dot.title = `Discord status: ${STATUS_LABELS[status] || status}`;
+          dot.setAttribute(
+            "aria-label",
+            `Discord status: ${STATUS_LABELS[status] || status}`,
+          );
+
+          if (badge) {
+            badge.dataset.status = status;
+            badge.textContent = STATUS_LABELS[status] || status.toUpperCase();
+          }
 
           const user = data.discord_user || {};
           if (user.avatar) {
@@ -4633,26 +4707,6 @@
             }
           }
 
-          const decoration =
-            user.avatar_decoration_data && user.avatar_decoration_data.asset;
-          for (const image of [
-            $("main-decoration"),
-            $("discord-decoration"),
-          ]) {
-            if (decoration) {
-              const nextSrc = `${DISCORD_CDN}/avatar-decoration-presets/${decoration}.png?size=256`;
-              if (image.src !== nextSrc) {
-                image.onerror = () => {
-                  image.hidden = true;
-                };
-                image.src = nextSrc;
-              }
-              image.hidden = false;
-            } else {
-              image.hidden = true;
-            }
-          }
-
           const activities = Array.isArray(data.activities)
             ? data.activities
             : [],
@@ -4660,7 +4714,10 @@
             game = activities.find((activity) => activity.type === 0),
             listening = activities.find((activity) => activity.type === 2);
 
-          let message = status.charAt(0).toUpperCase() + status.slice(1);
+          let message =
+            status === "dnd"
+              ? "Do Not Disturb"
+              : status.charAt(0).toUpperCase() + status.slice(1);
           let detailLine = "";
 
           if (data.listening_to_spotify && data.spotify) {
@@ -4693,6 +4750,7 @@
           if (this.syncInFlight) return;
           this.syncInFlight = true;
           const dot = $("main-presence"),
+            badge = $("discord-status-badge"),
             statusText = $("discord-status"),
             subDetail = $("discord-subdetail");
           try {
@@ -4702,7 +4760,7 @@
                 cache: "no-store",
                 headers: { Accept: "application/json" },
                 signal: AbortSignal.timeout
-                  ? AbortSignal.timeout(4000)
+                  ? AbortSignal.timeout(2500)
                   : undefined,
               },
             );
@@ -4713,8 +4771,12 @@
             this.apply(payload.data);
           } catch {
             if (!this.connected) {
-              dot.style.background = "var(--offline)";
+              renderStatusBadgeIcon(dot, "offline");
               dot.title = "Discord status unavailable";
+              if (badge) {
+                badge.dataset.status = "offline";
+                badge.textContent = "OFFLINE";
+              }
               statusText.textContent = "Discord presence unavailable";
               if (subDetail) subDetail.hidden = true;
             }
@@ -4744,10 +4806,10 @@
         scheduleReconnect() {
           if (document.hidden) return;
           clearTimeout(this.reconnectTimer);
-          const jitter = Math.random() * 250;
+          const jitter = Math.random() * 120;
           const delay = Math.min(
-            5000,
-            600 * Math.pow(1.4, this.reconnectAttempt) + jitter,
+            1800,
+            250 * Math.pow(1.35, this.reconnectAttempt) + jitter,
           );
           this.reconnectAttempt += 1;
           this.reconnectTimer = setTimeout(() => {
@@ -4789,7 +4851,7 @@
                 const interval =
                   msg.d && typeof msg.d.heartbeat_interval === "number"
                     ? msg.d.heartbeat_interval
-                    : 20000;
+                    : 15000;
 
                 socket.send(
                   JSON.stringify({
@@ -4832,6 +4894,8 @@
           }
         },
       };
+
+      renderStatusBadgeIcon($("main-presence"), "offline");
 
       async function loadVisitCount(forceReadOnly = false) {
         const output = $("views"),
@@ -4902,9 +4966,7 @@
       function refreshLiveStateInPlace() {
         updateClock();
         PresenceController.startSocket();
-        if (!PresenceController.connected) {
-          PresenceController.syncRest();
-        }
+        PresenceController.syncRest();
         loadVisitCount(true);
       }
 
@@ -4919,11 +4981,11 @@
           PresenceController.startSocket();
         } else if (
           PresenceController.lastMessageMs > 0 &&
-          Date.now() - PresenceController.lastMessageMs > 120000
+          Date.now() - PresenceController.lastMessageMs > 20000
         ) {
           PresenceController.syncRest();
         }
-      }, 6000);
+      }, 2500);
 
       const visitPollTimer = setInterval(() => {
         if (document.hidden) return;
