@@ -1355,9 +1355,9 @@
 
       .lyric-line.is-active {
         opacity: 1;
-        transform: translate3d(0, 0, 0) scale(1.04);
+        transform: translate3d(0, 0, 0) scale(1.05);
         filter: blur(0px);
-        text-shadow: 0 0 22px color-mix(in srgb, var(--lyric-sung) 35%, transparent);
+        text-shadow: 0 0 24px color-mix(in srgb, var(--lyric-sung) 45%, transparent);
       }
 
       .lyric-line.is-adlib-stack {
@@ -1838,8 +1838,8 @@
               class="offset-btn"
               id="offset-minus"
               type="button"
-              aria-label="Nudge lyrics earlier by 0.1 seconds"
-              title="Earlier (-0.1s)"
+              aria-label="Nudge lyrics earlier by 0.5 seconds"
+              title="Earlier (-0.5s)"
             >
               −
             </button>
@@ -1848,13 +1848,13 @@
               class="offset-btn"
               id="offset-plus"
               type="button"
-              aria-label="Nudge lyrics later by 0.1 seconds"
-              title="Later (+0.1s)"
+              aria-label="Nudge lyrics later by 0.5 seconds"
+              title="Later (+0.5s)"
             >
               +
             </button>
           </div>
-          <span id="sync-mode-label">even focus sync</span>
+          <span id="sync-mode-label">LRCLIB focus sync</span>
         </div>
       </div>
     </section>
@@ -1953,12 +1953,6 @@
             beatSensitivity: 1.18,
             scrollLerp: 5.4,
             lyricOffsetSec: 0,
-            fallbackLines: [
-              "[00:08.00]Stay solid for the ones who held it down",
-              "[00:12.20]Every scar got a story in this town",
-              "[00:16.50]Keep your circle tight when the pressure rise",
-              "[00:21.00]Never fold when the whole world watchin' eyes",
-            ],
           },
           "pelle-coat": {
             title: "Pelle Coat",
@@ -1977,12 +1971,6 @@
             beatSensitivity: 1.05,
             scrollLerp: 5.0,
             lyricOffsetSec: 0,
-            fallbackLines: [
-              "[00:08.00]Heavy weight on my shoulders through the storm",
-              "[00:12.40]Learned to turn every cold night into warm",
-              "[00:16.80]Still stand tall when the smoke start to clear",
-              "[00:21.20]Everything built on the lessons from here",
-            ],
           },
           "opps-on-deck": {
             title: "Opps On Deck",
@@ -2001,12 +1989,6 @@
             beatSensitivity: 1.24,
             scrollLerp: 5.6,
             lyricOffsetSec: 0,
-            fallbackLines: [
-              "[00:05.00]Opps on deck when we slide through the city",
-              "[00:09.20]No hesitation when the night get gritty",
-              "[00:13.50]Keep the energy high and the circle real",
-              "[00:17.80]Every move calculated for the way we feel",
-            ],
           },
           "bad-kids": {
             title: "Bad Kids",
@@ -2026,13 +2008,6 @@
             beatSensitivity: 1.18,
             scrollLerp: 5.4,
             lyricOffsetSec: 0,
-            rawLrc: [],
-            fallbackLines: [
-              "[00:06.00]Day one crew rolling deep through the late night",
-              "[00:10.50]Loud bass knocking when the city lights shine bright",
-              "[00:15.00]Never switch up on the people in your corner",
-              "[00:19.50]Keep the momentum rolling straight through the storm",
-            ],
           },
           flash: {
             title: "Flash",
@@ -2052,13 +2027,6 @@
             beatSensitivity: 1.22,
             scrollLerp: 5.5,
             lyricOffsetSec: 0,
-            rawLrc: [],
-            fallbackLines: [
-              "[00:06.00]Move quick when the cameras start to flash",
-              "[00:10.50]Keep your focus sharp and never let it crash",
-              "[00:15.00]Heavy steppers moving quiet in the night",
-              "[00:19.50]Ten toes planted till the morning light",
-            ],
           },
         },
         wordTimings: {},
@@ -2719,7 +2687,7 @@
           clearManualLyricScroll();
           lastActiveGroupKey = "";
           updateSyncedLyrics(true);
-          syncModeLabel.textContent = "even focus sync";
+          syncModeLabel.textContent = "LRCLIB focus sync";
           showToast("Lyric auto-center locked");
         } else {
           hasTargetLyricScroll = false;
@@ -2960,8 +2928,8 @@
             }
           }
           const endTime =
-            nextStartTime != null ? nextStartTime : line.time + 3.6;
-          const windowSec = Math.max(0.35, endTime - line.time);
+            nextStartTime != null ? nextStartTime : line.time + 4.0;
+          const windowSec = Math.max(0.45, endTime - line.time);
           const isAdlibStack =
             i > 0 && Math.abs(line.time - raw[i - 1].time) <= sameTimeEps;
           const customPairs =
@@ -2991,7 +2959,7 @@
         manualScrollClearTimer = setTimeout(() => {
           lyricsBox.classList.remove("is-user-scrolling");
           if (autoCenterLocked) {
-            syncModeLabel.textContent = "even focus sync";
+            syncModeLabel.textContent = "LRCLIB focus sync";
           }
         }, 4200);
       }
@@ -3001,7 +2969,7 @@
         clearTimeout(manualScrollClearTimer);
         lyricsBox.classList.remove("is-user-scrolling");
         if (autoCenterLocked) {
-          syncModeLabel.textContent = "even focus sync";
+          syncModeLabel.textContent = "LRCLIB focus sync";
         }
       }
 
@@ -3013,13 +2981,14 @@
       });
 
       function getActiveIndicesAtTime(effectiveTime) {
-        if (!lyricLines.length || lyricLines[0].time == null) return [];
-        if (effectiveTime < lyricLines[0].time) return [0];
+        if (!lyricLines.length) return [];
+        if (lyricLines[0].time == null) return [0];
+        if (effectiveTime <= lyricLines[0].time) return [0];
 
         const sameTimeEps = CONFIG.simultaneousAdlibEps || 0.05;
         let lo = 0;
         let hi = lyricLines.length - 1;
-        let anchorIndex = -1;
+        let anchorIndex = 0;
 
         while (lo <= hi) {
           const mid = (lo + hi) >> 1;
@@ -3031,13 +3000,7 @@
           }
         }
 
-        if (anchorIndex < 0) return [0];
         const anchor = lyricLines[anchorIndex];
-        if (effectiveTime >= anchor.endTime) {
-          const nextIdx = Math.min(lyricLines.length - 1, anchorIndex + 1);
-          return [nextIdx];
-        }
-
         const active = [anchorIndex];
         for (let i = anchorIndex - 1; i >= 0; i -= 1) {
           if (Math.abs(lyricLines[i].time - anchor.time) <= sameTimeEps) {
@@ -3102,17 +3065,16 @@
         for (const lineIndex of activeIndices) {
           const lineData = lyricLines[lineIndex];
           const spans = lyricWordSpans[lineIndex] || [];
-          if (!lineData || lineData.time == null || !spans.length) continue;
+          if (!spans.length) continue;
 
-          const elapsed = Math.max(0, currentTime - lineData.time);
-          const prog =
-            elapsed <= 0
-              ? 0.18
-              : Math.max(
-                  0.18,
-                  Math.min(1, elapsed / Math.max(0.45, lineData.windowSec)),
-                );
-          const plan = lineData.wordPlan || [];
+          const startT = lineData && lineData.time != null ? lineData.time : 0;
+          const winSec = Math.max(
+            0.45,
+            (lineData && lineData.windowSec) || 3.6,
+          );
+          const elapsed = Math.max(0, currentTime - startT);
+          const prog = Math.max(0.22, Math.min(1, elapsed / winSec));
+          const plan = (lineData && lineData.wordPlan) || [];
 
           for (let w = 0; w < spans.length; w += 1) {
             const span = spans[w];
@@ -3128,7 +3090,7 @@
                 localProg = smoothGlide((currentTime - wp.exactStart) / dur);
               }
             } else {
-              const spanLen = Math.max(0.16, wp.endRatio - wp.startRatio);
+              const spanLen = Math.max(0.18, wp.endRatio - wp.startRatio);
               if (prog >= wp.endRatio) {
                 localProg = 1;
               } else if (prog > wp.startRatio) {
@@ -3180,7 +3142,7 @@
         if (!lines.length) {
           const empty = document.createElement("p");
           empty.className = "lyric-line is-active";
-          empty.textContent = "Lyrics unavailable.";
+          empty.textContent = "Lyrics unavailable on LRCLIB.";
           lyricsBox.appendChild(empty);
           return;
         }
@@ -3233,25 +3195,17 @@
           lyricWordSpans.push(spans);
         });
 
-        if (!synced) {
-          lyricElements.forEach((el) => el.classList.add("is-near"));
-        }
         programmaticLyricScrollUntil = Date.now() + 250;
         lyricsBox.scrollTop = 0;
+        lastActiveGroupKey = "";
         updateSyncedLyrics(true, songPlayer.currentTime || 0);
       }
 
       async function loadLyrics(songKey, song, token) {
-        const lookupArtist = song.lyricArtist || song.artist || "Lil Durk";
+        const lookupArtist = song.lyricArtist || song.artist || "";
         const cacheKey = `${songKey}::${lookupArtist}::${song.title}`;
         lyricsTitle.textContent = `Lyrics — ${song.title}`;
         lyricsEra.textContent = song.meta || "TRACK";
-
-        if (Array.isArray(song.rawLrc) && song.rawLrc.length) {
-          const uncensoredParsed = parseLrc(song.rawLrc.join("\n"), songKey);
-          renderLyrics(uncensoredParsed, true, token);
-          return;
-        }
 
         if (lyricsCache.has(cacheKey)) {
           const cached = lyricsCache.get(cacheKey);
@@ -3259,32 +3213,54 @@
           return;
         }
 
-        const params = new URLSearchParams({
+        renderLyrics(
+          [
+            {
+              time: 0,
+              endTime: 3.6,
+              text: "Loading lyrics from LRCLIB…",
+              windowSec: 3.6,
+              isAdlibStack: false,
+            },
+          ],
+          false,
+          token,
+        );
+
+        const lrclibApi = buildUrl(["lrclib", "net"], "/api/");
+        const getParams = new URLSearchParams({
           artist_name: lookupArtist,
           track_name: song.title,
         });
-        lyricsBox.replaceChildren();
-
-        const lrclibApi = buildUrl(["lrclib", "net"], "/api/");
+        const searchParams = new URLSearchParams({
+          q: `${lookupArtist} ${song.title}`.trim(),
+        });
 
         try {
           let data = null;
-          const response = await fetch(`${lrclibApi}get?${params}`, {
+          const response = await fetch(`${lrclibApi}get?${getParams}`, {
             signal: AbortSignal.timeout
-              ? AbortSignal.timeout(6500)
+              ? AbortSignal.timeout(5000)
               : undefined,
           });
           if (response.ok) {
             data = await response.json();
           } else {
-            const searchRes = await fetch(`${lrclibApi}search?${params}`, {
-              signal: AbortSignal.timeout
-                ? AbortSignal.timeout(6500)
-                : undefined,
-            });
+            const searchRes = await fetch(
+              `${lrclibApi}search?${searchParams}`,
+              {
+                signal: AbortSignal.timeout
+                  ? AbortSignal.timeout(5000)
+                  : undefined,
+              },
+            );
             if (searchRes.ok) {
               const results = await searchRes.json();
-              data = Array.isArray(results) ? results[0] : null;
+              if (Array.isArray(results) && results.length) {
+                data =
+                  results.find((item) => item && item.syncedLyrics) ||
+                  results[0];
+              }
             }
           }
 
@@ -3298,6 +3274,7 @@
 
           if (data.syncedLyrics) {
             const parsed = parseLrc(data.syncedLyrics, songKey);
+            if (!parsed.length) throw new Error("Empty parsed LRC");
             lyricsCache.set(cacheKey, { lines: parsed, synced: true });
             renderLyrics(parsed, true, token);
           } else if (data.plainLyrics) {
@@ -3305,40 +3282,29 @@
               .split(/\r?\n/)
               .map((text) => sanitizeLyricText(text))
               .filter(Boolean)
-              .map((trimmed) => ({
-                time: null,
-                endTime: null,
+              .map((trimmed, idx) => ({
+                time: idx * 3.8,
+                endTime: (idx + 1) * 3.8,
                 text: trimmed,
-                windowSec: 3.6,
+                windowSec: 3.8,
                 isAdlibStack: false,
-                wordPlan: buildWordPlan(trimmed, 0, 3.6),
+                wordPlan: buildWordPlan(trimmed, idx * 3.8, (idx + 1) * 3.8),
               }));
-            lyricsCache.set(cacheKey, { lines: plain, synced: false });
-            renderLyrics(plain, false, token);
+            if (!plain.length) throw new Error("Empty plain lyrics");
+            lyricsCache.set(cacheKey, { lines: plain, synced: true });
+            renderLyrics(plain, true, token);
           } else {
             throw new Error("Empty lyrics");
           }
         } catch {
           if (token !== activeSongToken) return;
-          const fallbackSource =
-            Array.isArray(song.rawLrc) && song.rawLrc.length
-              ? song.rawLrc
-              : song.fallbackLines;
-          if (Array.isArray(fallbackSource) && fallbackSource.length) {
-            const fallbackParsed = parseLrc(fallbackSource.join("\n"), songKey);
-            renderLyrics(fallbackParsed, true, token);
-          } else {
-            const empty = document.createElement("p");
-            empty.className = "lyric-line is-active";
-            empty.textContent = "Could not load lyrics.";
-            lyricsBox.replaceChildren(empty);
-          }
+          renderLyrics([], false, token);
         }
       }
 
       function updateSyncedLyrics(snapScroll = false, explicitTimeSec = null) {
         updateProgressUI();
-        if (!lyricLines.length || lyricLines[0].time == null) return;
+        if (!lyricLines.length) return;
 
         const baseTime =
           explicitTimeSec != null
