@@ -25,7 +25,7 @@
         --accent: #ff6b00;
         --accent-2: #fb923c;
         --accent-3: #fdba74;
-        --lyric-dark: #9a3412;
+        --lyric-dark: #7c2d12;
         --lyric-mid: #c2410c;
         --lyric-hot: #ea580c;
         --lyric-active: #fb923c;
@@ -810,7 +810,7 @@
       }
 
       /* =========================================================
-         SPOTIFY-STYLE DARK ORANGE LYRIC STAGE
+         TELEMETRY DECK + ORANGE & BLACK GRADIENT LYRICS
          ========================================================= */
       .spotify-card {
         width: min(100%, 446px);
@@ -936,6 +936,34 @@
         box-shadow: inset 0 1px rgba(251, 146, 60, 0.1);
       }
 
+      .telemetry-strip {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 8px;
+        font: 600 0.56rem var(--mono);
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .telemetry-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 3px 8px;
+        border-radius: 999px;
+        border: 1px solid rgba(234, 88, 12, 0.28);
+        background: rgba(194, 65, 12, 0.12);
+        color: #fdba74;
+      }
+
+      .telemetry-pill strong {
+        color: #ffffff;
+        font-weight: 600;
+      }
+
       .scrubber-track {
         position: relative;
         height: 6px;
@@ -1050,7 +1078,7 @@
         fill: currentColor;
       }
 
-      /* Spotify-Grade Centered Dark Orange Lyric Stage */
+      /* Orange & Black Gradient Lyric Stage */
       .lyrics-header {
         display: flex;
         justify-content: space-between;
@@ -1111,13 +1139,13 @@
           ),
           linear-gradient(
             180deg,
-            rgba(10, 5, 2, 0.96),
-            rgba(24, 9, 3, 0.92) 50%,
-            rgba(10, 5, 2, 0.96)
+            rgba(8, 5, 3, 0.97),
+            rgba(22, 9, 4, 0.93) 50%,
+            rgba(8, 5, 3, 0.97)
           );
         box-shadow:
           inset 0 1px rgba(251, 146, 60, 0.14),
-          inset 0 0 42px rgba(0, 0, 0, 0.65);
+          inset 0 0 42px rgba(0, 0, 0, 0.7);
         text-align: center;
         scrollbar-width: none;
         overscroll-behavior: contain;
@@ -1148,48 +1176,77 @@
       .lyric-line {
         margin: 0;
         padding: 9px 8px;
-        color: rgba(154, 52, 18, 0.58);
+        background-image: linear-gradient(
+          180deg,
+          rgba(194, 65, 12, 0.72) 0%,
+          rgba(124, 45, 18, 0.45) 55%,
+          rgba(12, 7, 5, 0.85) 100%
+        );
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
         font-size: clamp(1.06rem, 3.65vw, 1.26rem);
         font-weight: 700;
         line-height: 1.36;
         letter-spacing: -0.028em;
         transform-origin: center center;
         transform: translate3d(0, 0, 0) scale(0.93);
-        opacity: 0.62;
+        opacity: 0.65;
         transition:
-          color 0.24s cubic-bezier(0.22, 1, 0.36, 1),
           transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
           opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1),
-          text-shadow 0.14s ease;
+          filter 0.14s ease;
         cursor: pointer;
         user-select: none;
       }
 
       .lyric-line:hover {
-        color: var(--lyric-hot);
+        background-image: linear-gradient(
+          180deg,
+          #fb923c 0%,
+          #c2410c 60%,
+          #1c0c06 100%
+        );
         opacity: 0.96;
         transform: translate3d(0, 0, 0) scale(0.98);
       }
 
       .lyric-line.is-near {
-        color: rgba(194, 65, 12, 0.84);
-        opacity: 0.84;
+        background-image: linear-gradient(
+          180deg,
+          rgba(234, 88, 12, 0.88) 0%,
+          rgba(154, 52, 18, 0.55) 58%,
+          rgba(10, 6, 4, 0.9) 100%
+        );
+        opacity: 0.85;
         transform: translate3d(0, 0, 0) scale(0.975);
       }
 
       .lyric-line.is-far {
-        color: rgba(124, 45, 18, 0.45);
-        opacity: 0.46;
+        background-image: linear-gradient(
+          180deg,
+          rgba(154, 52, 18, 0.52) 0%,
+          rgba(9, 6, 5, 0.9) 100%
+        );
+        opacity: 0.48;
         transform: translate3d(0, 0, 0) scale(0.91);
       }
 
       .lyric-line.is-active {
-        color: var(--lyric-active);
+        background-image: linear-gradient(
+          180deg,
+          #fdba74 0%,
+          #ea580c 48%,
+          #160804 100%
+        );
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
         opacity: 1;
-        text-shadow:
-          0 0 calc(16px + var(--bass-hit) * 24px)
-            rgba(234, 88, 12, calc(0.42 + var(--bass-hit) * 0.45)),
-          0 2px 14px rgba(124, 45, 18, 0.85);
+        filter: drop-shadow(
+          0 0 calc(10px + var(--bass-hit) * 16px)
+            rgba(234, 88, 12, calc(0.35 + var(--bass-hit) * 0.42))
+        );
         transform: translate3d(0, 0, 0)
           scale(calc(1.06 + var(--bass-hit) * 0.035));
       }
@@ -1200,7 +1257,12 @@
 
       .lyrics-box.is-user-scrolling .lyric-line.is-active {
         opacity: 1;
-        color: #fdba74;
+        background-image: linear-gradient(
+          180deg,
+          #fed7aa 0%,
+          #f97316 55%,
+          #160804 100%
+        );
       }
 
       .toast {
@@ -1439,6 +1501,15 @@
         <audio id="song-player" src="248.mp3" preload="auto"></audio>
 
         <div class="player-deck">
+          <div class="telemetry-strip">
+            <span class="telemetry-pill"
+              >SUB-BASS <strong id="bass-readout">0%</strong></span
+            >
+            <span class="telemetry-pill"
+              >TRACK <strong id="pct-readout">0%</strong></span
+            >
+          </div>
+
           <div
             class="scrubber-track"
             id="scrubber-track"
@@ -1624,6 +1695,8 @@
         scrubberTrack = $("scrubber-track"),
         scrubberFill = $("scrubber-fill"),
         scrubberThumb = $("scrubber-thumb"),
+        bassReadout = $("bass-readout"),
+        pctReadout = $("pct-readout"),
         timeCurrent = $("time-current"),
         timeTotal = $("time-total"),
         muteBtn = $("mute-btn"),
@@ -1704,6 +1777,7 @@
       function setBassHit(val) {
         const clamped = Math.max(0, Math.min(1, val));
         spotifyCard.style.setProperty("--bass-hit", clamped.toFixed(3));
+        bassReadout.textContent = `${Math.round(clamped * 100)}%`;
       }
 
       function updateBassReactiveAura() {
@@ -1798,11 +1872,10 @@
         timeTotal.textContent = formatTime(dur);
 
         const ratio = dur > 0 ? Math.min(1, Math.max(0, cur / dur)) : 0;
+        const pctNum = Math.round(ratio * 100);
         const pct = `${(ratio * 100).toFixed(2)}%`;
-        scrubberTrack.setAttribute(
-          "aria-valuenow",
-          String(Math.round(ratio * 100)),
-        );
+        pctReadout.textContent = `${pctNum}%`;
+        scrubberTrack.setAttribute("aria-valuenow", String(pctNum));
         scrubberFill.style.width = pct;
         scrubberThumb.style.left = pct;
       }
