@@ -16,10 +16,11 @@
       :root {
         color-scheme: dark;
         --bg: #050508;
-        --surface-1: rgba(28, 18, 12, 0.97);
+        --surface-1: rgba(28, 17, 11, 0.97);
         --surface-2: rgba(9, 9, 13, 0.99);
+        --surface-pill: rgba(234, 88, 12, 0.11);
         --line: rgba(234, 88, 12, 0.28);
-        --line-hot: rgba(234, 88, 12, 0.72);
+        --line-hot: rgba(251, 146, 60, 0.72);
         --ink: #fcfaf8;
         --muted: #b0b0bc;
         --accent: #ea580c;
@@ -40,8 +41,8 @@
         --dnd: #ff4d6d;
         --offline: #727987;
         --radius: 28px;
-        --card-w: 416px;
-        --player-w: 448px;
+        --card-w: 424px;
+        --player-w: 456px;
         --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
         --body: "Space Grotesk", ui-sans-serif, system-ui, -apple-system, sans-serif;
         --mono: "JetBrains Mono", ui-monospace, monospace;
@@ -78,7 +79,7 @@
         background:
           radial-gradient(
             ellipse 80% 50% at 50% -8%,
-            rgba(234, 88, 12, 0.2),
+            rgba(234, 88, 12, 0.22),
             transparent 65%
           ),
           radial-gradient(
@@ -256,48 +257,73 @@
         stroke-linejoin: round;
       }
 
+      /* Section Navigation Bar — clean pill dock at the bottom of every card */
       .section-nav-row {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 10px;
+        flex-wrap: wrap;
+        gap: 8px;
         width: 100%;
-        margin-top: 10px;
+        margin-top: 14px;
+        padding-top: 12px;
+        border-top: 1px solid rgba(234, 88, 12, 0.18);
+      }
+
+      .section-nav-group {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-wrap: wrap;
       }
 
       .profile-link {
         display: inline-flex;
         align-items: center;
-        gap: 4px;
-        padding: 2px 0;
-        border: 0;
-        background: transparent;
-        color: var(--muted);
-        font: 600 0.68rem var(--mono);
-        letter-spacing: 0.03em;
+        gap: 5px;
+        padding: 5px 10px;
+        border: 1px solid rgba(234, 88, 12, 0.26);
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.03);
+        color: #d6d3d1;
+        font: 600 0.64rem var(--mono);
+        letter-spacing: 0.05em;
         text-transform: lowercase;
         cursor: pointer;
         transition:
           color 0.15s ease,
+          border-color 0.15s ease,
+          background 0.15s ease,
           transform 0.15s ease;
       }
 
       .profile-link:hover {
-        color: var(--accent-2);
+        color: #ffffff;
+        border-color: var(--accent-2);
+        background: rgba(234, 88, 12, 0.18);
         transform: translate3d(0, -1px, 0);
+      }
+
+      .profile-link.is-music-pill {
+        border-color: rgba(234, 88, 12, 0.48);
+        background: linear-gradient(
+          145deg,
+          rgba(234, 88, 12, 0.22),
+          rgba(124, 45, 18, 0.16)
+        );
+        color: var(--accent-3);
+      }
+
+      .profile-link.is-music-pill:hover {
+        border-color: var(--accent-2);
+        background: rgba(234, 88, 12, 0.32);
+        color: #ffffff;
       }
 
       .profile-link-arrow {
         color: var(--accent-2);
         font-weight: 700;
         line-height: 1;
-      }
-
-      .section-step-hint {
-        color: var(--muted);
-        font: 500 0.62rem var(--mono);
-        letter-spacing: 0.06em;
-        text-transform: lowercase;
       }
 
       .enter-screen {
@@ -376,19 +402,19 @@
         isolation: isolate;
         overflow: hidden;
         width: min(100%, var(--card-w));
-        padding: clamp(20px, 2vw, 32px) clamp(20px, 2vw, 30px)
-          clamp(20px, 1.8vw, 28px);
+        padding: clamp(22px, 2.2vw, 34px) clamp(20px, 2.2vw, 32px)
+          clamp(18px, 1.8vw, 26px);
         border: 1px solid var(--line);
         border-radius: var(--radius);
         background: linear-gradient(
-          155deg,
+          160deg,
           var(--surface-1),
-          var(--surface-2) 62%,
+          var(--surface-2) 60%,
           rgba(18, 11, 7, 0.99)
         );
         box-shadow:
-          0 28px 72px rgba(0, 0, 0, 0.82),
-          inset 0 1px rgba(234, 88, 12, 0.24);
+          0 28px 72px rgba(0, 0, 0, 0.84),
+          inset 0 1px rgba(251, 146, 60, 0.22);
         opacity: 0.94;
         transform: translate3d(0, 10px, 0) scale(0.994);
         transition:
@@ -401,6 +427,7 @@
       .glass-card.is-section-active {
         opacity: 1;
         transform: translate3d(0, 0, 0) scale(1);
+        border-color: rgba(234, 88, 12, 0.42);
       }
 
       .glass-card::before {
@@ -414,12 +441,12 @@
           var(--accent-2) 50%,
           transparent
         );
-        opacity: 0.72;
+        opacity: 0.78;
         pointer-events: none;
       }
 
       .glass-card:hover {
-        border-color: rgba(234, 88, 12, 0.45);
+        border-color: rgba(251, 146, 60, 0.5);
       }
 
       .profile-card {
@@ -441,9 +468,9 @@
         align-items: center;
         justify-content: center;
         gap: 10px;
-        margin-bottom: 14px;
-        color: #f0e4da;
-        font: 600 clamp(0.6rem, 0.72vw, 0.72rem) var(--mono);
+        margin-bottom: 16px;
+        color: #f3e6db;
+        font: 600 clamp(0.62rem, 0.72vw, 0.72rem) var(--mono);
         letter-spacing: 0.24em;
         text-transform: uppercase;
       }
@@ -618,8 +645,8 @@
         color: inherit;
         background: linear-gradient(
           145deg,
-          rgba(255, 255, 255, 0.042),
-          rgba(234, 88, 12, 0.04)
+          rgba(255, 255, 255, 0.045),
+          rgba(234, 88, 12, 0.045)
         );
         cursor: pointer;
         text-align: left;
@@ -633,7 +660,7 @@
       .discord-card:hover {
         transform: translate3d(0, -2px, 0);
         border-color: var(--line-hot);
-        background: rgba(234, 88, 12, 0.12);
+        background: rgba(234, 88, 12, 0.13);
       }
 
       .discord-avatar-wrap {
@@ -672,7 +699,7 @@
       .discord-subdetail {
         overflow: hidden;
         margin-top: 2px;
-        color: rgba(234, 88, 12, 0.82);
+        color: rgba(251, 146, 60, 0.88);
         font: 500 clamp(0.6rem, 0.7vw, 0.7rem) var(--mono);
         text-overflow: ellipsis;
         white-space: nowrap;
@@ -715,7 +742,7 @@
         background: linear-gradient(
           160deg,
           rgba(255, 255, 255, 0.042),
-          rgba(234, 88, 12, 0.03)
+          rgba(234, 88, 12, 0.035)
         );
         transition:
           transform 0.16s var(--ease-smooth),
@@ -745,9 +772,9 @@
         align-items: center;
         justify-content: space-between;
         gap: 12px;
-        padding-top: 14px;
-        border-top: 1px solid rgba(234, 88, 12, 0.24);
-        color: #9f9fa9;
+        padding-top: 12px;
+        border-top: 1px solid rgba(234, 88, 12, 0.22);
+        color: #a4a4b0;
         font: 500 clamp(0.68rem, 0.78vw, 0.78rem) var(--mono);
         font-variant-numeric: tabular-nums;
       }
@@ -781,8 +808,8 @@
         border-radius: 16px;
         background: linear-gradient(
           145deg,
-          rgba(255, 255, 255, 0.036),
-          rgba(234, 88, 12, 0.035)
+          rgba(255, 255, 255, 0.04),
+          rgba(234, 88, 12, 0.04)
         );
         transition:
           transform 0.16s var(--ease-smooth),
@@ -792,26 +819,26 @@
 
       .slot-row:hover {
         transform: translate3d(0, -2px, 0);
-        border-color: rgba(234, 88, 12, 0.52);
-        background: rgba(234, 88, 12, 0.08);
+        border-color: rgba(251, 146, 60, 0.55);
+        background: rgba(234, 88, 12, 0.09);
       }
 
       .slot-badge {
         display: grid;
         place-items: center;
         flex: 0 0 auto;
-        width: 42px;
-        height: 42px;
+        width: 44px;
+        height: 44px;
         border-radius: 12px;
-        border: 1px solid rgba(234, 88, 12, 0.36);
+        border: 1px solid rgba(234, 88, 12, 0.38);
         background: linear-gradient(
           145deg,
-          rgba(234, 88, 12, 0.18),
-          rgba(124, 45, 18, 0.12)
+          rgba(234, 88, 12, 0.2),
+          rgba(124, 45, 18, 0.14)
         );
         color: var(--accent-3);
-        font: 700 0.68rem var(--mono);
-        letter-spacing: 0.04em;
+        font: 700 0.66rem var(--mono);
+        letter-spacing: 0.05em;
       }
 
       .slot-copy {
@@ -829,7 +856,7 @@
       }
 
       .slot-sub {
-        margin-top: 2px;
+        margin-top: 3px;
         color: var(--muted);
         font: 500 0.72rem var(--mono);
         white-space: nowrap;
@@ -839,7 +866,7 @@
 
       .status-pill {
         flex: 0 0 auto;
-        padding: 4px 9px;
+        padding: 4px 10px;
         border-radius: 999px;
         border: 1px solid rgba(234, 88, 12, 0.32);
         background: rgba(255, 255, 255, 0.04);
@@ -856,17 +883,21 @@
       }
 
       .about-panel {
-        padding: 16px;
+        padding: 18px 16px;
         border-radius: 18px;
-        border: 1px solid rgba(234, 88, 12, 0.24);
-        background: rgba(255, 255, 255, 0.025);
+        border: 1px solid rgba(234, 88, 12, 0.26);
+        background: linear-gradient(
+          160deg,
+          rgba(255, 255, 255, 0.032),
+          rgba(234, 88, 12, 0.03)
+        );
       }
 
       .about-body {
         margin: 0;
-        color: #ece9e6;
-        font-size: 0.92rem;
-        line-height: 1.62;
+        color: #f1eeeb;
+        font-size: 0.94rem;
+        line-height: 1.65;
         text-align: center;
       }
 
@@ -881,8 +912,8 @@
       .about-tag {
         padding: 5px 11px;
         border-radius: 999px;
-        border: 1px solid rgba(234, 88, 12, 0.34);
-        background: rgba(234, 88, 12, 0.12);
+        border: 1px solid rgba(234, 88, 12, 0.36);
+        background: rgba(234, 88, 12, 0.14);
         color: var(--accent-3);
         font: 600 0.62rem var(--mono);
         letter-spacing: 0.08em;
@@ -893,8 +924,8 @@
         flex: 0 0 auto;
         padding: 7px 12px;
         border-radius: 10px;
-        border: 1px solid rgba(234, 88, 12, 0.44);
-        background: rgba(234, 88, 12, 0.18);
+        border: 1px solid rgba(234, 88, 12, 0.46);
+        background: rgba(234, 88, 12, 0.2);
         color: #fff7ef;
         text-decoration: none;
         font: 600 0.62rem var(--mono);
@@ -917,8 +948,8 @@
       .friend-avatar-wrap {
         position: relative;
         flex: 0 0 auto;
-        width: 38px;
-        height: 38px;
+        width: 40px;
+        height: 40px;
       }
 
       .friend-avatar {
@@ -927,12 +958,12 @@
 
       .spotify-card {
         width: min(100%, var(--player-w));
-        padding: clamp(14px, 1.4vw, 22px) clamp(15px, 1.6vw, 24px);
+        padding: clamp(16px, 1.5vw, 24px) clamp(16px, 1.6vw, 24px);
         border-color: var(--line);
       }
 
       .spotify-card .topline {
-        margin-bottom: 10px;
+        margin-bottom: 12px;
       }
 
       .now-playing-header {
@@ -2100,7 +2131,7 @@
         ></div>
 
         <div class="music-footer-block">
-          <div class="music-footer-top" data-section-nav="music-section">
+          <div class="music-footer-top">
             <span class="stage-mode-label" id="stage-mode-label"
               >SPECTRUM · IDLE</span
             >
@@ -2108,6 +2139,11 @@
           <div class="ember-wave-stage" aria-hidden="true">
             <canvas id="ember-wave-canvas"></canvas>
           </div>
+          <div
+            class="section-nav-row"
+            data-section-nav="music-section"
+            aria-label="Section navigation"
+          ></div>
         </div>
       </div>
     </section>
@@ -2568,57 +2604,28 @@
         });
       }
 
-      function makeBackToProfileTrigger() {
+      function makeNavPill({ text, arrow, isMusic = false, onClick }) {
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.className = "profile-link";
-        btn.setAttribute("aria-label", "Back to profile");
+        btn.className = isMusic ? "profile-link is-music-pill" : "profile-link";
+        btn.setAttribute("aria-label", `Go to ${text}`);
 
-        const arrow = document.createElement("span");
-        arrow.className = "profile-link-arrow";
-        arrow.setAttribute("aria-hidden", "true");
-        arrow.textContent = "↑";
+        if (arrow && !isMusic) {
+          const arw = document.createElement("span");
+          arw.className = "profile-link-arrow";
+          arw.setAttribute("aria-hidden", "true");
+          arw.textContent = arrow;
+          btn.appendChild(arw);
+        }
 
-        const text = document.createElement("span");
-        text.textContent = "profile";
-
-        btn.appendChild(arrow);
-        btn.appendChild(text);
+        const label = document.createElement("span");
+        label.textContent = isMusic ? `♫ ${text}` : text;
+        btn.appendChild(label);
 
         btn.addEventListener("click", (e) => {
           e.stopPropagation();
           hasEntered = true;
-          jumpToSection(profileSection, "profile-section");
-        });
-
-        return btn;
-      }
-
-      function makeNextSectionTrigger(hostSecId) {
-        const idx = SECTION_MAP.findIndex((s) => s.secId === hostSecId);
-        if (idx < 0 || idx >= SECTION_MAP.length - 1) return null;
-        const nextItem = SECTION_MAP[idx + 1];
-
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "profile-link";
-        btn.setAttribute("aria-label", `Go to ${nextItem.label}`);
-
-        const text = document.createElement("span");
-        text.textContent = nextItem.label;
-
-        const arrow = document.createElement("span");
-        arrow.className = "profile-link-arrow";
-        arrow.setAttribute("aria-hidden", "true");
-        arrow.textContent = "↓";
-
-        btn.appendChild(text);
-        btn.appendChild(arrow);
-
-        btn.addEventListener("click", (e) => {
-          e.stopPropagation();
-          hasEntered = true;
-          jumpToSection(nextItem.el, nextItem.secId);
+          onClick();
         });
 
         return btn;
@@ -2628,31 +2635,45 @@
         const bars = document.querySelectorAll("[data-section-nav]");
         bars.forEach((bar) => {
           const hostSecId = bar.getAttribute("data-section-nav");
-          if (hostSecId === "profile-section") {
-            const nextBtn = makeNextSectionTrigger(hostSecId);
-            if (nextBtn) {
-              const spacer = document.createElement("span");
-              spacer.className = "section-step-hint";
-              spacer.textContent = "scroll or tap";
-              bar.replaceChildren(spacer, nextBtn);
-            } else {
-              bar.replaceChildren();
-            }
-            return;
-          }
+          const idx = SECTION_MAP.findIndex((s) => s.secId === hostSecId);
+          const leftGroup = document.createElement("div");
+          leftGroup.className = "section-nav-group";
 
-          const backBtn = makeBackToProfileTrigger();
-          const nextBtn = makeNextSectionTrigger(hostSecId);
+          const rightGroup = document.createElement("div");
+          rightGroup.className = "section-nav-group";
 
-          if (hostSecId === "music-section") {
-            bar.appendChild(backBtn);
-            if (nextBtn) bar.appendChild(nextBtn);
-          } else {
-            bar.replaceChildren(
-              backBtn,
-              ...(nextBtn ? [nextBtn] : []),
+          if (hostSecId !== "profile-section") {
+            leftGroup.appendChild(
+              makeNavPill({
+                text: "profile",
+                arrow: "↑",
+                onClick: () => jumpToSection(profileSection, "profile-section"),
+              }),
             );
           }
+
+          if (hostSecId !== "music-section") {
+            rightGroup.appendChild(
+              makeNavPill({
+                text: "music",
+                isMusic: true,
+                onClick: () => jumpToSection(musicSection, "music-section"),
+              }),
+            );
+          }
+
+          if (idx >= 0 && idx < SECTION_MAP.length - 1) {
+            const nextItem = SECTION_MAP[idx + 1];
+            rightGroup.appendChild(
+              makeNavPill({
+                text: nextItem.label,
+                arrow: "↓",
+                onClick: () => jumpToSection(nextItem.el, nextItem.secId),
+              }),
+            );
+          }
+
+          bar.replaceChildren(leftGroup, rightGroup);
         });
         setActiveCardState(currentSectionId);
       }
