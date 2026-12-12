@@ -1175,8 +1175,8 @@
         transform: translate3d(var(--ly-x), var(--ly-y), 0) scale(var(--ly-scale));
         opacity: 0.6;
         transition:
-          transform 0.16s ease-out,
-          opacity 0.2s ease-out;
+          transform 0.06s linear,
+          opacity 0.08s linear;
         cursor: pointer;
         user-select: none;
       }
@@ -1185,10 +1185,6 @@
         display: inline-block;
         color: var(--lyric-dim);
         transform: translate3d(0, 0, 0) scale(1);
-        transition:
-          color 0.08s linear,
-          transform 0.09s ease-out,
-          text-shadow 0.09s ease-out;
       }
 
       .lyric-line.is-near .lyric-word {
@@ -2300,7 +2296,7 @@
         const currentTime = songPlayer.currentTime || 0;
         let activeIndex = -1;
         for (let index = 0; index < lyricLines.length; index += 1) {
-          if (lyricLines[index].time <= currentTime + 0.06) {
+          if (lyricLines[index].time <= currentTime) {
             activeIndex = index;
           } else {
             break;
