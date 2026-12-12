@@ -2950,12 +2950,16 @@
           ctx.restore();
         },
 
-        // Strictly tied to actual audio playback time so the glow never runs ahead
+        // Strictly tied to actual audio playback clock, clamped to duration
         getExactTime() {
           const raw = Number.isFinite(songPlayer.currentTime)
             ? Math.max(0, songPlayer.currentTime)
             : 0;
-          return raw;
+          const dur =
+            Number.isFinite(songPlayer.duration) && songPlayer.duration > 0
+              ? songPlayer.duration
+              : Infinity;
+          return Math.min(dur, raw);
         },
 
         syncPlayIcon() {
@@ -2971,6 +2975,8 @@
 
           if (songPlayer.error) {
             setDeckStatus("NO AUDIO FILE");
+          } else if (songPlayer.seeking) {
+            setDeckStatus("SEEKING");
           } else if (playing) {
             setDeckStatus("PLAYING");
           } else if (songPlayer.readyState >= 2) {
@@ -3067,20 +3073,24 @@
               this.renderMeter({ overall: 0, low: 0, vocal: 0 }, true);
               return;
             }
-            const dt =
-              this.lastTickMs !== null
-                ? Math.min(
-                    0.05,
-                    Math.max(0.001, (nowMs - this.lastTickMs) / 1000),
-                  )
-                : 1 / 60;
-            this.lastTickMs = nowMs;
 
-            const bands = this.sampleBands(nowMs);
-            this.renderMeter(bands, false);
-            const t = this.getExactTime();
-            this.syncLyrics(false, t);
-            this.stepScroll(dt);
+            // Do not advance lyrics or scroll while seeking or before data is ready
+            if (!songPlayer.seeking && songPlayer.readyState >= 2) {
+              const dt =
+                this.lastTickMs !== null
+                  ? Math.min(
+                      0.05,
+                      Math.max(0.001, (nowMs - this.lastTickMs) / 1000),
+                    )
+                  : 1 / 60;
+              this.lastTickMs = nowMs;
+
+              const bands = this.sampleBands(nowMs);
+              this.renderMeter(bands, false);
+              const t = this.getExactTime();
+              this.syncLyrics(false, t);
+              this.stepScroll(dt);
+            }
 
             this.rafId = requestAnimationFrame(tick);
           };
@@ -3316,7 +3326,7 @@
               const span = spans[w];
               const wp = plan[w];
               if (!wp) continue;
-              span.style.setProperty("--soft-band", "4%");
+              span.style.setProperty("--soft-band", "3.5%");
               span.style.setProperty("--word-lift", "0px");
 
               if (currentTime <= wp.startSec) {
@@ -3325,13 +3335,14 @@
                 span.style.setProperty("--wipe-stop", "100%");
               } else {
                 const dur = Math.max(0.08, wp.endSec - wp.startSec);
-                const localProg = Math.max(
+                const rawProg = Math.max(
                   0,
                   Math.min(1, (currentTime - wp.startSec) / dur),
                 );
+                const easedProg = Math.pow(rawProg, 1.2);
                 span.style.setProperty(
                   "--wipe-stop",
-                  `${(localProg * 100).toFixed(1)}%`,
+                  `${(easedProg * 100).toFixed(1)}%`,
                 );
               }
             }
@@ -3908,11 +3919,16 @@
             this.syncLyrics(false, this.getExactTime());
           });
 
+          songPlayer.addEventListener("seeking", () => {
+            this.syncPlayIcon();
+          });
+
           songPlayer.addEventListener("seeked", () => {
             const t = this.getExactTime();
             this.clearManualScroll();
             this.lastCenteredAnchor = -1;
             this.lastPct = -1;
+            this.syncPlayIcon();
             this.syncLyrics(true, t);
           });
 
