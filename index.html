@@ -669,26 +669,6 @@
         font-weight: 700;
       }
 
-      .live-badge {
-        display: inline-flex;
-        align-items: center;
-        gap: 4px;
-        padding: 2px 6px;
-        border-radius: 999px;
-        background: rgba(57, 217, 138, 0.15);
-        border: 1px solid rgba(57, 217, 138, 0.42);
-        color: var(--online);
-        font: 600 0.52rem var(--mono);
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
-      }
-
-      .live-badge.is-socket {
-        background: rgba(255, 122, 24, 0.16);
-        border-color: rgba(255, 150, 72, 0.48);
-        color: var(--accent-3);
-      }
-
       .discord-status {
         overflow: hidden;
         margin-top: 3px;
@@ -1388,7 +1368,6 @@
           <div class="discord-copy">
             <div class="discord-name">
               <span>mrleadoxy</span>
-              <span class="live-badge" id="discord-badge" hidden>LIVE</span>
             </div>
             <div class="discord-status" id="discord-status" aria-live="polite">
               Connecting to Discord…
@@ -1776,7 +1755,6 @@
         if (audioGraphReady && analyserNode && freqData) {
           analyserNode.getByteFrequencyData(freqData);
 
-          // Vocal fundamental + formant/presence range (~300 Hz to 3.8 kHz)
           const vocalCore = bandAverage(300, 1400);
           const vocalPresence = bandAverage(1400, 3800);
           const overallLoudness = bandAverage(180, 6000);
@@ -2307,7 +2285,7 @@
         card.classList.add("is-visible");
         hasEntered = true;
         resumeAudioContext();
-        startDiscordSocket();
+        refreshLiveStateInPlace();
         $("bg-video")
           .play()
           .catch(() => {});
@@ -2394,16 +2372,21 @@
             minute: "2-digit",
             timeZoneName: "short",
           }).format(new Date());
-          $("local-clock").textContent = formatted;
+          if ($("local-clock").textContent !== formatted) {
+            $("local-clock").textContent = formatted;
+          }
         } catch {
-          $("local-clock").textContent = new Date().toLocaleTimeString([], {
+          const fallback = new Date().toLocaleTimeString([], {
             hour: "numeric",
             minute: "2-digit",
           });
+          if ($("local-clock").textContent !== fallback) {
+            $("local-clock").textContent = fallback;
+          }
         }
       }
       updateClock();
-      setInterval(updateClock, 60000);
+      setInterval(updateClock, 1000);
 
       if (!reducedMotion) {
         let nameIndex = CONFIG.displayName.length,
@@ -2573,7 +2556,7 @@
       });
 
       // =========================================================
-      // REAL-TIME DISCORD PRESENCE VIA LANYARD WEBSOCKET + REST
+      // FAST IN-PLACE DISCORD PRESENCE + VIEW COUNT REFRESH
       // =========================================================
       const LANYARD_API = buildUrl(["api", "lanyard", "rest"], "/v1/users/"),
         LANYARD_SOCKET = buildUrl(["api", "lanyard", "rest"], "/socket", "wss://"),
@@ -2586,11 +2569,10 @@
       let lanyardReconnectAttempt = 0;
       let socketConnected = false;
 
-      function applyDiscordPresenceData(data, viaSocket = false) {
+      function applyDiscordPresenceData(data) {
         if (!data) return;
         const dot = $("main-presence"),
-          statusText = $("discord-status"),
-          badge = $("discord-badge");
+          statusText = $("discord-status");
 
         const status = data.discord_status || "offline",
           colors = {
@@ -2632,50 +2614,39 @@
           listening = activities.find((activity) => activity.type === 2);
 
         let message = status.charAt(0).toUpperCase() + status.slice(1);
-        let badgeLabel = "";
 
         if (data.listening_to_spotify && data.spotify) {
           message = `Listening to ${data.spotify.song} — ${data.spotify.artist}`;
-          badgeLabel = "SPOTIFY";
         } else if (game) {
           message = game.details
             ? `Playing ${game.name} · ${game.details}`
             : `Playing ${game.name}`;
-          badgeLabel = "LIVE";
         } else if (listening && listening.name) {
           message = listening.details
             ? `${listening.name} · ${listening.details}`
             : `Listening to ${listening.name}`;
-          badgeLabel = "LIVE";
         } else if (custom && custom.state) {
           message = custom.emoji?.name
             ? `${custom.emoji.name} ${custom.state}`
             : custom.state;
-        } else if (viaSocket && status !== "offline") {
-          badgeLabel = "SYNCED";
         }
 
         statusText.textContent = message;
-        if (badge) {
-          badge.hidden = !badgeLabel;
-          badge.textContent = badgeLabel;
-          badge.classList.toggle("is-socket", badgeLabel === "SYNCED");
-        }
       }
 
       async function syncDiscordRest() {
         if (discordSyncInFlight) return;
         discordSyncInFlight = true;
         const dot = $("main-presence"),
-          statusText = $("discord-status"),
-          badge = $("discord-badge");
+          statusText = $("discord-status");
         try {
           const response = await fetch(
-            LANYARD_API + encodeURIComponent(CONFIG.discordId),
+            `${LANYARD_API}${encodeURIComponent(CONFIG.discordId)}?t=${Date.now()}`,
             {
+              cache: "no-store",
               headers: { Accept: "application/json" },
               signal: AbortSignal.timeout
-                ? AbortSignal.timeout(7000)
+                ? AbortSignal.timeout(4500)
                 : undefined,
             },
           );
@@ -2683,13 +2654,12 @@
           const payload = await response.json();
           if (!payload.success || !payload.data)
             throw new Error("Invalid Lanyard payload");
-          applyDiscordPresenceData(payload.data, socketConnected);
+          applyDiscordPresenceData(payload.data);
         } catch {
           if (!socketConnected) {
             dot.style.background = "var(--offline)";
             dot.title = "Discord status unavailable";
             statusText.textContent = "Discord presence unavailable";
-            if (badge) badge.hidden = true;
           }
         } finally {
           discordSyncInFlight = false;
@@ -2705,7 +2675,7 @@
 
       function scheduleLanyardReconnect() {
         clearTimeout(lanyardReconnectTimer);
-        const delay = Math.min(20000, 1000 * Math.pow(1.7, lanyardReconnectAttempt));
+        const delay = Math.min(4000, 600 * Math.pow(1.45, lanyardReconnectAttempt));
         lanyardReconnectAttempt += 1;
         lanyardReconnectTimer = setTimeout(() => {
           startDiscordSocket();
@@ -2745,7 +2715,7 @@
               const interval =
                 msg.d && typeof msg.d.heartbeat_interval === "number"
                   ? msg.d.heartbeat_interval
-                  : 30000;
+                  : 20000;
 
               ws.send(
                 JSON.stringify({
@@ -2763,7 +2733,7 @@
             } else if (msg.op === 0) {
               socketConnected = true;
               if (msg.t === "INIT_STATE" || msg.t === "PRESENCE_UPDATE") {
-                applyDiscordPresenceData(msg.d, true);
+                applyDiscordPresenceData(msg.d);
               }
             }
           });
@@ -2786,24 +2756,7 @@
         }
       }
 
-      syncDiscordRest();
-      startDiscordSocket();
-
-      setInterval(() => {
-        if (!socketConnected) {
-          syncDiscordRest();
-          startDiscordSocket();
-        }
-      }, 25000);
-
-      document.addEventListener("visibilitychange", () => {
-        if (document.visibilityState === "visible") {
-          syncDiscordRest();
-          startDiscordSocket();
-        }
-      });
-
-      async function loadVisitCount() {
+      async function loadVisitCount(forceReadOnly = false) {
         const output = $("views"),
           seenKey = "mrleadoxy_counter_seen_v2",
           cacheKey = "mrleadoxy_counter_last_v2";
@@ -2811,7 +2764,7 @@
         let seen = false,
           cached = null;
         try {
-          seen = localStorage.getItem(seenKey) === "1";
+          seen = forceReadOnly || localStorage.getItem(seenKey) === "1";
           cached = localStorage.getItem(cacheKey);
         } catch {}
 
@@ -2823,12 +2776,15 @@
           key = encodeURIComponent(CONFIG.counterKey),
           requestOptions = {
             cache: "no-store",
-            signal: AbortSignal.timeout ? AbortSignal.timeout(6000) : undefined,
+            signal: AbortSignal.timeout ? AbortSignal.timeout(4500) : undefined,
           };
 
         const saveAndShow = (val) => {
           if (typeof val !== "number" || !Number.isFinite(val)) return;
-          output.textContent = val.toLocaleString();
+          const formatted = val.toLocaleString();
+          if (output.textContent !== formatted) {
+            output.textContent = formatted;
+          }
           try {
             localStorage.setItem(seenKey, "1");
             localStorage.setItem(cacheKey, String(val));
@@ -2865,7 +2821,38 @@
           if (!cached) output.textContent = "—";
         }
       }
-      loadVisitCount();
+
+      function refreshLiveStateInPlace() {
+        updateClock();
+        syncDiscordRest();
+        startDiscordSocket();
+        loadVisitCount(true);
+      }
+
+      syncDiscordRest();
+      startDiscordSocket();
+      loadVisitCount(false);
+
+      setInterval(() => {
+        syncDiscordRest();
+        if (!socketConnected) {
+          startDiscordSocket();
+        }
+      }, 4000);
+
+      setInterval(() => {
+        loadVisitCount(true);
+      }, 20000);
+
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible") {
+          refreshLiveStateInPlace();
+        }
+      });
+
+      window.addEventListener("focus", () => {
+        refreshLiveStateInPlace();
+      });
 
       $("bg-video").addEventListener("error", () => {
         $("bg-video").style.display = "none";
