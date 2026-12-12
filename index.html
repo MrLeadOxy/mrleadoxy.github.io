@@ -1711,7 +1711,6 @@
             <option value="248">248</option>
             <option value="pelle-coat">Pelle Coat</option>
             <option value="opps-on-deck">Opps On Deck</option>
-            <option value="facetime">Facetime</option>
           </select>
         </div>
 
@@ -1995,26 +1994,6 @@
               "[00:09.20]No hesitation when the night get gritty",
               "[00:13.50]Keep the energy high and the circle real",
               "[00:17.80]Every move calculated for the way we feel",
-            ],
-          },
-          "facetime": {
-            title: "Facetime",
-            artist: "King Von feat. G Herbo",
-            lyricArtist: "King Von",
-            file: "facetime.mp3",
-            album: "WIMTBK",
-            meta: "2022 · OTF × 150",
-            accent: "#ea580c",
-            deep: "#6c2710",
-            glow: "rgba(234, 88, 12, 0.54)",
-            beatSensitivity: 1.16,
-            scrollLerp: 5.3,
-            lyricOffsetSec: 0,
-            fallbackLines: [
-              "[00:06.00]On Facetime late night talkin' real plans",
-              "[00:10.50]Solid ties built up with the same mans",
-              "[00:15.00]Pressure on the block never shake the code",
-              "[00:19.50]Stay ten toes down through the heavy load",
             ],
           },
         },
@@ -2787,16 +2766,8 @@
       });
       songPlayer.addEventListener("volumechange", syncMuteIcon);
 
-      function sanitizeLyricText(rawText) {
-        return String(rawText || "")
-          .replace(/\[(?:censored|explicit|bleep|expletive)\]/gi, "")
-          .replace(/\b[fFsSbBpPcCdDtThHkKmMnNrRwW][*∗＊•·#]{1,}\b/g, (m) => m)
-          .replace(/\s{2,}/g, " ")
-          .trim();
-      }
-
       function computeHoldWeight(token) {
-        const clean = token.toLowerCase().replace(/[^a-z0-9'*∗＊#]/g, "");
+        const clean = token.toLowerCase().replace(/[^a-z0-9]/g, "");
         if (!clean) return 1;
         return Math.max(1, clean.length * 0.16 + 0.65);
       }
@@ -2854,7 +2825,7 @@
               : 0;
             const time =
               Number(match[1]) * 60 + Number(match[2]) + milliseconds / 1000;
-            const text = sanitizeLyricText(match[4]);
+            const text = match[4].trim();
             if (!text || !Number.isFinite(time)) return null;
             return { time, text, origIdx: idx };
           })
@@ -3186,7 +3157,7 @@
           } else if (data.plainLyrics) {
             const plain = data.plainLyrics
               .split(/\r?\n/)
-              .map((text) => sanitizeLyricText(text))
+              .map((text) => text.trim())
               .filter(Boolean)
               .map((trimmed) => ({
                 time: null,
@@ -3204,8 +3175,10 @@
         } catch {
           if (token !== activeSongToken) return;
           if (Array.isArray(song.fallbackLines) && song.fallbackLines.length) {
-            const fallbackParsed = parseLrc(song.fallbackLines.join("\n"), songKey);
-            lyricsCache.set(cacheKey, { lines: fallbackParsed, synced: true });
+            const fallbackParsed = parseLrc(
+              song.fallbackLines.join("\n"),
+              songKey,
+            );
             renderLyrics(fallbackParsed, true, token);
           } else {
             const empty = document.createElement("p");
