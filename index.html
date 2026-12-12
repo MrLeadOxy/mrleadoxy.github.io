@@ -32,6 +32,7 @@
         --radius: 28px;
         --body: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
         --mono: "JetBrains Mono", ui-monospace, monospace;
+        --bass-hit: 0;
       }
 
       * {
@@ -357,12 +358,6 @@
         scroll-snap-align: start;
       }
 
-      .page-section--music {
-        justify-content: flex-start;
-        padding-top: max(22px, calc(env(safe-area-inset-top) + 12px));
-        padding-bottom: max(20px, calc(env(safe-area-inset-bottom) + 12px));
-      }
-
       .glass-card {
         position: relative;
         isolation: isolate;
@@ -379,7 +374,8 @@
         );
         box-shadow:
           0 32px 88px rgba(0, 0, 0, 0.85),
-          0 0 38px rgba(255, 107, 0, 0.08),
+          0 0 calc(36px + var(--bass-hit) * 26px)
+            rgba(255, 107, 0, calc(0.08 + var(--bass-hit) * 0.22)),
           inset 0 1px rgba(255, 190, 125, 0.24);
         backdrop-filter: blur(18px);
         transform-style: preserve-3d;
@@ -392,10 +388,6 @@
 
       .glass-card:hover {
         border-color: rgba(255, 146, 62, 0.42);
-        box-shadow:
-          0 36px 96px rgba(0, 0, 0, 0.88),
-          0 0 48px rgba(255, 107, 0, 0.14),
-          inset 0 1px rgba(255, 200, 140, 0.3);
       }
 
       .glass-card::before {
@@ -687,6 +679,12 @@
         text-transform: uppercase;
       }
 
+      .live-badge.is-socket {
+        background: rgba(255, 122, 24, 0.16);
+        border-color: rgba(255, 150, 72, 0.48);
+        color: var(--accent-3);
+      }
+
       .discord-status {
         overflow: hidden;
         margin-top: 3px;
@@ -808,15 +806,15 @@
       }
 
       /* =========================================================
-         MUSIC & LYRICS DECK WITH ANIMATED WAVEFORM SCRUBBER
+         MUSIC & CENTERED LYRIC STAGE
          ========================================================= */
       .spotify-card {
-        width: min(100%, 438px);
-        padding: 18px 18px 15px;
+        width: min(100%, 442px);
+        padding: 18px 18px 16px;
       }
 
       .spotify-card .topline {
-        margin-bottom: 11px;
+        margin-bottom: 12px;
       }
 
       .now-playing-header {
@@ -853,14 +851,14 @@
           linear-gradient(145deg, #361c0d, #0c0c11);
         box-shadow:
           0 10px 24px rgba(0, 0, 0, 0.6),
-          0 0 20px rgba(255, 107, 0, 0.2);
-        transition: transform 0.25s ease;
-      }
-
-      .spotify-card.is-playing .album-badge {
-        box-shadow:
-          0 10px 26px rgba(0, 0, 0, 0.65),
-          0 0 26px rgba(255, 107, 0, 0.36);
+          0 0 calc(16px + var(--bass-hit) * 24px)
+            rgba(255, 107, 0, calc(0.2 + var(--bass-hit) * 0.42));
+        transform: scale3d(
+          calc(1 + var(--bass-hit) * 0.05),
+          calc(1 + var(--bass-hit) * 0.05),
+          1
+        );
+        transition: box-shadow 0.08s linear;
       }
 
       .album-badge svg {
@@ -923,7 +921,7 @@
       }
 
       .player-deck {
-        padding: 12px 13px 11px;
+        padding: 11px 13px 10px;
         border: 1px solid rgba(255, 148, 66, 0.2);
         border-radius: 17px;
         background: linear-gradient(
@@ -934,43 +932,9 @@
         box-shadow: inset 0 1px rgba(255, 190, 128, 0.09);
       }
 
-      .waveform-bars {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 3px;
-        height: 34px;
-        width: 100%;
-        padding: 2px 0;
-        cursor: pointer;
-        touch-action: none;
-        user-select: none;
-      }
-
-      .wave-bar {
-        flex: 1;
-        min-width: 2px;
-        height: 24%;
-        border-radius: 999px;
-        background: rgba(255, 255, 255, 0.18);
-        transition:
-          height 0.12s ease,
-          background 0.15s ease,
-          box-shadow 0.15s ease;
-      }
-
-      .wave-bar.is-played {
-        background: linear-gradient(180deg, #ffd7ad, var(--accent-2), var(--accent));
-        box-shadow: 0 0 8px rgba(255, 107, 0, 0.35);
-      }
-
-      .scrubber-area {
-        margin-top: 8px;
-      }
-
       .scrubber-track {
         position: relative;
-        height: 5px;
+        height: 6px;
         width: 100%;
         border-radius: 999px;
         background: rgba(255, 255, 255, 0.14);
@@ -992,8 +956,8 @@
         position: absolute;
         top: 50%;
         left: 0%;
-        width: 12px;
-        height: 12px;
+        width: 13px;
+        height: 13px;
         border-radius: 50%;
         background: #ffffff;
         box-shadow: 0 0 12px rgba(255, 128, 34, 0.9);
@@ -1016,7 +980,7 @@
         align-items: center;
         justify-content: center;
         gap: 16px;
-        margin-top: 8px;
+        margin-top: 6px;
       }
 
       .transport-btn {
@@ -1082,13 +1046,13 @@
         fill: currentColor;
       }
 
-      /* Synced Lyrics */
+      /* Centered Lyric Stage */
       .lyrics-header {
         display: flex;
         justify-content: space-between;
         align-items: center;
         gap: 8px;
-        margin: 12px 2px 6px;
+        margin: 12px 4px 7px;
         color: #ece2d9;
         font: 600 0.56rem var(--mono);
         letter-spacing: 0.15em;
@@ -1130,31 +1094,37 @@
       .lyrics-box {
         position: relative;
         overflow-y: auto;
-        height: min(34vh, 256px);
-        min-height: 170px;
-        padding: 36px 16px 60px;
-        border: 1px solid var(--line);
-        border-radius: 17px;
-        background: linear-gradient(
-          180deg,
-          rgba(7, 7, 11, 0.92),
-          rgba(19, 12, 9, 0.88)
-        );
-        box-shadow: inset 0 1px rgba(255, 178, 108, 0.09);
-        text-align: left;
+        height: min(38vh, 286px);
+        min-height: 185px;
+        padding: 76px 20px 88px;
+        border: 1px solid rgba(255, 154, 76, 0.24);
+        border-radius: 18px;
+        background:
+          radial-gradient(
+            circle at 50% 50%,
+            rgba(255, 107, 0, calc(0.06 + var(--bass-hit) * 0.12)),
+            transparent 65%
+          ),
+          linear-gradient(
+            180deg,
+            rgba(7, 7, 11, 0.94),
+            rgba(18, 12, 9, 0.9)
+          );
+        box-shadow: inset 0 1px rgba(255, 184, 114, 0.1);
+        text-align: center;
         scrollbar-width: none;
         overscroll-behavior: contain;
         -webkit-mask-image: linear-gradient(
           to bottom,
           transparent 0%,
-          #000 14%,
+          #000 18%,
           #000 82%,
           transparent 100%
         );
         mask-image: linear-gradient(
           to bottom,
           transparent 0%,
-          #000 14%,
+          #000 18%,
           #000 82%,
           transparent 100%
         );
@@ -1166,20 +1136,20 @@
 
       .lyric-line {
         margin: 0;
-        padding: 7px 4px;
-        color: rgba(255, 255, 255, 0.42);
-        font-size: clamp(1rem, 3.4vw, 1.15rem);
+        padding: 8px 6px;
+        color: rgba(255, 255, 255, 0.4);
+        font-size: clamp(1.02rem, 3.5vw, 1.18rem);
         font-weight: 700;
-        line-height: 1.38;
+        line-height: 1.4;
         letter-spacing: -0.025em;
-        transform-origin: left center;
-        transform: translate3d(0, 0, 0) scale(0.96);
-        opacity: 0.54;
+        transform-origin: center center;
+        transform: translate3d(0, 0, 0) scale(0.95);
+        opacity: 0.5;
         transition:
-          color 0.25s ease,
-          transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
-          opacity 0.25s ease,
-          text-shadow 0.25s ease;
+          color 0.22s ease,
+          transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+          opacity 0.22s ease,
+          text-shadow 0.14s ease;
         cursor: pointer;
         user-select: none;
       }
@@ -1190,22 +1160,25 @@
       }
 
       .lyric-line.is-near {
-        color: rgba(255, 255, 255, 0.68);
-        opacity: 0.78;
+        color: rgba(255, 255, 255, 0.66);
+        opacity: 0.76;
         transform: translate3d(0, 0, 0) scale(0.985);
       }
 
       .lyric-line.is-far {
-        color: rgba(255, 255, 255, 0.32);
-        opacity: 0.42;
-        transform: translate3d(0, 0, 0) scale(0.95);
+        color: rgba(255, 255, 255, 0.3);
+        opacity: 0.4;
+        transform: translate3d(0, 0, 0) scale(0.94);
       }
 
       .lyric-line.is-active {
         color: #fffcf8;
         opacity: 1;
-        text-shadow: 0 0 22px rgba(255, 136, 44, 0.44);
-        transform: translate3d(5px, 0, 0) scale(1.04);
+        text-shadow:
+          0 0 calc(14px + var(--bass-hit) * 22px)
+            rgba(255, 132, 40, calc(0.28 + var(--bass-hit) * 0.48));
+        transform: translate3d(0, 0, 0)
+          scale(calc(1.04 + var(--bass-hit) * 0.035));
       }
 
       .lyrics-box.is-user-scrolling .lyric-line {
@@ -1257,15 +1230,11 @@
         .page-section {
           padding: 18px 13px;
         }
-        .page-section--music {
-          padding-top: max(16px, calc(env(safe-area-inset-top) + 8px));
-          padding-bottom: max(14px, calc(env(safe-area-inset-bottom) + 8px));
-        }
         .profile-card {
           padding: 26px 19px 18px;
         }
         .spotify-card {
-          padding: 15px 14px 13px;
+          padding: 15px 14px 14px;
         }
         .socials {
           gap: 8px;
@@ -1275,8 +1244,8 @@
           height: 41px;
         }
         .lyrics-box {
-          min-height: 155px;
-          padding: 30px 12px 50px;
+          min-height: 170px;
+          padding: 64px 14px 76px;
         }
         .song-select {
           max-width: 128px;
@@ -1429,7 +1398,7 @@
       </a>
     </section>
 
-    <section class="page-section page-section--music" id="music-section">
+    <section class="page-section" id="music-section">
       <div class="glass-card spotify-card" id="spotify-card">
         <div class="topline">music &amp; lyrics</div>
 
@@ -1458,25 +1427,21 @@
 
         <div class="player-deck">
           <div
-            class="waveform-bars"
-            id="waveform-bars"
-            aria-label="Interactive waveform timeline"
+            class="scrubber-track"
+            id="scrubber-track"
             role="slider"
-            tabindex="0"
+            aria-label="Song timeline"
             aria-valuemin="0"
             aria-valuemax="100"
             aria-valuenow="0"
-          ></div>
-
-          <div class="scrubber-area">
-            <div class="scrubber-track" id="scrubber-track">
-              <div class="scrubber-fill" id="scrubber-fill"></div>
-              <div class="scrubber-thumb" id="scrubber-thumb"></div>
-            </div>
-            <div class="wave-times">
-              <span id="time-current">0:00</span>
-              <span id="time-total">0:00</span>
-            </div>
+            tabindex="0"
+          >
+            <div class="scrubber-fill" id="scrubber-fill"></div>
+            <div class="scrubber-thumb" id="scrubber-thumb"></div>
+          </div>
+          <div class="wave-times">
+            <span id="time-current">0:00</span>
+            <span id="time-total">0:00</span>
           </div>
 
           <div class="transport-controls">
@@ -1554,8 +1519,8 @@
       }
       window.scrollTo({ top: 0, behavior: "auto" });
 
-      function buildUrl(hostParts, path) {
-        return ["ht", "tps://", hostParts.join("."), path || ""].join("");
+      function buildUrl(hostParts, path, protocol = "https://") {
+        return [protocol, hostParts.join("."), path || ""].join("");
       }
 
       const fontLink = document.createElement("link");
@@ -1643,7 +1608,6 @@
         nextBtn = $("next-btn"),
         playToggleBtn = $("play-toggle-btn"),
         playToggleIcon = $("play-toggle-icon"),
-        waveformBars = $("waveform-bars"),
         scrubberTrack = $("scrubber-track"),
         scrubberFill = $("scrubber-fill"),
         scrubberThumb = $("scrubber-thumb"),
@@ -1681,22 +1645,93 @@
       });
 
       // =========================================================
-      // ANIMATED WAVEFORM TIMELINE
+      // REAL SUB-BASS ANALYSER (ZERO FAKE MOTION)
       // =========================================================
-      const WAVE_BAR_COUNT = 36;
-      const waveBars = [];
-      const baseWaveHeights = [];
+      let audioCtx = null;
+      let analyserNode = null;
+      let sourceNode = null;
+      let freqData = null;
+      let audioGraphReady = false;
+      let audioGraphFailed = false;
+      let smoothedBass = 0;
 
-      for (let i = 0; i < WAVE_BAR_COUNT; i += 1) {
-        const bar = document.createElement("div");
-        bar.className = "wave-bar";
-        const arch = Math.sin((i / (WAVE_BAR_COUNT - 1)) * Math.PI);
-        const detail = 0.55 + 0.45 * Math.sin(i * 1.35);
-        const h = Math.round(24 + arch * detail * 62);
-        baseWaveHeights.push(h);
-        bar.style.height = `${h}%`;
-        waveformBars.appendChild(bar);
-        waveBars.push(bar);
+      function ensureAudioGraph() {
+        if (audioGraphReady || audioGraphFailed) return;
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) {
+            audioGraphFailed = true;
+            return;
+          }
+          audioCtx = new AudioCtx();
+          analyserNode = audioCtx.createAnalyser();
+          analyserNode.fftSize = 512;
+          analyserNode.smoothingTimeConstant = 0.72;
+          analyserNode.minDecibels = -90;
+          analyserNode.maxDecibels = -18;
+
+          sourceNode = audioCtx.createMediaElementSource(songPlayer);
+          sourceNode.connect(analyserNode);
+          analyserNode.connect(audioCtx.destination);
+
+          freqData = new Uint8Array(analyserNode.frequencyBinCount);
+          audioGraphReady = true;
+        } catch {
+          audioGraphFailed = true;
+        }
+      }
+
+      function resumeAudioContext() {
+        ensureAudioGraph();
+        if (audioCtx && audioCtx.state === "suspended") {
+          audioCtx.resume().catch(() => {});
+        }
+      }
+
+      function setBassHit(val) {
+        const clamped = Math.max(0, Math.min(1, val));
+        spotifyCard.style.setProperty("--bass-hit", clamped.toFixed(3));
+      }
+
+      function updateBassReactiveAura() {
+        const isPlaying = !songPlayer.paused && !songPlayer.ended;
+        if (!isPlaying) {
+          smoothedBass *= 0.72;
+          if (smoothedBass < 0.005) {
+            smoothedBass = 0;
+            setBassHit(0);
+            return false;
+          }
+          setBassHit(smoothedBass);
+          return true;
+        }
+
+        let targetHit = 0;
+        if (audioGraphReady && analyserNode && freqData) {
+          analyserNode.getByteFrequencyData(freqData);
+
+          // Sub-bass focus: lowest 4 bins (~0 - 180 Hz at 44.1kHz / 512 FFT)
+          let subSum = 0;
+          for (let i = 0; i < 4; i += 1) {
+            subSum += freqData[i] / 255;
+          }
+          const subAvg = subSum / 4;
+
+          // Mid/vocal reference to prevent vocals or snares from triggering bass hits
+          let midSum = 0;
+          for (let i = 14; i < 56; i += 1) {
+            midSum += freqData[i] / 255;
+          }
+          const midAvg = midSum / 42;
+
+          const isolatedBass = Math.max(0, subAvg - 0.34 - midAvg * 0.45);
+          targetHit = Math.min(1, Math.pow(isolatedBass / 0.55, 1.35));
+        }
+
+        smoothedBass +=
+          (targetHit - smoothedBass) * (targetHit > smoothedBass ? 0.55 : 0.2);
+        setBassHit(smoothedBass);
+        return true;
       }
 
       let activeSongToken = 0;
@@ -1721,7 +1756,6 @@
 
       function syncPlayIcon() {
         const isPlaying = !songPlayer.paused && !songPlayer.ended;
-        spotifyCard.classList.toggle("is-playing", isPlaying);
         playToggleBtn.setAttribute(
           "aria-label",
           isPlaying ? "Pause song" : "Play song",
@@ -1746,24 +1780,6 @@
         return `${mins}:${secs < 10 ? "0" : ""}${secs}`;
       }
 
-      function updateWaveformVisuals(ratio, isPlaying) {
-        const playedCutoff = Math.floor(ratio * WAVE_BAR_COUNT);
-        const nowSec = performance.now() * 0.006;
-
-        for (let i = 0; i < WAVE_BAR_COUNT; i += 1) {
-          const bar = waveBars[i];
-          bar.classList.toggle("is-played", i < playedCutoff);
-
-          if (isPlaying && !reducedMotion) {
-            const pulse = Math.sin(nowSec + i * 0.48) * 14;
-            const nextH = Math.max(18, Math.min(98, baseWaveHeights[i] + pulse));
-            bar.style.height = `${nextH.toFixed(0)}%`;
-          } else {
-            bar.style.height = `${baseWaveHeights[i]}%`;
-          }
-        }
-      }
-
       function updateProgressUI() {
         const cur = songPlayer.currentTime || 0;
         const dur = songPlayer.duration || 0;
@@ -1772,13 +1788,12 @@
 
         const ratio = dur > 0 ? Math.min(1, Math.max(0, cur / dur)) : 0;
         const pct = `${(ratio * 100).toFixed(2)}%`;
-        const ariaVal = String(Math.round(ratio * 100));
-        scrubberTrack.style.setProperty("--p", pct);
-        waveformBars.setAttribute("aria-valuenow", ariaVal);
+        scrubberTrack.setAttribute(
+          "aria-valuenow",
+          String(Math.round(ratio * 100)),
+        );
         scrubberFill.style.width = pct;
         scrubberThumb.style.left = pct;
-
-        updateWaveformVisuals(ratio, !songPlayer.paused && !songPlayer.ended);
       }
 
       function stopAnimationLoop() {
@@ -1791,11 +1806,12 @@
       function startAnimationLoop() {
         stopAnimationLoop();
         const isPlaying = !songPlayer.paused && !songPlayer.ended;
-        if (!musicSectionVisible && !isPlaying) return;
+        if (!musicSectionVisible && !isPlaying && smoothedBass === 0) return;
 
         const tick = () => {
+          const bassActive = updateBassReactiveAura();
           updateSyncedLyrics();
-          if (!songPlayer.paused && !songPlayer.ended && musicSectionVisible) {
+          if ((!songPlayer.paused && !songPlayer.ended) || bassActive) {
             rafId = requestAnimationFrame(tick);
           } else {
             rafId = null;
@@ -1813,38 +1829,34 @@
         updateSyncedLyrics();
       }
 
-      function bindSeekTarget(el) {
-        let seeking = false;
-        const fromEvent = (e) => {
-          if (!Number.isFinite(songPlayer.duration) || songPlayer.duration <= 0)
-            return;
-          const rect = el.getBoundingClientRect();
-          if (rect.width <= 0) return;
-          seekToRatio((e.clientX - rect.left) / rect.width);
-        };
-        el.addEventListener("pointerdown", (e) => {
-          seeking = true;
-          el.setPointerCapture(e.pointerId);
-          fromEvent(e);
-        });
-        el.addEventListener("pointermove", (e) => {
-          if (seeking) fromEvent(e);
-        });
-        el.addEventListener("pointerup", (e) => {
-          if (seeking && el.hasPointerCapture(e.pointerId)) {
-            el.releasePointerCapture(e.pointerId);
-          }
-          seeking = false;
-        });
-        el.addEventListener("pointercancel", () => {
-          seeking = false;
-        });
+      function seekFromPointer(clientX) {
+        if (!Number.isFinite(songPlayer.duration) || songPlayer.duration <= 0)
+          return;
+        const rect = scrubberTrack.getBoundingClientRect();
+        if (rect.width <= 0) return;
+        seekToRatio((clientX - rect.left) / rect.width);
       }
 
-      bindSeekTarget(scrubberTrack);
-      bindSeekTarget(waveformBars);
+      let isSeeking = false;
+      scrubberTrack.addEventListener("pointerdown", (e) => {
+        isSeeking = true;
+        scrubberTrack.setPointerCapture(e.pointerId);
+        seekFromPointer(e.clientX);
+      });
+      scrubberTrack.addEventListener("pointermove", (e) => {
+        if (isSeeking) seekFromPointer(e.clientX);
+      });
+      scrubberTrack.addEventListener("pointerup", (e) => {
+        if (isSeeking && scrubberTrack.hasPointerCapture(e.pointerId)) {
+          scrubberTrack.releasePointerCapture(e.pointerId);
+        }
+        isSeeking = false;
+      });
+      scrubberTrack.addEventListener("pointercancel", () => {
+        isSeeking = false;
+      });
 
-      waveformBars.addEventListener("keydown", (e) => {
+      scrubberTrack.addEventListener("keydown", (e) => {
         if (!Number.isFinite(songPlayer.duration) || songPlayer.duration <= 0)
           return;
         const currentRatio = songPlayer.currentTime / songPlayer.duration;
@@ -1907,17 +1919,19 @@
         stepTrack(1);
       });
       songPlayer.addEventListener("play", () => {
+        resumeAudioContext();
         syncPlayIcon();
         startAnimationLoop();
       });
       songPlayer.addEventListener("pause", () => {
         syncPlayIcon();
         updateProgressUI();
-        stopAnimationLoop();
+        startAnimationLoop();
       });
 
       playToggleBtn.addEventListener("click", () => {
         hasPlayedInCurrentVisit = true;
+        resumeAudioContext();
         if (songPlayer.paused) {
           songPlayer.play().catch(() => {});
         } else {
@@ -2014,11 +2028,11 @@
         }
       }
 
-      function scrollLyricToFocalPoint(activeEl) {
+      function scrollLyricToCenter(activeEl) {
         if (!activeEl) return;
         const boxHeight = lyricsBox.clientHeight;
         const targetTop =
-          activeEl.offsetTop - boxHeight * 0.36 + activeEl.offsetHeight * 0.5;
+          activeEl.offsetTop - boxHeight * 0.5 + activeEl.offsetHeight * 0.5;
         lyricsBox.scrollTo({
           top: Math.max(0, targetTop),
           behavior: reducedMotion ? "auto" : "smooth",
@@ -2047,6 +2061,7 @@
           element.textContent = line.text;
           if (synced) {
             element.addEventListener("click", () => {
+              resumeAudioContext();
               songPlayer.currentTime = line.time;
               clearManualLyricScroll();
               songPlayer.play().catch(() => {});
@@ -2156,7 +2171,7 @@
           autoFollowLyrics &&
           Date.now() > manualLyricScrollUntil
         ) {
-          scrollLyricToFocalPoint(activeEl);
+          scrollLyricToCenter(activeEl);
         }
       }
 
@@ -2168,6 +2183,8 @@
       songPlayer.addEventListener("loadedmetadata", updateProgressUI);
       songPlayer.addEventListener("error", () => {
         stopAnimationLoop();
+        smoothedBass = 0;
+        setBassHit(0);
         syncPlayIcon();
         lyricsStatus.textContent = "Audio file error";
       });
@@ -2184,6 +2201,8 @@
 
         songPlayer.pause();
         stopAnimationLoop();
+        smoothedBass = 0;
+        setBassHit(0);
         songPlayer.src = song.file;
         songPlayer.load();
         updateProgressUI();
@@ -2192,6 +2211,7 @@
         loadLyrics(song, token);
 
         if (autoplay) {
+          resumeAudioContext();
           songPlayer.play().catch(() => {});
         }
       }
@@ -2213,6 +2233,7 @@
             const nextRandom = pickRandomSongKey(songSelect.value);
             selectSong(nextRandom, true);
           } else if (songPlayer.paused) {
+            resumeAudioContext();
             songPlayer.play().catch(() => {});
           }
         }
@@ -2233,6 +2254,8 @@
         $("enter-screen").classList.add("is-hidden");
         card.classList.add("is-visible");
         hasEntered = true;
+        resumeAudioContext();
+        startDiscordSocket();
         $("bg-video")
           .play()
           .catch(() => {});
@@ -2294,8 +2317,6 @@
               musicSectionVisible = entry.isIntersecting;
               if (entry.isIntersecting && !songPlayer.paused) {
                 startAnimationLoop();
-              } else if (!entry.isIntersecting) {
-                stopAnimationLoop();
               }
             }
             if (!entry.isIntersecting || entry.intersectionRatio < 0.55) return;
@@ -2461,6 +2482,7 @@
           e.preventDefault();
           hasEntered = true;
           hasPlayedInCurrentVisit = true;
+          resumeAudioContext();
           if (songPlayer.paused) songPlayer.play().catch(() => {});
           else songPlayer.pause();
         } else if (e.key === "m" || e.key === "M") {
@@ -2470,7 +2492,7 @@
           showToast(songPlayer.muted ? "Muted" : "Unmuted");
         } else if (
           e.key === "ArrowLeft" &&
-          document.activeElement !== waveformBars
+          document.activeElement !== scrubberTrack
         ) {
           if (Number.isFinite(songPlayer.duration) && songPlayer.duration > 0) {
             songPlayer.currentTime = Math.max(0, songPlayer.currentTime - 5);
@@ -2478,7 +2500,7 @@
           }
         } else if (
           e.key === "ArrowRight" &&
-          document.activeElement !== waveformBars
+          document.activeElement !== scrubberTrack
         ) {
           if (Number.isFinite(songPlayer.duration) && songPlayer.duration > 0) {
             songPlayer.currentTime = Math.min(
@@ -2498,11 +2520,98 @@
         }
       });
 
+      // =========================================================
+      // REAL-TIME DISCORD PRESENCE VIA LANYARD WEBSOCKET + REST
+      // =========================================================
       const LANYARD_API = buildUrl(["api", "lanyard", "rest"], "/v1/users/"),
+        LANYARD_SOCKET = buildUrl(["api", "lanyard", "rest"], "/socket", "wss://"),
         DISCORD_CDN = buildUrl(["cdn", "discordapp", "com"], "");
-      let discordSyncInFlight = false;
 
-      async function syncDiscord() {
+      let discordSyncInFlight = false;
+      let lanyardWs = null;
+      let lanyardHeartbeatTimer = null;
+      let lanyardReconnectTimer = null;
+      let lanyardReconnectAttempt = 0;
+      let socketConnected = false;
+
+      function applyDiscordPresenceData(data, viaSocket = false) {
+        if (!data) return;
+        const dot = $("main-presence"),
+          statusText = $("discord-status"),
+          badge = $("discord-badge");
+
+        const status = data.discord_status || "offline",
+          colors = {
+            online: "var(--online)",
+            idle: "var(--idle)",
+            dnd: "var(--dnd)",
+            offline: "var(--offline)",
+          };
+        dot.style.background = colors[status] || colors.offline;
+        dot.title = `Discord status: ${status}`;
+
+        const user = data.discord_user || {};
+        if (user.avatar) {
+          const extension = user.avatar.startsWith("a_") ? "gif" : "png",
+            avatarUrl = `${DISCORD_CDN}/avatars/${CONFIG.discordId}/${user.avatar}.${extension}?size=256`;
+          $("main-avatar").style.backgroundImage = `url("${avatarUrl}")`;
+          $("main-avatar").textContent = "";
+          $("discord-avatar").style.backgroundImage = `url("${avatarUrl}")`;
+          $("discord-avatar").textContent = "";
+        }
+
+        const decoration =
+          user.avatar_decoration_data && user.avatar_decoration_data.asset;
+        for (const image of [$("main-decoration"), $("discord-decoration")]) {
+          if (decoration) {
+            image.onerror = () => {
+              image.hidden = true;
+            };
+            image.src = `${DISCORD_CDN}/avatar-decoration-presets/${decoration}.png?size=256`;
+            image.hidden = false;
+          } else {
+            image.hidden = true;
+          }
+        }
+
+        const activities = data.activities || [],
+          custom = activities.find((activity) => activity.type === 4),
+          game = activities.find((activity) => activity.type === 0),
+          listening = activities.find((activity) => activity.type === 2);
+
+        let message = status.charAt(0).toUpperCase() + status.slice(1);
+        let badgeLabel = "";
+
+        if (data.listening_to_spotify && data.spotify) {
+          message = `Listening to ${data.spotify.song} — ${data.spotify.artist}`;
+          badgeLabel = "SPOTIFY";
+        } else if (game) {
+          message = game.details
+            ? `Playing ${game.name} · ${game.details}`
+            : `Playing ${game.name}`;
+          badgeLabel = "LIVE";
+        } else if (listening && listening.name) {
+          message = listening.details
+            ? `${listening.name} · ${listening.details}`
+            : `Listening to ${listening.name}`;
+          badgeLabel = "LIVE";
+        } else if (custom && custom.state) {
+          message = custom.emoji?.name
+            ? `${custom.emoji.name} ${custom.state}`
+            : custom.state;
+        } else if (viaSocket && status !== "offline") {
+          badgeLabel = "SYNCED";
+        }
+
+        statusText.textContent = message;
+        if (badge) {
+          badge.hidden = !badgeLabel;
+          badge.textContent = badgeLabel;
+          badge.classList.toggle("is-socket", badgeLabel === "SYNCED");
+        }
+      }
+
+      async function syncDiscordRest() {
         if (discordSyncInFlight) return;
         discordSyncInFlight = true;
         const dot = $("main-presence"),
@@ -2522,69 +2631,126 @@
           const payload = await response.json();
           if (!payload.success || !payload.data)
             throw new Error("Invalid Lanyard payload");
-          const data = payload.data,
-            status = data.discord_status || "offline",
-            colors = {
-              online: "var(--online)",
-              idle: "var(--idle)",
-              dnd: "var(--dnd)",
-              offline: "var(--offline)",
-            };
-          dot.style.background = colors[status] || colors.offline;
-          dot.title = `Discord status: ${status}`;
-          const user = data.discord_user || {};
-          if (user.avatar) {
-            const extension = user.avatar.startsWith("a_") ? "gif" : "png",
-              avatarUrl = `${DISCORD_CDN}/avatars/${CONFIG.discordId}/${user.avatar}.${extension}?size=256`;
-            $("main-avatar").style.backgroundImage = `url("${avatarUrl}")`;
-            $("main-avatar").textContent = "";
-            $("discord-avatar").style.backgroundImage = `url("${avatarUrl}")`;
-            $("discord-avatar").textContent = "";
-          }
-          const decoration =
-            user.avatar_decoration_data && user.avatar_decoration_data.asset;
-          for (const image of [$("main-decoration"), $("discord-decoration")]) {
-            if (decoration) {
-              image.onerror = () => {
-                image.hidden = true;
-              };
-              image.src = `${DISCORD_CDN}/avatar-decoration-presets/${decoration}.png?size=256`;
-              image.hidden = false;
-            } else image.hidden = true;
-          }
-          const activities = data.activities || [],
-            custom = activities.find((activity) => activity.type === 4),
-            game = activities.find((activity) => activity.type === 0);
-          let message = status.charAt(0).toUpperCase() + status.slice(1);
-          let showLive = false;
-          if (data.listening_to_spotify && data.spotify) {
-            message = `Listening to ${data.spotify.song} — ${data.spotify.artist}`;
-            showLive = true;
-          } else if (game) {
-            message = game.details
-              ? `Playing ${game.name} · ${game.details}`
-              : `Playing ${game.name}`;
-            showLive = true;
-          } else if (custom && custom.state) {
-            message = custom.state;
-          }
-          statusText.textContent = message;
-          if (badge) {
-            badge.hidden = !showLive;
-            badge.textContent =
-              data.listening_to_spotify && data.spotify ? "SPOTIFY" : "LIVE";
-          }
+          applyDiscordPresenceData(payload.data, socketConnected);
         } catch {
-          dot.style.background = "var(--offline)";
-          dot.title = "Discord status unavailable";
-          statusText.textContent = "Discord presence unavailable";
-          if (badge) badge.hidden = true;
+          if (!socketConnected) {
+            dot.style.background = "var(--offline)";
+            dot.title = "Discord status unavailable";
+            statusText.textContent = "Discord presence unavailable";
+            if (badge) badge.hidden = true;
+          }
         } finally {
           discordSyncInFlight = false;
         }
       }
-      syncDiscord();
-      setInterval(syncDiscord, 30000);
+
+      function clearLanyardTimers() {
+        clearInterval(lanyardHeartbeatTimer);
+        lanyardHeartbeatTimer = null;
+        clearTimeout(lanyardReconnectTimer);
+        lanyardReconnectTimer = null;
+      }
+
+      function scheduleLanyardReconnect() {
+        clearTimeout(lanyardReconnectTimer);
+        const delay = Math.min(20000, 1000 * Math.pow(1.7, lanyardReconnectAttempt));
+        lanyardReconnectAttempt += 1;
+        lanyardReconnectTimer = setTimeout(() => {
+          startDiscordSocket();
+        }, delay);
+      }
+
+      function startDiscordSocket() {
+        if (
+          typeof WebSocket === "undefined" ||
+          (lanyardWs &&
+            (lanyardWs.readyState === WebSocket.OPEN ||
+              lanyardWs.readyState === WebSocket.CONNECTING))
+        ) {
+          return;
+        }
+
+        clearLanyardTimers();
+
+        try {
+          const ws = new WebSocket(LANYARD_SOCKET);
+          lanyardWs = ws;
+
+          ws.addEventListener("open", () => {
+            lanyardReconnectAttempt = 0;
+          });
+
+          ws.addEventListener("message", (event) => {
+            let msg = null;
+            try {
+              msg = JSON.parse(event.data);
+            } catch {
+              return;
+            }
+            if (!msg || typeof msg.op !== "number") return;
+
+            if (msg.op === 1) {
+              const interval =
+                msg.d && typeof msg.d.heartbeat_interval === "number"
+                  ? msg.d.heartbeat_interval
+                  : 30000;
+
+              ws.send(
+                JSON.stringify({
+                  op: 2,
+                  d: { subscribe_to_id: CONFIG.discordId },
+                }),
+              );
+
+              clearInterval(lanyardHeartbeatTimer);
+              lanyardHeartbeatTimer = setInterval(() => {
+                if (ws.readyState === WebSocket.OPEN) {
+                  ws.send(JSON.stringify({ op: 3 }));
+                }
+              }, interval);
+            } else if (msg.op === 0) {
+              socketConnected = true;
+              if (msg.t === "INIT_STATE" || msg.t === "PRESENCE_UPDATE") {
+                applyDiscordPresenceData(msg.d, true);
+              }
+            }
+          });
+
+          ws.addEventListener("close", () => {
+            socketConnected = false;
+            clearInterval(lanyardHeartbeatTimer);
+            lanyardHeartbeatTimer = null;
+            if (lanyardWs === ws) lanyardWs = null;
+            syncDiscordRest();
+            scheduleLanyardReconnect();
+          });
+
+          ws.addEventListener("error", () => {
+            socketConnected = false;
+          });
+        } catch {
+          socketConnected = false;
+          scheduleLanyardReconnect();
+        }
+      }
+
+      syncDiscordRest();
+      startDiscordSocket();
+
+      // Backup poll every 25s in case socket reconnects are throttled
+      setInterval(() => {
+        if (!socketConnected) {
+          syncDiscordRest();
+          startDiscordSocket();
+        }
+      }, 25000);
+
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible") {
+          syncDiscordRest();
+          startDiscordSocket();
+        }
+      });
 
       async function loadVisitCount() {
         const output = $("views"),
