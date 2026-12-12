@@ -196,7 +196,8 @@
       }
       button:focus-visible,
       a:focus-visible,
-      select:focus-visible {
+      select:focus-visible,
+      [role="slider"]:focus-visible {
         outline: 2px solid var(--accent);
         outline-offset: 4px;
       }
@@ -509,10 +510,42 @@
         transform: translateY(2px);
       }
 
-      /* Song Selector & Real Pre-Decoded Bass Waveform */
+      /* Player Row, Song Selector & Pre-Decoded Bass Waveform */
+      .player-controls-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .play-toggle-btn {
+        flex: 0 0 auto;
+        display: grid;
+        place-items: center;
+        width: 38px;
+        height: 38px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        color: var(--ink);
+        background: rgba(255, 107, 0, 0.1);
+        cursor: pointer;
+        transition:
+          transform 0.18s,
+          border-color 0.18s,
+          background 0.18s;
+      }
+      .play-toggle-btn:hover {
+        transform: translateY(-1px);
+        border-color: var(--accent);
+        background: rgba(255, 107, 0, 0.2);
+      }
+      .play-toggle-btn svg {
+        width: 15px;
+        height: 15px;
+        fill: currentColor;
+      }
       .song-select {
-        width: 100%;
-        padding: 11px 12px;
+        flex: 1;
+        min-width: 0;
+        padding: 10px 12px;
         border: 1px solid var(--line);
         border-radius: 13px;
         color: var(--ink);
@@ -550,7 +583,7 @@
         border-radius: 999px;
         background: rgba(255, 255, 255, 0.16);
         transition:
-          height 0.18s ease,
+          height 0.12s ease,
           background-color 0.1s ease,
           box-shadow 0.1s ease;
       }
@@ -710,11 +743,7 @@
       aria-label="Mute music"
       title="Mute music"
     >
-      <svg id="mute-icon" viewBox="0 0 24 24">
-        <path d="M11 5 6 9H3v6h3l5 4V5Z" />
-        <path d="M15.5 8.5a5 5 0 0 1 0 7" />
-        <path d="M18.5 5.5a9 9 0 0 1 0 13" />
-      </svg>
+      <svg id="mute-icon" viewBox="0 0 24 24"></svg>
     </button>
 
     <div class="enter-screen" id="enter-screen">
@@ -740,7 +769,8 @@
             alt=""
             aria-hidden="true"
             hidden
-          /><span
+          />
+          <span
             class="presence"
             id="main-presence"
             title="Discord status: loading"
@@ -792,20 +822,30 @@
           <span id="local-clock">--:-- EST</span>
         </div>
       </main>
-      <a class="scroll-cue" id="to-music-cue" href="#music-section">↓ &nbsp; music &amp; lyrics</a>
+      <a class="scroll-cue" id="to-music-cue" href="#music-section">
+        ↓ &nbsp; music &amp; lyrics
+      </a>
     </section>
 
     <section class="page-section" id="music-section">
       <div class="glass-card spotify-card" id="spotify-card">
         <div class="topline">music &amp; lyrics</div>
-        <select
-          class="song-select"
-          id="song-select"
-          aria-label="Choose song"
-        >
-          <option value="248">Lil Durk — 248</option>
-          <option value="pelle-coat">Lil Durk — Pelle Coat</option>
-        </select>
+
+        <div class="player-controls-row">
+          <button
+            class="play-toggle-btn"
+            id="play-toggle-btn"
+            type="button"
+            aria-label="Play song"
+            title="Play song"
+          >
+            <svg id="play-toggle-icon" viewBox="0 0 24 24" aria-hidden="true"></svg>
+          </button>
+          <select class="song-select" id="song-select" aria-label="Choose song">
+            <option value="248">Lil Durk — 248</option>
+            <option value="pelle-coat">Lil Durk — Pelle Coat</option>
+          </select>
+        </div>
 
         <audio id="song-player" src="248.mp3" preload="auto"></audio>
 
@@ -828,13 +868,13 @@
         </div>
 
         <div class="lyrics-header">
-          <span>Lyrics — 248</span>
+          <span id="lyrics-title">Lyrics — 248</span>
           <span id="lyrics-status">Loading LRCLIB…</span>
         </div>
         <div
           class="lyrics-box"
           id="lyrics-box"
-          aria-label="Timed lyrics for 248 by Lil Durk"
+          aria-label="Timed lyrics"
         ></div>
       </div>
       <a class="scroll-cue" href="#profile-section">↑ &nbsp; back to profile</a>
@@ -850,7 +890,7 @@
       if ("scrollRestoration" in history) {
         history.scrollRestoration = "manual";
       }
-      window.scrollTo(0, 0);
+      window.scrollTo({ top: 0, behavior: "auto" });
 
       function buildUrl(hostParts, path) {
         return ["ht", "tps://", hostParts.join("."), path || ""].join("");
@@ -930,15 +970,31 @@
         musicSection = $("music-section"),
         lyricsBox = $("lyrics-box"),
         lyricsStatus = $("lyrics-status"),
+        lyricsTitle = $("lyrics-title"),
         songPlayer = $("song-player"),
         songSelect = $("song-select"),
+        playToggleBtn = $("play-toggle-btn"),
+        playToggleIcon = $("play-toggle-icon"),
         waveWrap = $("wave-wrap"),
         timeCurrent = $("time-current"),
         timeTotal = $("time-total"),
         muteBtn = $("mute-btn"),
         muteIcon = $("mute-icon"),
-        lyricsHeader = document.querySelector(".lyrics-header span"),
         reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      function setSvgPaths(svgEl, pathSpecs) {
+        svgEl.replaceChildren();
+        for (const spec of pathSpecs) {
+          const el = document.createElementNS(
+            "http://www.w3.org/2000/svg",
+            spec.tag,
+          );
+          for (const [k, v] of Object.entries(spec.attrs)) {
+            el.setAttribute(k, v);
+          }
+          svgEl.appendChild(el);
+        }
+      }
 
       const socialsNav = $("socials-nav");
       CONFIG.socials.forEach((item) => {
@@ -955,80 +1011,41 @@
 
       // Build 52 bars showing the actual low-end bass map across the entire song
       const BAR_COUNT = 52;
+      const DEFAULT_BASS_LEVEL = 0.28;
       const waveBars = [];
-      let bassMap = new Array(BAR_COUNT).fill(0.28);
-      const bassCache = {};
+      let bassMap = new Array(BAR_COUNT).fill(DEFAULT_BASS_LEVEL);
+      const bassCache = new Map();
+      const lyricsCache = new Map();
 
       for (let i = 0; i < BAR_COUNT; i += 1) {
         const bar = document.createElement("div");
         bar.className = "wave-bar";
-        bar.style.height = "28%";
+        bar.style.height = `${Math.round(DEFAULT_BASS_LEVEL * 100)}%`;
         waveWrap.appendChild(bar);
         waveBars.push(bar);
       }
 
-      // Decode the MP3 file and extract the actual low-pass bass intensity per slice
-      async function computeRealBassMap(fileUrl) {
-        if (bassCache[fileUrl]) {
-          bassMap = bassCache[fileUrl];
-          updateProgressUI();
-          return;
-        }
-        try {
-          const AudioCtx = window.AudioContext || window.webkitAudioContext;
-          if (!AudioCtx) return;
-          const res = await fetch(fileUrl);
-          if (!res.ok) return;
-          const arrayBuf = await res.arrayBuffer();
-          const tempCtx = new AudioCtx();
-          const audioBuf = await tempCtx.decodeAudioData(arrayBuf);
-          tempCtx.close().catch(() => {});
+      let activeSongToken = 0;
+      let rafId = null;
+      let manualLyricScrollUntil = 0;
+      let lastActiveLyricIndex = -1;
 
-          const channelData = audioBuf.getChannelData(0);
-          const sampleRate = audioBuf.sampleRate;
-          const blockSize = Math.floor(channelData.length / BAR_COUNT);
-          if (blockSize <= 0) return;
-
-          // Single-pole low-pass filter around ~150Hz to isolate true 808s & sub-bass
-          const rc = 1 / (2 * Math.PI * 150);
-          const dt = 1 / sampleRate;
-          const alpha = dt / (rc + dt);
-
-          const rawPeaks = [];
-          let lp = 0;
-
-          for (let i = 0; i < BAR_COUNT; i += 1) {
-            const start = i * blockSize;
-            const end = Math.min(channelData.length, start + blockSize);
-            let sumSq = 0;
-            let count = 0;
-            // Step by 4 samples for fast decoding while preserving sub-bass accuracy
-            for (let s = start; s < end; s += 4) {
-              lp = lp + alpha * (channelData[s] - lp);
-              sumSq += lp * lp;
-              count += 1;
-            }
-            const rms = count > 0 ? Math.sqrt(sumSq / count) : 0;
-            rawPeaks.push(rms);
-          }
-
-          const minVal = Math.min(...rawPeaks);
-          const maxVal = Math.max(...rawPeaks);
-          const range = maxVal - minVal || 1;
-
-          // Normalize contrast so quiet intros are short and heavy bass drops hit 100%
-          const normalized = rawPeaks.map((val) => {
-            const norm = (val - minVal) / range;
-            return Math.min(1, Math.max(0.14, 0.14 + Math.pow(norm, 1.35) * 0.86));
-          });
-
-          bassCache[fileUrl] = normalized;
-          if (songPlayer.src.endsWith(fileUrl)) {
-            bassMap = normalized;
-            updateProgressUI();
-          }
-        } catch {
-          // Keep default heights if file fetch is blocked
+      function syncPlayIcon() {
+        const isPlaying = !songPlayer.paused && !songPlayer.ended;
+        playToggleBtn.setAttribute(
+          "aria-label",
+          isPlaying ? "Pause song" : "Play song",
+        );
+        playToggleBtn.title = isPlaying ? "Pause song" : "Play song";
+        if (isPlaying) {
+          setSvgPaths(playToggleIcon, [
+            { tag: "rect", attrs: { x: "6", y: "5", width: "4", height: "14", rx: "1" } },
+            { tag: "rect", attrs: { x: "14", y: "5", width: "4", height: "14", rx: "1" } },
+          ]);
+        } else {
+          setSvgPaths(playToggleIcon, [
+            { tag: "polygon", attrs: { points: "7,5 19,12 7,19" } },
+          ]);
         }
       }
 
@@ -1050,7 +1067,8 @@
         waveWrap.setAttribute("aria-valuenow", String(Math.round(ratio * 100)));
 
         const isPlaying = !songPlayer.paused && !songPlayer.ended;
-        const pulse = isPlaying ? 1 + 0.08 * Math.sin(cur * 14) : 1;
+        const pulse =
+          isPlaying && !reducedMotion ? 1 + 0.08 * Math.sin(cur * 14) : 1;
 
         for (let i = 0; i < BAR_COUNT; i += 1) {
           const bar = waveBars[i];
@@ -1059,7 +1077,7 @@
           bar.classList.toggle("is-played", isPlayed);
           bar.classList.toggle("is-head", isHead);
 
-          let heightVal = bassMap[i] || 0.25;
+          let heightVal = bassMap[i] ?? DEFAULT_BASS_LEVEL;
           if (isHead) {
             heightVal = Math.min(1, heightVal * pulse);
           }
@@ -1067,14 +1085,118 @@
         }
       }
 
-      // Click or drag anywhere along the bass map to seek
+      function stopAnimationLoop() {
+        if (rafId !== null) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+      }
+
+      function startAnimationLoop() {
+        stopAnimationLoop();
+        if (reducedMotion || songPlayer.paused || songPlayer.ended) return;
+        const tick = () => {
+          if (songPlayer.paused || songPlayer.ended) {
+            rafId = null;
+            return;
+          }
+          updateSyncedLyrics();
+          rafId = requestAnimationFrame(tick);
+        };
+        rafId = requestAnimationFrame(tick);
+      }
+
+      // Decode the MP3 file and extract the actual low-pass bass intensity per slice
+      async function computeRealBassMap(fileUrl, token) {
+        if (bassCache.has(fileUrl)) {
+          if (token === activeSongToken) {
+            bassMap = bassCache.get(fileUrl);
+            updateProgressUI();
+          }
+          return;
+        }
+
+        let tempCtx = null;
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          const res = await fetch(fileUrl);
+          if (!res.ok) return;
+          const arrayBuf = await res.arrayBuffer();
+          if (token !== activeSongToken) return;
+
+          tempCtx = new AudioCtx();
+          const audioBuf = await tempCtx.decodeAudioData(arrayBuf);
+          if (token !== activeSongToken) return;
+
+          const channelData = audioBuf.getChannelData(0);
+          const sampleRate = audioBuf.sampleRate;
+          const blockSize = Math.floor(channelData.length / BAR_COUNT);
+          if (blockSize <= 0) return;
+
+          // Single-pole low-pass filter around ~150Hz to isolate true 808s & sub-bass
+          const rc = 1 / (2 * Math.PI * 150);
+          const dt = 1 / sampleRate;
+          const alpha = dt / (rc + dt);
+
+          const rawPeaks = [];
+          let lp = 0;
+
+          for (let i = 0; i < BAR_COUNT; i += 1) {
+            const start = i * blockSize;
+            const end = Math.min(channelData.length, start + blockSize);
+            let sumSq = 0;
+            let count = 0;
+            for (let s = start; s < end; s += 4) {
+              lp = lp + alpha * (channelData[s] - lp);
+              sumSq += lp * lp;
+              count += 1;
+            }
+            const rms = count > 0 ? Math.sqrt(sumSq / count) : 0;
+            rawPeaks.push(rms);
+          }
+
+          const minVal = Math.min(...rawPeaks);
+          const maxVal = Math.max(...rawPeaks);
+          const range = maxVal - minVal || 1;
+
+          const normalized = rawPeaks.map((val) => {
+            const norm = (val - minVal) / range;
+            return Math.min(
+              1,
+              Math.max(0.14, 0.14 + Math.pow(norm, 1.35) * 0.86),
+            );
+          });
+
+          bassCache.set(fileUrl, normalized);
+          if (token === activeSongToken) {
+            bassMap = normalized;
+            updateProgressUI();
+          }
+        } catch {
+          // Keep default heights if file fetch or decode is blocked
+        } finally {
+          if (tempCtx) {
+            tempCtx.close().catch(() => {});
+          }
+        }
+      }
+
+      function seekToRatio(ratio) {
+        if (!Number.isFinite(songPlayer.duration) || songPlayer.duration <= 0)
+          return;
+        const clamped = Math.min(1, Math.max(0, ratio));
+        songPlayer.currentTime = clamped * songPlayer.duration;
+        manualLyricScrollUntil = 0;
+        updateSyncedLyrics();
+      }
+
       function seekFromPointer(clientX) {
         if (!Number.isFinite(songPlayer.duration) || songPlayer.duration <= 0)
           return;
         const rect = waveWrap.getBoundingClientRect();
-        const ratio = Math.min(1, Math.max(0, (clientX - rect.left) / rect.width));
-        songPlayer.currentTime = ratio * songPlayer.duration;
-        updateProgressUI();
+        if (rect.width <= 0) return;
+        seekToRatio((clientX - rect.left) / rect.width);
       }
 
       let isSeeking = false;
@@ -1086,11 +1208,37 @@
       waveWrap.addEventListener("pointermove", (e) => {
         if (isSeeking) seekFromPointer(e.clientX);
       });
-      waveWrap.addEventListener("pointerup", () => {
+      waveWrap.addEventListener("pointerup", (e) => {
+        if (isSeeking && waveWrap.hasPointerCapture(e.pointerId)) {
+          waveWrap.releasePointerCapture(e.pointerId);
+        }
+        isSeeking = false;
+      });
+      waveWrap.addEventListener("pointercancel", () => {
         isSeeking = false;
       });
 
+      waveWrap.addEventListener("keydown", (e) => {
+        if (!Number.isFinite(songPlayer.duration) || songPlayer.duration <= 0)
+          return;
+        const currentRatio = songPlayer.currentTime / songPlayer.duration;
+        if (e.key === "ArrowRight" || e.key === "ArrowUp") {
+          e.preventDefault();
+          seekToRatio(currentRatio + 0.03);
+        } else if (e.key === "ArrowLeft" || e.key === "ArrowDown") {
+          e.preventDefault();
+          seekToRatio(currentRatio - 0.03);
+        } else if (e.key === "Home") {
+          e.preventDefault();
+          seekToRatio(0);
+        } else if (e.key === "End") {
+          e.preventDefault();
+          seekToRatio(1);
+        }
+      });
+
       let lyricLines = [];
+      let lyricElements = [];
       let hasEntered = false;
       let autoplayTriggered = false;
 
@@ -1100,18 +1248,52 @@
         const nextIndex = (currentIndex + delta + keys.length) % keys.length;
         selectSong(keys[nextIndex], true);
       }
-      songPlayer.addEventListener("ended", () => stepTrack(1));
+      songPlayer.addEventListener("ended", () => {
+        stopAnimationLoop();
+        syncPlayIcon();
+        stepTrack(1);
+      });
+      songPlayer.addEventListener("play", () => {
+        syncPlayIcon();
+        startAnimationLoop();
+      });
+      songPlayer.addEventListener("pause", () => {
+        stopAnimationLoop();
+        syncPlayIcon();
+        updateProgressUI();
+      });
 
-      // Top-left mute button toggle (guns.lol style)
+      playToggleBtn.addEventListener("click", () => {
+        autoplayTriggered = true;
+        if (songPlayer.paused) {
+          songPlayer.play().catch(() => {});
+        } else {
+          songPlayer.pause();
+        }
+      });
+
+      // Top-left mute button toggle
       function syncMuteIcon() {
         const muted = songPlayer.muted || songPlayer.volume === 0;
         muteBtn.classList.toggle("is-muted", muted);
         muteBtn.setAttribute("aria-label", muted ? "Unmute music" : "Mute music");
         muteBtn.title = muted ? "Unmute music" : "Mute music";
-        muteIcon.innerHTML = muted
-          ? '<path d="M11 5 6 9H3v6h3l5 4V5Z" /><path d="m22 9-6 6" /><path d="m16 9 6 6" />'
-          : '<path d="M11 5 6 9H3v6h3l5 4V5Z" /><path d="M15.5 8.5a5 5 0 0 1 0 7" /><path d="M18.5 5.5a9 9 0 0 1 0 13" />';
+        if (muted) {
+          setSvgPaths(muteIcon, [
+            { tag: "path", attrs: { d: "M11 5 6 9H3v6h3l5 4V5Z" } },
+            { tag: "path", attrs: { d: "m22 9-6 6" } },
+            { tag: "path", attrs: { d: "m16 9 6 6" } },
+          ]);
+        } else {
+          setSvgPaths(muteIcon, [
+            { tag: "path", attrs: { d: "M11 5 6 9H3v6h3l5 4V5Z" } },
+            { tag: "path", attrs: { d: "M15.5 8.5a5 5 0 0 1 0 7" } },
+            { tag: "path", attrs: { d: "M18.5 5.5a9 9 0 0 1 0 13" } },
+          ]);
+        }
       }
+      syncMuteIcon();
+      syncPlayIcon();
 
       muteBtn.addEventListener("click", () => {
         songPlayer.muted = !songPlayer.muted;
@@ -1142,9 +1324,12 @@
           .filter((line) => line && line.text);
       }
 
-      function renderLyrics(lines, synced) {
+      function renderLyrics(lines, synced, token) {
+        if (token !== activeSongToken) return;
         lyricsBox.replaceChildren();
         lyricLines = lines;
+        lyricElements = [];
+        lastActiveLyricIndex = -1;
 
         if (!lines.length) {
           const empty = document.createElement("p");
@@ -1162,58 +1347,93 @@
           if (synced) {
             element.addEventListener("click", () => {
               songPlayer.currentTime = line.time;
+              manualLyricScrollUntil = 0;
               songPlayer.play().catch(() => {});
+              updateSyncedLyrics();
             });
           }
           element.dataset.index = String(index);
           lyricsBox.appendChild(element);
+          lyricElements.push(element);
         });
 
-        lyricsStatus.textContent = synced
-          ? "Synced by LRCLIB"
-          : "Unsynced lyrics";
+        lyricsStatus.textContent = synced ? "Synced by LRCLIB" : "Unsynced lyrics";
+        updateSyncedLyrics();
       }
 
-      async function loadLyrics(song) {
+      lyricsBox.addEventListener(
+        "wheel",
+        () => {
+          manualLyricScrollUntil = Date.now() + 4500;
+        },
+        { passive: true },
+      );
+      lyricsBox.addEventListener(
+        "touchstart",
+        () => {
+          manualLyricScrollUntil = Date.now() + 4500;
+        },
+        { passive: true },
+      );
+
+      async function loadLyrics(song, token) {
+        const cacheKey = `${song.artist || "Lil Durk"}::${song.title}`;
+        lyricsTitle.textContent = `Lyrics — ${song.title}`;
+
+        if (lyricsCache.has(cacheKey)) {
+          const cached = lyricsCache.get(cacheKey);
+          renderLyrics(cached.lines, cached.synced, token);
+          return;
+        }
+
         const params = new URLSearchParams({
           artist_name: song.artist || "Lil Durk",
           track_name: song.title,
         });
-        lyricsHeader.textContent = `Lyrics — ${song.title}`;
         lyricsStatus.textContent = "Loading LRCLIB…";
-        lyricsBox.textContent = "";
+        lyricsBox.replaceChildren();
 
         const lrclibApi = buildUrl(["lrclib", "net"], "/api/");
 
         try {
           let data = null;
-          const response = await fetch(`${lrclibApi}get?${params}`);
+          const response = await fetch(`${lrclibApi}get?${params}`, {
+            signal: AbortSignal.timeout ? AbortSignal.timeout(7000) : undefined,
+          });
           if (response.ok) {
             data = await response.json();
           } else {
-            const searchRes = await fetch(`${lrclibApi}search?${params}`);
+            const searchRes = await fetch(`${lrclibApi}search?${params}`, {
+              signal: AbortSignal.timeout
+                ? AbortSignal.timeout(7000)
+                : undefined,
+            });
             if (searchRes.ok) {
               const results = await searchRes.json();
               data = Array.isArray(results) ? results[0] : null;
             }
           }
 
+          if (token !== activeSongToken) return;
           if (!data) throw new Error("Not found");
 
           if (data.syncedLyrics) {
-            renderLyrics(parseLrc(data.syncedLyrics), true);
+            const parsed = parseLrc(data.syncedLyrics);
+            lyricsCache.set(cacheKey, { lines: parsed, synced: true });
+            renderLyrics(parsed, true, token);
           } else if (data.plainLyrics) {
-            renderLyrics(
-              data.plainLyrics
-                .split(/\r?\n/)
-                .filter((text) => text.trim())
-                .map((text) => ({ time: null, text: text.trim() })),
-              false,
-            );
+            const plain = data.plainLyrics
+              .split(/\r?\n/)
+              .filter((text) => text.trim())
+              .map((text) => ({ time: null, text: text.trim() }));
+            lyricsCache.set(cacheKey, { lines: plain, synced: false });
+            renderLyrics(plain, false, token);
           } else {
-            renderLyrics([], false);
+            lyricsCache.set(cacheKey, { lines: [], synced: false });
+            renderLyrics([], false, token);
           }
         } catch {
+          if (token !== activeSongToken) return;
           lyricsStatus.textContent = "LRCLIB unavailable";
           const empty = document.createElement("p");
           empty.className = "lyric-line";
@@ -1235,30 +1455,55 @@
           }
         }
 
-        const previous = lyricsBox.querySelector(".is-active");
-        if (previous) previous.classList.remove("is-active");
+        if (activeIndex === lastActiveLyricIndex) return;
 
-        const active = lyricsBox.querySelector(
-          `.lyric-line[data-index="${activeIndex}"]`,
-        );
-        if (active) {
-          active.classList.add("is-active");
-          active.scrollIntoView({ block: "center", behavior: "smooth" });
+        if (lastActiveLyricIndex >= 0 && lyricElements[lastActiveLyricIndex]) {
+          lyricElements[lastActiveLyricIndex].classList.remove("is-active");
+        }
+        lastActiveLyricIndex = activeIndex;
+
+        const activeEl = activeIndex >= 0 ? lyricElements[activeIndex] : null;
+        if (activeEl) {
+          activeEl.classList.add("is-active");
+          if (Date.now() > manualLyricScrollUntil) {
+            activeEl.scrollIntoView({
+              block: "center",
+              behavior: reducedMotion ? "auto" : "smooth",
+            });
+          }
         }
       }
 
       songPlayer.addEventListener("timeupdate", updateSyncedLyrics);
-      songPlayer.addEventListener("seeked", updateSyncedLyrics);
+      songPlayer.addEventListener("seeked", () => {
+        manualLyricScrollUntil = 0;
+        updateSyncedLyrics();
+      });
       songPlayer.addEventListener("loadedmetadata", updateProgressUI);
+      songPlayer.addEventListener("error", () => {
+        stopAnimationLoop();
+        syncPlayIcon();
+        lyricsStatus.textContent = "Audio file error";
+      });
 
       function selectSong(songKey, autoplay = false) {
-        const song = CONFIG.songs[songKey];
+        const song = CONFIG.songs[songKey] || CONFIG.songs["248"];
+        const token = ++activeSongToken;
+        manualLyricScrollUntil = 0;
+        lastActiveLyricIndex = -1;
+        bassMap = bassCache.get(song.file) || new Array(BAR_COUNT).fill(DEFAULT_BASS_LEVEL);
+
         songSelect.value = songKey;
         songPlayer.pause();
+        stopAnimationLoop();
         songPlayer.src = song.file;
         songPlayer.load();
-        computeRealBassMap(song.file);
-        loadLyrics(song);
+        updateProgressUI();
+        syncPlayIcon();
+
+        computeRealBassMap(song.file, token);
+        loadLyrics(song, token);
+
         if (autoplay) {
           songPlayer.play().catch(() => {});
         }
@@ -1280,7 +1525,7 @@
       }
 
       $("enter-button").addEventListener("click", () => {
-        window.scrollTo({ top: 0, behavior: "instant" });
+        window.scrollTo({ top: 0, behavior: "auto" });
         $("enter-screen").classList.add("is-hidden");
         card.classList.add("is-visible");
         hasEntered = true;
@@ -1298,7 +1543,6 @@
         }
       }
 
-      // Listen to scroll, wheel, touch, and click on the scroll cue
       window.addEventListener("scroll", checkMusicAutoplay, { passive: true });
       window.addEventListener("wheel", checkMusicAutoplay, { passive: true });
       window.addEventListener("touchmove", checkMusicAutoplay, { passive: true });
@@ -1358,10 +1602,12 @@
         setTimeout(typeName, 2400);
 
         let bioIndex = 0;
+        let bioFadeTimer = null;
         setInterval(() => {
           const bio = $("moving-bio");
           bio.classList.add("is-fading");
-          setTimeout(() => {
+          clearTimeout(bioFadeTimer);
+          bioFadeTimer = setTimeout(() => {
             bioIndex = (bioIndex + 1) % CONFIG.bioLines.length;
             bio.textContent = CONFIG.bioLines[bioIndex];
             bio.classList.remove("is-fading");
@@ -1417,7 +1663,7 @@
             field.select();
             const copied = document.execCommand("copy");
             field.remove();
-            if (!copied) throw Error();
+            if (!copied) throw new Error("Copy failed");
           }
           showToast(`Copied @${value}`);
           $("copy-label").textContent = "COPIED";
@@ -1435,8 +1681,11 @@
 
       const LANYARD_API = buildUrl(["api", "lanyard", "rest"], "/v1/users/"),
         DISCORD_CDN = buildUrl(["cdn", "discordapp", "com"], "");
+      let discordSyncInFlight = false;
 
       async function syncDiscord() {
+        if (discordSyncInFlight) return;
+        discordSyncInFlight = true;
         const dot = $("main-presence"),
           statusText = $("discord-status");
         try {
@@ -1449,9 +1698,10 @@
                 : undefined,
             },
           );
-          if (!response.ok) throw Error();
+          if (!response.ok) throw new Error("Lanyard HTTP error");
           const payload = await response.json();
-          if (!payload.success || !payload.data) throw Error();
+          if (!payload.success || !payload.data)
+            throw new Error("Invalid Lanyard payload");
           const data = payload.data,
             status = data.discord_status || "offline",
             colors = {
@@ -1495,6 +1745,8 @@
           dot.style.background = "var(--offline)";
           dot.title = "Discord status unavailable";
           statusText.textContent = "Discord presence unavailable";
+        } finally {
+          discordSyncInFlight = false;
         }
       }
       syncDiscord();
@@ -1512,7 +1764,7 @@
           cached = localStorage.getItem(cacheKey);
         } catch {}
 
-        if (cached) {
+        if (cached && Number.isFinite(Number(cached))) {
           output.textContent = Number(cached).toLocaleString();
         }
 
@@ -1524,6 +1776,7 @@
           };
 
         const saveAndShow = (val) => {
+          if (typeof val !== "number" || !Number.isFinite(val)) return;
           output.textContent = val.toLocaleString();
           try {
             localStorage.setItem(seenKey, "1");
@@ -1538,9 +1791,9 @@
               `/${action}/${namespace}/${key}`,
             ),
             response = await fetch(abacusUrl, requestOptions);
-          if (!response.ok) throw Error();
+          if (!response.ok) throw new Error("Abacus failed");
           const data = await response.json();
-          if (typeof data.value !== "number") throw Error();
+          if (typeof data.value !== "number") throw new Error("Bad value");
           saveAndShow(data.value);
           return;
         } catch {}
@@ -1552,10 +1805,10 @@
               `/v1/${namespace}/${key}${suffix}`,
             ),
             response = await fetch(counterApiUrl, requestOptions);
-          if (!response.ok) throw Error();
+          if (!response.ok) throw new Error("CounterAPI failed");
           const data = await response.json(),
             count = data.count ?? data.value;
-          if (typeof count !== "number") throw Error();
+          if (typeof count !== "number") throw new Error("Bad count");
           saveAndShow(count);
         } catch {
           if (!cached) output.textContent = "—";
