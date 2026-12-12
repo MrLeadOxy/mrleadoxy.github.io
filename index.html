@@ -875,9 +875,6 @@
         transform: translateY(2px);
       }
 
-      /* =========================================================
-         EVEN, SYMMETRICAL MUSIC DECK & LOW-LAG LYRIC STAGE
-         ========================================================= */
       .spotify-card {
         width: min(100%, var(--player-w));
         padding: clamp(16px, 1.5vw, 24px) clamp(18px, 1.7vw, 26px);
@@ -989,7 +986,7 @@
       }
 
       .song-select {
-        max-width: clamp(124px, 11vw, 160px);
+        max-width: clamp(136px, 12vw, 176px);
         padding: 7px 10px;
         border: 1px solid var(--line);
         border-radius: 10px;
@@ -1714,6 +1711,8 @@
           <select class="song-select" id="song-select" aria-label="Choose song">
             <option value="248">248</option>
             <option value="pelle-coat">Pelle Coat</option>
+            <option value="opps-on-deck">Opps On Deck</option>
+            <option value="facetime">Facetime</option>
           </select>
         </div>
 
@@ -1980,6 +1979,45 @@
               "[00:21.20]Everything built on the lessons from here",
             ],
           },
+          "opps-on-deck": {
+            title: "Opps On Deck",
+            artist: "Vonoff1700",
+            file: "opps-on-deck.mp3",
+            album: "#FMHFYH",
+            meta: "2024 · CHICAGO DRILL",
+            accent: "#f97316",
+            deep: "#7c2d12",
+            glow: "rgba(249, 115, 22, 0.54)",
+            beatSensitivity: 1.24,
+            scrollLerp: 5.6,
+            lyricOffsetSec: 0,
+            fallbackLines: [
+              "[00:05.00]Opps on deck when we slide through the city",
+              "[00:09.20]No hesitation when the night get gritty",
+              "[00:13.50]Keep the energy high and the circle real",
+              "[00:17.80]Every move calculated for the way we feel",
+            ],
+          },
+          "facetime": {
+            title: "Facetime",
+            artist: "King Von feat. G Herbo",
+            lyricArtist: "King Von",
+            file: "facetime.mp3",
+            album: "WIMTBK",
+            meta: "2022 · OTF × 150",
+            accent: "#ea580c",
+            deep: "#6c2710",
+            glow: "rgba(234, 88, 12, 0.54)",
+            beatSensitivity: 1.16,
+            scrollLerp: 5.3,
+            lyricOffsetSec: 0,
+            fallbackLines: [
+              "[00:06.00]On Facetime late night talkin' real plans",
+              "[00:10.50]Solid ties built up with the same mans",
+              "[00:15.00]Pressure on the block never shake the code",
+              "[00:19.50]Stay ten toes down through the heavy load",
+            ],
+          },
         },
         wordTimings: {},
       };
@@ -2056,7 +2094,6 @@
       offsetMinus.addEventListener("click", () => nudgeOffset(-0.1));
       offsetPlus.addEventListener("click", () => nudgeOffset(0.1));
 
-      // Lightweight dual-band audio analyzer
       const AudioAnalyzer = {
         ctx: null,
         analyser: null,
@@ -3091,7 +3128,8 @@
       }
 
       async function loadLyrics(songKey, song, token) {
-        const cacheKey = `${song.artist || "Lil Durk"}::${song.title}`;
+        const lookupArtist = song.lyricArtist || song.artist || "Lil Durk";
+        const cacheKey = `${lookupArtist}::${song.title}`;
         lyricsTitle.textContent = `Lyrics — ${song.title}`;
         lyricsEra.textContent = song.meta || "TRACK";
 
@@ -3102,7 +3140,7 @@
         }
 
         const params = new URLSearchParams({
-          artist_name: song.artist || "Lil Durk",
+          artist_name: lookupArtist,
           track_name: song.title,
         });
         lyricsBox.replaceChildren();
