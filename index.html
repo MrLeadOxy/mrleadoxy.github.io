@@ -2279,6 +2279,7 @@
         reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
       const OVERRIDE_STORAGE_KEY = "mrleadoxy_artist_overrides_v1";
+      const CALIBRATION_STORAGE_KEY = "mrleadoxy_track_calibration_v1";
 
       function setDeckStatus(text) {
         if (deckStatusNote && deckStatusNote.textContent !== text) {
@@ -2331,6 +2332,47 @@
             JSON.stringify(artistOverridesBySong),
           );
         } catch {}
+      }
+
+      function loadTrackCalibrationStore() {
+        try {
+          const raw = localStorage.getItem(CALIBRATION_STORAGE_KEY);
+          const parsed = raw ? JSON.parse(raw) : {};
+          return parsed && typeof parsed === "object" ? parsed : {};
+        } catch {
+          return {};
+        }
+      }
+
+      const trackCalibrationBySong = loadTrackCalibrationStore();
+
+      function saveTrackCalibrationStore() {
+        try {
+          localStorage.setItem(
+            CALIBRATION_STORAGE_KEY,
+            JSON.stringify(trackCalibrationBySong),
+          );
+        } catch {}
+      }
+
+      function getSavedTrackCalibration(songKey, song = null) {
+        const entry =
+          trackCalibrationBySong && typeof trackCalibrationBySong === "object"
+            ? trackCalibrationBySong[songKey]
+            : null;
+        const baseOffset = Number((song && song.lyricOffsetSec) || 0);
+        const savedRate =
+          entry && typeof entry.calibratedRate === "number" && Number.isFinite(entry.calibratedRate)
+            ? Math.min(1.35, Math.max(0.75, entry.calibratedRate))
+            : 1.0;
+        const savedOffset =
+          entry && typeof entry.lyricOffsetSec === "number" && Number.isFinite(entry.lyricOffsetSec)
+            ? Math.min(10, Math.max(-10, entry.lyricOffsetSec))
+            : baseOffset;
+        return {
+          calibratedRate: savedRate,
+          lyricOffsetSec: savedOffset,
+        };
       }
 
       function splitSongArtists(song) {
@@ -2466,10 +2508,11 @@
         meterH: 0,
         meterDpr: 0,
 
-        // Upgraded sub-band vocal + transient + self-calibrating pacer state
+        // Persistent + live sub-band vocal + transient + self-calibrating pacer state
         linePacer: new Map(),
         calibratedLineIdx: -1,
         calibratedRate: 1.0,
+        activeOffsetSec: 0,
         vocalFloor: 0.12,
         vocalCeiling: 0.68,
         vocalSmooth: 0,
@@ -2507,16 +2550,62 @@
           this.loadTrack(this.pickRandomKey(), { autoplay: false });
         },
 
-        resetAutoPacer() {
+        persistTrackCalibration(songKey = this.currentKey) {
+          if (!songKey) return;
+          trackCalibrationBySong[songKey] = {
+            calibratedRate: Number(
+              Math.min(1.35, Math.max(0.75, this.calibratedRate)).toFixed(4),
+            ),
+            lyricOffsetSec: Number(
+              Math.min(10, Math.max(-10, this.activeOffsetSec)).toFixed(3),
+            ),
+            updatedAt: Date.now(),
+          };
+          saveTrackCalibrationStore();
+        },
+
+        setTrackOffset(deltaOrSec, { relative = true } = {}) {
+          const next = relative
+            ? this.activeOffsetSec + Number(deltaOrSec || 0)
+            : Number(deltaOrSec || 0);
+          this.activeOffsetSec = Math.min(10, Math.max(-10, next));
+          this.persistTrackCalibration(this.currentKey);
+          this.linePacer.clear();
+          this.lastStateKey = "";
+          this.lastCadenceText = "";
+          this.syncLyrics(true, this.getExactTime(), 0);
+          return this.activeOffsetSec;
+        },
+
+        resetTrackCalibration(songKey = this.currentKey) {
+          if (songKey && trackCalibrationBySong[songKey]) {
+            delete trackCalibrationBySong[songKey];
+            saveTrackCalibrationStore();
+          }
+          const baseOffset = Number(
+            (this.currentSong && this.currentSong.lyricOffsetSec) || 0,
+          );
+          this.calibratedRate = 1.0;
+          this.activeOffsetSec = baseOffset;
+          this.calibratedLineIdx = -1;
+          this.linePacer.clear();
+          this.lastStateKey = "";
+          this.lastCadenceText = "";
+          this.syncLyrics(true, this.getExactTime(), 0);
+        },
+
+        resetAutoPacer(songKey = this.currentKey, song = this.currentSong) {
+          const saved = getSavedTrackCalibration(songKey, song);
           this.linePacer.clear();
           this.calibratedLineIdx = -1;
-          this.calibratedRate = 1.0;
+          this.calibratedRate = saved.calibratedRate;
+          this.activeOffsetSec = saved.lyricOffsetSec;
           this.vocalFloor = 0.12;
           this.vocalCeiling = 0.68;
           this.vocalSmooth = 0;
           this.prevVocalRaw = 0;
           this.vocalFlux = 0;
-          this.cadenceMomentum = 1.0;
+          this.cadenceMomentum = saved.calibratedRate;
           this.lastStateKey = "";
         },
 
@@ -2543,9 +2632,12 @@
               1.35,
               Math.max(0.75, expectedSpan / actualGap),
             );
-            this.calibratedRate =
-              this.calibratedRate * 0.65 + ratio * 0.35;
+            this.calibratedRate = Math.min(
+              1.35,
+              Math.max(0.75, this.calibratedRate * 0.65 + ratio * 0.35),
+            );
             this.calibratedLineIdx = anchor;
+            this.persistTrackCalibration(this.currentKey);
           }
         },
 
@@ -3302,7 +3394,7 @@
           this.currentSong = song;
           this.stopLoop();
           this.clearManualScroll();
-          this.resetAutoPacer();
+          this.resetAutoPacer(key, song);
           this.hasTargetScroll = false;
           this.scrollVel = 0;
           this.lastCenteredAnchor = -1;
@@ -3790,7 +3882,6 @@
           this.wordSpans = [];
           this.linePacer.clear();
           this.calibratedLineIdx = -1;
-          this.calibratedRate = 1.0;
           this.lastStateKey = "";
           this.hasTargetScroll = false;
           this.scrollVel = 0;
@@ -3859,9 +3950,7 @@
               }
 
               if (synced && line.time != null) {
-                const offset = Number(
-                  (this.currentSong && this.currentSong.lyricOffsetSec) || 0,
-                );
+                const offset = Number(this.activeOffsetSec || 0);
                 const seekTarget = Math.max(0, line.time - offset);
                 this.linePacer.clear();
                 this.calibratedLineIdx = -1;
@@ -4061,9 +4150,7 @@
           this.updateProgress(t);
           if (!this.lines.length) return;
 
-          const offset = Number(
-            (this.currentSong && this.currentSong.lyricOffsetSec) || 0,
-          );
+          const offset = Number(this.activeOffsetSec || 0);
           const effectiveTime = Math.max(
             0,
             t + (CONFIG.lyricLeadInSec || 0) + offset,
@@ -4110,6 +4197,7 @@
 
         onLeaveMusicSection() {
           this.closeDropdown();
+          this.persistTrackCalibration(this.currentKey);
           this.inSection = false;
           this.playedThisVisit = false;
           this.userSelectedTrack = false;
@@ -4333,12 +4421,14 @@
           });
 
           songPlayer.addEventListener("pause", () => {
+            this.persistTrackCalibration(this.currentKey);
             this.stopLoop();
             this.syncPlayIcon();
             this.syncLyrics(false, this.getExactTime(), 0);
           });
 
           songPlayer.addEventListener("ended", () => {
+            this.persistTrackCalibration(this.currentKey);
             this.stopLoop();
             this.syncPlayIcon();
             if (this.loop) {
@@ -5079,6 +5169,7 @@
       document.addEventListener("visibilitychange", () => {
         if (document.hidden || document.visibilityState !== "visible") {
           document.body.classList.add("is-hidden-tab");
+          MusicEngine.persistTrackCalibration(MusicEngine.currentKey);
           MusicEngine.stopLoop();
           PresenceController.closeSocket();
           if (bgVideo && bgVideo.style.display !== "none") {
@@ -5103,6 +5194,7 @@
       });
 
       window.addEventListener("pagehide", () => {
+        MusicEngine.persistTrackCalibration(MusicEngine.currentKey);
         MusicEngine.stopLoop();
         PresenceController.closeSocket();
         if (rafEmber !== null) cancelAnimationFrame(rafEmber);
