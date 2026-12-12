@@ -27,10 +27,11 @@
         --accent-3: #fdba74;
         --track-accent: #ea580c;
         --track-deep: #9a3412;
-        --lyric-dim: #7c2d12;
-        --lyric-mid: #9a3412;
-        --lyric-hot: #c2410c;
-        --lyric-active: #ea580c;
+        --lyric-dim: rgba(255, 247, 237, 0.32);
+        --lyric-mid: rgba(255, 247, 237, 0.52);
+        --lyric-sung: rgba(255, 247, 237, 0.92);
+        --lyric-sweep: #ffffff;
+        --lyric-glow: rgba(251, 146, 60, 0.42);
         --online: #39d98a;
         --idle: #f5bd4f;
         --dnd: #ff4d6d;
@@ -1096,24 +1097,27 @@
         align-items: center;
         gap: 8px;
         margin: 10px 4px 6px;
-        color: var(--lyric-active);
+        color: var(--accent-2);
         font: 600 clamp(0.56rem, 0.68vw, 0.68rem) var(--mono);
         letter-spacing: 0.15em;
         text-transform: uppercase;
       }
 
+      /* =========================================================
+         APPLE MUSIC STYLE CONTINUOUS WORD SWEEP
+         ========================================================= */
       .lyrics-box {
         position: relative;
         overflow-y: auto;
         height: min(42vh, 380px);
         min-height: 204px;
-        padding: 88px 22px 100px;
+        padding: 92px 22px 104px;
         border: 1px solid rgba(194, 65, 12, 0.34);
         border-radius: 20px;
         background:
           radial-gradient(
             circle at 50% 50%,
-            rgba(194, 65, 12, 0.1),
+            rgba(234, 88, 12, 0.11),
             transparent 66%
           ),
           linear-gradient(
@@ -1147,7 +1151,7 @@
       @media (min-width: 1440px) {
         .lyrics-box {
           height: min(44vh, 420px);
-          padding: 104px 28px 116px;
+          padding: 108px 28px 120px;
         }
       }
 
@@ -1158,60 +1162,106 @@
       .lyric-line {
         margin: 0;
         padding: 9px 8px;
-        color: var(--lyric-dim);
-        font-size: clamp(1.06rem, 1.3vw, 1.44rem);
+        font-size: clamp(1.08rem, 1.32vw, 1.46rem);
         font-weight: 700;
         line-height: 1.38;
         letter-spacing: -0.025em;
-        transform: translate3d(0, 4px, 0) scale(0.94);
-        opacity: 0.6;
+        transform-origin: center center;
+        transform: translate3d(0, 0, 0) scale(0.95);
+        opacity: 0.42;
+        transition:
+          transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+          opacity 0.38s cubic-bezier(0.22, 1, 0.36, 1);
         cursor: pointer;
         user-select: none;
       }
 
-      .lyric-word {
-        display: inline-block;
-        color: var(--lyric-dim);
-        transform: translate3d(0, 0, 0) scale(1);
+      .lyric-line.is-near {
+        opacity: 0.62;
+        transform: translate3d(0, 0, 0) scale(0.97);
       }
 
-      .lyric-line.is-near .lyric-word {
-        color: var(--lyric-mid);
+      .lyric-line.is-past {
+        opacity: 0.56;
+        transform: translate3d(0, -1px, 0) scale(0.97);
       }
 
-      .lyric-line.is-trail .lyric-word {
-        color: var(--lyric-hot);
-      }
-
-      .lyric-line.is-far .lyric-word {
-        color: var(--lyric-dim);
+      .lyric-line.is-far {
+        opacity: 0.32;
+        transform: translate3d(0, 0, 0) scale(0.94);
       }
 
       .lyric-line.is-active {
-        transform: translate3d(0, 0, 0) scale(1.03);
         opacity: 1;
+        transform: translate3d(0, -2px, 0) scale(1.045);
       }
 
-      .lyric-line.is-active .lyric-word.is-spoken {
-        color: var(--lyric-active);
+      .lyric-word {
+        --word-fill: 0%;
+        display: inline-block;
+        background-image: linear-gradient(
+          90deg,
+          var(--lyric-sung) 0%,
+          var(--lyric-sung) calc(var(--word-fill) - 10%),
+          var(--lyric-sweep) calc(var(--word-fill) - 2%),
+          var(--lyric-dim) calc(var(--word-fill) + 6%),
+          var(--lyric-dim) 100%
+        );
+        background-size: 100% 100%;
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        -webkit-text-fill-color: transparent;
+        transform: translate3d(0, 0, 0) scale(1);
+        transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
       }
 
-      .lyric-line.is-active .lyric-word.is-speaking {
-        color: #ff7b1c;
-        transform: translate3d(0, -1.5px, 0) scale(1.06);
-        text-shadow: 0 0 12px rgba(234, 88, 12, 0.55);
+      .lyric-line.is-near .lyric-word {
+        background-image: linear-gradient(
+          90deg,
+          var(--lyric-mid) 0%,
+          var(--lyric-mid) 100%
+        );
+      }
+
+      .lyric-line.is-past .lyric-word {
+        background-image: linear-gradient(
+          90deg,
+          var(--lyric-mid) 0%,
+          var(--lyric-mid) 100%
+        );
+      }
+
+      .lyric-line.is-far .lyric-word {
+        background-image: linear-gradient(
+          90deg,
+          var(--lyric-dim) 0%,
+          var(--lyric-dim) 100%
+        );
+      }
+
+      .lyric-line.is-active .lyric-word {
+        background-image: linear-gradient(
+          90deg,
+          var(--lyric-sung) 0%,
+          var(--lyric-sung) calc(var(--word-fill) - 10%),
+          var(--lyric-sweep) calc(var(--word-fill) - 1.5%),
+          var(--lyric-dim) calc(var(--word-fill) + 7%),
+          var(--lyric-dim) 100%
+        );
+      }
+
+      .lyric-line.is-active .lyric-word.is-sweeping {
+        transform: translate3d(0, -1.5px, 0) scale(1.035);
+        filter: drop-shadow(0 0 10px var(--lyric-glow));
       }
 
       .lyric-line:hover .lyric-word {
-        color: var(--lyric-hot);
+        filter: brightness(1.18);
       }
 
-      .lyrics-box.is-user-scrolling .lyric-line {
-        opacity: 0.85;
-      }
-
-      .lyrics-box.is-user-scrolling .lyric-line.is-active {
-        opacity: 1;
+      .lyrics-box.is-user-scrolling .lyric-line:not(.is-active) {
+        opacity: 0.76;
       }
 
       .music-footer-bar {
@@ -1786,7 +1836,6 @@
       let manualScrollClearTimer = null;
       let lastActiveLyricIndex = -1;
       let lastSweptLineIndex = -1;
-      let lastSweptWordIndex = -1;
       let lastRenderedSec = -1;
       let lastRenderedPct = -1;
       let loopCurrentTrack = false;
@@ -2042,7 +2091,7 @@
         const tokens = text.trim().split(/\s+/).filter(Boolean);
         let totalWeight = 0;
         const words = tokens.map((token) => {
-          const weight = countWordSyllables(token) + 0.2;
+          const weight = countWordSyllables(token) + 0.25;
           totalWeight += weight;
           return { token, weight };
         });
@@ -2077,7 +2126,7 @@
         return raw.map((line, i) => {
           const next = raw[i + 1];
           const windowSec = next
-            ? Math.max(0.3, Math.min(7.5, next.time - line.time))
+            ? Math.max(0.35, Math.min(7.5, next.time - line.time))
             : 3.0;
           return {
             ...line,
@@ -2118,46 +2167,43 @@
           const delta = activeIndex >= 0 ? i - activeIndex : 99;
           const dist = Math.abs(delta);
           const isActive = i === activeIndex;
-          const isTrail = activeIndex >= 0 && (delta === -1 || delta === -2);
-          const isNear = activeIndex >= 0 && !isTrail && dist <= 2;
+          const isPast = activeIndex >= 0 && delta < 0 && dist <= 2;
+          const isNear = activeIndex >= 0 && delta > 0 && dist <= 2;
           const isFar = activeIndex >= 0 && dist >= 3;
 
           el.classList.toggle("is-active", isActive);
-          el.classList.toggle("is-trail", isTrail);
+          el.classList.toggle("is-past", isPast);
           el.classList.toggle("is-near", isNear);
           el.classList.toggle("is-far", isFar);
         }
       }
 
-      function resetLineSpans(lineIdx, markSpoken) {
+      function finalizeLineSpans(lineIdx, completed) {
         const spans = lyricWordSpans[lineIdx];
         if (!spans) return;
+        const fill = completed ? "115%" : "0%";
         for (let w = 0; w < spans.length; w += 1) {
-          spans[w].classList.remove("is-speaking");
-          spans[w].classList.toggle("is-spoken", markSpoken);
+          spans[w].style.setProperty("--word-fill", fill);
+          spans[w].classList.remove("is-sweeping");
         }
       }
 
-      function applyWordSweep(activeIndex, currentTime) {
+      function applyAppleSweep(activeIndex, currentTime) {
         setLineClasses(activeIndex);
 
-        if (
-          lastSweptLineIndex >= 0 &&
-          lastSweptLineIndex !== activeIndex
-        ) {
-          resetLineSpans(
+        if (lastSweptLineIndex >= 0 && lastSweptLineIndex !== activeIndex) {
+          finalizeLineSpans(
             lastSweptLineIndex,
             lastSweptLineIndex < activeIndex,
           );
-          lastSweptWordIndex = -1;
         }
 
         if (activeIndex < 0 || !lyricLines[activeIndex]) {
           lastSweptLineIndex = -1;
-          lastSweptWordIndex = -1;
           return;
         }
 
+        lastSweptLineIndex = activeIndex;
         const lineData = lyricLines[activeIndex];
         const spans = lyricWordSpans[activeIndex] || [];
         if (lineData.time == null || !spans.length) return;
@@ -2169,33 +2215,24 @@
         );
         const plan = lineData.wordPlan || [];
 
-        let activeWordIdx = -1;
-        for (let w = 0; w < plan.length; w += 1) {
-          if (prog >= plan[w].startRatio && prog <= plan[w].endRatio) {
-            activeWordIdx = w;
-            break;
-          }
-          if (prog > plan[w].endRatio) {
-            activeWordIdx = w;
-          }
-        }
-
-        if (
-          activeIndex === lastSweptLineIndex &&
-          activeWordIdx === lastSweptWordIndex
-        ) {
-          return;
-        }
-
-        lastSweptLineIndex = activeIndex;
-        lastSweptWordIndex = activeWordIdx;
-
         for (let w = 0; w < spans.length; w += 1) {
           const span = spans[w];
-          const isSpeaking = w === activeWordIdx && prog <= (plan[w]?.endRatio ?? 1);
-          const isSpoken = w < activeWordIdx || (w === activeWordIdx && prog > (plan[w]?.endRatio ?? 1));
-          span.classList.toggle("is-speaking", isSpeaking);
-          span.classList.toggle("is-spoken", isSpoken);
+          const wp = plan[w];
+          if (!wp) continue;
+          const spanLen = Math.max(0.04, wp.endRatio - wp.startRatio);
+          let localProg = 0;
+          let isSweeping = false;
+
+          if (prog >= wp.endRatio) {
+            localProg = 1;
+          } else if (prog > wp.startRatio) {
+            localProg = (prog - wp.startRatio) / spanLen;
+            isSweeping = true;
+          }
+
+          const fillPct = `${(localProg * 115).toFixed(1)}%`;
+          span.style.setProperty("--word-fill", fillPct);
+          span.classList.toggle("is-sweeping", isSweeping);
         }
       }
 
@@ -2206,7 +2243,7 @@
           activeEl.offsetTop - boxHeight * 0.5 + activeEl.offsetHeight * 0.5;
         lyricsBox.scrollTo({
           top: Math.max(0, targetTop),
-          behavior: "auto",
+          behavior: reducedMotion ? "auto" : "smooth",
         });
       }
 
@@ -2218,7 +2255,6 @@
         lyricWordSpans = [];
         lastActiveLyricIndex = -1;
         lastSweptLineIndex = -1;
-        lastSweptWordIndex = -1;
 
         if (!lines.length) {
           const empty = document.createElement("p");
@@ -2355,7 +2391,7 @@
         }
 
         const lineChanged = activeIndex !== lastActiveLyricIndex;
-        applyWordSweep(activeIndex, effectiveTime);
+        applyAppleSweep(activeIndex, effectiveTime);
 
         if (lineChanged) {
           const activeEl = activeIndex >= 0 ? lyricElements[activeIndex] : null;
@@ -2399,7 +2435,6 @@
         stopLyricLoop();
         lastActiveLyricIndex = -1;
         lastSweptLineIndex = -1;
-        lastSweptWordIndex = -1;
         lastRenderedSec = -1;
         lastRenderedPct = -1;
 
