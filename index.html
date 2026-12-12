@@ -877,7 +877,9 @@
           aria-label="Timed lyrics"
         ></div>
       </div>
-      <a class="scroll-cue" href="#profile-section">↑ &nbsp; back to profile</a>
+      <a class="scroll-cue" id="to-profile-cue" href="#profile-section">
+        ↑ &nbsp; back to profile
+      </a>
     </section>
 
     <div class="toast" id="toast" role="status" aria-live="polite">
@@ -967,6 +969,7 @@
       const $ = (id) => document.getElementById(id);
       const card = $("profile-card"),
         spotifyCard = $("spotify-card"),
+        profileSection = $("profile-section"),
         musicSection = $("music-section"),
         lyricsBox = $("lyrics-box"),
         lyricsStatus = $("lyrics-status"),
@@ -1240,7 +1243,16 @@
       let lyricLines = [];
       let lyricElements = [];
       let hasEntered = false;
-      let autoplayTriggered = false;
+      let inMusicView = false;
+      let hasPlayedInCurrentVisit = false;
+      let userPickedSong = false;
+
+      function pickRandomSongKey(excludeKey = null) {
+        const keys = Object.keys(CONFIG.songs);
+        if (keys.length <= 1) return keys[0];
+        const pool = excludeKey ? keys.filter((k) => k !== excludeKey) : keys;
+        return pool[Math.floor(Math.random() * pool.length)];
+      }
 
       function stepTrack(delta) {
         const keys = Object.keys(CONFIG.songs);
@@ -1264,7 +1276,7 @@
       });
 
       playToggleBtn.addEventListener("click", () => {
-        autoplayTriggered = true;
+        hasPlayedInCurrentVisit = true;
         if (songPlayer.paused) {
           songPlayer.play().catch(() => {});
         } else {
@@ -1491,7 +1503,8 @@
         const token = ++activeSongToken;
         manualLyricScrollUntil = 0;
         lastActiveLyricIndex = -1;
-        bassMap = bassCache.get(song.file) || new Array(BAR_COUNT).fill(DEFAULT_BASS_LEVEL);
+        bassMap =
+          bassCache.get(song.file) || new Array(BAR_COUNT).fill(DEFAULT_BASS_LEVEL);
 
         songSelect.value = songKey;
         songPlayer.pause();
@@ -1510,18 +1523,35 @@
       }
 
       songSelect.addEventListener("change", () => {
-        autoplayTriggered = true;
+        userPickedSong = true;
+        hasPlayedInCurrentVisit = true;
         selectSong(songSelect.value, true);
       });
 
-      const initialSongs = Object.keys(CONFIG.songs);
-      const initialRandomKey =
-        initialSongs[Math.floor(Math.random() * initialSongs.length)];
-      selectSong(initialRandomKey, false);
+      selectSong(pickRandomSongKey(), false);
 
-      function startMusicNow() {
-        if (!songPlayer.paused) return;
-        songPlayer.play().catch(() => {});
+      function enterMusicSection() {
+        if (!hasEntered || inMusicView) return;
+        inMusicView = true;
+        if (!hasPlayedInCurrentVisit) {
+          hasPlayedInCurrentVisit = true;
+          if (!userPickedSong) {
+            const nextRandom = pickRandomSongKey(songSelect.value);
+            selectSong(nextRandom, true);
+          } else if (songPlayer.paused) {
+            songPlayer.play().catch(() => {});
+          }
+        }
+      }
+
+      function returnToProfileSection() {
+        if (!inMusicView && songPlayer.paused) return;
+        inMusicView = false;
+        hasPlayedInCurrentVisit = false;
+        userPickedSong = false;
+        if (!songPlayer.paused) {
+          songPlayer.pause();
+        }
       }
 
       $("enter-button").addEventListener("click", () => {
@@ -1534,36 +1564,52 @@
           .catch(() => {});
       });
 
-      function checkMusicAutoplay() {
-        if (!hasEntered || autoplayTriggered) return;
-        const rect = musicSection.getBoundingClientRect();
-        if (rect.top < window.innerHeight * 0.85 && rect.bottom > 80) {
-          autoplayTriggered = true;
-          startMusicNow();
+      function checkSectionScrollState() {
+        if (!hasEntered) return;
+        const musicRect = musicSection.getBoundingClientRect();
+        const profileRect = profileSection.getBoundingClientRect();
+        const vh = window.innerHeight;
+
+        const musicCentered =
+          musicRect.top <= vh * 0.45 && musicRect.bottom >= vh * 0.55;
+        const profileCentered =
+          profileRect.top <= vh * 0.45 && profileRect.bottom >= vh * 0.55;
+
+        if (musicCentered) {
+          enterMusicSection();
+        } else if (profileCentered) {
+          returnToProfileSection();
         }
       }
 
-      window.addEventListener("scroll", checkMusicAutoplay, { passive: true });
-      window.addEventListener("wheel", checkMusicAutoplay, { passive: true });
-      window.addEventListener("touchmove", checkMusicAutoplay, { passive: true });
+      window.addEventListener("scroll", checkSectionScrollState, { passive: true });
+      window.addEventListener("wheel", checkSectionScrollState, { passive: true });
+      window.addEventListener("touchmove", checkSectionScrollState, { passive: true });
 
       $("to-music-cue").addEventListener("click", () => {
         hasEntered = true;
-        autoplayTriggered = true;
-        startMusicNow();
+        enterMusicSection();
       });
 
-      const musicObserver = new IntersectionObserver(
+      $("to-profile-cue").addEventListener("click", () => {
+        returnToProfileSection();
+      });
+
+      const sectionObserver = new IntersectionObserver(
         (entries) => {
           entries.forEach((entry) => {
-            if (entry.isIntersecting) {
-              checkMusicAutoplay();
+            if (!hasEntered || !entry.isIntersecting) return;
+            if (entry.target === musicSection) {
+              enterMusicSection();
+            } else if (entry.target === profileSection) {
+              returnToProfileSection();
             }
           });
         },
-        { threshold: 0.1 },
+        { threshold: 0.6 },
       );
-      musicObserver.observe(musicSection);
+      sectionObserver.observe(musicSection);
+      sectionObserver.observe(profileSection);
 
       function updateClock() {
         try {
