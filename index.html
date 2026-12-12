@@ -9,7 +9,7 @@
     <meta name="theme-color" content="#050507" />
     <meta
       name="description"
-      content="MrLeadOxy — links, socials, lyrics, and Discord presence."
+      content="MrLeadOxy — links, socials, Spotify, lyrics, and Discord presence."
     />
     <title>MrLeadOxy</title>
     <style>
@@ -966,7 +966,7 @@
         top: calc(100% + 6px);
         right: 0;
         z-index: 40;
-        width: max(100%, 172px);
+        width: max(100%, 176px);
         padding: 5px;
         border: 1px solid rgba(234, 88, 12, 0.38);
         border-radius: 13px;
@@ -1026,8 +1026,8 @@
       .player-deck {
         display: flex;
         flex-direction: column;
-        gap: 7px;
-        padding: 9px 11px;
+        gap: 8px;
+        padding: 10px 12px;
         border: 1px solid rgba(234, 88, 12, 0.28);
         border-radius: 15px;
         background: linear-gradient(
@@ -1038,26 +1038,47 @@
         box-shadow: inset 0 1px rgba(255, 237, 213, 0.05);
       }
 
+      /* Dynamic time & scrubber rail */
       .timeline-row {
+        position: relative;
         display: flex;
         align-items: center;
+        padding: 5px 0;
       }
 
       .scrubber-track {
         position: relative;
         flex: 1;
-        height: 6px;
+        height: 14px;
         border-radius: 999px;
-        background: rgba(234, 88, 12, 0.24);
+        background:
+          repeating-linear-gradient(
+            90deg,
+            rgba(251, 146, 60, 0.28) 0px,
+            rgba(251, 146, 60, 0.28) 2px,
+            transparent 2px,
+            transparent 10px
+          ),
+          linear-gradient(
+            90deg,
+            rgba(124, 45, 18, 0.36),
+            rgba(234, 88, 12, 0.18) 50%,
+            rgba(124, 45, 18, 0.36)
+          );
+        border: 1px solid rgba(234, 88, 12, 0.28);
         cursor: pointer;
         touch-action: none;
         user-select: none;
-        transition: height 0.12s cubic-bezier(0.22, 1, 0.36, 1);
+        overflow: visible;
+        transition:
+          border-color 0.14s ease,
+          box-shadow 0.14s ease;
       }
 
       .scrubber-track:hover,
       .scrubber-track.is-scrubbing {
-        height: 8px;
+        border-color: var(--accent-2);
+        box-shadow: 0 0 14px rgba(234, 88, 12, 0.26);
       }
 
       .scrubber-fill {
@@ -1065,7 +1086,21 @@
         inset: 0 auto 0 0;
         width: 0%;
         border-radius: 999px;
-        background: linear-gradient(90deg, var(--track-deep), var(--track-accent), var(--accent-3));
+        background:
+          repeating-linear-gradient(
+            90deg,
+            rgba(255, 237, 213, 0.26) 0px,
+            rgba(255, 237, 213, 0.26) 2px,
+            transparent 2px,
+            transparent 10px
+          ),
+          linear-gradient(
+            90deg,
+            var(--track-deep),
+            var(--track-accent),
+            var(--accent-2)
+          );
+        box-shadow: 0 0 12px rgba(234, 88, 12, 0.42);
         pointer-events: none;
       }
 
@@ -1073,82 +1108,64 @@
         position: absolute;
         top: 50%;
         left: 0%;
-        width: 12px;
-        height: 12px;
-        border-radius: 50%;
+        width: 4px;
+        height: 20px;
+        border-radius: 999px;
         background: var(--accent-3);
-        box-shadow: 0 0 10px var(--track-glow);
+        box-shadow:
+          0 0 10px rgba(251, 146, 60, 0.95),
+          0 0 2px #ffffff;
         transform: translate3d(-50%, -50%, 0);
         pointer-events: none;
-        transition: transform 0.12s cubic-bezier(0.22, 1, 0.36, 1);
+        transition:
+          height 0.12s cubic-bezier(0.22, 1, 0.36, 1),
+          width 0.12s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      .scrubber-track:hover .scrubber-thumb,
+      .scrubber-track.is-scrubbing .scrubber-thumb {
+        width: 5px;
+        height: 22px;
       }
 
       .wave-times {
         display: grid;
         grid-template-columns: 1fr auto 1fr;
         align-items: center;
-        font: 500 clamp(0.6rem, 0.72vw, 0.72rem) var(--mono);
+        font: 600 clamp(0.62rem, 0.74vw, 0.74rem) var(--mono);
         font-variant-numeric: tabular-nums;
         color: var(--muted);
       }
 
       #time-current {
         justify-self: start;
+        color: var(--accent-3);
       }
 
-      .deck-status-note {
+      .time-mode-pill {
         justify-self: center;
+        padding: 2px 8px;
+        border-radius: 999px;
+        border: 1px solid rgba(251, 146, 60, 0.32);
+        background: rgba(234, 88, 12, 0.14);
         color: var(--accent-2);
-        font-size: 0.58rem;
-        letter-spacing: 0.1em;
-        text-transform: uppercase;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        max-width: 180px;
+        font-size: 0.56rem;
+        letter-spacing: 0.08em;
+        cursor: pointer;
+        transition:
+          border-color 0.14s ease,
+          background 0.14s ease,
+          color 0.14s ease;
+      }
+
+      .time-mode-pill:hover {
+        border-color: var(--accent-2);
+        background: rgba(234, 88, 12, 0.24);
+        color: #ffffff;
       }
 
       #time-total {
         justify-self: end;
-      }
-
-      /* Distinct top transient pulse & peak-hold strip */
-      .energy-strip {
-        display: grid;
-        grid-template-columns: 64px minmax(0, 1fr) 54px;
-        align-items: center;
-        gap: 9px;
-        padding: 6px 10px;
-        border-radius: 11px;
-        border: 1px solid rgba(251, 146, 60, 0.28);
-        background:
-          linear-gradient(
-            90deg,
-            rgba(234, 88, 12, 0.16),
-            rgba(18, 11, 8, 0.92) 48%,
-            rgba(124, 45, 18, 0.22)
-          );
-      }
-
-      .energy-tag {
-        font: 700 0.56rem var(--mono);
-        letter-spacing: 0.12em;
-        text-transform: uppercase;
-        color: var(--accent-2);
-        text-align: left;
-      }
-
-      .energy-canvas {
-        height: 16px;
-        display: block;
-        width: 100%;
-      }
-
-      .energy-readout {
-        font: 700 0.58rem var(--mono);
-        font-variant-numeric: tabular-nums;
-        color: var(--accent-3);
-        text-align: right;
       }
 
       .transport-controls {
@@ -1819,14 +1836,15 @@
 
           <div class="wave-times">
             <span id="time-current">0:00</span>
-            <span class="deck-status-note" id="deck-status-note">READY</span>
+            <button
+              class="time-mode-pill"
+              id="time-mode-btn"
+              type="button"
+              title="Switch time readout mode"
+            >
+              0%
+            </button>
             <span id="time-total">0:00</span>
-          </div>
-
-          <div class="energy-strip" aria-label="Transient pulse and peak meter">
-            <span class="energy-tag" id="energy-label">PULSE</span>
-            <canvas class="energy-canvas" id="energy-canvas"></canvas>
-            <span class="energy-readout" id="energy-readout">0%</span>
           </div>
 
           <div class="transport-controls">
@@ -1910,7 +1928,7 @@
               type="button"
               aria-pressed="false"
               aria-label="Toggle artist tag mode"
-              title="Click lines to assign artist"
+              title="Click lyrics to assign exact artist"
             >
               TAG
             </button>
@@ -1972,6 +1990,7 @@
       );
       document.head.appendChild(fontLink);
 
+      // Per-artist color palettes (add any extra artists here or per-song in artistColors)
       const ARTIST_PALETTES = {
         "Lil Durk": {
           swatch: "#fb923c",
@@ -1983,6 +2002,18 @@
           swatch: "#38bdf8",
           dim: "rgba(100, 150, 175, 0.36)",
           mid: "rgba(56, 189, 248, 0.64)",
+          sung: "#ffffff",
+        },
+        "Polo G": {
+          swatch: "#60a5fa",
+          dim: "rgba(96, 130, 175, 0.36)",
+          mid: "rgba(96, 165, 250, 0.64)",
+          sung: "#ffffff",
+        },
+        "King Von": {
+          swatch: "#f87171",
+          dim: "rgba(175, 105, 105, 0.36)",
+          mid: "rgba(248, 113, 113, 0.64)",
           sung: "#ffffff",
         },
       };
@@ -2006,9 +2037,27 @@
           mid: "rgba(250, 204, 21, 0.64)",
           sung: "#ffffff",
         },
+        {
+          swatch: "#c084fc",
+          dim: "rgba(145, 110, 175, 0.36)",
+          mid: "rgba(192, 132, 252, 0.64)",
+          sung: "#ffffff",
+        },
       ];
 
-      function getArtistPalette(artistName, roster = []) {
+      function getArtistPalette(artistName, roster = [], song = null) {
+        if (song && song.artistColors && artistName && song.artistColors[artistName]) {
+          const custom = song.artistColors[artistName];
+          if (typeof custom === "string") {
+            return {
+              swatch: custom,
+              dim: "rgba(168, 162, 158, 0.36)",
+              mid: custom,
+              sung: "#ffffff",
+            };
+          }
+          return custom;
+        }
         if (artistName && ARTIST_PALETTES[artistName]) {
           return ARTIST_PALETTES[artistName];
         }
@@ -2080,6 +2129,13 @@
             svg: '<circle cx="12" cy="12" r="9" /><path d="M7 9.2c3.5-1 7.2-.6 10.2 1.2M8 12.2c2.8-.7 5.8-.3 8.2 1.1M9 15.1c2.1-.5 4.2-.2 6 .8" />',
           },
         ],
+        /*
+         * Add new songs here:
+         * - `artists`: optional array of artists on the song (otherwise split from `artist`)
+         * - `artistWindows`: optional [[startSec, endSec, "Artist Name"], ...]
+         * - `lyricArtists`: optional array mapping exact lyric line index -> "Artist Name"
+         * - Or toggle TAG mode and click any lyric line directly to assign its artist!
+         */
         songs: {
           "248": {
             title: "248",
@@ -2144,13 +2200,9 @@
         scrubberFill = $("scrubber-fill"),
         scrubberThumb = $("scrubber-thumb"),
         timeCurrent = $("time-current"),
+        timeModeBtn = $("time-mode-btn"),
         timeTotal = $("time-total"),
-        deckStatusNote = $("deck-status-note"),
         stageModeLabel = $("stage-mode-label"),
-        energyCanvas = $("energy-canvas"),
-        energyCtx = energyCanvas ? energyCanvas.getContext("2d") : null,
-        energyLabel = $("energy-label"),
-        energyReadout = $("energy-readout"),
         emberWaveCanvas = $("ember-wave-canvas"),
         emberWaveCtx = emberWaveCanvas ? emberWaveCanvas.getContext("2d") : null,
         muteBtn = $("mute-btn"),
@@ -2160,12 +2212,6 @@
         reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
       const OVERRIDE_STORAGE_KEY = "mrleadoxy_artist_overrides_v1";
-
-      function setDeckStatus(text) {
-        if (deckStatusNote && deckStatusNote.textContent !== text) {
-          deckStatusNote.textContent = text;
-        }
-      }
 
       function showToast(message) {
         const toast = $("toast");
@@ -2215,6 +2261,11 @@
       }
 
       function splitSongArtists(song) {
+        if (song && Array.isArray(song.artists) && song.artists.length > 0) {
+          return Array.from(
+            new Set(song.artists.map((s) => String(s).trim()).filter(Boolean)),
+          );
+        }
         const raw = String((song && song.artist) || "")
           .split(/\s*(?:feat\.?|ft\.?|featuring|with|x|&|,|\+)\s*/i)
           .map((s) => s.trim())
@@ -2223,10 +2274,28 @@
         return song && song.lyricArtist ? [song.lyricArtist] : [];
       }
 
-      function getRosterForSong(song) {
+      function getRosterForSong(song, songKey = null) {
         const split = splitSongArtists(song);
         const mapped = Object.keys((song && song.artistColors) || {});
-        const combined = Array.from(new Set([...split, ...mapped]));
+        const fromLyricArtists = Array.isArray(song && song.lyricArtists)
+          ? song.lyricArtists.filter(Boolean)
+          : [];
+        const fromWindows = Array.isArray(song && song.artistWindows)
+          ? song.artistWindows.map((w) => w && w[2]).filter(Boolean)
+          : [];
+        const fromOverrides =
+          songKey && artistOverridesBySong[songKey]
+            ? Object.values(artistOverridesBySong[songKey]).filter(Boolean)
+            : [];
+        const combined = Array.from(
+          new Set([
+            ...split,
+            ...mapped,
+            ...fromLyricArtists,
+            ...fromWindows,
+            ...fromOverrides,
+          ]),
+        );
         return combined.length > 0
           ? combined
           : [song.lyricArtist || song.artist || "Lil Durk"];
@@ -2311,6 +2380,7 @@
         speedIndex: 0,
         autoLock: true,
         tagMode: false,
+        timeMode: 0, // 0 = progress %, 1 = remaining -M:SS, 2 = speed & rate
         inSection: false,
         playedThisVisit: false,
         userSelectedTrack: false,
@@ -2322,23 +2392,17 @@
         lastMeterMs: 0,
         lastSec: -1,
         lastPct: -1,
+        lastTimePillText: "",
         lastCenteredAnchor: -1,
         lastStateKey: "",
         lastLowCss: "",
         lastVocalCss: "",
-        lastEnergyPct: -1,
-        lastEnergyTag: "",
         lastStageTag: "",
-        meterW: 0,
-        meterH: 0,
-        meterDpr: 0,
         waveW: 0,
         waveH: 0,
         waveDpr: 0,
         activeOffsetSec: 0,
         lyricPulse: 0,
-        peakHold: 0,
-        transientSpike: 0,
 
         targetScrollTop: 0,
         scrollVel: 0,
@@ -2368,7 +2432,7 @@
           this.syncMuteIcon();
           this.syncPlayIcon();
           this.applySongVisuals(this.currentSong);
-          this.renderMeter({ overall: 0, low: 0, vocal: 0, air: 0 }, true, 0);
+          this.renderMeter({ overall: 0, low: 0, vocal: 0, air: 0 }, true);
           this.loadTrack(this.pickRandomKey(), { autoplay: false });
         },
 
@@ -2379,8 +2443,6 @@
           this.userSelectedTrack = false;
           this.pausedByUser = true;
           this.lyricPulse = 0;
-          this.peakHold = 0;
-          this.transientSpike = 0;
           this.stopLoop();
           try {
             songPlayer.pause();
@@ -2392,7 +2454,7 @@
         },
 
         highlightLegendArtist(artistName) {
-          const roster = getRosterForSong(this.currentSong);
+          const roster = getRosterForSong(this.currentSong, this.currentKey);
           const target = String(
             artistName || roster[0] || this.currentSong.artist || "",
           ).toLowerCase();
@@ -2487,9 +2549,9 @@
           style.setProperty("--track-deep", BASE_SITE_DEEP);
           style.setProperty("--track-glow", BASE_SITE_GLOW);
 
-          const roster = getRosterForSong(song);
+          const roster = getRosterForSong(song, this.currentKey);
           const primaryArtist = roster[0] || song.lyricArtist || song.artist;
-          const primaryPalette = getArtistPalette(primaryArtist, roster);
+          const primaryPalette = getArtistPalette(primaryArtist, roster, song);
           style.setProperty("--lyric-dim", primaryPalette.dim);
           style.setProperty("--lyric-mid", primaryPalette.mid);
           style.setProperty("--lyric-sung", primaryPalette.sung);
@@ -2505,11 +2567,11 @@
 
         renderLegend(song) {
           if (!artistLegend) return;
-          const roster = getRosterForSong(song);
+          const roster = getRosterForSong(song, this.currentKey);
           const frag = document.createDocumentFragment();
           for (let i = 0; i < roster.length; i += 1) {
             const artistName = roster[i];
-            const pal = getArtistPalette(artistName, roster);
+            const pal = getArtistPalette(artistName, roster, song);
             const item = document.createElement("span");
             item.className = "artist-legend-item";
             item.dataset.artist = artistName;
@@ -2581,7 +2643,7 @@
           saveArtistOverrides();
         },
 
-        extractArtistCue(rawText, song) {
+        extractArtistCue(rawText, song, songKey = this.currentKey) {
           let text = String(rawText || "").trim();
           let detected = null;
 
@@ -2593,7 +2655,7 @@
             const colonCue = text.match(/^([A-Za-z0-9 .&'_-]{1,32}):\s+(.+)$/);
             if (colonCue) {
               const candidate = colonCue[1].trim().toLowerCase();
-              const isKnown = getRosterForSong(song).some(
+              const isKnown = getRosterForSong(song, songKey).some(
                 (a) =>
                   a.toLowerCase() === candidate ||
                   a.toLowerCase().includes(candidate),
@@ -2611,7 +2673,7 @@
             );
             if (inlineCue) {
               const cueVal = inlineCue[1].trim().toLowerCase();
-              const matched = getRosterForSong(song).find(
+              const matched = getRosterForSong(song, songKey).find(
                 (k) =>
                   k.toLowerCase() === cueVal ||
                   cueVal.includes(k.toLowerCase()) ||
@@ -2635,17 +2697,24 @@
         },
 
         assignLineArtists(parsedLines, song, songKey = this.currentKey) {
-          const roster = getRosterForSong(song);
+          const roster = getRosterForSong(song, songKey);
           let currentArtist =
             roster[0] || song.lyricArtist || song.artist || "";
+          const perLineMap =
+            song && Array.isArray(song.lyricArtists) ? song.lyricArtists : null;
 
           return parsedLines.map((line, idx) => {
-            const cue = this.extractArtistCue(line.text, song);
+            const cue = this.extractArtistCue(line.text, song, songKey);
             const cleanText = cue.text || line.text;
             const saved = this.getLineOverride(songKey, line, idx);
+            const configLineArtist =
+              perLineMap && typeof perLineMap[idx] === "string" && perLineMap[idx].trim()
+                ? perLineMap[idx].trim()
+                : null;
             const winArtist = this.getWindowArtist(song, line.time);
 
             if (saved) currentArtist = saved;
+            else if (configLineArtist) currentArtist = configLineArtist;
             else if (cue.artist) currentArtist = cue.artist;
             else if (winArtist) currentArtist = winArtist;
 
@@ -2658,7 +2727,7 @@
               ...line,
               text: cleanText,
               artist: currentArtist,
-              palette: getArtistPalette(currentArtist, roster),
+              palette: getArtistPalette(currentArtist, roster, song),
               isTagHit,
               vocalSpan,
               wordModel:
@@ -2984,8 +3053,7 @@
           ctx.restore();
         },
 
-        renderMeter(bands, force = false, dtSec = 1 / 60) {
-          const prevOverall = this.overallEnergy;
+        renderMeter(bands, force = false) {
           const attack = (cur, target) =>
             target < cur
               ? cur + (target - cur) * 0.92
@@ -2996,26 +3064,6 @@
           this.vocalEnergy = attack(this.vocalEnergy, bands.vocal);
           this.airEnergy = attack(this.airEnergy, bands.air || 0);
 
-          const jump = Math.max(0, this.overallEnergy - prevOverall);
-          if (jump > 0.035) {
-            this.transientSpike = Math.min(1, this.transientSpike + jump * 2.6);
-          } else {
-            this.transientSpike = Math.max(
-              0,
-              this.transientSpike - dtSec * 3.2,
-            );
-          }
-
-          const liveLevel = Math.min(
-            1,
-            this.overallEnergy * 0.78 + this.transientSpike * 0.35,
-          );
-          if (liveLevel >= this.peakHold) {
-            this.peakHold = liveLevel;
-          } else {
-            this.peakHold = Math.max(0, this.peakHold - dtSec * 0.42);
-          }
-
           if (bands.vocal === 0 || this.vocalEnergy < 0.04) {
             this.vocalEnergy = 0;
           }
@@ -3025,8 +3073,6 @@
             this.vocalEnergy = 0;
             this.airEnergy = 0;
             this.lyricPulse = 0;
-            this.peakHold = 0;
-            this.transientSpike = 0;
           }
 
           const lowCss = this.lowEnergy.toFixed(3);
@@ -3041,99 +3087,11 @@
             spotifyCard.style.setProperty("--vocal-energy", vocalCss);
           }
 
-          const pct = Math.round(liveLevel * 100);
-          if (pct !== this.lastEnergyPct) {
-            this.lastEnergyPct = pct;
-            energyReadout.textContent = `${pct}%`;
-          }
-
-          const nextTag =
-            pct === 0
-              ? "PULSE"
-              : this.transientSpike >= 0.45
-                ? "KICK HIT"
-                : this.vocalEnergy >= 0.54
-                  ? "VOCAL HEAT"
-                  : "SURGE";
-          if (nextTag !== this.lastEnergyTag) {
-            this.lastEnergyTag = nextTag;
-            energyLabel.textContent = nextTag;
-          }
-
           const now = performance.now();
           if (!force && now - this.lastMeterMs < 24) return;
           this.lastMeterMs = now;
 
           this.renderReactiveStage(force);
-
-          if (!energyCanvas || !energyCtx) return;
-          if (!force && !this.inSection) return;
-
-          const dpr = Math.min(window.devicePixelRatio || 1, 2);
-          const w = energyCanvas.clientWidth || 160;
-          const h = energyCanvas.clientHeight || 16;
-          if (w !== this.meterW || h !== this.meterH || dpr !== this.meterDpr) {
-            this.meterW = w;
-            this.meterH = h;
-            this.meterDpr = dpr;
-            energyCanvas.width = Math.max(1, Math.floor(w * dpr));
-            energyCanvas.height = Math.max(1, Math.floor(h * dpr));
-          }
-
-          energyCtx.save();
-          energyCtx.scale(dpr, dpr);
-          energyCtx.clearRect(0, 0, w, h);
-
-          // Distinct top meter: continuous hot-ember capsule + peak marker + transient spark
-          const midY = h * 0.5;
-          const trackH = 6;
-          const trackY = midY - trackH * 0.5;
-          const radius = trackH * 0.5;
-
-          energyCtx.fillStyle = "rgba(124, 45, 18, 0.42)";
-          energyCtx.beginPath();
-          energyCtx.roundRect(2, trackY, Math.max(4, w - 4), trackH, radius);
-          energyCtx.fill();
-
-          const fillW = Math.max(0, (w - 4) * liveLevel);
-          if (fillW > 1) {
-            const grad = energyCtx.createLinearGradient(2, 0, 2 + fillW, 0);
-            grad.addColorStop(0, BASE_SITE_DEEP);
-            grad.addColorStop(0.6, BASE_SITE_ACCENT);
-            grad.addColorStop(1, BASE_SITE_BRIGHT);
-            energyCtx.fillStyle = grad;
-            energyCtx.beginPath();
-            energyCtx.roundRect(2, trackY, fillW, trackH, radius);
-            energyCtx.fill();
-          }
-
-          if (this.peakHold > 0.05) {
-            const peakX = 2 + Math.min(w - 5, (w - 4) * this.peakHold);
-            energyCtx.fillStyle = "#ffedd5";
-            energyCtx.fillRect(peakX, 2, 2.2, h - 4);
-          }
-
-          if (this.transientSpike > 0.08) {
-            const tipX = 2 + Math.min(w - 6, fillW);
-            const glowR = 3 + this.transientSpike * 5;
-            const spark = energyCtx.createRadialGradient(
-              tipX,
-              midY,
-              0,
-              tipX,
-              midY,
-              glowR,
-            );
-            spark.addColorStop(0, "rgba(255, 237, 213, 0.95)");
-            spark.addColorStop(0.5, "rgba(251, 146, 60, 0.55)");
-            spark.addColorStop(1, "rgba(234, 88, 12, 0)");
-            energyCtx.fillStyle = spark;
-            energyCtx.beginPath();
-            energyCtx.arc(tipX, midY, glowR, 0, Math.PI * 2);
-            energyCtx.fill();
-          }
-
-          energyCtx.restore();
         },
 
         getExactTime() {
@@ -3157,16 +3115,6 @@
           playToggleBtn.title = playing
             ? "Pause song (Space)"
             : "Play song (Space)";
-
-          if (songPlayer.error) {
-            setDeckStatus("NO AUDIO FILE");
-          } else if (songPlayer.seeking) {
-            setDeckStatus("SEEKING");
-          } else if (playing) {
-            setDeckStatus("PLAYING");
-          } else if (songPlayer.readyState >= 2) {
-            setDeckStatus("PAUSED");
-          }
 
           if (playing) {
             setSvgPaths(playToggleIcon, [
@@ -3236,6 +3184,21 @@
             scrubberFill.style.width = pct;
             scrubberThumb.style.left = pct;
           }
+
+          if (timeModeBtn) {
+            let pillText = `${Math.round(ratio * 100)}%`;
+            if (this.timeMode === 1) {
+              const rem = dur > 0 ? Math.max(0, dur - cur) : 0;
+              pillText = `-${formatTime(rem)}`;
+            } else if (this.timeMode === 2) {
+              const rate = this.getPlaybackRate();
+              pillText = `${rate.toFixed(2).replace(/\.00$/, ".0")}x · ${Math.round(ratio * 100)}%`;
+            }
+            if (pillText !== this.lastTimePillText) {
+              this.lastTimePillText = pillText;
+              timeModeBtn.textContent = pillText;
+            }
+          }
         },
 
         stopLoop() {
@@ -3244,7 +3207,7 @@
             this.rafId = null;
           }
           this.lastTickMs = null;
-          this.renderMeter({ overall: 0, low: 0, vocal: 0, air: 0 }, true, 0);
+          this.renderMeter({ overall: 0, low: 0, vocal: 0, air: 0 }, true);
         },
 
         startLoop() {
@@ -3258,7 +3221,6 @@
               this.renderMeter(
                 { overall: 0, low: 0, vocal: 0, air: 0 },
                 true,
-                0,
               );
               return;
             }
@@ -3274,7 +3236,7 @@
               this.lastTickMs = nowMs;
 
               const bands = this.sampleBands(nowMs);
-              this.renderMeter(bands, false, dt);
+              this.renderMeter(bands, false);
               const t = this.getExactTime();
               this.syncLyrics(false, t);
               this.stepScroll(dt);
@@ -3295,9 +3257,6 @@
           if (promise && typeof promise.catch === "function") {
             promise.catch(() => {
               this.syncPlayIcon();
-              if (!songPlayer.error) {
-                setDeckStatus("TAP PLAY");
-              }
             });
           }
         },
@@ -3365,8 +3324,6 @@
           this.currentSong = song;
           this.activeOffsetSec = Number(song.lyricOffsetSec || 0);
           this.lyricPulse = 0;
-          this.peakHold = 0;
-          this.transientSpike = 0;
           this.stopLoop();
           this.clearManualScroll();
           this.hasTargetScroll = false;
@@ -3375,6 +3332,7 @@
           this.lastStateKey = "";
           this.lastSec = -1;
           this.lastPct = -1;
+          this.lastTimePillText = "";
 
           this.syncDropdownSelection();
           this.applySongVisuals(song);
@@ -3383,7 +3341,6 @@
           songPlayer.currentTime = 0;
           songPlayer.src = song.file;
           songPlayer.playbackRate = this.getPlaybackRate();
-          setDeckStatus("LOADING");
           songPlayer.load();
           this.updateProgress(0);
           this.syncPlayIcon();
@@ -3607,7 +3564,7 @@
 
           const activeArtistName =
             (primaryLine && primaryLine.artist) ||
-            getRosterForSong(this.currentSong)[0] ||
+            getRosterForSong(this.currentSong, this.currentKey)[0] ||
             "";
           this.highlightLegendArtist(activeArtistName);
         },
@@ -3744,11 +3701,13 @@
             return;
           }
 
-          const roster = getRosterForSong(this.currentSong);
+          const roster = getRosterForSong(this.currentSong, this.currentKey);
           const frag = document.createDocumentFragment();
 
           lines.forEach((line, index) => {
-            const pal = line.palette || getArtistPalette(line.artist, roster);
+            const pal =
+              line.palette ||
+              getArtistPalette(line.artist, roster, this.currentSong);
             const el = document.createElement("p");
             el.className = line.isAdlibStack
               ? "lyric-line is-adlib-stack"
@@ -4028,7 +3987,6 @@
               air: this.airEnergy,
             },
             true,
-            1 / 60,
           );
           if (!hasEnteredPage) return;
           if (!this.playedThisVisit && !this.pausedByUser) {
@@ -4054,6 +4012,14 @@
             songSelectBtn.addEventListener("click", (e) => {
               e.stopPropagation();
               this.toggleDropdown();
+            });
+          }
+
+          if (timeModeBtn) {
+            timeModeBtn.addEventListener("click", () => {
+              this.timeMode = (this.timeMode + 1) % 3;
+              this.lastTimePillText = "";
+              this.updateProgress(this.getExactTime());
             });
           }
 
@@ -4113,6 +4079,7 @@
             songPlayer.playbackRate = rate;
             speedBtn.textContent = `${rate.toFixed(2).replace(/\.00$/, ".0")}x`;
             speedBtn.classList.toggle("is-active", rate !== 1.0);
+            this.lastTimePillText = "";
             this.syncLyrics(true, this.getExactTime());
             showToast(`Speed: ${speedBtn.textContent}`);
           });
@@ -4139,7 +4106,7 @@
             lyricsBox.classList.toggle("is-tag-mode", this.tagMode);
             if (this.tagMode) {
               this.hasTargetScroll = false;
-              showToast("Tag mode ON — tap any line to assign artist");
+              showToast("Tag mode ON — tap any lyric line to assign artist");
             } else {
               this.lastCenteredAnchor = -1;
               this.syncLyrics(true, this.getExactTime());
@@ -4272,16 +4239,10 @@
             const t = this.getExactTime();
             this.lastSec = -1;
             this.lastPct = -1;
-            if (songPlayer.paused) setDeckStatus("READY");
             this.syncLyrics(true, t);
           });
 
-          songPlayer.addEventListener("waiting", () => {
-            if (!songPlayer.paused) setDeckStatus("BUFFERING");
-          });
-
           songPlayer.addEventListener("playing", () => {
-            setDeckStatus("PLAYING");
             this.startLoop();
           });
 
@@ -4290,7 +4251,6 @@
           songPlayer.addEventListener("error", () => {
             this.stopLoop();
             this.syncPlayIcon();
-            setDeckStatus("NO AUDIO FILE");
           });
         },
       };
