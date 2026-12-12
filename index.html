@@ -1327,7 +1327,6 @@
         border-color: var(--track-accent);
       }
 
-      /* 24x ultra-smooth GPU-composited lyric slide stage */
       .lyrics-box {
         position: relative;
         overflow-y: auto;
@@ -1477,11 +1476,12 @@
         opacity: 0.88;
       }
 
+      /* Clean bottom bar: jump link + reactive ember-wave visual stage */
       .music-footer-bar {
         display: grid;
-        grid-template-columns: auto minmax(0, 1fr) auto;
+        grid-template-columns: auto minmax(0, 1fr);
         align-items: center;
-        gap: 10px;
+        gap: 12px;
         margin-top: 10px;
         padding-top: 10px;
         border-top: 1px solid rgba(234, 88, 12, 0.24);
@@ -1489,54 +1489,31 @@
         color: var(--muted);
       }
 
-      .deck-bottom-controls {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 4px;
-        min-width: 0;
-        flex-wrap: wrap;
-      }
-
-      .nudge-btn {
-        height: 22px;
-        padding: 0 5px;
-        border-radius: 7px;
-        border: 1px solid rgba(234, 88, 12, 0.26);
-        background: rgba(255, 255, 255, 0.04);
-        color: #e4d8ce;
-        font: 600 0.52rem var(--mono);
-        cursor: pointer;
-        transition:
-          color 0.12s ease,
-          border-color 0.12s ease,
-          background 0.12s ease;
-      }
-
-      .nudge-btn:hover {
-        color: #ffffff;
-        border-color: var(--track-accent);
-        background: rgba(234, 88, 12, 0.22);
-      }
-
-      .volume-slider {
-        width: 56px;
-        height: 4px;
-        accent-color: var(--track-accent);
-        cursor: pointer;
-      }
-
-      #sync-mode-label {
-        text-align: right;
-        white-space: nowrap;
+      .ember-wave-stage {
+        position: relative;
+        height: 28px;
+        width: 100%;
+        border-radius: 10px;
+        border: 1px solid rgba(234, 88, 12, 0.24);
+        background:
+          radial-gradient(
+            circle at 50% 100%,
+            rgba(234, 88, 12, 0.16),
+            rgba(10, 7, 6, 0.92) 78%
+          );
         overflow: hidden;
-        text-overflow: ellipsis;
-        color: var(--muted);
+      }
+
+      #ember-wave-canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
       }
 
       .jump-link {
         color: #e4d8ce;
         text-decoration: none;
+        white-space: nowrap;
         transition: color 0.16s;
       }
 
@@ -1606,9 +1583,6 @@
           width: 108px;
           height: 32px;
           padding: 0 9px;
-        }
-        .volume-slider {
-          width: 46px;
         }
       }
 
@@ -1934,51 +1908,9 @@
           <a class="jump-link" id="back-to-profile-link" href="#profile-section"
             >↑ profile</a
           >
-          <div class="deck-bottom-controls" aria-label="Fine playback controls">
-            <button
-              class="nudge-btn"
-              id="sync-earlier-btn"
-              type="button"
-              title="Pull lyrics 0.1s earlier"
-            >
-              -0.1s
-            </button>
-            <button
-              class="nudge-btn"
-              id="sync-later-btn"
-              type="button"
-              title="Push lyrics 0.1s later"
-            >
-              +0.1s
-            </button>
-            <button
-              class="nudge-btn"
-              id="back-5-btn"
-              type="button"
-              title="Back 5 seconds (Left Arrow)"
-            >
-              -5s
-            </button>
-            <button
-              class="nudge-btn"
-              id="fwd-5-btn"
-              type="button"
-              title="Forward 5 seconds (Right Arrow)"
-            >
-              +5s
-            </button>
-            <input
-              class="volume-slider"
-              id="volume-slider"
-              type="range"
-              min="0"
-              max="100"
-              value="100"
-              aria-label="Volume"
-              title="Volume"
-            />
+          <div class="ember-wave-stage" aria-hidden="true">
+            <canvas id="ember-wave-canvas"></canvas>
           </div>
-          <span id="sync-mode-label">SMOOTH SYNC · READY</span>
         </div>
       </div>
     </section>
@@ -2060,9 +1992,7 @@
       const BASE_SITE_DEEP = "#7c2d12";
       const BASE_SITE_GLOW = "rgba(234, 88, 12, 0.45)";
 
-      // 24x stiffer critically damped spring constants (stiffness = 22 * 24 = 528)
       const SPRING_STIFFNESS = 528;
-      const SPRING_DAMPING = 2 * Math.sqrt(SPRING_STIFFNESS); // ~45.9565 -> critically damped (zero bounce)
 
       const CONFIG = {
         discordId: "304018371509485568",
@@ -2186,12 +2116,8 @@
         energyCtx = energyCanvas ? energyCanvas.getContext("2d") : null,
         energyLabel = $("energy-label"),
         energyReadout = $("energy-readout"),
-        syncEarlierBtn = $("sync-earlier-btn"),
-        syncLaterBtn = $("sync-later-btn"),
-        back5Btn = $("back-5-btn"),
-        fwd5Btn = $("fwd-5-btn"),
-        volumeSlider = $("volume-slider"),
-        syncModeLabel = $("sync-mode-label"),
+        emberWaveCanvas = $("ember-wave-canvas"),
+        emberWaveCtx = emberWaveCanvas ? emberWaveCanvas.getContext("2d") : null,
         muteBtn = $("mute-btn"),
         muteIcon = $("mute-icon"),
         emberCanvas = $("ember-canvas"),
@@ -2361,8 +2287,6 @@
         lastMeterMs: 0,
         lastSec: -1,
         lastPct: -1,
-        lastCadenceText: "",
-        lastLegendArtist: "",
         lastCenteredAnchor: -1,
         lastStateKey: "",
         lastLowCss: "",
@@ -2372,6 +2296,10 @@
         meterW: 0,
         meterH: 0,
         meterDpr: 0,
+        waveW: 0,
+        waveH: 0,
+        waveDpr: 0,
+        wavePhase: 0,
         activeOffsetSec: 0,
 
         targetScrollTop: 0,
@@ -2393,8 +2321,15 @@
         vocalEnergy: 0,
         airEnergy: 0,
         history: new Float32Array(24).fill(0.08),
+        sparks: Array.from({ length: 18 }, (_, i) => ({
+          u: (i + 0.5) / 18,
+          y: 0.25 + ((i * 37) % 100) / 160,
+          speed: 0.45 + ((i * 19) % 10) / 14,
+          r: 1.1 + (i % 3) * 0.45,
+          phase: i * 0.7,
+        })),
         bandsScratch: { overall: 0, low: 0, vocal: 0, air: 0 },
-        pacingScratch: { progress: 0, modeTag: "SMOOTH SYNC" },
+        pacingScratch: { progress: 0 },
 
         init() {
           this.buildDropdown();
@@ -2402,8 +2337,24 @@
           this.syncMuteIcon();
           this.syncPlayIcon();
           this.applySongVisuals(this.currentSong);
-          this.renderMeter({ overall: 0, low: 0, vocal: 0, air: 0 }, true);
+          this.renderMeter({ overall: 0, low: 0, vocal: 0, air: 0 }, true, 0);
           this.loadTrack(this.pickRandomKey(), { autoplay: false });
+        },
+
+        stopAllMusicOnLeave() {
+          this.closeDropdown();
+          this.inSection = false;
+          this.playedThisVisit = false;
+          this.userSelectedTrack = false;
+          this.pausedByUser = true;
+          this.stopLoop();
+          try {
+            songPlayer.pause();
+          } catch {}
+          if (this.audioCtx && this.audioCtx.state === "running") {
+            this.audioCtx.suspend().catch(() => {});
+          }
+          this.syncPlayIcon();
         },
 
         highlightLegendArtist(artistName) {
@@ -2411,8 +2362,6 @@
           const target = String(
             artistName || roster[0] || this.currentSong.artist || "",
           ).toLowerCase();
-          if (target === this.lastLegendArtist) return;
-          this.lastLegendArtist = target;
           if (!artistLegend) return;
           const items = artistLegend.querySelectorAll(".artist-legend-item");
           for (let i = 0; i < items.length; i += 1) {
@@ -2423,21 +2372,6 @@
               Boolean(target && elArtist === target),
             );
           }
-        },
-
-        nudgeOffset(deltaSec) {
-          this.activeOffsetSec = Number(
-            Math.max(
-              -0.4,
-              Math.min(0.6, (this.activeOffsetSec || 0) + deltaSec),
-            ).toFixed(3),
-          );
-          this.lastStateKey = "";
-          this.lastCenteredAnchor = -1;
-          this.lastCadenceText = "";
-          this.syncLyrics(true, this.getExactTime());
-          const sign = this.activeOffsetSec >= 0 ? "+" : "";
-          showToast(`Sync: ${sign}${this.activeOffsetSec.toFixed(2)}s`);
         },
 
         pickRandomKey(excludeKey = null) {
@@ -2531,7 +2465,6 @@
           trackAlbum.textContent = song.album || "ALBUM";
           lyricsTitle.textContent = `Lyrics — ${song.title}`;
           lyricsEra.textContent = song.meta || "TRACK";
-          this.lastLegendArtist = "";
           this.renderLegend(song);
           this.highlightLegendArtist(primaryArtist);
         },
@@ -2864,7 +2797,82 @@
           return out;
         },
 
-        renderMeter(bands, force = false) {
+        renderEmberWave(dtSec, force = false) {
+          if (!emberWaveCanvas || !emberWaveCtx) return;
+          if (!force && !this.inSection) return;
+
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          const w = emberWaveCanvas.clientWidth || 280;
+          const h = emberWaveCanvas.clientHeight || 28;
+          if (w !== this.waveW || h !== this.waveH || dpr !== this.waveDpr) {
+            this.waveW = w;
+            this.waveH = h;
+            this.waveDpr = dpr;
+            emberWaveCanvas.width = Math.max(1, Math.floor(w * dpr));
+            emberWaveCanvas.height = Math.max(1, Math.floor(h * dpr));
+          }
+
+          const active = !songPlayer.paused && !songPlayer.ended;
+          const speed = active ? 2.2 + this.overallEnergy * 5.5 : 0.35;
+          this.wavePhase += dtSec * speed;
+
+          const ctx = emberWaveCtx;
+          ctx.save();
+          ctx.scale(dpr, dpr);
+          ctx.clearRect(0, 0, w, h);
+
+          const amp = active
+            ? 3.2 + this.overallEnergy * (h * 0.34)
+            : 1.4;
+          const midY = h * 0.62;
+
+          ctx.beginPath();
+          const steps = 36;
+          for (let i = 0; i <= steps; i += 1) {
+            const t = i / steps;
+            const x = t * w;
+            const envelope = Math.sin(t * Math.PI);
+            const y =
+              midY -
+              envelope *
+                amp *
+                (0.55 +
+                  0.45 *
+                    Math.sin(t * 10 - this.wavePhase + this.lowEnergy * 2.5));
+            if (i === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.strokeStyle = active
+            ? "rgba(251, 146, 60, 0.85)"
+            : "rgba(234, 88, 12, 0.32)";
+          ctx.lineWidth = 1.5;
+          ctx.stroke();
+
+          for (let i = 0; i < this.sparks.length; i += 1) {
+            const sp = this.sparks[i];
+            if (active) {
+              sp.y -= dtSec * sp.speed * (0.35 + this.overallEnergy * 1.15);
+              if (sp.y < 0.08) {
+                sp.y = 0.92;
+              }
+            }
+            const sx =
+              ((sp.u + Math.sin(this.wavePhase * 0.6 + sp.phase) * 0.018) *
+                w);
+            const sy = sp.y * h;
+            const alpha = active
+              ? Math.min(0.95, 0.25 + this.overallEnergy * 0.7)
+              : 0.18;
+            ctx.beginPath();
+            ctx.arc(sx, sy, sp.r, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(255, 220, 185, ${alpha.toFixed(2)})`;
+            ctx.fill();
+          }
+
+          ctx.restore();
+        },
+
+        renderMeter(bands, force = false, dtSec = 1 / 60) {
           const attack = (cur, target) =>
             target < cur
               ? cur + (target - cur) * 0.92
@@ -2922,14 +2930,15 @@
           if (!force && now - this.lastMeterMs < 24) return;
           this.lastMeterMs = now;
 
-          if (!energyCanvas || !energyCtx) return;
-
           const histLen = this.history.length;
           for (let i = 0; i < histLen - 1; i += 1) {
             this.history[i] = this.history[i + 1];
           }
           this.history[histLen - 1] = this.overallEnergy;
 
+          this.renderEmberWave(dtSec, force);
+
+          if (!energyCanvas || !energyCtx) return;
           if (!force && !this.inSection) return;
 
           const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -3023,12 +3032,6 @@
             muted ? "Unmute music" : "Mute music",
           );
           muteBtn.title = muted ? "Unmute music (M)" : "Mute music (M)";
-          if (volumeSlider) {
-            const sliderVal = muted ? 0 : Math.round(songPlayer.volume * 100);
-            if (Number(volumeSlider.value) !== sliderVal) {
-              volumeSlider.value = String(sliderVal);
-            }
-          }
           if (muted) {
             setSvgPaths(muteIcon, [
               { tag: "path", attrs: { d: "M11 5 6 9H3v6h3l5 4V5Z" } },
@@ -3079,7 +3082,7 @@
             this.rafId = null;
           }
           this.lastTickMs = null;
-          this.renderMeter({ overall: 0, low: 0, vocal: 0, air: 0 }, true);
+          this.renderMeter({ overall: 0, low: 0, vocal: 0, air: 0 }, true, 0);
         },
 
         startLoop() {
@@ -3090,7 +3093,11 @@
             if (document.hidden || songPlayer.paused || songPlayer.ended) {
               this.rafId = null;
               this.lastTickMs = null;
-              this.renderMeter({ overall: 0, low: 0, vocal: 0, air: 0 }, true);
+              this.renderMeter(
+                { overall: 0, low: 0, vocal: 0, air: 0 },
+                true,
+                0,
+              );
               return;
             }
 
@@ -3105,7 +3112,7 @@
               this.lastTickMs = nowMs;
 
               const bands = this.sampleBands(nowMs);
-              this.renderMeter(bands, false);
+              this.renderMeter(bands, false, dt);
               const t = this.getExactTime();
               this.syncLyrics(false, t);
               this.stepScroll(dt);
@@ -3201,10 +3208,8 @@
           this.scrollVel = 0;
           this.lastCenteredAnchor = -1;
           this.lastStateKey = "";
-          this.lastLegendArtist = "";
           this.lastSec = -1;
           this.lastPct = -1;
-          this.lastCadenceText = "";
 
           this.syncDropdownSelection();
           this.applySongVisuals(song);
@@ -3230,14 +3235,10 @@
           this.scrollVel = 0;
           this.manualScrollUntil = Date.now() + 850;
           lyricsBox.classList.add("is-user-scrolling");
-          if (this.autoLock && !this.tagMode) {
-            syncModeLabel.textContent = "MANUAL SCROLL · PAUSED";
-          }
           clearTimeout(this.manualScrollTimer);
           this.manualScrollTimer = setTimeout(() => {
             lyricsBox.classList.remove("is-user-scrolling");
             this.lastCenteredAnchor = -1;
-            this.lastCadenceText = "";
             if (this.autoLock && !this.tagMode) {
               this.syncLyrics(false, this.getExactTime());
             }
@@ -3248,7 +3249,6 @@
           this.manualScrollUntil = 0;
           clearTimeout(this.manualScrollTimer);
           lyricsBox.classList.remove("is-user-scrolling");
-          this.lastCadenceText = "";
         },
 
         getActiveIndices(effectiveTime) {
@@ -3363,27 +3363,21 @@
               const e = Math.max(s + 0.05, pair[1]);
               if (effectiveTime <= s) {
                 out.progress = wAccum / totalWeight;
-                out.modeTag = "EXACT SYNC";
                 return out;
               }
               if (effectiveTime < e) {
                 const frac = (effectiveTime - s) / (e - s);
                 out.progress = (wAccum + frac * w) / totalWeight;
-                out.modeTag = "EXACT SYNC";
                 return out;
               }
               wAccum += w;
             }
             out.progress = 1;
-            out.modeTag = "EXACT SYNC";
             return out;
           }
 
           const elapsed = Math.max(0, effectiveTime - lineStart);
-          const ratio = Math.min(1, elapsed / lineSpan);
-          out.progress = ratio;
-          out.modeTag =
-            !songPlayer.paused && !songPlayer.ended ? "24X SLIDE" : "READY";
+          out.progress = Math.min(1, elapsed / lineSpan);
           return out;
         },
 
@@ -3391,7 +3385,6 @@
           this.setLineStates(activeIndices);
 
           let primaryLine = null;
-          let primaryTag = "24X SLIDE";
 
           for (let a = 0; a < activeIndices.length; a += 1) {
             const idx = activeIndices[a];
@@ -3412,10 +3405,6 @@
             }
 
             const paced = this.computeLineProgress(line, idx, effectiveTime);
-            if (a === 0) {
-              primaryTag = paced.modeTag;
-            }
-
             const model = line && line.wordModel;
             const weights = model && model.weights;
             const totalWeight = (model && model.totalWeight) || spans.length;
@@ -3449,13 +3438,6 @@
             getRosterForSong(this.currentSong)[0] ||
             "";
           this.highlightLegendArtist(activeArtistName);
-
-          if (!this.tagMode && Date.now() > this.manualScrollUntil) {
-            if (primaryTag !== this.lastCadenceText) {
-              this.lastCadenceText = primaryTag;
-              syncModeLabel.textContent = primaryTag;
-            }
-          }
         },
 
         queueCenterScroll(activeIndices, snap = false) {
@@ -3514,7 +3496,6 @@
             (this.currentSong && this.currentSong.scrollLerp) || SPRING_STIFFNESS;
           const c = 2 * Math.sqrt(k);
 
-          // Sub-stepped RK4/semi-implicit integration for crisp 24x spring precision
           const subSteps = 4;
           const subH = h / subSteps;
 
@@ -3539,7 +3520,6 @@
             }
           }
 
-          // Per-line micro-glide offset on GPU transform
           const activeAnchor = this.lastCenteredAnchor;
           for (let i = 0; i < this.lineEls.length; i += 1) {
             let targetSlide = 0;
@@ -3583,8 +3563,6 @@
           this.hasTargetScroll = false;
           this.scrollVel = 0;
           this.lastCenteredAnchor = -1;
-          this.lastCadenceText = "";
-          this.lastLegendArtist = "";
 
           if (!lines.length) {
             const empty = document.createElement("p");
@@ -3878,6 +3856,7 @@
               air: this.airEnergy,
             },
             true,
+            1 / 60,
           );
           if (!hasEnteredPage) return;
           if (!this.playedThisVisit && !this.pausedByUser) {
@@ -3895,15 +3874,7 @@
         },
 
         onLeaveMusicSection() {
-          this.closeDropdown();
-          this.inSection = false;
-          this.playedThisVisit = false;
-          this.userSelectedTrack = false;
-          if (!songPlayer.paused) {
-            songPlayer.pause();
-          }
-          this.stopLoop();
-          this.syncPlayIcon();
+          this.stopAllMusicOnLeave();
         },
 
         bindEvents() {
@@ -3970,7 +3941,6 @@
             songPlayer.playbackRate = rate;
             speedBtn.textContent = `${rate.toFixed(2).replace(/\.00$/, ".0")}x`;
             speedBtn.classList.toggle("is-active", rate !== 1.0);
-            this.lastCadenceText = "";
             this.syncLyrics(true, this.getExactTime());
             showToast(`Speed: ${speedBtn.textContent}`);
           });
@@ -3986,7 +3956,6 @@
               showToast("Lyric auto-center locked");
             } else {
               this.hasTargetScroll = false;
-              syncModeLabel.textContent = "FREE SCROLL · TAP LOCK";
               showToast("Free lyric scroll");
             }
           });
@@ -3998,48 +3967,13 @@
             lyricsBox.classList.toggle("is-tag-mode", this.tagMode);
             if (this.tagMode) {
               this.hasTargetScroll = false;
-              syncModeLabel.textContent = "TAG MODE · TAP LINE";
               showToast("Tag mode ON — tap any line to assign artist");
             } else {
               this.lastCenteredAnchor = -1;
-              this.lastCadenceText = "";
               this.syncLyrics(true, this.getExactTime());
               showToast("Tag mode OFF");
             }
           });
-
-          if (syncEarlierBtn) {
-            syncEarlierBtn.addEventListener("click", () => this.nudgeOffset(0.1));
-          }
-
-          if (syncLaterBtn) {
-            syncLaterBtn.addEventListener("click", () => this.nudgeOffset(-0.1));
-          }
-
-          if (back5Btn) {
-            back5Btn.addEventListener("click", () => {
-              this.seekBySeconds(-5);
-            });
-          }
-
-          if (fwd5Btn) {
-            fwd5Btn.addEventListener("click", () => {
-              this.seekBySeconds(5);
-            });
-          }
-
-          if (volumeSlider) {
-            volumeSlider.addEventListener("input", () => {
-              this.wakeAudioContext();
-              const v = Math.min(
-                1,
-                Math.max(0, Number(volumeSlider.value) / 100),
-              );
-              songPlayer.volume = v;
-              songPlayer.muted = v === 0;
-              this.syncMuteIcon();
-            });
-          }
 
           muteBtn.addEventListener("click", () => {
             this.wakeAudioContext();
@@ -4498,10 +4432,6 @@
           tagmodeBtn.click();
         } else if (e.key === "r" || e.key === "R") {
           loopBtn.click();
-        } else if (e.key === "[") {
-          MusicEngine.nudgeOffset(0.1);
-        } else if (e.key === "]") {
-          MusicEngine.nudgeOffset(-0.1);
         } else if (
           e.key === "ArrowLeft" &&
           document.activeElement !== scrubberTrack
@@ -4871,7 +4801,7 @@
       document.addEventListener("visibilitychange", () => {
         if (document.hidden || document.visibilityState !== "visible") {
           document.body.classList.add("is-hidden-tab");
-          MusicEngine.stopLoop();
+          MusicEngine.stopAllMusicOnLeave();
           PresenceController.closeSocket();
           if (bgVideo && bgVideo.style.display !== "none") {
             bgVideo.pause();
@@ -4882,10 +4812,11 @@
           if (bgVideo && bgVideo.style.display !== "none" && hasEntered) {
             bgVideo.play().catch(() => {});
           }
-          if (!songPlayer.paused && !songPlayer.ended) {
-            MusicEngine.startLoop();
-          }
         }
+      });
+
+      window.addEventListener("blur", () => {
+        MusicEngine.stopAllMusicOnLeave();
       });
 
       window.addEventListener("focus", () => {
@@ -4895,7 +4826,7 @@
       });
 
       window.addEventListener("pagehide", () => {
-        MusicEngine.stopLoop();
+        MusicEngine.stopAllMusicOnLeave();
         PresenceController.closeSocket();
         if (rafEmber !== null) cancelAnimationFrame(rafEmber);
         if (scrollCheckRafId !== null) cancelAnimationFrame(scrollCheckRafId);
