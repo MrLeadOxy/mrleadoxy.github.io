@@ -1946,7 +1946,7 @@
           <a class="jump-link" id="back-to-profile-link" href="#profile-section"
             >↑ profile</a
           >
-          <span id="sync-mode-label">EXACT CUE · PAUSE HOLD</span>
+          <span id="sync-mode-label">VOCAL CUE · PAUSE HOLD</span>
         </div>
       </div>
     </section>
@@ -1975,7 +1975,7 @@
       );
       document.head.appendChild(fontLink);
 
-      // Male rapper palettes (amber/orange, sky blue, violet, emerald)
+      // Male rapper palettes (no purple/violet)
       const MALE_ARTIST_PALETTES = [
         {
           swatch: "#fb923c",
@@ -1984,16 +1984,16 @@
           sung: "#ffedd5",
         },
         {
-          swatch: "#38bdf8",
-          dim: "rgba(56, 189, 248, 0.56)",
-          mid: "rgba(125, 211, 252, 0.92)",
-          sung: "#e0f2fe",
+          swatch: "#2563eb",
+          dim: "rgba(37, 99, 235, 0.62)",
+          mid: "rgba(96, 165, 250, 0.94)",
+          sung: "#dbeafe",
         },
         {
-          swatch: "#c084fc",
-          dim: "rgba(192, 132, 252, 0.58)",
-          mid: "rgba(216, 180, 254, 0.92)",
-          sung: "#f3e8ff",
+          swatch: "#f59e0b",
+          dim: "rgba(245, 158, 11, 0.58)",
+          mid: "rgba(252, 211, 77, 0.92)",
+          sung: "#fef3c7",
         },
         {
           swatch: "#34d399",
@@ -2055,7 +2055,7 @@
         Vonoff1700: MALE_ARTIST_PALETTES[2],
         "Polo G": MALE_ARTIST_PALETTES[1],
         "EST Gee": MALE_ARTIST_PALETTES[0],
-        "Bloodhound Q50": MALE_ARTIST_PALETTES[2],
+        "Bloodhound Q50": MALE_ARTIST_PALETTES[3],
         GloRilla: FEMALE_ARTIST_PALETTES[0],
       };
 
@@ -2191,9 +2191,9 @@
             file: "opps-on-deck.mp3",
             album: "#FMHFYH",
             meta: "2024 · CHICAGO DRILL",
-            accent: "#f97316",
+            accent: "#f59e0b",
             deep: "#7c2d12",
-            glow: "rgba(249, 115, 22, 0.54)",
+            glow: "rgba(245, 158, 11, 0.54)",
             beatSensitivity: 1.0,
             scrollLerp: 14,
             lyricOffsetSec: 0,
@@ -2205,9 +2205,9 @@
             file: "BadKids.mp3",
             album: "HOOD POET",
             meta: "2024 · STREET ANTHEM",
-            accent: "#fb923c",
-            deep: "#7c2d12",
-            glow: "rgba(251, 146, 60, 0.54)",
+            accent: "#2563eb",
+            deep: "#1e3a8a",
+            glow: "rgba(37, 99, 235, 0.54)",
             artistWindows: [],
             beatSensitivity: 1.0,
             scrollLerp: 14,
@@ -2227,6 +2227,7 @@
             beatSensitivity: 1.0,
             scrollLerp: 14,
             lyricOffsetSec: 0,
+            vocalHoldMode: true,
           },
         },
         wordTimings: {},
@@ -2398,8 +2399,6 @@
         return Math.max(1, groups ? groups.length : 1);
       }
 
-      // Splits a line into vocal bursts separated by pauses (punctuation or breath breaks)
-      // so the highlight freezes when the rapper pauses mid-line.
       function buildBurstWordPlan(
         text,
         lineStartSec,
@@ -2413,11 +2412,10 @@
           const syl = countWordSyllables(token);
           const clean = token.toLowerCase().replace(/[^a-z0-9'*∗＊#]/g, "");
           const weight = Math.max(0.75, clean.length * 0.08 + syl * 0.38 + 0.3);
-          const endsPause = /[,;—–…]+$/.test(token) || (idx > 0 && /[.!?]+$/.test(tokens[idx - 1]));
           const pauseAfterSec = /[.!?…]+$/.test(token)
-            ? 0.42
+            ? 0.45
             : /[,;—–]+$/.test(token)
-              ? 0.24
+              ? 0.28
               : 0;
           const pair =
             Array.isArray(customPairs) && Array.isArray(customPairs[idx])
@@ -2427,7 +2425,7 @@
           return {
             token,
             weight,
-            endsPause,
+            idx,
             pauseAfterSec,
             exactStart: pair && typeof pair[0] === "number" ? pair[0] : null,
             exactEnd: pair && typeof pair[1] === "number" ? pair[1] : null,
@@ -2461,7 +2459,6 @@
               : effectiveSpan / items.length;
           const startSec = cursor;
           const endSec = startSec + segDur;
-          // While in a pause after punctuation, holdUntilSec keeps the sweep frozen until vocal resumes
           const holdUntilSec = endSec + it.pauseAfterSec;
           cursor = holdUntilSec;
 
@@ -2505,6 +2502,9 @@
         lastCenteredAnchor: -1,
         smoothTimeSec: 0,
         lastAudioSampleSec: -1,
+        // Pause-aware effective cue clock so highlight freezes when artist stops/slows down
+        cueTimeSec: 0,
+        prevEffectiveClock: null,
         targetScrollTop: 0,
         scrollVel: 0,
         hasTargetScroll: false,
@@ -3035,6 +3035,54 @@
           return Math.max(0, this.smoothTimeSec);
         },
 
+        // Computes pause-frozen lyric clock: slows/freezes when vocal energy drops or rapper pauses
+        computeVocalCueTime(rawEffectiveTime, snap = false) {
+          if (snap || this.prevEffectiveClock === null) {
+            this.prevEffectiveClock = rawEffectiveTime;
+            this.cueTimeSec = rawEffectiveTime;
+            return this.cueTimeSec;
+          }
+
+          const delta = rawEffectiveTime - this.prevEffectiveClock;
+          this.prevEffectiveClock = rawEffectiveTime;
+
+          // Seeked backwards or jumped ahead sharply -> snap cue clock
+          if (delta < -0.05 || delta > 0.6) {
+            this.cueTimeSec = rawEffectiveTime;
+            return this.cueTimeSec;
+          }
+
+          if (delta <= 0) {
+            return this.cueTimeSec;
+          }
+
+          // When live vocal/overall energy is detected via analyser, scale pace to delivery;
+          // if vocal/overall drops low (artist stopped or slowed down), freeze/slow cue advancement
+          let paceScale = 1;
+          if (this.audioGraphReady && !songPlayer.paused) {
+            const voiceLevel = Math.max(this.vocalEnergy, this.overallEnergy * 0.85);
+            if (voiceLevel < 0.11) {
+              paceScale = 0; // Artist stopped talking / dead air -> freeze highlight
+            } else if (voiceLevel < 0.24) {
+              paceScale = 0.35; // Slowed down delivery -> slow down highlight
+            } else {
+              paceScale = Math.min(1.25, 0.75 + voiceLevel * 0.65);
+            }
+          }
+
+          this.cueTimeSec = Math.min(
+            rawEffectiveTime,
+            this.cueTimeSec + delta * paceScale,
+          );
+
+          // Never fall more than 1.6s behind audio so lines catch up when next bar starts
+          if (rawEffectiveTime - this.cueTimeSec > 1.6) {
+            this.cueTimeSec = rawEffectiveTime - 1.6;
+          }
+
+          return this.cueTimeSec;
+        },
+
         syncPlayIcon() {
           const playing = !songPlayer.paused && !songPlayer.ended;
           vinylDisc.classList.toggle("is-spinning", playing);
@@ -3203,6 +3251,7 @@
           const targetTime = clamped * songPlayer.duration;
           songPlayer.currentTime = targetTime;
           this.getExactTime(0, true);
+          this.prevEffectiveClock = null;
           this.clearManualScroll();
           this.lastCenteredAnchor = -1;
           this.lastPct = -1;
@@ -3218,6 +3267,7 @@
           );
           songPlayer.currentTime = next;
           this.getExactTime(0, true);
+          this.prevEffectiveClock = null;
           this.clearManualScroll();
           this.lastCenteredAnchor = -1;
           this.lastPct = -1;
@@ -3249,6 +3299,8 @@
           this.lastCenteredAnchor = -1;
           this.smoothTimeSec = 0;
           this.lastAudioSampleSec = -1;
+          this.cueTimeSec = 0;
+          this.prevEffectiveClock = null;
           this.lastSec = -1;
           this.lastPct = -1;
           this.lastCadenceText = "";
@@ -3373,10 +3425,10 @@
           }
         },
 
-        applyWordSweep(activeIndices, currentTime) {
+        applyWordSweep(activeIndices, currentTime, isPausedOrSlow = false) {
           this.setLineStates(activeIndices);
           let primaryLine = null;
-          let anyInPause = false;
+          let anyInPause = isPausedOrSlow;
 
           for (const idx of activeIndices) {
             const line = this.lines[idx];
@@ -3404,7 +3456,6 @@
                 span.style.setProperty("--wipe-stop", "0%");
               } else if (currentTime >= wp.endSec) {
                 span.style.setProperty("--wipe-stop", "128%");
-                // Freeze sweep during pause between bursts instead of advancing
                 if (
                   wp.holdUntilSec > wp.endSec &&
                   currentTime < wp.holdUntilSec
@@ -3433,8 +3484,8 @@
             const label = primaryLine.isTagHit
               ? "PRODUCER TAG · HIGHLIGHTED"
               : anyInPause
-                ? "ARTIST PAUSE · FROZEN"
-                : "EXACT CUE · PAUSE HOLD";
+                ? "VOCAL PAUSE · FROZEN"
+                : "VOCAL CUE · PAUSE HOLD";
             if (label !== this.lastCadenceText) {
               this.lastCadenceText = label;
               syncModeLabel.textContent = label;
@@ -3607,6 +3658,7 @@
                 const seekTarget = Math.max(0, line.time - offset);
                 this.clearManualScroll();
                 this.lastCenteredAnchor = -1;
+                this.prevEffectiveClock = null;
                 this.programmaticScrollUntil = Date.now() + 180;
                 this.lastPct = -1;
                 songPlayer.currentTime = seekTarget;
@@ -3753,13 +3805,18 @@
           const offset = Number(
             (this.currentSong && this.currentSong.lyricOffsetSec) || 0,
           );
-          const effective = Math.max(
+          const rawEffective = Math.max(
             0,
             t + (CONFIG.lyricLeadInSec || 0) + offset,
           );
-          const activeIndices = this.getActiveIndices(effective);
+          const pausedOrSlow =
+            this.audioGraphReady &&
+            !songPlayer.paused &&
+            Math.max(this.vocalEnergy, this.overallEnergy * 0.85) < 0.22;
+          const cueEffective = this.computeVocalCueTime(rawEffective, snap);
+          const activeIndices = this.getActiveIndices(cueEffective);
 
-          this.applyWordSweep(activeIndices, effective);
+          this.applyWordSweep(activeIndices, cueEffective, pausedOrSlow);
 
           if (
             !this.tagMode &&
@@ -3836,6 +3893,7 @@
             if (songPlayer.currentTime > 3) {
               songPlayer.currentTime = 0;
               this.getExactTime(0, true);
+              this.prevEffectiveClock = null;
               this.clearManualScroll();
               this.lastCenteredAnchor = -1;
               this.lastPct = -1;
@@ -3997,6 +4055,7 @@
             if (this.loop) {
               songPlayer.currentTime = 0;
               this.getExactTime(0, true);
+              this.prevEffectiveClock = null;
               this.clearManualScroll();
               this.lastCenteredAnchor = -1;
               this.play();
@@ -4011,6 +4070,7 @@
 
           songPlayer.addEventListener("seeked", () => {
             const t = this.getExactTime(0, true);
+            this.prevEffectiveClock = null;
             this.clearManualScroll();
             this.lastCenteredAnchor = -1;
             this.lastPct = -1;
