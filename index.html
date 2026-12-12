@@ -2357,11 +2357,6 @@
           const syl = countWordSyllables(token);
           const clean = token.toLowerCase().replace(/[^a-z0-9'*∗＊#]/g, "");
           const weight = Math.max(0.85, clean.length * 0.09 + syl * 0.42 + 0.35);
-          const pauseAfterSec = /[.!?…]+$/.test(token)
-            ? 0.3
-            : /[,;—–]+$/.test(token)
-              ? 0.16
-              : 0;
           const pair =
             Array.isArray(customPairs) && Array.isArray(customPairs[idx])
               ? customPairs[idx]
@@ -2371,22 +2366,17 @@
             token,
             weight,
             idx,
-            pauseAfterSec,
             exactStart: pair && typeof pair[0] === "number" ? pair[0] : null,
             exactEnd: pair && typeof pair[1] === "number" ? pair[1] : null,
           };
         });
 
-        let totalPauseSec = 0;
         let totalVocalWeight = 0;
         for (const it of items) {
           totalVocalWeight += it.weight;
-          totalPauseSec += it.pauseAfterSec;
         }
 
         const effectiveSpan = Math.max(0.6, vocalSpanSec);
-        const vocalBudget = Math.max(0.4, effectiveSpan - totalPauseSec);
-
         let cursor = lineStartSec;
         return items.map((it) => {
           if (it.exactStart !== null && it.exactEnd !== null) {
@@ -2400,18 +2390,17 @@
 
           const segDur =
             totalVocalWeight > 0
-              ? (it.weight / totalVocalWeight) * vocalBudget
+              ? (it.weight / totalVocalWeight) * effectiveSpan
               : effectiveSpan / items.length;
           const startSec = cursor;
           const endSec = startSec + Math.max(0.08, segDur);
-          const holdUntilSec = endSec + it.pauseAfterSec;
-          cursor = holdUntilSec;
+          cursor = endSec;
 
           return {
             token: it.token,
             startSec,
             endSec,
-            holdUntilSec,
+            holdUntilSec: endSec,
           };
         });
       }
@@ -2755,14 +2744,12 @@
                 break;
               }
             }
-            const gapToNext =
-              nextStart != null ? Math.max(0.4, nextStart - line.time) : 2.5;
             const words = line.text.trim().split(/\s+/).filter(Boolean);
-            const estVocalSec = Math.max(
-              0.75,
-              Math.min(4.0, words.length * 0.28 + 0.4),
-            );
-            const vocalSpan = Math.min(gapToNext, estVocalSec);
+            const lineEnd =
+              nextStart != null
+                ? Math.max(line.time + 0.6, nextStart - 0.08)
+                : line.time + Math.max(2.0, words.length * 0.45);
+            const vocalSpan = Math.max(0.5, lineEnd - line.time);
             const isAdlibStack =
               i > 0 && Math.abs(line.time - raw[i - 1].time) <= eps;
             const customPairs =
@@ -2771,7 +2758,7 @@
 
             return {
               time: line.time,
-              endTime: line.time + vocalSpan,
+              endTime: lineEnd,
               text: line.text,
               vocalSpan,
               isAdlibStack,
@@ -3074,7 +3061,6 @@
               return;
             }
 
-            // Do not advance lyrics or scroll while seeking or before data is ready
             if (!songPlayer.seeking && songPlayer.readyState >= 2) {
               const dt =
                 this.lastTickMs !== null
@@ -3326,7 +3312,7 @@
               const span = spans[w];
               const wp = plan[w];
               if (!wp) continue;
-              span.style.setProperty("--soft-band", "3.5%");
+              span.style.setProperty("--soft-band", "3%");
               span.style.setProperty("--word-lift", "0px");
 
               if (currentTime <= wp.startSec) {
@@ -3335,14 +3321,13 @@
                 span.style.setProperty("--wipe-stop", "100%");
               } else {
                 const dur = Math.max(0.08, wp.endSec - wp.startSec);
-                const rawProg = Math.max(
+                const prog = Math.max(
                   0,
                   Math.min(1, (currentTime - wp.startSec) / dur),
                 );
-                const easedProg = Math.pow(rawProg, 1.2);
                 span.style.setProperty(
                   "--wipe-stop",
-                  `${(easedProg * 100).toFixed(1)}%`,
+                  `${(prog * 100).toFixed(1)}%`,
                 );
               }
             }
