@@ -1162,52 +1162,65 @@
       .lyric-line {
         --ly-y: 4px;
         --ly-x: 0px;
-        --ly-scale: 0.93;
-        --ly-track: -0.028em;
-        --ly-glow: 0px;
-        --ly-pace: 1;
+        --ly-scale: 0.94;
         margin: 0;
         padding: 9px 8px;
         color: var(--lyric-dim);
         font-size: clamp(1.06rem, 1.3vw, 1.44rem);
         font-weight: 700;
         line-height: 1.38;
-        letter-spacing: var(--ly-track);
-        will-change: transform, color, opacity, letter-spacing, text-shadow;
+        letter-spacing: -0.025em;
+        will-change: transform, opacity;
         transform-origin: center center;
         transform: translate3d(var(--ly-x), var(--ly-y), 0) scale(var(--ly-scale));
-        opacity: 0.58;
+        opacity: 0.6;
         transition:
-          color 0.25s ease-out,
-          opacity 0.25s ease-out;
+          transform 0.16s ease-out,
+          opacity 0.2s ease-out;
         cursor: pointer;
         user-select: none;
       }
 
-      .lyric-line:hover {
-        color: var(--lyric-hot);
-        opacity: 0.95;
-      }
-
-      .lyric-line.is-near {
-        color: var(--lyric-mid);
-        opacity: 0.82;
-      }
-
-      .lyric-line.is-trail {
-        color: var(--lyric-hot);
-        opacity: 0.88;
-      }
-
-      .lyric-line.is-far {
+      .lyric-word {
+        display: inline-block;
         color: var(--lyric-dim);
-        opacity: 0.4;
+        transform: translate3d(0, 0, 0) scale(1);
+        transition:
+          color 0.08s linear,
+          transform 0.09s ease-out,
+          text-shadow 0.09s ease-out;
+      }
+
+      .lyric-line.is-near .lyric-word {
+        color: var(--lyric-mid);
+      }
+
+      .lyric-line.is-trail .lyric-word {
+        color: var(--lyric-hot);
+      }
+
+      .lyric-line.is-far .lyric-word {
+        color: var(--lyric-dim);
       }
 
       .lyric-line.is-active {
-        color: var(--lyric-active);
+        --ly-y: 0px;
+        --ly-scale: 1.03;
         opacity: 1;
-        text-shadow: 0 0 var(--ly-glow) rgba(234, 88, 12, 0.55);
+      }
+
+      .lyric-line.is-active .lyric-word.is-spoken {
+        color: var(--lyric-active);
+      }
+
+      .lyric-line.is-active .lyric-word.is-speaking {
+        color: #ff7b1c;
+        transform: translate3d(0, -1.5px, 0) scale(1.06);
+        text-shadow: 0 0 14px rgba(234, 88, 12, 0.58);
+      }
+
+      .lyric-line:hover .lyric-word {
+        color: var(--lyric-hot);
       }
 
       .lyrics-box.is-user-scrolling .lyric-line {
@@ -1216,7 +1229,6 @@
 
       .lyrics-box.is-user-scrolling .lyric-line.is-active {
         opacity: 1;
-        color: var(--lyric-active);
       }
 
       .music-footer-bar {
@@ -1314,7 +1326,8 @@
         }
         .glass-card,
         .profile-card.is-visible,
-        .lyric-line {
+        .lyric-line,
+        .lyric-word {
           transform: none !important;
         }
         #ember-canvas {
@@ -1565,7 +1578,7 @@
           <a class="jump-link" id="back-to-profile-link" href="#profile-section"
             >↑ profile</a
           >
-          <span id="sync-mode-label">rap flow · live lrc</span>
+          <span id="sync-mode-label">word sweep · live lrc</span>
         </div>
       </div>
     </section>
@@ -1913,6 +1926,7 @@
 
       let lyricLines = [];
       let lyricElements = [];
+      let lyricWordSpans = [];
       let hasEntered = false;
       let inMusicView = false;
       let hasPlayedInCurrentVisit = false;
@@ -2021,19 +2035,29 @@
       });
       songPlayer.addEventListener("volumechange", syncMuteIcon);
 
-      function estimateSyllables(text) {
-        const words = text
-          .toLowerCase()
-          .replace(/[^a-z0-9'\s]/g, " ")
-          .split(/\s+/)
-          .filter(Boolean);
-        let total = 0;
-        for (const w of words) {
-          const matches = w.match(/[aeiouy]{1,2}/g);
-          const count = matches ? matches.length : 1;
-          total += Math.max(1, count - (w.endsWith("e") && count > 1 ? 1 : 0));
-        }
-        return Math.max(1, total);
+      function countWordSyllables(word) {
+        const clean = word.toLowerCase().replace(/[^a-z0-9']/g, "");
+        if (!clean) return 1;
+        const matches = clean.match(/[aeiouy]{1,2}/g);
+        const count = matches ? matches.length : 1;
+        return Math.max(1, count - (clean.endsWith("e") && count > 1 ? 1 : 0));
+      }
+
+      function buildWordPlan(text) {
+        const tokens = text.trim().split(/\s+/).filter(Boolean);
+        let totalWeight = 0;
+        const words = tokens.map((token) => {
+          const weight = countWordSyllables(token) + 0.35;
+          totalWeight += weight;
+          return { token, weight };
+        });
+        let acc = 0;
+        return words.map((w) => {
+          const startRatio = totalWeight > 0 ? acc / totalWeight : 0;
+          acc += w.weight;
+          const endRatio = totalWeight > 0 ? acc / totalWeight : 1;
+          return { ...w, startRatio, endRatio };
+        });
       }
 
       function parseLrc(lrc) {
@@ -2060,13 +2084,10 @@
           const windowSec = next
             ? Math.max(0.35, Math.min(7.5, next.time - line.time))
             : 3.2;
-          const syllables = estimateSyllables(line.text);
-          const sylPerSec = syllables / windowSec;
-          const paceRatio = Math.max(0.55, Math.min(1.65, sylPerSec / 4.2));
           return {
             ...line,
             windowSec,
-            paceRatio,
+            wordPlan: buildWordPlan(line.text),
           };
         });
       }
@@ -2093,11 +2114,11 @@
         passive: true,
       });
 
-      function applyLyricFlow(activeIndex, currentTime) {
+      function applyWordSweep(activeIndex, currentTime) {
         for (let i = 0; i < lyricElements.length; i += 1) {
           const el = lyricElements[i];
-          const lineData = lyricLines[i] || { paceRatio: 1, windowSec: 3 };
-          const pace = lineData.paceRatio || 1;
+          const spans = lyricWordSpans[i] || [];
+          const lineData = lyricLines[i];
           const delta = activeIndex >= 0 ? i - activeIndex : 99;
           const dist = Math.abs(delta);
           const isActive = i === activeIndex;
@@ -2110,41 +2131,27 @@
           el.classList.toggle("is-near", isNear);
           el.classList.toggle("is-far", isFar);
 
-          if (isActive && lineData.time != null) {
+          if (isActive && lineData && lineData.time != null) {
             const elapsed = Math.max(0, currentTime - lineData.time);
             const prog = Math.max(
               0,
               Math.min(1, elapsed / Math.max(0.25, lineData.windowSec || 3)),
             );
-            const pulse = Math.sin(prog * Math.PI);
-            const xGlide = (prog - 0.5) * (4.5 * pace);
-            const yArc = -pulse * (2.2 * pace);
-            const scale = 1.045 + pulse * (0.025 + 0.015 * (pace - 1));
-            const trackEm = -0.026 + prog * (0.014 * pace);
-            const glowPx = 12 + pulse * (10 * pace);
-
-            el.style.setProperty("--ly-x", `${xGlide.toFixed(2)}px`);
-            el.style.setProperty("--ly-y", `${yArc.toFixed(2)}px`);
-            el.style.setProperty("--ly-scale", scale.toFixed(4));
-            el.style.setProperty("--ly-track", `${trackEm.toFixed(4)}em`);
-            el.style.setProperty("--ly-glow", `${glowPx.toFixed(1)}px`);
-          } else if (delta < 0) {
-            const xShift = (-2.2 * pace).toFixed(2);
-            const yShift = Math.max(-8, -dist * 2.2);
-            const scale = Math.max(0.92, 0.985 - dist * 0.02);
-            el.style.setProperty("--ly-x", `${xShift}px`);
-            el.style.setProperty("--ly-y", `${yShift}px`);
-            el.style.setProperty("--ly-scale", scale.toFixed(3));
-            el.style.setProperty("--ly-track", "-0.028em");
-            el.style.setProperty("--ly-glow", "0px");
+            const plan = lineData.wordPlan || [];
+            for (let w = 0; w < spans.length; w += 1) {
+              const span = spans[w];
+              const wp = plan[w];
+              if (!wp) continue;
+              const isSpeaking = prog >= wp.startRatio && prog <= wp.endRatio;
+              const isSpoken = prog > wp.endRatio;
+              span.classList.toggle("is-speaking", isSpeaking);
+              span.classList.toggle("is-spoken", isSpoken);
+            }
           } else {
-            const yShift = Math.min(10, dist * 2.6);
-            const scale = Math.max(0.9, 0.96 - dist * 0.022);
-            el.style.setProperty("--ly-x", "0px");
-            el.style.setProperty("--ly-y", `${yShift}px`);
-            el.style.setProperty("--ly-scale", scale.toFixed(3));
-            el.style.setProperty("--ly-track", "-0.028em");
-            el.style.setProperty("--ly-glow", "0px");
+            for (let w = 0; w < spans.length; w += 1) {
+              spans[w].classList.remove("is-speaking");
+              spans[w].classList.toggle("is-spoken", delta < 0);
+            }
           }
         }
       }
@@ -2165,6 +2172,7 @@
         lyricsBox.replaceChildren();
         lyricLines = lines;
         lyricElements = [];
+        lyricWordSpans = [];
         lastActiveLyricIndex = -1;
 
         if (!lines.length) {
@@ -2178,7 +2186,20 @@
         lines.forEach((line, index) => {
           const element = document.createElement("p");
           element.className = "lyric-line";
-          element.textContent = line.text;
+          const plan = line.wordPlan || buildWordPlan(line.text);
+          const spans = [];
+
+          plan.forEach((wp, wIdx) => {
+            if (wIdx > 0) {
+              element.appendChild(document.createTextNode(" "));
+            }
+            const wordSpan = document.createElement("span");
+            wordSpan.className = "lyric-word";
+            wordSpan.textContent = wp.token;
+            element.appendChild(wordSpan);
+            spans.push(wordSpan);
+          });
+
           if (synced) {
             element.addEventListener("click", () => {
               songPlayer.currentTime = line.time;
@@ -2190,6 +2211,7 @@
           element.dataset.index = String(index);
           lyricsBox.appendChild(element);
           lyricElements.push(element);
+          lyricWordSpans.push(spans);
         });
 
         if (!synced) {
@@ -2249,12 +2271,11 @@
               .filter((text) => text.trim())
               .map((text) => {
                 const trimmed = text.trim();
-                const syllables = estimateSyllables(trimmed);
                 return {
                   time: null,
                   text: trimmed,
                   windowSec: 3,
-                  paceRatio: Math.max(0.65, Math.min(1.5, syllables / 12)),
+                  wordPlan: buildWordPlan(trimmed),
                 };
               });
             lyricsCache.set(cacheKey, { lines: plain, synced: false });
@@ -2286,7 +2307,7 @@
           }
         }
 
-        applyLyricFlow(activeIndex, currentTime);
+        applyWordSweep(activeIndex, currentTime);
 
         if (activeIndex === lastActiveLyricIndex) return;
         lastActiveLyricIndex = activeIndex;
