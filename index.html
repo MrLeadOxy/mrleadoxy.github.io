@@ -1455,24 +1455,6 @@
         font-variant-numeric: tabular-nums;
       }
 
-      .color-mode-btn {
-        padding: 3px 8px;
-        border-radius: 6px;
-        border: 1px solid color-mix(in srgb, var(--lyric-sung) 42%, transparent);
-        background: color-mix(in srgb, var(--lyric-sung) 14%, transparent);
-        color: var(--lyric-sung);
-        font: 600 0.56rem var(--mono);
-        letter-spacing: 0.06em;
-        cursor: pointer;
-        transition: border-color 0.18s, background 0.18s, color 0.18s;
-      }
-
-      .color-mode-btn:hover {
-        border-color: var(--lyric-sung);
-        background: color-mix(in srgb, var(--lyric-sung) 24%, transparent);
-        color: #ffffff;
-      }
-
       #sync-mode-label {
         text-align: right;
       }
@@ -1869,15 +1851,6 @@
               +
             </button>
           </div>
-          <button
-            class="color-mode-btn"
-            id="color-mode-btn"
-            type="button"
-            aria-label="Toggle lyric colors between song and artist"
-            title="Switch lyric color source (C)"
-          >
-            COLOR: SONG
-          </button>
           <span id="sync-mode-label">even focus sync</span>
         </div>
       </div>
@@ -1921,39 +1894,6 @@
         lyricLeadInSec: 0.04,
         simultaneousAdlibEps: 0.05,
         playbackRates: [1.0, 1.15, 0.85],
-        defaultLyricColorMode: "song",
-        artistColors: {
-          "Lil Durk": {
-            dim: "rgba(234, 88, 12, 0.44)",
-            mid: "rgba(251, 146, 60, 0.76)",
-            sung: "#ffba75",
-          },
-          "Vonoff1700": {
-            dim: "rgba(225, 29, 72, 0.44)",
-            mid: "rgba(251, 113, 133, 0.76)",
-            sung: "#fda4af",
-          },
-          "Polo G": {
-            dim: "rgba(56, 189, 248, 0.42)",
-            mid: "rgba(125, 211, 252, 0.76)",
-            sung: "#bae6fd",
-          },
-          "Polo G feat. GloRilla": {
-            dim: "rgba(56, 189, 248, 0.42)",
-            mid: "rgba(125, 211, 252, 0.76)",
-            sung: "#bae6fd",
-          },
-          "EST Gee": {
-            dim: "rgba(168, 85, 247, 0.44)",
-            mid: "rgba(216, 180, 254, 0.76)",
-            sung: "#e9d5ff",
-          },
-          "EST Gee feat. Bloodhound Q50": {
-            dim: "rgba(168, 85, 247, 0.44)",
-            mid: "rgba(216, 180, 254, 0.76)",
-            sung: "#e9d5ff",
-          },
-        },
         socials: [
           {
             label: "Discord",
@@ -2091,7 +2031,7 @@
               "[00:19.50]Keep the momentum rolling straight through the storm",
             ],
           },
-          "flash": {
+          flash: {
             title: "Flash",
             artist: "EST Gee feat. Bloodhound Q50",
             lyricArtist: "EST Gee",
@@ -2154,7 +2094,6 @@
         offsetMinus = $("offset-minus"),
         offsetPlus = $("offset-plus"),
         offsetReadout = $("offset-readout"),
-        colorModeBtn = $("color-mode-btn"),
         syncModeLabel = $("sync-mode-label"),
         muteBtn = $("mute-btn"),
         muteIcon = $("mute-icon"),
@@ -2163,54 +2102,21 @@
 
       let currentSongKey = "248";
       let currentSongConfig = CONFIG.songs["248"];
-      let lyricColorMode =
-        CONFIG.defaultLyricColorMode === "artist" ? "artist" : "song";
       let speedIndex = 0;
       let autoCenterLocked = true;
       let lastMeterRenderMs = 0;
       let intentionalPause = false;
 
-      function applyLyricPalette(song) {
+      function applySongLyricPalette(song) {
         const rootStyle = document.documentElement.style;
-        const artistPalette =
-          (CONFIG.artistColors &&
-            (CONFIG.artistColors[song.artist] ||
-              (song.lyricArtist && CONFIG.artistColors[song.lyricArtist]))) ||
-          null;
-        const songPalette = song.lyricColor || null;
-        const fallbackPalette = {
+        const p = song.lyricColor || {
           dim: "rgba(190, 92, 32, 0.44)",
           mid: "rgba(238, 126, 56, 0.72)",
           sung: "#ffba75",
         };
-
-        const activePalette =
-          lyricColorMode === "artist"
-            ? artistPalette || songPalette || fallbackPalette
-            : songPalette || artistPalette || fallbackPalette;
-
-        rootStyle.setProperty("--lyric-dim", activePalette.dim);
-        rootStyle.setProperty("--lyric-mid", activePalette.mid);
-        rootStyle.setProperty("--lyric-sung", activePalette.sung);
-
-        if (colorModeBtn) {
-          colorModeBtn.textContent =
-            lyricColorMode === "artist" ? "COLOR: ARTIST" : "COLOR: SONG";
-        }
-      }
-
-      function toggleLyricColorMode() {
-        lyricColorMode = lyricColorMode === "song" ? "artist" : "song";
-        applyLyricPalette(currentSongConfig);
-        showToast(
-          lyricColorMode === "artist"
-            ? `Artist lyric colors (${currentSongConfig.lyricArtist || currentSongConfig.artist})`
-            : `Song lyric colors (${currentSongConfig.title})`,
-        );
-      }
-
-      if (colorModeBtn) {
-        colorModeBtn.addEventListener("click", toggleLyricColorMode);
+        rootStyle.setProperty("--lyric-dim", p.dim);
+        rootStyle.setProperty("--lyric-mid", p.mid);
+        rootStyle.setProperty("--lyric-sung", p.sung);
       }
 
       function setDeckStatus(text) {
@@ -2229,7 +2135,10 @@
 
       function nudgeOffset(deltaSec) {
         const cur = Number(currentSongConfig.lyricOffsetSec || 0);
-        const next = Math.max(-5, Math.min(5, Math.round((cur + deltaSec) * 10) / 10));
+        const next = Math.max(
+          -5,
+          Math.min(5, Math.round((cur + deltaSec) * 10) / 10),
+        );
         currentSongConfig.lyricOffsetSec = next;
         updateOffsetUI();
         lastActiveGroupKey = "";
@@ -2591,12 +2500,20 @@
           "aria-label",
           isPlaying ? "Pause song" : "Play song",
         );
-        playToggleBtn.title = isPlaying ? "Pause song (Space)" : "Play song (Space)";
+        playToggleBtn.title = isPlaying
+          ? "Pause song (Space)"
+          : "Play song (Space)";
         setDeckStatus(isPlaying ? "PLAYING" : "PAUSED");
         if (isPlaying) {
           setSvgPaths(playToggleIcon, [
-            { tag: "rect", attrs: { x: "6", y: "5", width: "4", height: "14", rx: "1" } },
-            { tag: "rect", attrs: { x: "14", y: "5", width: "4", height: "14", rx: "1" } },
+            {
+              tag: "rect",
+              attrs: { x: "6", y: "5", width: "4", height: "14", rx: "1" },
+            },
+            {
+              tag: "rect",
+              attrs: { x: "14", y: "5", width: "4", height: "14", rx: "1" },
+            },
           ]);
         } else {
           setSvgPaths(playToggleIcon, [
@@ -2632,7 +2549,10 @@
         if (pctNum !== lastRenderedPct) {
           lastRenderedPct = pctNum;
           const pct = `${pctNum.toFixed(1)}%`;
-          scrubberTrack.setAttribute("aria-valuenow", String(Math.round(ratio * 100)));
+          scrubberTrack.setAttribute(
+            "aria-valuenow",
+            String(Math.round(ratio * 100)),
+          );
           scrubberFill.style.width = pct;
           scrubberThumb.style.left = pct;
         }
@@ -2680,7 +2600,9 @@
 
         const tick = (nowMs) => {
           const dtSec =
-            lastLyricTickMs !== null ? (nowMs - lastLyricTickMs) / 1000 : 1 / 60;
+            lastLyricTickMs !== null
+              ? (nowMs - lastLyricTickMs) / 1000
+              : 1 / 60;
           lastLyricTickMs = nowMs;
 
           const bands = AudioAnalyzer.sample(nowMs);
@@ -2863,7 +2785,8 @@
       songPlayer.addEventListener("play", () => {
         intentionalPause = false;
         AudioAnalyzer.resume();
-        songPlayer.playbackRate = (CONFIG.playbackRates || [1.0])[speedIndex] || 1.0;
+        songPlayer.playbackRate =
+          (CONFIG.playbackRates || [1.0])[speedIndex] || 1.0;
         resetSmoothMediaClock(songPlayer.currentTime || 0);
         syncPlayIcon();
         updateSyncedLyrics(false);
@@ -2873,7 +2796,12 @@
         stopLyricLoop();
         syncPlayIcon();
         updateSyncedLyrics(false);
-        if (!intentionalPause && inMusicView && !songPlayer.ended && document.visibilityState === "visible") {
+        if (
+          !intentionalPause &&
+          inMusicView &&
+          !songPlayer.ended &&
+          document.visibilityState === "visible"
+        ) {
           songPlayer.play().catch(() => {});
         }
       });
@@ -2923,7 +2851,7 @@
       syncMuteIcon();
       syncPlayIcon();
       updateOffsetUI();
-      applyLyricPalette(currentSongConfig);
+      applySongLyricPalette(currentSongConfig);
       AudioAnalyzer.render({ overall: 0, low: 0, vocal: 0 }, true);
 
       muteBtn.addEventListener("click", () => {
@@ -2955,7 +2883,12 @@
         return Math.max(1, clean.length * 0.16 + 0.65);
       }
 
-      function buildWordPlan(text, lineStartSec, lineEndSec, customPairs = null) {
+      function buildWordPlan(
+        text,
+        lineStartSec,
+        lineEndSec,
+        customPairs = null,
+      ) {
         const tokens = text.trim().split(/\s+/).filter(Boolean);
         let totalWeight = 0;
         const words = tokens.map((token, idx) => {
@@ -2996,7 +2929,7 @@
 
       function parseLrc(lrc, songKey) {
         const sameTimeEps = CONFIG.simultaneousAdlibEps || 0.05;
-        const raw = lrc
+        const raw = String(lrc || "")
           .split(/\r?\n/)
           .map((line, idx) => {
             const match = line.match(
@@ -3301,7 +3234,7 @@
 
       async function loadLyrics(songKey, song, token) {
         const lookupArtist = song.lyricArtist || song.artist || "Lil Durk";
-        const cacheKey = `${lookupArtist}::${song.title}`;
+        const cacheKey = `${songKey}::${lookupArtist}::${song.title}`;
         lyricsTitle.textContent = `Lyrics — ${song.title}`;
         lyricsEra.textContent = song.meta || "TRACK";
 
@@ -3328,7 +3261,9 @@
         try {
           let data = null;
           const response = await fetch(`${lrclibApi}get?${params}`, {
-            signal: AbortSignal.timeout ? AbortSignal.timeout(6500) : undefined,
+            signal: AbortSignal.timeout
+              ? AbortSignal.timeout(6500)
+              : undefined,
           });
           if (response.ok) {
             data = await response.json();
@@ -3455,12 +3390,13 @@
         );
         trackAlbum.textContent = song.album || "ALBUM";
         lyricsEra.textContent = song.meta || "TRACK";
-        applyLyricPalette(song);
+        applySongLyricPalette(song);
         updateOffsetUI();
       }
 
       function selectSong(songKey, autoplay = false) {
-        const key = CONFIG.songs[songKey] ? songKey : "248";
+        const normalizedKey = String(songKey || "248").toLowerCase();
+        const key = CONFIG.songs[normalizedKey] ? normalizedKey : "248";
         const song = CONFIG.songs[key];
         currentSongKey = key;
         const token = ++activeSongToken;
@@ -3773,8 +3709,6 @@
           if (!songPlayer.muted && songPlayer.volume === 0) songPlayer.volume = 1;
           syncMuteIcon();
           showToast(songPlayer.muted ? "Muted" : "Unmuted");
-        } else if (e.key === "c" || e.key === "C") {
-          toggleLyricColorMode();
         } else if (e.key === "n" || e.key === "N") {
           hasEntered = true;
           userPickedSong = true;
@@ -3833,7 +3767,11 @@
       });
 
       const LANYARD_API = buildUrl(["api", "lanyard", "rest"], "/v1/users/"),
-        LANYARD_SOCKET = buildUrl(["api", "lanyard", "rest"], "/socket", "wss://"),
+        LANYARD_SOCKET = buildUrl(
+          ["api", "lanyard", "rest"],
+          "/socket",
+          "wss://",
+        ),
         DISCORD_CDN = buildUrl(["cdn", "discordapp", "com"], "");
 
       const PresenceController = {
@@ -3878,7 +3816,10 @@
 
           const decoration =
             user.avatar_decoration_data && user.avatar_decoration_data.asset;
-          for (const image of [$("main-decoration"), $("discord-decoration")]) {
+          for (const image of [
+            $("main-decoration"),
+            $("discord-decoration"),
+          ]) {
             if (decoration) {
               const nextSrc = `${DISCORD_CDN}/avatar-decoration-presets/${decoration}.png?size=256`;
               if (image.src !== nextSrc) {
@@ -3970,7 +3911,10 @@
 
         scheduleReconnect() {
           clearTimeout(this.reconnectTimer);
-          const delay = Math.min(2500, 400 * Math.pow(1.4, this.reconnectAttempt));
+          const delay = Math.min(
+            2500,
+            400 * Math.pow(1.4, this.reconnectAttempt),
+          );
           this.reconnectAttempt += 1;
           this.reconnectTimer = setTimeout(() => {
             this.startSocket();
