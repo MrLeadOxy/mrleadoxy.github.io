@@ -16,8 +16,8 @@
       :root {
         color-scheme: dark;
         --bg: #050508;
-        --surface-1: rgba(24, 17, 13, 0.95);
-        --surface-2: rgba(9, 9, 13, 0.98);
+        --surface-1: rgba(24, 17, 13, 0.96);
+        --surface-2: rgba(9, 9, 13, 0.99);
         --line: rgba(234, 88, 12, 0.28);
         --line-hot: rgba(234, 88, 12, 0.72);
         --ink: #fcfaf8;
@@ -106,6 +106,7 @@
         width: 100%;
         height: 100%;
         pointer-events: none;
+        contain: strict;
       }
 
       #bg-video {
@@ -127,6 +128,7 @@
         inset: -15%;
         z-index: -3;
         pointer-events: none;
+        contain: strict;
         opacity: 0.36;
         filter: blur(48px);
         background:
@@ -152,6 +154,7 @@
       .orb {
         position: fixed;
         pointer-events: none;
+        contain: strict;
       }
 
       .backdrop {
@@ -417,6 +420,7 @@
         align-items: center;
         justify-content: center;
         position: relative;
+        contain: layout style;
       }
 
       .glass-card {
@@ -432,12 +436,11 @@
           155deg,
           var(--surface-1),
           var(--surface-2) 62%,
-          rgba(18, 11, 7, 0.98)
+          rgba(18, 11, 7, 0.99)
         );
         box-shadow:
           0 28px 72px rgba(0, 0, 0, 0.82),
           inset 0 1px rgba(234, 88, 12, 0.24);
-        backdrop-filter: blur(12px);
         transform: translate3d(0, 0, 0);
         transition:
           border-color 0.22s ease,
@@ -1382,7 +1385,7 @@
         text-align: center;
         scrollbar-width: none;
         overscroll-behavior: contain;
-        contain: layout style paint;
+        contain: strict;
         will-change: scroll-position;
         -webkit-mask-image: linear-gradient(
           to bottom,
@@ -1431,6 +1434,7 @@
         letter-spacing: -0.025em;
         opacity: 0.72;
         transform: translate3d(0, 0, 0);
+        contain: layout style;
         will-change: transform, opacity;
         transition:
           opacity 0.14s ease-out,
@@ -1487,14 +1491,13 @@
 
       .lyric-word {
         --wipe-stop: 0%;
-        --soft-band: 3%;
+        --soft-band: 2.5%;
         --word-lift: 0px;
         position: relative;
         display: inline-block;
         padding-right: 0.05em;
         color: var(--line-dim);
         transform: translate3d(0, var(--word-lift), 0);
-        will-change: transform;
       }
 
       .lyric-line.is-active .lyric-word {
@@ -2287,6 +2290,7 @@
         timeTotal = $("time-total"),
         deckStatusNote = $("deck-status-note"),
         energyCanvas = $("energy-canvas"),
+        energyCtx = energyCanvas ? energyCanvas.getContext("2d") : null,
         energyLabel = $("energy-label"),
         energyReadout = $("energy-readout"),
         back5Btn = $("back-5-btn"),
@@ -2442,8 +2446,8 @@
         });
 
         let totalVocalWeight = 0;
-        for (const it of items) {
-          totalVocalWeight += it.weight;
+        for (let i = 0; i < items.length; i += 1) {
+          totalVocalWeight += items[i].weight;
         }
 
         const effectiveSpan = Math.max(0.6, vocalSpanSec);
@@ -2504,6 +2508,14 @@
         lastPct: -1,
         lastCadenceText: "",
         lastCenteredAnchor: -1,
+        lastStateKey: "",
+        lastLowCss: "",
+        lastVocalCss: "",
+        lastEnergyPct: -1,
+        lastEnergyTag: "",
+        meterW: 0,
+        meterH: 0,
+        meterDpr: 0,
 
         // Automatic vocal-pause & cadence learning state
         linePauseClock: new Map(),
@@ -2527,7 +2539,9 @@
         overallEnergy: 0,
         lowEnergy: 0,
         vocalEnergy: 0,
-        history: new Array(24).fill(0.08),
+        history: new Float32Array(24).fill(0.08),
+        bandsScratch: { overall: 0, low: 0, vocal: 0 },
+        learnerScratch: { isStopped: true, paceRatio: 0, stateTag: "READY" },
 
         init() {
           this.buildDropdown();
@@ -2545,6 +2559,7 @@
           this.vocalEnv = 0;
           this.learnedCadenceRatio = 1.0;
           this.lastObservedVocal = 0;
+          this.lastStateKey = "";
         },
 
         pickRandomKey(excludeKey = null) {
@@ -2598,11 +2613,13 @@
             songSelectLabel.textContent = this.currentSong.title;
           }
           if (!songDropdownMenu) return;
-          songDropdownMenu.querySelectorAll(".song-option").forEach((el) => {
+          const opts = songDropdownMenu.querySelectorAll(".song-option");
+          for (let i = 0; i < opts.length; i += 1) {
+            const el = opts[i];
             const active = el.dataset.songKey === this.currentKey;
             el.classList.toggle("is-selected", active);
             el.setAttribute("aria-selected", String(active));
-          });
+          }
         },
 
         closeDropdown() {
@@ -2642,7 +2659,8 @@
           if (!artistLegend) return;
           const roster = getRosterForSong(song);
           const frag = document.createDocumentFragment();
-          roster.forEach((artistName) => {
+          for (let i = 0; i < roster.length; i += 1) {
+            const artistName = roster[i];
             const pal = getArtistPalette(artistName, roster);
             const item = document.createElement("span");
             item.className = "artist-legend-item";
@@ -2657,7 +2675,7 @@
             item.appendChild(swatch);
             item.appendChild(label);
             frag.appendChild(item);
-          });
+          }
 
           const overrides = artistOverridesBySong[this.currentKey];
           if (overrides && Object.keys(overrides).length > 0) {
@@ -2759,7 +2777,8 @@
         getWindowArtist(song, timeSec) {
           const wins = song && song.artistWindows;
           if (!Array.isArray(wins)) return null;
-          for (const w of wins) {
+          for (let i = 0; i < wins.length; i += 1) {
+            const w = wins[i];
             if (!Array.isArray(w) || w.length < 3) continue;
             if (timeSec >= w[0] && timeSec < w[1]) return w[2];
           }
@@ -2884,8 +2903,12 @@
         },
 
         sampleBands(nowMs) {
+          const out = this.bandsScratch;
           if (songPlayer.paused || songPlayer.ended) {
-            return { overall: 0, low: 0, vocal: 0 };
+            out.overall = 0;
+            out.low = 0;
+            out.vocal = 0;
+            return out;
           }
           const sens =
             (this.currentSong && this.currentSong.beatSensitivity) || 1;
@@ -2895,19 +2918,19 @@
               const len = this.freqData.length;
 
               let lowSum = 0;
-              const lowEnd = Math.min(len, 14);
+              const lowEnd = len < 14 ? len : 14;
               for (let i = 1; i < lowEnd; i += 1) {
-                lowSum += this.freqData[i] / 255;
+                lowSum += this.freqData[i];
               }
               const low = Math.min(
                 1,
-                (lowSum / Math.max(1, lowEnd - 1)) * 0.92 * sens,
+                (lowSum / 255 / Math.max(1, lowEnd - 1)) * 0.92 * sens,
               );
 
               let vocalSum = 0;
               let vocalPeak = 0;
-              const vStart = Math.min(len - 1, 14);
-              const vEnd = Math.min(len, 96);
+              const vStart = len - 1 < 14 ? len - 1 : 14;
+              const vEnd = len < 96 ? len : 96;
               const vCount = Math.max(1, vEnd - vStart);
               for (let i = vStart; i < vEnd; i += 1) {
                 const v = this.freqData[i] / 255;
@@ -2920,11 +2943,10 @@
                 (vocalAvg * 0.55 + vocalPeak * 0.55) * 1.25 * sens,
               );
 
-              return {
-                overall: Math.min(1, low * 0.4 + vocal * 0.7),
-                low,
-                vocal,
-              };
+              out.overall = Math.min(1, low * 0.4 + vocal * 0.7);
+              out.low = low;
+              out.vocal = vocal;
+              return out;
             } catch {}
           }
 
@@ -2937,11 +2959,10 @@
             0.1,
             Math.min(0.85, (0.42 + 0.28 * Math.cos(t * 3.7)) * sens),
           );
-          return {
-            overall: Math.min(1, low * 0.4 + vocal * 0.7),
-            low,
-            vocal,
-          };
+          out.overall = Math.min(1, low * 0.4 + vocal * 0.7);
+          out.low = low;
+          out.vocal = vocal;
+          return out;
         },
 
         renderMeter(bands, force = false) {
@@ -2963,68 +2984,83 @@
             this.vocalEnergy = 0;
           }
 
-          const pct = Math.round(this.overallEnergy * 100);
-          spotifyCard.style.setProperty(
-            "--low-energy",
-            this.lowEnergy.toFixed(3),
-          );
-          spotifyCard.style.setProperty(
-            "--vocal-energy",
-            this.vocalEnergy.toFixed(3),
-          );
-          energyReadout.textContent = `${pct}%`;
+          const lowCss = this.lowEnergy.toFixed(3);
+          if (lowCss !== this.lastLowCss) {
+            this.lastLowCss = lowCss;
+            spotifyCard.style.setProperty("--low-energy", lowCss);
+          }
 
-          if (pct === 0) energyLabel.textContent = "BAR GAIN";
-          else if (this.lowEnergy >= 0.65) energyLabel.textContent = "LOW / 808";
-          else if (this.vocalEnergy >= 0.52)
-            energyLabel.textContent = "VOCAL HEAT";
-          else energyLabel.textContent = "IN POCKET";
+          const vocalCss = this.vocalEnergy.toFixed(3);
+          if (vocalCss !== this.lastVocalCss) {
+            this.lastVocalCss = vocalCss;
+            spotifyCard.style.setProperty("--vocal-energy", vocalCss);
+          }
+
+          const pct = Math.round(this.overallEnergy * 100);
+          if (pct !== this.lastEnergyPct) {
+            this.lastEnergyPct = pct;
+            energyReadout.textContent = `${pct}%`;
+          }
+
+          const nextTag =
+            pct === 0
+              ? "BAR GAIN"
+              : this.lowEnergy >= 0.65
+                ? "LOW / 808"
+                : this.vocalEnergy >= 0.52
+                  ? "VOCAL HEAT"
+                  : "IN POCKET";
+          if (nextTag !== this.lastEnergyTag) {
+            this.lastEnergyTag = nextTag;
+            energyLabel.textContent = nextTag;
+          }
 
           const now = performance.now();
-          if (!force && now - this.lastMeterMs < 24) return;
+          if (!force && now - this.lastMeterMs < 28) return;
           this.lastMeterMs = now;
 
-          if (!energyCanvas) return;
-          const ctx = energyCanvas.getContext("2d");
-          if (!ctx) return;
+          if (!energyCanvas || !energyCtx) return;
+
+          const histLen = this.history.length;
+          for (let i = 0; i < histLen - 1; i += 1) {
+            this.history[i] = this.history[i + 1];
+          }
+          this.history[histLen - 1] = this.overallEnergy;
+
+          // Skip canvas drawing if music section is completely off-screen unless forced
+          if (!force && !this.inSection) return;
 
           const dpr = Math.min(window.devicePixelRatio || 1, 2);
           const w = energyCanvas.clientWidth || 160;
           const h = energyCanvas.clientHeight || 20;
-          const targetW = Math.floor(w * dpr);
-          const targetH = Math.floor(h * dpr);
-          if (
-            energyCanvas.width !== targetW ||
-            energyCanvas.height !== targetH
-          ) {
-            energyCanvas.width = targetW;
-            energyCanvas.height = targetH;
+          if (w !== this.meterW || h !== this.meterH || dpr !== this.meterDpr) {
+            this.meterW = w;
+            this.meterH = h;
+            this.meterDpr = dpr;
+            energyCanvas.width = Math.max(1, Math.floor(w * dpr));
+            energyCanvas.height = Math.max(1, Math.floor(h * dpr));
           }
 
-          this.history.push(this.overallEnergy);
-          if (this.history.length > 24) this.history.shift();
+          energyCtx.save();
+          energyCtx.scale(dpr, dpr);
+          energyCtx.clearRect(0, 0, w, h);
 
-          ctx.save();
-          ctx.scale(dpr, dpr);
-          ctx.clearRect(0, 0, w, h);
-
-          const bars = this.history.length;
           const gap = 3;
-          const barW = Math.max(2, (w - gap * (bars - 1)) / bars);
+          const barW = Math.max(2, (w - gap * (histLen - 1)) / histLen);
+          energyCtx.fillStyle = BASE_SITE_ACCENT;
 
-          for (let i = 0; i < bars; i += 1) {
+          for (let i = 0; i < histLen; i += 1) {
             const val = this.history[i];
             const barH = Math.max(2, val * (h - 2));
             const x = i * (barW + gap);
             const y = h - barH;
-            ctx.globalAlpha = Math.min(1, 0.3 + val * 0.7);
-            ctx.fillStyle = BASE_SITE_ACCENT;
-            ctx.beginPath();
-            ctx.roundRect(x, y, barW, barH, 2);
-            ctx.fill();
+            energyCtx.globalAlpha = Math.min(1, 0.3 + val * 0.7);
+            energyCtx.beginPath();
+            energyCtx.roundRect(x, y, barW, barH, 2);
+            energyCtx.fill();
           }
-          ctx.globalAlpha = 1;
-          ctx.restore();
+          energyCtx.globalAlpha = 1;
+          energyCtx.restore();
         },
 
         getExactTime() {
@@ -3216,6 +3252,7 @@
           const clamped = Math.min(1, Math.max(0, ratio));
           const targetTime = clamped * songPlayer.duration;
           this.linePauseClock.clear();
+          this.lastStateKey = "";
           songPlayer.currentTime = targetTime;
           this.clearManualScroll();
           this.lastCenteredAnchor = -1;
@@ -3231,6 +3268,7 @@
             Math.max(0, songPlayer.currentTime + deltaSec),
           );
           this.linePauseClock.clear();
+          this.lastStateKey = "";
           songPlayer.currentTime = next;
           this.clearManualScroll();
           this.lastCenteredAnchor = -1;
@@ -3346,7 +3384,10 @@
         },
 
         setLineStates(activeIndices) {
-          const activeSet = new Set(activeIndices);
+          const stateKey = activeIndices.join(",");
+          if (stateKey === this.lastStateKey) return;
+          this.lastStateKey = stateKey;
+
           const hasActive = activeIndices.length > 0;
           const minA = hasActive ? activeIndices[0] : 9999;
           const maxA = hasActive ? activeIndices[activeIndices.length - 1] : -1;
@@ -3354,7 +3395,14 @@
           for (let i = 0; i < this.lineEls.length; i += 1) {
             const el = this.lineEls[i];
             const line = this.lines[i];
-            const isActive = activeSet.has(i);
+            let isActive = false;
+            for (let a = 0; a < activeIndices.length; a += 1) {
+              if (activeIndices[a] === i) {
+                isActive = true;
+                break;
+              }
+            }
+
             let dist = 99;
             let isPast = false;
             let isNear = false;
@@ -3379,34 +3427,36 @@
 
             if (!isActive && this.wordSpans[i]) {
               const filled = hasActive && i < minA;
-              for (const span of this.wordSpans[i]) {
-                span.style.setProperty("--wipe-stop", filled ? "100%" : "0%");
-                span.style.setProperty("--word-lift", "0px");
+              const targetStr = filled ? "100%" : "0%";
+              const spans = this.wordSpans[i];
+              for (let s = 0; s < spans.length; s += 1) {
+                const span = spans[s];
+                if (span._lastWipe !== targetStr) {
+                  span._lastWipe = targetStr;
+                  span.style.setProperty("--wipe-stop", targetStr);
+                }
               }
             }
           }
         },
 
-        // Automatically learns track vocal level & pause/cadence behavior from audio
         updateAutoVocalLearner(currentTime, dtSec = 0) {
+          const out = this.learnerScratch;
           const isPlaying = !songPlayer.paused && !songPlayer.ended;
           const rawVocal = isPlaying ? this.vocalEnergy : 0;
 
           if (!isPlaying) {
             this.vocalEnv = 0;
-            return {
-              isStopped: true,
-              paceRatio: 0,
-              stateTag: "READY",
-            };
+            out.isStopped = true;
+            out.paceRatio = 0;
+            out.stateTag = "READY";
+            return out;
           }
 
-          // Fast envelope for stops/breaths; slower baseline for the song's vocal level
           const h = Math.min(0.05, Math.max(0.002, dtSec || 1 / 60));
           const envAlpha = 1 - Math.exp(-26 * h);
           this.vocalEnv += (rawVocal - this.vocalEnv) * envAlpha;
 
-          // Learn the song's typical active vocal level (weighted toward active singing)
           if (rawVocal > this.vocalBaseline * 0.65) {
             const baseAlpha = 1 - Math.exp(-1.4 * h);
             this.vocalBaseline += (rawVocal - this.vocalBaseline) * baseAlpha;
@@ -3416,7 +3466,6 @@
               (Math.max(0.16, rawVocal) - this.vocalBaseline) * floorAlpha;
           }
 
-          // Learn vocal modulation/cadence speed from how quickly vocal energy shifts
           const vocalFlux = Math.abs(rawVocal - this.lastObservedVocal);
           this.lastObservedVocal = rawVocal;
           if (rawVocal > 0.12) {
@@ -3429,7 +3478,6 @@
               (targetCadence - this.learnedCadenceRatio) * cadAlpha;
           }
 
-          // Automatic pause detection: relative to track baseline + low vocal floor
           const adaptivePauseThreshold = Math.max(
             0.1,
             Math.min(0.28, this.vocalBaseline * 0.42),
@@ -3437,28 +3485,28 @@
           const isStopped = this.vocalEnv < adaptivePauseThreshold;
 
           if (isStopped) {
-            return {
-              isStopped: true,
-              paceRatio: 0,
-              stateTag: "AUTO PAUSE",
-            };
+            out.isStopped = true;
+            out.paceRatio = 0;
+            out.stateTag = "AUTO PAUSE";
+            return out;
           }
 
-          // Smoothly adapt pace when vocals are softer than baseline
           const relativeStrength =
             this.vocalBaseline > 0.05
               ? Math.min(1.15, this.vocalEnv / (this.vocalBaseline * 0.72))
               : 1.0;
           const paceRatio = Math.max(
             0.35,
-            Math.min(1.15, relativeStrength * (0.75 + this.learnedCadenceRatio * 0.25)),
+            Math.min(
+              1.15,
+              relativeStrength * (0.75 + this.learnedCadenceRatio * 0.25),
+            ),
           );
 
-          return {
-            isStopped: false,
-            paceRatio,
-            stateTag: paceRatio < 0.78 ? "AUTO SLOW" : "AUTO SYNC",
-          };
+          out.isStopped = false;
+          out.paceRatio = paceRatio;
+          out.stateTag = paceRatio < 0.78 ? "AUTO SLOW" : "AUTO SYNC";
+          return out;
         },
 
         applyWordSweep(activeIndices, currentTime, dtSec = 0) {
@@ -3466,16 +3514,20 @@
           let primaryLine = null;
           const learner = this.updateAutoVocalLearner(currentTime, dtSec);
 
-          for (const idx of activeIndices) {
+          for (let a = 0; a < activeIndices.length; a += 1) {
+            const idx = activeIndices[a];
             const line = this.lines[idx];
             const spans = this.wordSpans[idx] || [];
             if (!primaryLine) primaryLine = line;
             if (!spans.length) continue;
 
             if (line && line.isTagHit) {
-              for (const span of spans) {
-                span.style.setProperty("--wipe-stop", "100%");
-                span.style.setProperty("--word-lift", "0px");
+              for (let w = 0; w < spans.length; w += 1) {
+                const span = spans[w];
+                if (span._lastWipe !== "100%") {
+                  span._lastWipe = "100%";
+                  span.style.setProperty("--wipe-stop", "100%");
+                }
               }
               continue;
             }
@@ -3495,7 +3547,11 @@
 
             if (learner.isStopped && audioDelta > 0) {
               clock.pausedOffset += audioDelta;
-            } else if (!learner.isStopped && learner.paceRatio < 1.0 && audioDelta > 0) {
+            } else if (
+              !learner.isStopped &&
+              learner.paceRatio < 1.0 &&
+              audioDelta > 0
+            ) {
               clock.pausedOffset += audioDelta * (1 - learner.paceRatio);
             }
 
@@ -3509,8 +3565,6 @@
               const span = spans[w];
               const wp = plan[w];
               if (!wp) continue;
-              span.style.setProperty("--soft-band", "2.5%");
-              span.style.setProperty("--word-lift", "0px");
 
               const dur = Math.max(0.08, wp.endSec - wp.startSec);
               let frac = 0;
@@ -3519,10 +3573,17 @@
               } else if (adjustedTime >= wp.endSec) {
                 frac = 1;
               } else {
-                frac = Math.min(1, Math.max(0, (adjustedTime - wp.startSec) / dur));
+                frac = Math.min(
+                  1,
+                  Math.max(0, (adjustedTime - wp.startSec) / dur),
+                );
               }
 
-              span.style.setProperty("--wipe-stop", `${(frac * 100).toFixed(1)}%`);
+              const nextWipe = `${(frac * 100).toFixed(1)}%`;
+              if (span._lastWipe !== nextWipe) {
+                span._lastWipe = nextWipe;
+                span.style.setProperty("--wipe-stop", nextWipe);
+              }
             }
           }
 
@@ -3623,6 +3684,7 @@
           this.lineEls = [];
           this.wordSpans = [];
           this.linePauseClock.clear();
+          this.lastStateKey = "";
           this.hasTargetScroll = false;
           this.scrollVel = 0;
           this.lastCenteredAnchor = -1;
@@ -3662,14 +3724,15 @@
               );
             const spans = [];
 
-            plan.forEach((wp, wIdx) => {
+            for (let wIdx = 0; wIdx < plan.length; wIdx += 1) {
               if (wIdx > 0) el.appendChild(document.createTextNode(" "));
               const span = document.createElement("span");
               span.className = "lyric-word";
-              span.textContent = wp.token;
+              span._lastWipe = "0%";
+              span.textContent = plan[wIdx].token;
               el.appendChild(span);
               spans.push(span);
-            });
+            }
 
             el.addEventListener("click", (e) => {
               e.stopPropagation();
@@ -3699,6 +3762,7 @@
                 );
                 const seekTarget = Math.max(0, line.time - offset);
                 this.linePauseClock.clear();
+                this.lastStateKey = "";
                 this.clearManualScroll();
                 this.lastCenteredAnchor = -1;
                 this.programmaticScrollUntil = Date.now() + 180;
@@ -3866,6 +3930,14 @@
 
         onEnterMusicSection(hasEnteredPage) {
           this.inSection = true;
+          this.renderMeter(
+            {
+              overall: this.overallEnergy,
+              low: this.lowEnergy,
+              vocal: this.vocalEnergy,
+            },
+            true,
+          );
           if (!hasEnteredPage) return;
           if (!this.playedThisVisit && !this.pausedByUser) {
             this.playedThisVisit = true;
@@ -3928,6 +4000,7 @@
             this.wakeAudioContext();
             if (songPlayer.currentTime > 3) {
               this.linePauseClock.clear();
+              this.lastStateKey = "";
               songPlayer.currentTime = 0;
               this.clearManualScroll();
               this.lastCenteredAnchor = -1;
@@ -4111,6 +4184,7 @@
             this.syncPlayIcon();
             if (this.loop) {
               this.linePauseClock.clear();
+              this.lastStateKey = "";
               songPlayer.currentTime = 0;
               this.clearManualScroll();
               this.lastCenteredAnchor = -1;
@@ -4131,6 +4205,7 @@
           songPlayer.addEventListener("seeked", () => {
             const t = this.getExactTime();
             this.linePauseClock.clear();
+            this.lastStateKey = "";
             this.clearManualScroll();
             this.lastCenteredAnchor = -1;
             this.lastPct = -1;
@@ -4190,37 +4265,44 @@
 
         let width = 0;
         let height = 0;
-        const count = window.innerWidth >= 1440 ? 18 : 12;
+        const count = window.innerWidth >= 1440 ? 16 : 10;
 
         const particles = Array.from({ length: count }, () => ({
           x: Math.random(),
           y: Math.random(),
-          r: 0.9 + Math.random() * 1.4,
-          vy: 0.00018 + Math.random() * 0.00026,
-          drift: (Math.random() - 0.5) * 0.00016,
-          phase: Math.random() * Math.PI * 2,
-          alpha: 0.15 + Math.random() * 0.25,
+          r: 0.9 + Math.random() * 1.3,
+          vy: 0.00018 + Math.random() * 0.00024,
+          drift: (Math.random() - 0.5) * 0.00015,
+          phase: Math.random() * 6.28318,
+          alpha: 0.15 + Math.random() * 0.24,
         }));
 
         const resize = () => {
           const dpr = Math.min(window.devicePixelRatio || 1, 2);
           width = window.innerWidth;
           height = window.innerHeight;
-          emberCanvas.width = Math.floor(width * dpr);
-          emberCanvas.height = Math.floor(height * dpr);
+          emberCanvas.width = Math.max(1, Math.floor(width * dpr));
+          emberCanvas.height = Math.max(1, Math.floor(height * dpr));
           ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         };
 
         resize();
         window.addEventListener("resize", resize, { passive: true });
 
+        let lastEmberMs = 0;
         const step = (now) => {
-          if (!document.hidden && document.visibilityState === "visible") {
+          if (
+            !document.hidden &&
+            document.visibilityState === "visible" &&
+            now - lastEmberMs >= 30
+          ) {
+            lastEmberMs = now;
             ctx.clearRect(0, 0, width, height);
-            for (const p of particles) {
+            for (let i = 0; i < particles.length; i += 1) {
+              const p = particles[i];
               p.y -= p.vy * 16.67;
               p.x +=
-                p.drift * 16.67 + Math.sin(now * 0.001 + p.phase) * 0.06;
+                p.drift * 16.67 + Math.sin(now * 0.001 + p.phase) * 0.05;
               if (p.y < -0.04) {
                 p.y = 1.04;
                 p.x = Math.random();
@@ -4233,8 +4315,8 @@
               const pulse =
                 p.alpha * (0.75 + 0.25 * Math.sin(now * 0.0025 + p.phase));
               ctx.beginPath();
-              ctx.arc(px, py, p.r, 0, Math.PI * 2);
-              ctx.fillStyle = `rgba(234, 88, 12, ${pulse.toFixed(3)})`;
+              ctx.arc(px, py, p.r, 0, 6.28318);
+              ctx.fillStyle = `rgba(234,88,12,${pulse.toFixed(3)})`;
               ctx.fill();
             }
           }
