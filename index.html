@@ -2024,7 +2024,7 @@
               title="Volume"
             />
           </div>
-          <span id="sync-mode-label">VOCAL GATE · READY</span>
+          <span id="sync-mode-label">AUTO PAUSE · READY</span>
         </div>
       </div>
     </section>
@@ -2505,8 +2505,12 @@
         lastCadenceText: "",
         lastCenteredAnchor: -1,
 
-        // Tracks accumulated pause/stop duration per line so pauses hold the glow without advancing
+        // Automatic vocal-pause & cadence learning state
         linePauseClock: new Map(),
+        vocalBaseline: 0.35,
+        vocalEnv: 0,
+        learnedCadenceRatio: 1.0,
+        lastObservedVocal: 0,
 
         targetScrollTop: 0,
         scrollVel: 0,
@@ -2533,6 +2537,14 @@
           this.applySongVisuals(this.currentSong);
           this.renderMeter({ overall: 0, low: 0, vocal: 0 }, true);
           this.loadTrack(this.pickRandomKey(), { autoplay: false });
+        },
+
+        resetAutoLearner() {
+          this.linePauseClock.clear();
+          this.vocalBaseline = 0.35;
+          this.vocalEnv = 0;
+          this.learnedCadenceRatio = 1.0;
+          this.lastObservedVocal = 0;
         },
 
         pickRandomKey(excludeKey = null) {
@@ -2853,7 +2865,6 @@
             this.audioCtx = new AudioCtx();
             this.analyser = this.audioCtx.createAnalyser();
             this.analyser.fftSize = 512;
-            // Near-zero smoothing so stops and slowdowns register immediately
             this.analyser.smoothingTimeConstant = 0.05;
             const src = this.audioCtx.createMediaElementSource(songPlayer);
             src.connect(this.analyser);
@@ -2934,7 +2945,6 @@
         },
 
         renderMeter(bands, force = false) {
-          // Fast release so stops drop immediately with zero lingering delay
           const attack = (cur, target) =>
             target < cur
               ? cur + (target - cur) * 0.88
@@ -3017,7 +3027,6 @@
           ctx.restore();
         },
 
-        // Strictly tied to actual audio playback clock, clamped to duration
         getExactTime() {
           const raw = Number.isFinite(songPlayer.currentTime)
             ? Math.max(0, songPlayer.currentTime)
@@ -3249,7 +3258,7 @@
           this.currentSong = song;
           this.stopLoop();
           this.clearManualScroll();
-          this.linePauseClock.clear();
+          this.resetAutoLearner();
           this.hasTargetScroll = false;
           this.scrollVel = 0;
           this.lastCenteredAnchor = -1;
@@ -3378,19 +3387,84 @@
           }
         },
 
-        // Learns and holds pauses/stops: when the artist pauses or drops vocals, pausedOffset accumulates so the glow stops cleanly
+        // Automatically learns track vocal level & pause/cadence behavior from audio
+        updateAutoVocalLearner(currentTime, dtSec = 0) {
+          const isPlaying = !songPlayer.paused && !songPlayer.ended;
+          const rawVocal = isPlaying ? this.vocalEnergy : 0;
+
+          if (!isPlaying) {
+            this.vocalEnv = 0;
+            return {
+              isStopped: true,
+              paceRatio: 0,
+              stateTag: "READY",
+            };
+          }
+
+          // Fast envelope for stops/breaths; slower baseline for the song's vocal level
+          const h = Math.min(0.05, Math.max(0.002, dtSec || 1 / 60));
+          const envAlpha = 1 - Math.exp(-26 * h);
+          this.vocalEnv += (rawVocal - this.vocalEnv) * envAlpha;
+
+          // Learn the song's typical active vocal level (weighted toward active singing)
+          if (rawVocal > this.vocalBaseline * 0.65) {
+            const baseAlpha = 1 - Math.exp(-1.4 * h);
+            this.vocalBaseline += (rawVocal - this.vocalBaseline) * baseAlpha;
+          } else {
+            const floorAlpha = 1 - Math.exp(-0.25 * h);
+            this.vocalBaseline +=
+              (Math.max(0.16, rawVocal) - this.vocalBaseline) * floorAlpha;
+          }
+
+          // Learn vocal modulation/cadence speed from how quickly vocal energy shifts
+          const vocalFlux = Math.abs(rawVocal - this.lastObservedVocal);
+          this.lastObservedVocal = rawVocal;
+          if (rawVocal > 0.12) {
+            const targetCadence = Math.min(
+              1.25,
+              Math.max(0.55, 0.72 + vocalFlux * 4.5 + this.vocalEnv * 0.35),
+            );
+            const cadAlpha = 1 - Math.exp(-3.0 * h);
+            this.learnedCadenceRatio +=
+              (targetCadence - this.learnedCadenceRatio) * cadAlpha;
+          }
+
+          // Automatic pause detection: relative to track baseline + low vocal floor
+          const adaptivePauseThreshold = Math.max(
+            0.1,
+            Math.min(0.28, this.vocalBaseline * 0.42),
+          );
+          const isStopped = this.vocalEnv < adaptivePauseThreshold;
+
+          if (isStopped) {
+            return {
+              isStopped: true,
+              paceRatio: 0,
+              stateTag: "AUTO PAUSE",
+            };
+          }
+
+          // Smoothly adapt pace when vocals are softer than baseline
+          const relativeStrength =
+            this.vocalBaseline > 0.05
+              ? Math.min(1.15, this.vocalEnv / (this.vocalBaseline * 0.72))
+              : 1.0;
+          const paceRatio = Math.max(
+            0.35,
+            Math.min(1.15, relativeStrength * (0.75 + this.learnedCadenceRatio * 0.25)),
+          );
+
+          return {
+            isStopped: false,
+            paceRatio,
+            stateTag: paceRatio < 0.78 ? "AUTO SLOW" : "AUTO SYNC",
+          };
+        },
+
         applyWordSweep(activeIndices, currentTime, dtSec = 0) {
           this.setLineStates(activeIndices);
           let primaryLine = null;
-          const isPlaying = !songPlayer.paused && !songPlayer.ended;
-          const vocalLevel = this.vocalEnergy;
-          const isStopped = !isPlaying || vocalLevel < 0.14;
-          const isSlow = !isStopped && vocalLevel < 0.36;
-          const paceFactor = isStopped
-            ? 0
-            : isSlow
-              ? Math.max(0.45, Math.min(0.85, vocalLevel * 2.1))
-              : 1.0;
+          const learner = this.updateAutoVocalLearner(currentTime, dtSec);
 
           for (const idx of activeIndices) {
             const line = this.lines[idx];
@@ -3412,7 +3486,6 @@
               this.linePauseClock.set(idx, clock);
             }
 
-            // Detect backward seek/scrub
             if (currentTime + 0.05 < clock.lastAudioTime) {
               clock.pausedOffset = 0;
             }
@@ -3420,11 +3493,10 @@
             const audioDelta = Math.max(0, currentTime - clock.lastAudioTime);
             clock.lastAudioTime = currentTime;
 
-            if (isStopped && audioDelta > 0) {
+            if (learner.isStopped && audioDelta > 0) {
               clock.pausedOffset += audioDelta;
-            } else if (!isStopped && paceFactor < 1.0 && audioDelta > 0) {
-              // When artist slows down, hold back a portion of elapsed audio time
-              clock.pausedOffset += audioDelta * (1 - paceFactor);
+            } else if (!learner.isStopped && learner.paceRatio < 1.0 && audioDelta > 0) {
+              clock.pausedOffset += audioDelta * (1 - learner.paceRatio);
             }
 
             const adjustedTime = Math.max(
@@ -3459,14 +3531,7 @@
               primaryLine && primaryLine.artist
                 ? primaryLine.artist.toUpperCase()
                 : "VOCAL";
-            const paceTag = !isPlaying
-              ? "READY"
-              : isStopped
-                ? "PAUSED"
-                : isSlow
-                  ? "SLOW"
-                  : "SYNCED";
-            const label = `${artistTag} · ${paceTag}`;
+            const label = `${artistTag} · ${learner.stateTag}`;
             if (label !== this.lastCadenceText) {
               this.lastCadenceText = label;
               syncModeLabel.textContent = label;
