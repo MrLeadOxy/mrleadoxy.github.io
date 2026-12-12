@@ -15,36 +15,36 @@
     <style>
       :root {
         color-scheme: dark;
-        --bg: #050507;
-        --surface-1: rgba(23, 18, 15, 0.95);
-        --surface-2: rgba(9, 9, 12, 0.97);
-        --line: rgba(255, 148, 72, 0.2);
-        --line-hot: rgba(255, 122, 28, 0.58);
-        --ink: #faf8f6;
-        --muted: #a6a6b0;
+        --bg: #050508;
+        --surface-1: rgba(24, 17, 13, 0.92);
+        --surface-2: rgba(9, 9, 13, 0.96);
+        --line: rgba(255, 148, 72, 0.22);
+        --line-hot: rgba(255, 128, 34, 0.65);
+        --ink: #fcfaf8;
+        --muted: #a6a6b2;
         --accent: #ff6b00;
         --accent-2: #fb923c;
         --accent-3: #fdba74;
-        --accent-glow: rgba(255, 107, 0, 0.32);
         --online: #39d98a;
         --idle: #f5bd4f;
         --dnd: #ff4d6d;
         --offline: #727987;
-        --radius: 26px;
+        --radius: 28px;
         --body: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
         --mono: "JetBrains Mono", ui-monospace, monospace;
-        --bass-energy: 0;
-        --overall-energy: 0;
       }
+
       * {
         box-sizing: border-box;
       }
+
       html {
         min-height: 100%;
         background: var(--bg);
         scroll-behavior: smooth;
         scroll-snap-type: y proximity;
       }
+
       body {
         min-height: 100svh;
         margin: 0;
@@ -55,83 +55,120 @@
         text-rendering: optimizeLegibility;
         background:
           radial-gradient(
-            ellipse 76% 48% at 50% -6%,
-            rgba(255, 122, 24, 0.2),
-            transparent 66%
+            ellipse 80% 50% at 50% -8%,
+            rgba(255, 122, 24, 0.25),
+            transparent 65%
           ),
           radial-gradient(
-            ellipse at 14% 18%,
-            rgba(255, 107, 0, 0.15),
-            transparent 40%
+            ellipse 55% 45% at 12% 22%,
+            rgba(255, 90, 0, 0.18),
+            transparent 55%
           ),
           radial-gradient(
-            ellipse at 88% 84%,
-            rgba(234, 88, 12, 0.16),
-            transparent 44%
+            ellipse 60% 50% at 88% 82%,
+            rgba(234, 88, 12, 0.2),
+            transparent 58%
           ),
-          linear-gradient(150deg, #050507, #0c0a0f 52%, #060609);
+          linear-gradient(155deg, #050508, #0d0a10 50%, #050508);
       }
+
       #bg-video {
         position: fixed;
         inset: 0;
-        z-index: -3;
+        z-index: -4;
         width: 100%;
         height: 100%;
         object-fit: cover;
-        opacity: 0.28;
-        filter: brightness(0.46) contrast(1.08) saturate(0.8);
-        transform: translateZ(0);
+        opacity: 0.34;
+        filter: brightness(0.5) contrast(1.12) saturate(0.92);
+        transform: scale(1.03) translateZ(0);
       }
+
+      .aurora {
+        position: fixed;
+        inset: -20%;
+        z-index: -3;
+        pointer-events: none;
+        opacity: 0.55;
+        filter: blur(65px);
+        background:
+          conic-gradient(
+            from 180deg at 50% 45%,
+            rgba(255, 107, 0, 0.16),
+            rgba(251, 146, 60, 0.04),
+            rgba(220, 38, 38, 0.08),
+            rgba(255, 107, 0, 0.16)
+          );
+        animation: auroraSpin 26s linear infinite;
+      }
+
+      @keyframes auroraSpin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
       .backdrop,
       .grain,
       .orb {
         position: fixed;
         pointer-events: none;
       }
+
       .backdrop {
         inset: 0;
         z-index: -2;
-        background: linear-gradient(
-          180deg,
-          rgba(5, 5, 7, 0.54) 0%,
-          rgba(5, 5, 7, 0.76) 52%,
-          rgba(5, 5, 7, 0.94) 100%
-        );
+        background:
+          radial-gradient(
+            circle at 50% 35%,
+            transparent 20%,
+            rgba(5, 5, 8, 0.72) 100%
+          ),
+          linear-gradient(
+            180deg,
+            rgba(5, 5, 8, 0.45) 0%,
+            rgba(5, 5, 8, 0.72) 55%,
+            rgba(5, 5, 8, 0.92) 100%
+          );
       }
+
       .grain {
         inset: 0;
         z-index: -1;
-        opacity: 0.1;
-        background-image: radial-gradient(
-          rgba(255, 224, 198, 0.18) 1px,
-          transparent 0
-        );
-        background-size: 20px 20px;
+        opacity: 0.14;
+        background-image:
+          linear-gradient(rgba(255, 175, 110, 0.045) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(255, 175, 110, 0.045) 1px, transparent 1px);
+        background-size: 28px 28px;
       }
+
       .orb {
         z-index: -1;
-        width: 320px;
-        height: 320px;
+        width: 340px;
+        height: 340px;
         border-radius: 50%;
-        filter: blur(78px);
-        opacity: 0.17;
+        filter: blur(82px);
+        opacity: 0.22;
         will-change: transform;
-        animation: drift 16s ease-in-out infinite alternate;
+        animation: drift 14s ease-in-out infinite alternate;
       }
+
       .orb-one {
-        top: -130px;
-        left: -95px;
-        background: #ea580c;
-      }
-      .orb-two {
-        right: -130px;
-        bottom: -140px;
+        top: -120px;
+        left: -90px;
         background: #ff6b00;
-        animation-delay: -6s;
       }
+
+      .orb-two {
+        right: -120px;
+        bottom: -130px;
+        background: #ea580c;
+        animation-delay: -5s;
+      }
+
       @keyframes drift {
         to {
-          transform: translate3d(38px, 30px, 0) scale(1.12);
+          transform: translate3d(44px, 34px, 0) scale(1.14);
         }
       }
 
@@ -143,37 +180,41 @@
         z-index: 15;
         display: grid;
         place-items: center;
-        width: 42px;
-        height: 42px;
+        width: 44px;
+        height: 44px;
         border: 1px solid var(--line);
-        border-radius: 14px;
+        border-radius: 15px;
         color: var(--ink);
         background: linear-gradient(
           145deg,
-          rgba(25, 20, 17, 0.94),
-          rgba(11, 11, 15, 0.96)
+          rgba(28, 21, 17, 0.92),
+          rgba(11, 11, 16, 0.95)
         );
         box-shadow:
-          0 10px 26px rgba(0, 0, 0, 0.58),
-          inset 0 1px rgba(255, 175, 105, 0.16);
+          0 12px 28px rgba(0, 0, 0, 0.6),
+          inset 0 1px rgba(255, 185, 120, 0.18);
+        backdrop-filter: blur(12px);
         cursor: pointer;
         transition:
-          transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
-          border-color 0.18s,
-          background 0.18s,
-          color 0.18s,
-          box-shadow 0.18s;
+          transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+          border-color 0.2s,
+          background 0.2s,
+          color 0.2s,
+          box-shadow 0.2s;
       }
+
       .mute-button:hover {
-        transform: translateY(-2px);
-        border-color: var(--accent);
-        background: rgba(255, 107, 0, 0.18);
-        box-shadow: 0 12px 28px rgba(255, 107, 0, 0.25);
+        transform: translateY(-2px) scale(1.03);
+        border-color: var(--accent-2);
+        background: rgba(255, 107, 0, 0.2);
+        box-shadow: 0 14px 30px rgba(255, 107, 0, 0.28);
         color: white;
       }
+
       .mute-button.is-muted {
         color: var(--muted);
       }
+
       .mute-button svg {
         width: 18px;
         height: 18px;
@@ -194,15 +235,16 @@
         display: flex;
         flex-direction: column;
         gap: 10px;
-        padding: 9px 6px;
+        padding: 10px 6px;
         border: 1px solid var(--line);
         border-radius: 999px;
-        background: rgba(11, 11, 15, 0.86);
+        background: rgba(11, 11, 16, 0.85);
         box-shadow:
-          0 12px 28px rgba(0, 0, 0, 0.48),
-          inset 0 1px rgba(255, 175, 105, 0.08);
-        backdrop-filter: blur(12px);
+          0 12px 30px rgba(0, 0, 0, 0.5),
+          inset 0 1px rgba(255, 185, 120, 0.1);
+        backdrop-filter: blur(14px);
       }
+
       .rail-dot {
         position: relative;
         display: grid;
@@ -217,6 +259,7 @@
           background 0.18s ease,
           transform 0.18s ease;
       }
+
       .rail-dot::before {
         width: 6px;
         height: 6px;
@@ -224,18 +267,20 @@
         background: currentColor;
         content: "";
         transition:
-          transform 0.18s ease,
-          box-shadow 0.18s ease;
+          transform 0.2s ease,
+          box-shadow 0.2s ease;
       }
+
       .rail-dot:hover,
       .rail-dot.is-active {
         color: #ffffff;
         background: rgba(255, 107, 0, 0.24);
       }
+
       .rail-dot.is-active::before {
         background: var(--accent-2);
-        box-shadow: 0 0 10px rgba(255, 146, 60, 0.85);
-        transform: scale(1.35);
+        box-shadow: 0 0 12px rgba(255, 146, 60, 0.9);
+        transform: scale(1.4);
       }
 
       .enter-screen {
@@ -248,50 +293,55 @@
         background:
           radial-gradient(
             circle at 50% 45%,
-            rgba(255, 107, 0, 0.13),
+            rgba(255, 107, 0, 0.16),
             transparent 55%
           ),
-          rgba(5, 5, 7, 0.94);
-        backdrop-filter: blur(14px);
+          rgba(5, 5, 8, 0.94);
+        backdrop-filter: blur(16px);
         transition:
-          opacity 0.4s ease,
-          visibility 0.4s ease;
+          opacity 0.45s ease,
+          visibility 0.45s ease;
       }
+
       .enter-screen.is-hidden {
         visibility: hidden;
         opacity: 0;
         pointer-events: none;
       }
+
       .enter-button {
-        padding: 16px 28px;
-        border: 1px solid rgba(255, 136, 54, 0.52);
+        position: relative;
+        padding: 17px 30px;
+        border: 1px solid rgba(255, 145, 65, 0.58);
         border-radius: 999px;
         color: white;
         background: linear-gradient(
           145deg,
-          rgba(255, 107, 0, 0.2),
-          rgba(234, 88, 12, 0.08)
+          rgba(255, 107, 0, 0.24),
+          rgba(234, 88, 12, 0.1)
         );
         box-shadow:
-          0 0 42px rgba(255, 107, 0, 0.24),
-          inset 0 1px rgba(255, 210, 170, 0.26);
+          0 0 48px rgba(255, 107, 0, 0.28),
+          inset 0 1px rgba(255, 220, 185, 0.3);
         cursor: pointer;
-        letter-spacing: 0.22em;
+        letter-spacing: 0.24em;
         text-transform: uppercase;
-        font: 600 0.72rem var(--mono);
-        transition: 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+        font: 600 0.74rem var(--mono);
+        transition: 0.22s cubic-bezier(0.22, 1, 0.36, 1);
       }
+
       .enter-button:hover {
-        transform: translateY(-2px) scale(1.02);
-        background: rgba(255, 107, 0, 0.26);
-        border-color: var(--accent-2);
-        box-shadow: 0 0 52px rgba(255, 107, 0, 0.35);
+        transform: translateY(-2px) scale(1.03);
+        background: rgba(255, 107, 0, 0.3);
+        border-color: var(--accent-3);
+        box-shadow: 0 0 60px rgba(255, 107, 0, 0.42);
       }
+
       button:focus-visible,
       a:focus-visible,
       select:focus-visible,
       [role="slider"]:focus-visible {
-        outline: 2px solid var(--accent);
+        outline: 2px solid var(--accent-2);
         outline-offset: 4px;
       }
 
@@ -303,8 +353,10 @@
         align-items: center;
         justify-content: center;
         position: relative;
+        perspective: 1100px;
         scroll-snap-align: start;
       }
+
       .page-section--music {
         justify-content: flex-start;
         padding-top: max(22px, calc(env(safe-area-inset-top) + 12px));
@@ -315,111 +367,129 @@
         position: relative;
         isolation: isolate;
         overflow: hidden;
-        width: min(100%, 412px);
-        padding: 30px 24px 20px;
+        width: min(100%, 416px);
+        padding: 32px 24px 22px;
         border: 1px solid var(--line);
         border-radius: var(--radius);
         background: linear-gradient(
           155deg,
           var(--surface-1),
           var(--surface-2) 62%,
-          rgba(16, 11, 8, 0.98)
+          rgba(18, 11, 7, 0.98)
         );
         box-shadow:
-          0 30px 80px rgba(0, 0, 0, 0.8),
-          0 0 0 1px rgba(255, 107, 0, 0.06),
-          inset 0 1px rgba(255, 180, 112, 0.22);
-        backdrop-filter: blur(16px);
+          0 32px 88px rgba(0, 0, 0, 0.85),
+          0 0 38px rgba(255, 107, 0, 0.08),
+          inset 0 1px rgba(255, 190, 125, 0.24);
+        backdrop-filter: blur(18px);
+        transform-style: preserve-3d;
+        transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
         transition:
+          transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
           border-color 0.25s ease,
           box-shadow 0.25s ease;
       }
+
       .glass-card:hover {
-        border-color: rgba(255, 140, 58, 0.34);
+        border-color: rgba(255, 146, 62, 0.42);
+        box-shadow:
+          0 36px 96px rgba(0, 0, 0, 0.88),
+          0 0 48px rgba(255, 107, 0, 0.14),
+          inset 0 1px rgba(255, 200, 140, 0.3);
       }
+
       .glass-card::before {
         position: absolute;
         inset: 0;
         z-index: -1;
         background: radial-gradient(
-          420px circle at var(--mx, 50%) var(--my, 0%),
-          rgba(255, 124, 30, 0.18),
-          transparent 50%
+          440px circle at var(--mx, 50%) var(--my, 0%),
+          rgba(255, 130, 32, 0.22),
+          transparent 52%
         );
         content: "";
         pointer-events: none;
       }
+
       .glass-card::after {
         position: absolute;
         top: 0;
-        left: -120%;
+        left: -130%;
         z-index: 2;
         width: 75%;
         height: 100%;
         background: linear-gradient(
           105deg,
           transparent 20%,
-          rgba(255, 200, 150, 0.06) 50%,
+          rgba(255, 210, 165, 0.08) 50%,
           transparent 80%
         );
         transform: skewX(-18deg);
-        transition: left 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+        transition: left 0.8s cubic-bezier(0.22, 1, 0.36, 1);
         content: "";
         pointer-events: none;
       }
+
       .glass-card:hover::after {
-        left: 140%;
+        left: 145%;
       }
 
       .profile-card {
         text-align: center;
         opacity: 0;
-        transform: translate3d(0, 16px, 0) scale(0.99);
+        transform: translate3d(0, 18px, 0) scale(0.985);
         transition:
-          opacity 0.5s cubic-bezier(0.2, 0.8, 0.2, 1),
-          transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+          opacity 0.55s cubic-bezier(0.2, 0.8, 0.2, 1),
+          transform 0.55s cubic-bezier(0.2, 0.8, 0.2, 1);
       }
+
       .profile-card.is-visible {
         opacity: 1;
-        transform: translate3d(0, 0, 0) scale(1);
+        transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg))
+          translate3d(0, 0, 0) scale(1);
       }
+
       .topline {
         display: flex;
         align-items: center;
         justify-content: center;
         gap: 8px;
         margin-bottom: 18px;
-        color: #eadfd6;
+        color: #f0e4da;
         font: 600 0.6rem var(--mono);
-        letter-spacing: 0.22em;
+        letter-spacing: 0.24em;
         text-transform: uppercase;
       }
+
       .topline::before,
       .topline::after {
-        width: 26px;
+        width: 28px;
         height: 1px;
-        background: linear-gradient(90deg, transparent, rgba(255, 128, 32, 0.78));
+        background: linear-gradient(90deg, transparent, rgba(255, 132, 36, 0.85));
         content: "";
       }
+
       .topline::after {
         transform: rotate(180deg);
       }
+
       .avatar-wrap {
         position: relative;
-        width: 100px;
-        height: 100px;
+        width: 104px;
+        height: 104px;
         margin: 0 auto 14px;
       }
+
       .avatar-wrap::before {
         position: absolute;
-        inset: -6px;
+        inset: -7px;
         border-radius: 50%;
         background: conic-gradient(
-          from 140deg,
-          rgba(255, 146, 60, 0.45),
-          transparent 35%,
-          rgba(255, 107, 0, 0.25) 70%,
-          transparent
+          from 120deg,
+          var(--accent-2),
+          rgba(255, 107, 0, 0.15) 38%,
+          var(--accent-3) 68%,
+          rgba(255, 107, 0, 0.12)
         );
         -webkit-mask: radial-gradient(
           farthest-side,
@@ -431,9 +501,17 @@
           transparent calc(100% - 2px),
           #000 calc(100% - 1px)
         );
+        animation: ringRotate 12s linear infinite;
         content: "";
         pointer-events: none;
       }
+
+      @keyframes ringRotate {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
       .avatar,
       .discord-avatar {
         display: grid;
@@ -442,18 +520,20 @@
         height: 100%;
         border-radius: 50%;
         color: white;
-        background: linear-gradient(135deg, #2d1b10, #0d0d10);
+        background: linear-gradient(135deg, #341d0f, #0d0d11);
         background-position: center;
         background-size: cover;
         font-weight: 700;
         box-shadow:
-          0 0 0 2px rgba(255, 138, 52, 0.3),
-          0 14px 30px rgba(0, 0, 0, 0.65);
+          0 0 0 2px rgba(255, 142, 56, 0.34),
+          0 16px 34px rgba(0, 0, 0, 0.7);
       }
+
       .avatar {
         overflow: hidden;
-        font-size: 2rem;
+        font-size: 2.05rem;
       }
+
       .avatar-decoration,
       .discord-decoration {
         position: absolute;
@@ -464,31 +544,34 @@
         object-fit: contain;
         pointer-events: none;
       }
+
       .presence {
         position: absolute;
         right: 1px;
         bottom: 4px;
         z-index: 3;
-        width: 19px;
-        height: 19px;
-        border: 4px solid #0c0c0f;
+        width: 20px;
+        height: 20px;
+        border: 4px solid #0c0c10;
         border-radius: 50%;
         background: var(--offline);
-        box-shadow: 0 0 12px rgba(0, 0, 0, 0.65);
+        box-shadow: 0 0 14px rgba(0, 0, 0, 0.7);
         transition: background 0.2s;
       }
+
       h1 {
         display: flex;
         align-items: center;
         justify-content: center;
-        min-height: 2.3rem;
+        min-height: 2.35rem;
         margin: 0;
         color: white;
-        font-size: clamp(1.82rem, 7vw, 2.15rem);
+        font-size: clamp(1.88rem, 7.2vw, 2.24rem);
         font-weight: 700;
         letter-spacing: -0.04em;
-        text-shadow: 0 4px 26px rgba(255, 107, 0, 0.32);
+        text-shadow: 0 6px 28px rgba(255, 107, 0, 0.38);
       }
+
       .cursor {
         display: inline-block;
         width: 2px;
@@ -498,11 +581,13 @@
         border-radius: 2px;
         animation: blink 0.9s steps(1) infinite;
       }
+
       @keyframes blink {
         50% {
           opacity: 0;
         }
       }
+
       .subtitle {
         display: flex;
         align-items: center;
@@ -510,26 +595,29 @@
         min-height: 1.25rem;
         margin: 6px 0 16px;
         color: var(--accent-2);
-        font: 500 0.74rem var(--mono);
-        letter-spacing: 0.05em;
+        font: 500 0.75rem var(--mono);
+        letter-spacing: 0.06em;
         transition:
           opacity 0.3s,
           transform 0.3s;
       }
+
       .subtitle.is-fading {
         opacity: 0;
         transform: translateY(3px);
       }
+
       .divider {
         height: 1px;
         margin: 0 5px 16px;
         background: linear-gradient(
           90deg,
           transparent,
-          rgba(255, 130, 34, 0.42),
+          rgba(255, 134, 38, 0.48),
           transparent
         );
       }
+
       .discord-card {
         display: flex;
         align-items: center;
@@ -537,12 +625,12 @@
         width: 100%;
         padding: 12px;
         border: 1px solid var(--line);
-        border-radius: 17px;
+        border-radius: 18px;
         color: inherit;
         background: linear-gradient(
           145deg,
-          rgba(255, 255, 255, 0.036),
-          rgba(255, 107, 0, 0.025)
+          rgba(255, 255, 255, 0.042),
+          rgba(255, 107, 0, 0.03)
         );
         cursor: pointer;
         text-align: left;
@@ -553,45 +641,52 @@
           box-shadow 0.18s;
         font-family: var(--body);
       }
+
       .discord-card:hover {
         transform: translateY(-2px);
         border-color: var(--line-hot);
-        background: rgba(255, 107, 0, 0.09);
-        box-shadow: 0 12px 26px rgba(0, 0, 0, 0.38);
+        background: rgba(255, 107, 0, 0.11);
+        box-shadow: 0 14px 28px rgba(0, 0, 0, 0.42);
       }
+
       .discord-avatar-wrap {
         position: relative;
         flex: 0 0 auto;
         width: 42px;
         height: 42px;
       }
+
       .discord-avatar {
         font-size: 0.95rem;
       }
+
       .discord-copy {
         min-width: 0;
         flex: 1;
       }
+
       .discord-name {
         display: flex;
         align-items: center;
         gap: 6px;
-        font-size: 0.9rem;
+        font-size: 0.92rem;
         font-weight: 700;
       }
+
       .live-badge {
         display: inline-flex;
         align-items: center;
         gap: 4px;
         padding: 2px 6px;
         border-radius: 999px;
-        background: rgba(57, 217, 138, 0.14);
-        border: 1px solid rgba(57, 217, 138, 0.38);
+        background: rgba(57, 217, 138, 0.15);
+        border: 1px solid rgba(57, 217, 138, 0.42);
         color: var(--online);
         font: 600 0.52rem var(--mono);
         letter-spacing: 0.08em;
         text-transform: uppercase;
       }
+
       .discord-status {
         overflow: hidden;
         margin-top: 3px;
@@ -600,22 +695,25 @@
         text-overflow: ellipsis;
         white-space: nowrap;
       }
+
       .copy-label {
-        padding: 6px 9px;
-        border: 1px solid rgba(255, 142, 62, 0.28);
-        border-radius: 8px;
-        color: #fff5ec;
-        background: rgba(255, 107, 0, 0.14);
+        padding: 6px 10px;
+        border: 1px solid rgba(255, 146, 66, 0.32);
+        border-radius: 9px;
+        color: #fff6ed;
+        background: rgba(255, 107, 0, 0.16);
         font: 600 0.6rem var(--mono);
         letter-spacing: 0.06em;
         transition:
           background 0.15s,
           border-color 0.15s;
       }
+
       .discord-card:hover .copy-label {
         border-color: var(--accent-2);
-        background: rgba(255, 107, 0, 0.24);
+        background: rgba(255, 107, 0, 0.26);
       }
+
       .socials {
         display: flex;
         justify-content: center;
@@ -623,57 +721,63 @@
         gap: 9px;
         margin: 18px 0 18px;
       }
+
       .social {
         display: grid;
         place-items: center;
-        width: 43px;
-        height: 43px;
+        width: 44px;
+        height: 44px;
         border: 1px solid var(--line);
-        border-radius: 13px;
-        color: #f4f2f0;
+        border-radius: 14px;
+        color: #f6f4f2;
         background: linear-gradient(
           160deg,
-          rgba(255, 255, 255, 0.036),
-          rgba(255, 107, 0, 0.015)
+          rgba(255, 255, 255, 0.042),
+          rgba(255, 107, 0, 0.02)
         );
         transition:
-          transform 0.18s cubic-bezier(0.22, 1, 0.36, 1),
-          background 0.18s,
-          border-color 0.18s,
-          box-shadow 0.18s;
+          transform 0.2s cubic-bezier(0.22, 1, 0.36, 1),
+          background 0.2s,
+          border-color 0.2s,
+          box-shadow 0.2s;
       }
+
       .social:hover {
-        transform: translateY(-3px);
+        transform: translateY(-3px) scale(1.04);
         color: white;
-        background: rgba(255, 107, 0, 0.2);
+        background: rgba(255, 107, 0, 0.22);
         border-color: var(--accent-2);
-        box-shadow: 0 10px 22px rgba(255, 107, 0, 0.26);
+        box-shadow: 0 10px 24px rgba(255, 107, 0, 0.3);
       }
+
       .social svg {
         width: 19px;
         height: 19px;
         fill: none;
         stroke: currentColor;
-        stroke-width: 1.7;
+        stroke-width: 1.75;
         stroke-linecap: round;
         stroke-linejoin: round;
       }
+
       .footer {
         display: flex;
         justify-content: space-between;
         align-items: center;
         gap: 12px;
         padding-top: 14px;
-        border-top: 1px solid rgba(255, 126, 32, 0.18);
-        color: #9b9ba6;
+        border-top: 1px solid rgba(255, 130, 36, 0.2);
+        color: #9f9fa9;
         font: 500 0.66rem var(--mono);
         font-variant-numeric: tabular-nums;
       }
+
       .view-count {
         display: flex;
         align-items: center;
         gap: 6px;
       }
+
       .view-count svg {
         width: 14px;
         height: 14px;
@@ -681,44 +785,38 @@
         stroke: var(--accent-2);
         stroke-width: 1.5;
       }
+
       .scroll-cue {
         display: inline-flex;
         align-items: center;
         gap: 6px;
         margin-top: 14px;
-        color: #b4b4be;
+        color: #bcbcc6;
         text-decoration: none;
         font: 600 0.62rem var(--mono);
-        letter-spacing: 0.18em;
+        letter-spacing: 0.2em;
         text-transform: uppercase;
-        opacity: 0.88;
+        opacity: 0.9;
         transition:
           color 0.18s,
           transform 0.18s;
       }
+
       .scroll-cue:hover {
         color: var(--accent-2);
         transform: translateY(2px);
       }
 
       /* =========================================================
-         UP-FRAME COMPACT PLAYER + SUB-BASS ENERGY METER
+         MUSIC & LYRICS DECK WITH ANIMATED WAVEFORM SCRUBBER
          ========================================================= */
       .spotify-card {
-        width: min(100%, 434px);
-        padding: 16px 18px 14px;
-        border-color: rgba(
-          255,
-          142,
-          60,
-          calc(0.2 + var(--bass-energy) * 0.34)
-        );
-        box-shadow:
-          0 26px 72px rgba(0, 0, 0, 0.82),
-          inset 0 1px rgba(255, 185, 118, calc(0.18 + var(--bass-energy) * 0.22));
+        width: min(100%, 438px);
+        padding: 18px 18px 15px;
       }
+
       .spotify-card .topline {
-        margin-bottom: 10px;
+        margin-bottom: 11px;
       }
 
       .now-playing-header {
@@ -726,63 +824,70 @@
         align-items: center;
         justify-content: space-between;
         gap: 10px;
-        margin-bottom: 10px;
+        margin-bottom: 12px;
       }
+
       .track-meta {
         display: flex;
         align-items: center;
-        gap: 10px;
+        gap: 11px;
         min-width: 0;
         flex: 1;
       }
+
       .album-badge {
         position: relative;
         flex: 0 0 auto;
-        width: 42px;
-        height: 42px;
-        border-radius: 13px;
+        width: 44px;
+        height: 44px;
+        border-radius: 14px;
         display: grid;
         place-items: center;
-        border: 1px solid rgba(255, 152, 74, 0.48);
+        border: 1px solid rgba(255, 156, 78, 0.52);
         background:
           radial-gradient(
             circle at 28% 22%,
-            rgba(255, 186, 118, 0.44),
+            rgba(255, 195, 130, 0.48),
             transparent 62%
           ),
-          linear-gradient(145deg, #321a0c, #0c0c10);
+          linear-gradient(145deg, #361c0d, #0c0c11);
         box-shadow:
-          0 8px 22px rgba(0, 0, 0, 0.58),
-          0 0 calc(var(--bass-energy) * 18px) rgba(255, 107, 0, 0.38);
-        transform: scale3d(
-          calc(1 + var(--bass-energy) * 0.045),
-          calc(1 + var(--bass-energy) * 0.045),
-          1
-        );
-        will-change: transform;
+          0 10px 24px rgba(0, 0, 0, 0.6),
+          0 0 20px rgba(255, 107, 0, 0.2);
+        transition: transform 0.25s ease;
       }
+
+      .spotify-card.is-playing .album-badge {
+        box-shadow:
+          0 10px 26px rgba(0, 0, 0, 0.65),
+          0 0 26px rgba(255, 107, 0, 0.36);
+      }
+
       .album-badge svg {
         width: 19px;
         height: 19px;
         fill: none;
-        stroke: #ffd0a4;
+        stroke: #ffd5ab;
         stroke-width: 1.9;
         stroke-linecap: round;
         stroke-linejoin: round;
       }
+
       .track-titles {
         min-width: 0;
         flex: 1;
       }
+
       .track-title {
-        font-size: 1rem;
+        font-size: 1.02rem;
         font-weight: 700;
-        letter-spacing: -0.02em;
+        letter-spacing: -0.025em;
         color: #ffffff;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
       }
+
       .track-artist {
         margin-top: 1px;
         font: 500 0.68rem var(--mono);
@@ -794,14 +899,14 @@
 
       .song-select {
         flex: 0 0 auto;
-        max-width: 148px;
+        max-width: 150px;
         padding: 7px 10px;
         border: 1px solid var(--line);
-        border-radius: 10px;
+        border-radius: 11px;
         color: var(--ink);
         background: linear-gradient(
           155deg,
-          rgba(22, 17, 14, 0.96),
+          rgba(24, 18, 14, 0.96),
           rgba(12, 12, 16, 0.98)
         );
         font: 600 0.66rem var(--mono);
@@ -811,97 +916,58 @@
           border-color 0.18s,
           background 0.18s;
       }
+
       .song-select:hover {
         border-color: var(--line-hot);
-        background: rgba(30, 20, 14, 0.98);
+        background: rgba(32, 21, 14, 0.98);
       }
 
-      .energy-deck {
-        padding: 10px 12px 10px;
-        border: 1px solid rgba(255, 144, 62, 0.19);
-        border-radius: 15px;
+      .player-deck {
+        padding: 12px 13px 11px;
+        border: 1px solid rgba(255, 148, 66, 0.2);
+        border-radius: 17px;
         background: linear-gradient(
           180deg,
-          rgba(255, 255, 255, 0.034),
-          rgba(255, 107, 0, 0.02)
+          rgba(255, 255, 255, 0.038),
+          rgba(255, 107, 0, 0.022)
         );
-        box-shadow: inset 0 1px rgba(255, 186, 122, 0.09);
-      }
-      .energy-top-row {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 8px;
-        margin-bottom: 7px;
-        font: 600 0.54rem var(--mono);
-        font-variant-numeric: tabular-nums;
-        letter-spacing: 0.12em;
-        text-transform: uppercase;
-        color: var(--muted);
-      }
-      .energy-pill {
-        display: inline-flex;
-        align-items: center;
-        gap: 5px;
-        color: var(--accent-2);
-      }
-      .energy-dot {
-        width: 5px;
-        height: 5px;
-        border-radius: 50%;
-        background: var(--accent-2);
-        box-shadow: 0 0 8px rgba(251, 146, 60, 0.8);
-        transform: scale3d(
-          calc(0.9 + var(--bass-energy) * 0.4),
-          calc(0.9 + var(--bass-energy) * 0.4),
-          1
-        );
-      }
-      .mode-chip {
-        padding: 2px 7px;
-        border: 1px solid rgba(255, 148, 68, 0.28);
-        border-radius: 999px;
-        background: rgba(255, 107, 0, 0.11);
-        color: #faf0e6;
-        font: 600 0.52rem var(--mono);
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
-        cursor: pointer;
-        transition:
-          border-color 0.15s,
-          background 0.15s;
-      }
-      .mode-chip:hover {
-        border-color: var(--accent-2);
-        background: rgba(255, 107, 0, 0.22);
+        box-shadow: inset 0 1px rgba(255, 190, 128, 0.09);
       }
 
-      .spectrum-wrap {
+      .waveform-bars {
         display: flex;
-        align-items: flex-end;
+        align-items: center;
         justify-content: space-between;
-        gap: 2.5px;
-        height: 30px;
+        gap: 3px;
+        height: 34px;
         width: 100%;
-        padding: 0 1px;
+        padding: 2px 0;
+        cursor: pointer;
+        touch-action: none;
+        user-select: none;
       }
-      .spectrum-bar {
+
+      .wave-bar {
         flex: 1;
         min-width: 2px;
-        height: 12%;
+        height: 24%;
         border-radius: 999px;
-        background: linear-gradient(
-          180deg,
-          #ffebd6 0%,
-          var(--accent-2) 50%,
-          rgba(255, 107, 0, 0.36) 100%
-        );
-        will-change: height, opacity;
+        background: rgba(255, 255, 255, 0.18);
+        transition:
+          height 0.12s ease,
+          background 0.15s ease,
+          box-shadow 0.15s ease;
+      }
+
+      .wave-bar.is-played {
+        background: linear-gradient(180deg, #ffd7ad, var(--accent-2), var(--accent));
+        box-shadow: 0 0 8px rgba(255, 107, 0, 0.35);
       }
 
       .scrubber-area {
-        margin-top: 9px;
+        margin-top: 8px;
       }
+
       .scrubber-track {
         position: relative;
         height: 5px;
@@ -912,14 +978,16 @@
         touch-action: none;
         user-select: none;
       }
+
       .scrubber-fill {
         position: absolute;
         inset: 0 auto 0 0;
         width: 0%;
         border-radius: 999px;
-        background: linear-gradient(90deg, var(--accent), #ffc082);
+        background: linear-gradient(90deg, var(--accent), #ffc68a);
         pointer-events: none;
       }
+
       .scrubber-thumb {
         position: absolute;
         top: 50%;
@@ -928,16 +996,17 @@
         height: 12px;
         border-radius: 50%;
         background: #ffffff;
-        box-shadow: 0 0 12px rgba(255, 124, 32, 0.85);
+        box-shadow: 0 0 12px rgba(255, 128, 34, 0.9);
         transform: translate3d(-50%, -50%, 0);
         pointer-events: none;
       }
+
       .wave-times {
         display: flex;
         justify-content: space-between;
         align-items: center;
-        margin-top: 5px;
-        font: 500 0.6rem var(--mono);
+        margin-top: 6px;
+        font: 500 0.62rem var(--mono);
         font-variant-numeric: tabular-nums;
         color: var(--muted);
       }
@@ -946,18 +1015,19 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        gap: 14px;
-        margin-top: 6px;
+        gap: 16px;
+        margin-top: 8px;
       }
+
       .transport-btn {
         display: grid;
         place-items: center;
-        width: 32px;
-        height: 32px;
+        width: 34px;
+        height: 34px;
         border: 1px solid transparent;
         border-radius: 50%;
-        color: #e6e4e2;
-        background: rgba(255, 255, 255, 0.05);
+        color: #eae8e6;
+        background: rgba(255, 255, 255, 0.055);
         cursor: pointer;
         transition:
           transform 0.15s ease,
@@ -965,41 +1035,47 @@
           background 0.15s ease,
           border-color 0.15s ease;
       }
+
       .transport-btn:hover {
-        transform: scale(1.06);
+        transform: scale(1.07);
         color: #ffffff;
-        background: rgba(255, 107, 0, 0.19);
+        background: rgba(255, 107, 0, 0.2);
         border-color: var(--line-hot);
       }
+
       .transport-btn svg {
         width: 14px;
         height: 14px;
         fill: currentColor;
       }
+
       .play-toggle-btn {
         display: grid;
         place-items: center;
-        width: 40px;
-        height: 40px;
-        border: 1px solid rgba(255, 178, 104, 0.58);
+        width: 42px;
+        height: 42px;
+        border: 1px solid rgba(255, 184, 112, 0.62);
         border-radius: 50%;
         color: #ffffff;
-        background: linear-gradient(150deg, #ff8c34, #ea580c);
+        background: linear-gradient(150deg, #ff9038, #ea580c);
         box-shadow:
-          0 8px 24px rgba(255, 107, 0, 0.38),
-          inset 0 1px rgba(255, 240, 220, 0.38);
+          0 10px 26px rgba(255, 107, 0, 0.4),
+          inset 0 1px rgba(255, 245, 230, 0.42);
         cursor: pointer;
         transition:
           transform 0.15s ease,
           filter 0.15s ease;
       }
+
       .play-toggle-btn:hover {
-        transform: scale(1.06);
+        transform: scale(1.07);
         filter: brightness(1.08);
       }
+
       .play-toggle-btn:active {
         transform: scale(0.96);
       }
+
       .play-toggle-btn svg {
         width: 16px;
         height: 16px;
@@ -1012,36 +1088,59 @@
         justify-content: space-between;
         align-items: center;
         gap: 8px;
-        margin: 11px 2px 6px;
-        color: #e8ded6;
+        margin: 12px 2px 6px;
+        color: #ece2d9;
         font: 600 0.56rem var(--mono);
-        letter-spacing: 0.14em;
+        letter-spacing: 0.15em;
         text-transform: uppercase;
       }
+
       .lyrics-controls {
         display: flex;
         align-items: center;
         gap: 8px;
       }
+
       .lyrics-controls span {
         color: var(--muted);
         font-weight: 500;
         letter-spacing: 0.05em;
       }
+
+      .mode-chip {
+        padding: 3px 8px;
+        border: 1px solid rgba(255, 152, 72, 0.3);
+        border-radius: 999px;
+        background: rgba(255, 107, 0, 0.12);
+        color: #fcf2e8;
+        font: 600 0.52rem var(--mono);
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        cursor: pointer;
+        transition:
+          border-color 0.15s,
+          background 0.15s;
+      }
+
+      .mode-chip:hover {
+        border-color: var(--accent-2);
+        background: rgba(255, 107, 0, 0.24);
+      }
+
       .lyrics-box {
         position: relative;
         overflow-y: auto;
-        height: min(33vh, 248px);
-        min-height: 165px;
-        padding: 36px 16px 58px;
+        height: min(34vh, 256px);
+        min-height: 170px;
+        padding: 36px 16px 60px;
         border: 1px solid var(--line);
-        border-radius: 16px;
+        border-radius: 17px;
         background: linear-gradient(
           180deg,
-          rgba(7, 7, 10, 0.92),
-          rgba(18, 12, 9, 0.88)
+          rgba(7, 7, 11, 0.92),
+          rgba(19, 12, 9, 0.88)
         );
-        box-shadow: inset 0 1px rgba(255, 172, 102, 0.08);
+        box-shadow: inset 0 1px rgba(255, 178, 108, 0.09);
         text-align: left;
         scrollbar-width: none;
         overscroll-behavior: contain;
@@ -1060,14 +1159,16 @@
           transparent 100%
         );
       }
+
       .lyrics-box::-webkit-scrollbar {
         display: none;
       }
+
       .lyric-line {
         margin: 0;
         padding: 7px 4px;
         color: rgba(255, 255, 255, 0.42);
-        font-size: clamp(1rem, 3.4vw, 1.14rem);
+        font-size: clamp(1rem, 3.4vw, 1.15rem);
         font-weight: 700;
         line-height: 1.38;
         letter-spacing: -0.025em;
@@ -1082,34 +1183,35 @@
         cursor: pointer;
         user-select: none;
       }
+
       .lyric-line:hover {
         color: rgba(255, 255, 255, 0.92);
         opacity: 0.94;
       }
+
       .lyric-line.is-near {
-        color: rgba(255, 255, 255, 0.66);
+        color: rgba(255, 255, 255, 0.68);
         opacity: 0.78;
         transform: translate3d(0, 0, 0) scale(0.985);
       }
+
       .lyric-line.is-far {
         color: rgba(255, 255, 255, 0.32);
         opacity: 0.42;
         transform: translate3d(0, 0, 0) scale(0.95);
       }
+
       .lyric-line.is-active {
-        color: #fffbf6;
+        color: #fffcf8;
         opacity: 1;
-        text-shadow: 0 0 20px rgba(255, 132, 42, 0.38);
-        transform: translate3d(
-            4px,
-            0,
-            0
-          )
-          scale(calc(1.035 + var(--bass-energy) * 0.015));
+        text-shadow: 0 0 22px rgba(255, 136, 44, 0.44);
+        transform: translate3d(5px, 0, 0) scale(1.04);
       }
+
       .lyrics-box.is-user-scrolling .lyric-line {
         opacity: 0.85;
       }
+
       .lyrics-box.is-user-scrolling .lyric-line.is-active {
         opacity: 1;
         color: var(--accent-2);
@@ -1120,22 +1222,23 @@
         bottom: max(22px, env(safe-area-inset-bottom));
         left: 50%;
         z-index: 30;
-        padding: 10px 16px;
-        border: 1px solid rgba(255, 150, 74, 0.68);
+        padding: 10px 18px;
+        border: 1px solid rgba(255, 155, 78, 0.72);
         border-radius: 999px;
         color: white;
         background: linear-gradient(
           145deg,
-          rgba(26, 19, 15, 0.98),
+          rgba(28, 20, 15, 0.98),
           rgba(12, 12, 16, 0.98)
         );
-        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.68);
+        box-shadow: 0 14px 32px rgba(0, 0, 0, 0.72);
         font: 500 0.72rem var(--mono);
         opacity: 0;
         pointer-events: none;
         transform: translate(-50%, 12px);
         transition: 0.2s cubic-bezier(0.22, 1, 0.36, 1);
       }
+
       .toast.show {
         opacity: 1;
         transform: translate(-50%, 0);
@@ -1149,6 +1252,7 @@
           display: none;
         }
       }
+
       @media (max-width: 420px) {
         .page-section {
           padding: 18px 13px;
@@ -1161,7 +1265,7 @@
           padding: 26px 19px 18px;
         }
         .spotify-card {
-          padding: 14px 14px 12px;
+          padding: 15px 14px 13px;
         }
         .socials {
           gap: 8px;
@@ -1178,6 +1282,7 @@
           max-width: 128px;
         }
       }
+
       @media (prefers-reduced-motion: reduce) {
         *,
         *::before,
@@ -1187,6 +1292,8 @@
           animation-iteration-count: 1 !important;
           transition-duration: 0.01ms !important;
         }
+        .glass-card,
+        .profile-card.is-visible,
         .lyric-line {
           transform: none !important;
         }
@@ -1205,6 +1312,7 @@
     >
       <source src="bg.mp4" type="video/mp4" />
     </video>
+    <div class="aurora" aria-hidden="true"></div>
     <div class="backdrop" aria-hidden="true"></div>
     <div class="grain" aria-hidden="true"></div>
     <div class="orb orb-one" aria-hidden="true"></div>
@@ -1348,42 +1456,20 @@
 
         <audio id="song-player" src="248.mp3" preload="auto"></audio>
 
-        <div class="energy-deck">
-          <div class="energy-top-row">
-            <span class="energy-pill">
-              <span class="energy-dot"></span>
-              <span id="bass-tag">sub-bass</span>
-            </span>
-            <div style="display: flex; align-items: center; gap: 6px">
-              <button
-                class="mode-chip"
-                id="bass-mode-btn"
-                type="button"
-                title="Cycle bass filter sensitivity"
-              >
-                Sub Filter
-              </button>
-              <span id="energy-readout">0% bass</span>
-            </div>
-          </div>
-
+        <div class="player-deck">
           <div
-            class="spectrum-wrap"
-            id="spectrum-wrap"
-            aria-hidden="true"
+            class="waveform-bars"
+            id="waveform-bars"
+            aria-label="Interactive waveform timeline"
+            role="slider"
+            tabindex="0"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-valuenow="0"
           ></div>
 
           <div class="scrubber-area">
-            <div
-              class="scrubber-track"
-              id="scrubber-track"
-              role="slider"
-              aria-label="Song timeline"
-              aria-valuemin="0"
-              aria-valuemax="100"
-              aria-valuenow="0"
-              tabindex="0"
-            >
+            <div class="scrubber-track" id="scrubber-track">
               <div class="scrubber-fill" id="scrubber-fill"></div>
               <div class="scrubber-thumb" id="scrubber-thumb"></div>
             </div>
@@ -1549,8 +1635,6 @@
         lyricsStatus = $("lyrics-status"),
         lyricsTitle = $("lyrics-title"),
         followToggleBtn = $("follow-toggle-btn"),
-        bassModeBtn = $("bass-mode-btn"),
-        bassTag = $("bass-tag"),
         trackTitle = $("track-title"),
         trackArtist = $("track-artist"),
         songPlayer = $("song-player"),
@@ -1559,8 +1643,7 @@
         nextBtn = $("next-btn"),
         playToggleBtn = $("play-toggle-btn"),
         playToggleIcon = $("play-toggle-icon"),
-        spectrumWrap = $("spectrum-wrap"),
-        energyReadout = $("energy-readout"),
+        waveformBars = $("waveform-bars"),
         scrubberTrack = $("scrubber-track"),
         scrubberFill = $("scrubber-fill"),
         scrubberThumb = $("scrubber-thumb"),
@@ -1598,219 +1681,22 @@
       });
 
       // =========================================================
-      // SUB-BASS FOCUSED ANALYSER WITH SENSITIVITY MODES
+      // ANIMATED WAVEFORM TIMELINE
       // =========================================================
-      const BASS_MODES = [
-        {
-          id: "sub",
-          label: "Sub Filter",
-          tag: "sub-bass",
-          threshold: 0.24,
-          vocalSuppress: 0.35,
-          power: 1.35,
-        },
-        {
-          id: "deep",
-          label: "Deep Only",
-          tag: "deep 808",
-          threshold: 0.32,
-          vocalSuppress: 0.52,
-          power: 1.5,
-        },
-        {
-          id: "punch",
-          label: "808 Punch",
-          tag: "low punch",
-          threshold: 0.18,
-          vocalSuppress: 0.28,
-          power: 1.2,
-        },
-      ];
-      let bassModeIndex = 0;
+      const WAVE_BAR_COUNT = 36;
+      const waveBars = [];
+      const baseWaveHeights = [];
 
-      bassModeBtn.addEventListener("click", () => {
-        bassModeIndex = (bassModeIndex + 1) % BASS_MODES.length;
-        const m = BASS_MODES[bassModeIndex];
-        bassModeBtn.textContent = m.label;
-        bassTag.textContent = m.tag;
-        showToast(`Bass filter: ${m.label}`);
-      });
-
-      const BAR_COUNT = 24;
-      const HALF_BARS = BAR_COUNT / 2;
-      const spectrumBars = [];
-      const smoothedBars = new Float32Array(BAR_COUNT);
-      const halfLevels = new Float32Array(HALF_BARS);
-
-      for (let i = 0; i < BAR_COUNT; i += 1) {
+      for (let i = 0; i < WAVE_BAR_COUNT; i += 1) {
         const bar = document.createElement("div");
-        bar.className = "spectrum-bar";
-        bar.style.height = "12%";
-        bar.style.opacity = "0.42";
-        spectrumWrap.appendChild(bar);
-        spectrumBars.push(bar);
-      }
-
-      let audioCtx = null;
-      let analyserNode = null;
-      let sourceNode = null;
-      let freqData = null;
-      let audioGraphReady = false;
-      let audioGraphFailed = false;
-      let smoothedBass = 0;
-      let smoothedOverall = 0;
-      let lastEnergyText = "";
-      let musicSectionVisible = true;
-
-      function ensureAudioGraph() {
-        if (audioGraphReady || audioGraphFailed) return;
-        try {
-          const AudioCtx = window.AudioContext || window.webkitAudioContext;
-          if (!AudioCtx) {
-            audioGraphFailed = true;
-            return;
-          }
-          audioCtx = new AudioCtx();
-          analyserNode = audioCtx.createAnalyser();
-          analyserNode.fftSize = 512;
-          analyserNode.smoothingTimeConstant = 0.78;
-          analyserNode.minDecibels = -92;
-          analyserNode.maxDecibels = -16;
-
-          sourceNode = audioCtx.createMediaElementSource(songPlayer);
-          sourceNode.connect(analyserNode);
-          analyserNode.connect(audioCtx.destination);
-
-          freqData = new Uint8Array(analyserNode.frequencyBinCount);
-          audioGraphReady = true;
-        } catch {
-          audioGraphFailed = true;
-        }
-      }
-
-      function resumeAudioContext() {
-        ensureAudioGraph();
-        if (audioCtx && audioCtx.state === "suspended") {
-          audioCtx.resume().catch(() => {});
-        }
-      }
-
-      function resetVisualizer() {
-        smoothedBass = 0;
-        smoothedOverall = 0;
-        lastEnergyText = "0% bass";
-        spotifyCard.style.setProperty("--bass-energy", "0");
-        spotifyCard.style.setProperty("--overall-energy", "0");
-        energyReadout.textContent = "0% bass";
-        for (let i = 0; i < BAR_COUNT; i += 1) {
-          smoothedBars[i] = 0.12;
-          spectrumBars[i].style.height = "12%";
-          spectrumBars[i].style.opacity = "0.4";
-        }
-      }
-
-      function renderLiveAudioEnergy() {
-        const isPlaying = !songPlayer.paused && !songPlayer.ended;
-        if (!isPlaying) {
-          let stillMoving = false;
-          for (let i = 0; i < BAR_COUNT; i += 1) {
-            smoothedBars[i] += (0.12 - smoothedBars[i]) * 0.25;
-            if (smoothedBars[i] > 0.13) stillMoving = true;
-            const pct = Math.round(smoothedBars[i] * 100);
-            spectrumBars[i].style.height = `${pct}%`;
-            spectrumBars[i].style.opacity = `${(0.38 + smoothedBars[i] * 0.5).toFixed(2)}`;
-          }
-          smoothedBass *= 0.78;
-          smoothedOverall *= 0.78;
-          if (smoothedBass < 0.01) smoothedBass = 0;
-          if (smoothedOverall < 0.01) smoothedOverall = 0;
-          spotifyCard.style.setProperty("--bass-energy", smoothedBass.toFixed(2));
-          spotifyCard.style.setProperty(
-            "--overall-energy",
-            smoothedOverall.toFixed(2),
-          );
-          const nextText = `${Math.round(smoothedBass * 100)}% bass`;
-          if (nextText !== lastEnergyText) {
-            lastEnergyText = nextText;
-            energyReadout.textContent = nextText;
-          }
-          return stillMoving || smoothedBass > 0;
-        }
-
-        const mode = BASS_MODES[bassModeIndex];
-        let bassEnergy = 0;
-
-        if (audioGraphReady && analyserNode && freqData) {
-          analyserNode.getByteFrequencyData(freqData);
-
-          let subBassSum = 0;
-          const subBins = 4;
-          for (let b = 0; b < subBins; b += 1) {
-            subBassSum += freqData[b] / 255;
-          }
-          const rawSub = subBassSum / subBins;
-
-          let vocalSum = 0;
-          const vocalStart = 12;
-          const vocalEnd = Math.min(65, freqData.length);
-          for (let b = vocalStart; b < vocalEnd; b += 1) {
-            vocalSum += freqData[b] / 255;
-          }
-          const vocalAvg = vocalSum / Math.max(1, vocalEnd - vocalStart);
-
-          const gatedSub =
-            Math.max(0, rawSub - mode.threshold - vocalAvg * mode.vocalSuppress) /
-            Math.max(0.2, 1 - mode.threshold);
-          bassEnergy = Math.min(1, Math.pow(gatedSub, mode.power));
-
-          for (let h = 0; h < HALF_BARS; h += 1) {
-            const rollOff = 1 - (h / HALF_BARS) * 0.52;
-            const bin = Math.min(freqData.length - 1, Math.floor(h * 0.65));
-            const lowBinVal = freqData[bin] / 255;
-            const combined =
-              Math.max(0, lowBinVal - vocalAvg * (mode.vocalSuppress * 0.8)) *
-              rollOff;
-            halfLevels[h] = Math.min(1, Math.pow(combined, 1.3) * 1.15);
-          }
-        } else {
-          const t = songPlayer.currentTime || 0;
-          bassEnergy = Math.max(0, 0.25 + 0.35 * Math.sin(t * 3.8));
-          for (let h = 0; h < HALF_BARS; h += 1) {
-            const rollOff = 1 - (h / HALF_BARS) * 0.55;
-            halfLevels[h] = Math.min(1, bassEnergy * rollOff);
-          }
-        }
-
-        smoothedBass +=
-          (bassEnergy - smoothedBass) * (bassEnergy > smoothedBass ? 0.5 : 0.22);
-        smoothedOverall = smoothedBass * 0.85;
-
-        spotifyCard.style.setProperty("--bass-energy", smoothedBass.toFixed(2));
-        spotifyCard.style.setProperty(
-          "--overall-energy",
-          smoothedOverall.toFixed(2),
-        );
-        const nextText = `${Math.round(smoothedBass * 100)}% bass`;
-        if (nextText !== lastEnergyText) {
-          lastEnergyText = nextText;
-          energyReadout.textContent = nextText;
-        }
-
-        for (let h = 0; h < HALF_BARS; h += 1) {
-          const targetHeight = Math.max(0.12, halfLevels[h]);
-          const leftIdx = HALF_BARS - 1 - h;
-          const rightIdx = HALF_BARS + h;
-
-          for (const idx of [leftIdx, rightIdx]) {
-            const attack = targetHeight > smoothedBars[idx] ? 0.55 : 0.25;
-            smoothedBars[idx] += (targetHeight - smoothedBars[idx]) * attack;
-            const pct = Math.round(smoothedBars[idx] * 100);
-            spectrumBars[idx].style.height = `${pct}%`;
-            spectrumBars[idx].style.opacity = `${(0.38 + smoothedBars[idx] * 0.6).toFixed(2)}`;
-          }
-        }
-
-        return true;
+        bar.className = "wave-bar";
+        const arch = Math.sin((i / (WAVE_BAR_COUNT - 1)) * Math.PI);
+        const detail = 0.55 + 0.45 * Math.sin(i * 1.35);
+        const h = Math.round(24 + arch * detail * 62);
+        baseWaveHeights.push(h);
+        bar.style.height = `${h}%`;
+        waveformBars.appendChild(bar);
+        waveBars.push(bar);
       }
 
       let activeSongToken = 0;
@@ -1820,6 +1706,7 @@
       let manualScrollClearTimer = null;
       let lastActiveLyricIndex = -1;
       let autoFollowLyrics = true;
+      let musicSectionVisible = true;
       const lyricsCache = new Map();
 
       followToggleBtn.addEventListener("click", () => {
@@ -1834,6 +1721,7 @@
 
       function syncPlayIcon() {
         const isPlaying = !songPlayer.paused && !songPlayer.ended;
+        spotifyCard.classList.toggle("is-playing", isPlaying);
         playToggleBtn.setAttribute(
           "aria-label",
           isPlaying ? "Pause song" : "Play song",
@@ -1858,6 +1746,24 @@
         return `${mins}:${secs < 10 ? "0" : ""}${secs}`;
       }
 
+      function updateWaveformVisuals(ratio, isPlaying) {
+        const playedCutoff = Math.floor(ratio * WAVE_BAR_COUNT);
+        const nowSec = performance.now() * 0.006;
+
+        for (let i = 0; i < WAVE_BAR_COUNT; i += 1) {
+          const bar = waveBars[i];
+          bar.classList.toggle("is-played", i < playedCutoff);
+
+          if (isPlaying && !reducedMotion) {
+            const pulse = Math.sin(nowSec + i * 0.48) * 14;
+            const nextH = Math.max(18, Math.min(98, baseWaveHeights[i] + pulse));
+            bar.style.height = `${nextH.toFixed(0)}%`;
+          } else {
+            bar.style.height = `${baseWaveHeights[i]}%`;
+          }
+        }
+      }
+
       function updateProgressUI() {
         const cur = songPlayer.currentTime || 0;
         const dur = songPlayer.duration || 0;
@@ -1866,12 +1772,13 @@
 
         const ratio = dur > 0 ? Math.min(1, Math.max(0, cur / dur)) : 0;
         const pct = `${(ratio * 100).toFixed(2)}%`;
-        scrubberTrack.setAttribute(
-          "aria-valuenow",
-          String(Math.round(ratio * 100)),
-        );
+        const ariaVal = String(Math.round(ratio * 100));
+        scrubberTrack.style.setProperty("--p", pct);
+        waveformBars.setAttribute("aria-valuenow", ariaVal);
         scrubberFill.style.width = pct;
         scrubberThumb.style.left = pct;
+
+        updateWaveformVisuals(ratio, !songPlayer.paused && !songPlayer.ended);
       }
 
       function stopAnimationLoop() {
@@ -1887,9 +1794,8 @@
         if (!musicSectionVisible && !isPlaying) return;
 
         const tick = () => {
-          const keepGoing = musicSectionVisible ? renderLiveAudioEnergy() : false;
           updateSyncedLyrics();
-          if ((!songPlayer.paused && !songPlayer.ended) || keepGoing) {
+          if (!songPlayer.paused && !songPlayer.ended && musicSectionVisible) {
             rafId = requestAnimationFrame(tick);
           } else {
             rafId = null;
@@ -1907,34 +1813,38 @@
         updateSyncedLyrics();
       }
 
-      function seekFromPointer(clientX) {
-        if (!Number.isFinite(songPlayer.duration) || songPlayer.duration <= 0)
-          return;
-        const rect = scrubberTrack.getBoundingClientRect();
-        if (rect.width <= 0) return;
-        seekToRatio((clientX - rect.left) / rect.width);
+      function bindSeekTarget(el) {
+        let seeking = false;
+        const fromEvent = (e) => {
+          if (!Number.isFinite(songPlayer.duration) || songPlayer.duration <= 0)
+            return;
+          const rect = el.getBoundingClientRect();
+          if (rect.width <= 0) return;
+          seekToRatio((e.clientX - rect.left) / rect.width);
+        };
+        el.addEventListener("pointerdown", (e) => {
+          seeking = true;
+          el.setPointerCapture(e.pointerId);
+          fromEvent(e);
+        });
+        el.addEventListener("pointermove", (e) => {
+          if (seeking) fromEvent(e);
+        });
+        el.addEventListener("pointerup", (e) => {
+          if (seeking && el.hasPointerCapture(e.pointerId)) {
+            el.releasePointerCapture(e.pointerId);
+          }
+          seeking = false;
+        });
+        el.addEventListener("pointercancel", () => {
+          seeking = false;
+        });
       }
 
-      let isSeeking = false;
-      scrubberTrack.addEventListener("pointerdown", (e) => {
-        isSeeking = true;
-        scrubberTrack.setPointerCapture(e.pointerId);
-        seekFromPointer(e.clientX);
-      });
-      scrubberTrack.addEventListener("pointermove", (e) => {
-        if (isSeeking) seekFromPointer(e.clientX);
-      });
-      scrubberTrack.addEventListener("pointerup", (e) => {
-        if (isSeeking && scrubberTrack.hasPointerCapture(e.pointerId)) {
-          scrubberTrack.releasePointerCapture(e.pointerId);
-        }
-        isSeeking = false;
-      });
-      scrubberTrack.addEventListener("pointercancel", () => {
-        isSeeking = false;
-      });
+      bindSeekTarget(scrubberTrack);
+      bindSeekTarget(waveformBars);
 
-      scrubberTrack.addEventListener("keydown", (e) => {
+      waveformBars.addEventListener("keydown", (e) => {
         if (!Number.isFinite(songPlayer.duration) || songPlayer.duration <= 0)
           return;
         const currentRatio = songPlayer.currentTime / songPlayer.duration;
@@ -1997,19 +1907,17 @@
         stepTrack(1);
       });
       songPlayer.addEventListener("play", () => {
-        resumeAudioContext();
         syncPlayIcon();
         startAnimationLoop();
       });
       songPlayer.addEventListener("pause", () => {
         syncPlayIcon();
         updateProgressUI();
-        startAnimationLoop();
+        stopAnimationLoop();
       });
 
       playToggleBtn.addEventListener("click", () => {
         hasPlayedInCurrentVisit = true;
-        resumeAudioContext();
         if (songPlayer.paused) {
           songPlayer.play().catch(() => {});
         } else {
@@ -2139,7 +2047,6 @@
           element.textContent = line.text;
           if (synced) {
             element.addEventListener("click", () => {
-              resumeAudioContext();
               songPlayer.currentTime = line.time;
               clearManualLyricScroll();
               songPlayer.play().catch(() => {});
@@ -2261,7 +2168,6 @@
       songPlayer.addEventListener("loadedmetadata", updateProgressUI);
       songPlayer.addEventListener("error", () => {
         stopAnimationLoop();
-        resetVisualizer();
         syncPlayIcon();
         lyricsStatus.textContent = "Audio file error";
       });
@@ -2278,7 +2184,6 @@
 
         songPlayer.pause();
         stopAnimationLoop();
-        resetVisualizer();
         songPlayer.src = song.file;
         songPlayer.load();
         updateProgressUI();
@@ -2287,7 +2192,6 @@
         loadLyrics(song, token);
 
         if (autoplay) {
-          resumeAudioContext();
           songPlayer.play().catch(() => {});
         }
       }
@@ -2309,7 +2213,6 @@
             const nextRandom = pickRandomSongKey(songSelect.value);
             selectSong(nextRandom, true);
           } else if (songPlayer.paused) {
-            resumeAudioContext();
             songPlayer.play().catch(() => {});
           }
         }
@@ -2330,7 +2233,6 @@
         $("enter-screen").classList.add("is-hidden");
         card.classList.add("is-visible");
         hasEntered = true;
-        resumeAudioContext();
         $("bg-video")
           .play()
           .catch(() => {});
@@ -2392,6 +2294,8 @@
               musicSectionVisible = entry.isIntersecting;
               if (entry.isIntersecting && !songPlayer.paused) {
                 startAnimationLoop();
+              } else if (!entry.isIntersecting) {
+                stopAnimationLoop();
               }
             }
             if (!entry.isIntersecting || entry.intersectionRatio < 0.55) return;
@@ -2473,13 +2377,17 @@
             pointerRaf = requestAnimationFrame(() => {
               pointerRaf = null;
               const rect = target.getBoundingClientRect();
+              const px = (cx - rect.left) / rect.width;
+              const py = (cy - rect.top) / rect.height;
+              target.style.setProperty("--mx", `${(px * 100).toFixed(1)}%`);
+              target.style.setProperty("--my", `${(py * 100).toFixed(1)}%`);
               target.style.setProperty(
-                "--mx",
-                `${((cx - rect.left) / rect.width) * 100}%`,
+                "--ry",
+                `${((px - 0.5) * 5.5).toFixed(2)}deg`,
               );
               target.style.setProperty(
-                "--my",
-                `${((cy - rect.top) / rect.height) * 100}%`,
+                "--rx",
+                `${((0.5 - py) * 4.5).toFixed(2)}deg`,
               );
             });
           });
@@ -2490,6 +2398,8 @@
             }
             target.style.setProperty("--mx", "50%");
             target.style.setProperty("--my", "0%");
+            target.style.setProperty("--rx", "0deg");
+            target.style.setProperty("--ry", "0deg");
           });
         });
       }
@@ -2551,7 +2461,6 @@
           e.preventDefault();
           hasEntered = true;
           hasPlayedInCurrentVisit = true;
-          resumeAudioContext();
           if (songPlayer.paused) songPlayer.play().catch(() => {});
           else songPlayer.pause();
         } else if (e.key === "m" || e.key === "M") {
@@ -2561,7 +2470,7 @@
           showToast(songPlayer.muted ? "Muted" : "Unmuted");
         } else if (
           e.key === "ArrowLeft" &&
-          document.activeElement !== scrubberTrack
+          document.activeElement !== waveformBars
         ) {
           if (Number.isFinite(songPlayer.duration) && songPlayer.duration > 0) {
             songPlayer.currentTime = Math.max(0, songPlayer.currentTime - 5);
@@ -2569,7 +2478,7 @@
           }
         } else if (
           e.key === "ArrowRight" &&
-          document.activeElement !== scrubberTrack
+          document.activeElement !== waveformBars
         ) {
           if (Number.isFinite(songPlayer.duration) && songPlayer.duration > 0) {
             songPlayer.currentTime = Math.min(
