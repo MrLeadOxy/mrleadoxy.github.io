@@ -810,7 +810,7 @@
       }
 
       /* =========================================================
-         EQUALIZER DECK + DARK ORANGE LYRICS
+         EQUALIZER DECK + SMOOTH DARK ORANGE LYRICS
          ========================================================= */
       .spotify-card {
         width: min(100%, 446px);
@@ -1092,7 +1092,7 @@
         fill: currentColor;
       }
 
-      /* Clean Dark Orange Lyric Stage */
+      /* Smooth Dark Orange Lyric Stage */
       .lyrics-header {
         display: flex;
         justify-content: space-between;
@@ -1110,7 +1110,7 @@
         overflow-y: auto;
         height: min(40vh, 304px);
         min-height: 196px;
-        padding: 84px 22px 96px;
+        padding: 88px 22px 100px;
         border: 1px solid rgba(194, 65, 12, 0.34);
         border-radius: 20px;
         background:
@@ -1156,51 +1156,56 @@
       }
 
       .lyric-line {
+        --ly-y: 4px;
+        --ly-scale: 0.93;
         margin: 0;
         padding: 9px 8px;
         color: var(--lyric-dim);
         font-size: clamp(1.06rem, 3.65vw, 1.26rem);
         font-weight: 700;
-        line-height: 1.36;
+        line-height: 1.38;
         letter-spacing: -0.028em;
+        will-change: transform, color, opacity;
         transform-origin: center center;
-        transform: translate3d(0, 0, 0) scale(0.93);
-        opacity: 0.62;
+        transform: translate3d(0, var(--ly-y), 0) scale(var(--ly-scale));
+        opacity: 0.58;
         transition:
-          color 0.24s cubic-bezier(0.22, 1, 0.36, 1),
-          transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
-          opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1),
-          text-shadow 0.14s ease;
+          color 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+          transform 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+          opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+          text-shadow 0.45s cubic-bezier(0.22, 1, 0.36, 1);
         cursor: pointer;
         user-select: none;
       }
 
       .lyric-line:hover {
+        --ly-scale: 0.985;
         color: var(--lyric-hot);
         opacity: 0.95;
-        transform: translate3d(0, 0, 0) scale(0.98);
       }
 
       .lyric-line.is-near {
+        --ly-y: 0px;
+        --ly-scale: 0.975;
         color: var(--lyric-mid);
         opacity: 0.82;
-        transform: translate3d(0, 0, 0) scale(0.975);
       }
 
       .lyric-line.is-far {
+        --ly-y: 6px;
+        --ly-scale: 0.91;
         color: var(--lyric-dim);
-        opacity: 0.44;
-        transform: translate3d(0, 0, 0) scale(0.91);
+        opacity: 0.4;
       }
 
       .lyric-line.is-active {
+        --ly-y: 0px;
+        --ly-scale: calc(1.06 + var(--bass-hit) * 0.03);
         color: var(--lyric-active);
         opacity: 1;
         text-shadow:
-          0 0 calc(14px + var(--bass-hit) * 22px)
-            rgba(234, 88, 12, calc(0.45 + var(--bass-hit) * 0.45));
-        transform: translate3d(0, 0, 0)
-          scale(calc(1.06 + var(--bass-hit) * 0.035));
+          0 0 calc(16px + var(--bass-hit) * 22px)
+            rgba(234, 88, 12, calc(0.46 + var(--bass-hit) * 0.42));
       }
 
       .lyrics-box.is-user-scrolling .lyric-line {
@@ -2044,13 +2049,23 @@
       function applyLyricDepthClasses(activeIndex) {
         for (let i = 0; i < lyricElements.length; i += 1) {
           const el = lyricElements[i];
-          const dist = activeIndex >= 0 ? Math.abs(i - activeIndex) : 99;
-          el.classList.toggle("is-active", i === activeIndex);
-          el.classList.toggle(
-            "is-near",
-            activeIndex >= 0 && (dist === 1 || dist === 2),
-          );
-          el.classList.toggle("is-far", activeIndex >= 0 && dist >= 3);
+          const delta = activeIndex >= 0 ? i - activeIndex : 99;
+          const dist = Math.abs(delta);
+          const isActive = i === activeIndex;
+          const isNear = activeIndex >= 0 && (dist === 1 || dist === 2);
+          const isFar = activeIndex >= 0 && dist >= 3;
+
+          el.classList.toggle("is-active", isActive);
+          el.classList.toggle("is-near", isNear);
+          el.classList.toggle("is-far", isFar);
+
+          if (isActive) {
+            el.style.removeProperty("--ly-y");
+          } else if (delta < 0) {
+            el.style.setProperty("--ly-y", `${Math.max(-8, -dist * 2)}px`);
+          } else {
+            el.style.setProperty("--ly-y", `${Math.min(10, dist * 2.5)}px`);
+          }
         }
       }
 
