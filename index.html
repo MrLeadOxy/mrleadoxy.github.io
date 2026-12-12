@@ -1983,7 +1983,7 @@
       );
       document.head.appendChild(fontLink);
 
-      // Male rapper palettes (no purple/violet)
+      // Male rapper palettes (no purple/violet) — used strictly for artist names/tags and lyrics
       const MALE_ARTIST_PALETTES = [
         {
           swatch: "#ff6b00",
@@ -1998,10 +1998,10 @@
           sung: "#dbeafe",
         },
         {
-          swatch: "#f59e0b",
-          dim: "rgba(245, 158, 11, 0.58)",
-          mid: "rgba(252, 211, 77, 0.92)",
-          sung: "#fef3c7",
+          swatch: "#eab308",
+          dim: "rgba(234, 179, 8, 0.58)",
+          mid: "rgba(250, 204, 21, 0.94)",
+          sung: "#fef9c3",
         },
         {
           swatch: "#34d399",
@@ -2057,7 +2057,7 @@
         "sza",
       ]);
 
-      // Global rapper color assignments shared across every song
+      // Global rapper color assignments shared across every song (artist tags/names & lyrics only)
       const GLOBAL_RAPPER_COLORS = {
         "Lil Durk": MALE_ARTIST_PALETTES[0],
         Vonoff1700: MALE_ARTIST_PALETTES[2],
@@ -2066,6 +2066,10 @@
         "Bloodhound Q50": MALE_ARTIST_PALETTES[3],
         GloRilla: FEMALE_ARTIST_PALETTES[0],
       };
+
+      const BASE_SITE_ACCENT = "#ff6b00";
+      const BASE_SITE_DEEP = "#9a3412";
+      const BASE_SITE_GLOW = "rgba(255, 107, 0, 0.52)";
 
       function isFemaleArtist(artistName) {
         const clean = String(artistName || "")
@@ -2173,9 +2177,6 @@
             file: "248.mp3",
             album: "JCYW2",
             meta: "2020 · STREET / PAIN",
-            accent: "#ff6b00",
-            deep: "#9a3412",
-            glow: "rgba(255, 107, 0, 0.52)",
             beatSensitivity: 1.0,
             scrollLerp: 16,
             lyricOffsetSec: 0,
@@ -2186,9 +2187,6 @@
             file: "pelle-coat.mp3",
             album: "ALMOST HEALED",
             meta: "2023 · MELODIC PAIN",
-            accent: "#ff6b00",
-            deep: "#9a3412",
-            glow: "rgba(255, 107, 0, 0.52)",
             beatSensitivity: 0.95,
             scrollLerp: 16,
             lyricOffsetSec: 0,
@@ -2199,9 +2197,6 @@
             file: "opps-on-deck.mp3",
             album: "#FMHFYH",
             meta: "2024 · CHICAGO DRILL",
-            accent: "#f59e0b",
-            deep: "#7c2d12",
-            glow: "rgba(245, 158, 11, 0.54)",
             beatSensitivity: 1.0,
             scrollLerp: 16,
             lyricOffsetSec: 0,
@@ -2213,9 +2208,6 @@
             file: "BadKids.mp3",
             album: "HOOD POET",
             meta: "2024 · STREET ANTHEM",
-            accent: "#2563eb",
-            deep: "#1e3a8a",
-            glow: "rgba(37, 99, 235, 0.55)",
             artistWindows: [],
             beatSensitivity: 1.0,
             scrollLerp: 16,
@@ -2228,9 +2220,6 @@
             file: "Flash.mp3",
             album: "I AINT FEELING YOU",
             meta: "2025 · STREET / DRILL",
-            accent: "#ff6b00",
-            deep: "#9a3412",
-            glow: "rgba(255, 107, 0, 0.55)",
             artistWindows: [],
             beatSensitivity: 1.0,
             scrollLerp: 16,
@@ -2618,14 +2607,13 @@
 
         applySongVisuals(song) {
           const style = document.documentElement.style;
-          const accent = song.accent || "#ff6b00";
-          const deep = song.deep || "#9a3412";
-          const glow = song.glow || "rgba(255, 107, 0, 0.52)";
 
-          style.setProperty("--track-accent", accent);
-          style.setProperty("--track-deep", deep);
-          style.setProperty("--track-glow", glow);
+          // Keep site & player deck on the main orange theme
+          style.setProperty("--track-accent", BASE_SITE_ACCENT);
+          style.setProperty("--track-deep", BASE_SITE_DEEP);
+          style.setProperty("--track-glow", BASE_SITE_GLOW);
 
+          // Apply artist color only to artist name/legend and lyrics
           const pal = resolveArtistPalette(song, null);
           style.setProperty("--lyric-dim", pal.dim);
           style.setProperty("--lyric-mid", pal.mid);
@@ -2899,7 +2887,6 @@
               this.analyser.getByteFrequencyData(this.freqData);
               const len = this.freqData.length;
 
-              // Sub/808 & kick band (bins 1..13)
               let lowSum = 0;
               const lowEnd = Math.min(len, 14);
               for (let i = 1; i < lowEnd; i += 1) {
@@ -2910,7 +2897,6 @@
                 (lowSum / Math.max(1, lowEnd - 1)) * 0.92 * sens,
               );
 
-              // Vocal presence band (bins 14..96) for quick onset & drop detection
               let vocalSum = 0;
               let vocalPeak = 0;
               const vStart = Math.min(len - 1, 14);
@@ -3017,8 +3003,6 @@
           const bars = this.history.length;
           const gap = 3;
           const barW = Math.max(2, (w - gap * (bars - 1)) / bars);
-          const accent =
-            (this.currentSong && this.currentSong.accent) || "#ff6b00";
 
           for (let i = 0; i < bars; i += 1) {
             const val = this.history[i];
@@ -3026,7 +3010,7 @@
             const x = i * (barW + gap);
             const y = h - barH;
             ctx.globalAlpha = Math.min(1, 0.3 + val * 0.7);
-            ctx.fillStyle = accent;
+            ctx.fillStyle = BASE_SITE_ACCENT;
             ctx.beginPath();
             ctx.roundRect(x, y, barW, barH, 2);
             ctx.fill();
@@ -3064,8 +3048,6 @@
           return Math.max(0, this.smoothTimeSec);
         },
 
-        // Snappy vocal-gated clock: advances cleanly when vocals are active,
-        // slows down when he slows down, and freezes immediately on vocal drop.
         computeVocalCueTime(rawEffectiveTime, snap = false) {
           if (snap || this.prevEffectiveClock === null) {
             this.prevEffectiveClock = rawEffectiveTime;
@@ -3103,7 +3085,6 @@
               this.vocalEnergy / Math.max(0.15, this.peakVocalRef);
             const vocalOverBeat = this.vocalEnergy - this.lowEnergy * 0.72;
 
-            // Stopped talking / dead air / beat-only: FREEZE cueTimeSec
             if (
               this.vocalEnergy < 0.13 ||
               relVocal < 0.44 ||
@@ -3116,7 +3097,6 @@
               return this.cueTimeSec;
             }
 
-            // Slowed down delivery: slow highlight advance & hold line lock
             if (relVocal < 0.66 || this.vocalEnergy < 0.22) {
               this.vocalAction = "SLOW";
               this.lockedActiveIndices = null;
@@ -3127,7 +3107,6 @@
               return this.cueTimeSec;
             }
 
-            // Active delivery: full responsiveness without lag
             this.vocalAction = "ACTIVE";
             this.lockedActiveIndices = null;
             this.cueTimeSec = Math.min(
