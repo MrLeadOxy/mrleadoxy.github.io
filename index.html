@@ -1370,6 +1370,7 @@
         --wipe: 0%;
         position: relative;
         display: inline-block;
+        padding-right: 0.06em;
         color: var(--lyric-dim);
       }
 
@@ -1379,8 +1380,8 @@
         inset: 0;
         color: var(--lyric-sung);
         pointer-events: none;
-        clip-path: inset(-15% calc(100% - var(--wipe)) -15% 0%);
-        -webkit-clip-path: inset(-15% calc(100% - var(--wipe)) -15% 0%);
+        clip-path: inset(-22% calc(100% - var(--wipe)) -22% 0%);
+        -webkit-clip-path: inset(-22% calc(100% - var(--wipe)) -22% 0%);
       }
 
       .lyric-line.is-near .lyric-word,
@@ -2724,7 +2725,6 @@
         stopLyricLoop();
         syncPlayIcon();
         updateSyncedLyrics(false);
-        // Guard against unexpected browser/scroll pauses mid-song while in music section
         if (!intentionalPause && inMusicView && !songPlayer.ended && document.visibilityState === "visible") {
           songPlayer.play().catch(() => {});
         }
@@ -2787,27 +2787,18 @@
       });
       songPlayer.addEventListener("volumechange", syncMuteIcon);
 
-      function countWordSyllables(word) {
-        const clean = word.toLowerCase().replace(/[^a-z0-9']/g, "");
-        if (!clean) return 1;
-        const matches = clean.match(/[aeiouy]{1,2}/g);
-        const count = matches ? matches.length : 1;
-        return Math.max(1, count - (clean.endsWith("e") && count > 1 ? 1 : 0));
+      function sanitizeLyricText(rawText) {
+        return String(rawText || "")
+          .replace(/\[(?:censored|explicit|bleep|expletive)\]/gi, "")
+          .replace(/\b[fFsSbBpPcCdDtThHkKmMnNrRwW][*∗＊•·#]{1,}\b/g, (m) => m)
+          .replace(/\s{2,}/g, " ")
+          .trim();
       }
 
       function computeHoldWeight(token) {
-        const clean = token.toLowerCase().replace(/[^a-z0-9']/g, "");
+        const clean = token.toLowerCase().replace(/[^a-z0-9'*∗＊#]/g, "");
         if (!clean) return 1;
-        const syllables = countWordSyllables(token);
-        const vowels = (clean.match(/[aeiouy]/g) || []).length;
-        const elongated = (clean.match(/([a-z])\1+/g) || []).length;
-        return (
-          syllables * 0.72 +
-          clean.length * 0.08 +
-          vowels * 0.16 +
-          elongated * 0.55 +
-          0.25
-        );
+        return Math.max(1, clean.length * 0.16 + 0.65);
       }
 
       function buildWordPlan(text, lineStartSec, lineEndSec, customPairs = null) {
@@ -2863,7 +2854,7 @@
               : 0;
             const time =
               Number(match[1]) * 60 + Number(match[2]) + milliseconds / 1000;
-            const text = match[4].trim();
+            const text = sanitizeLyricText(match[4]);
             if (!text || !Number.isFinite(time)) return null;
             return { time, text, origIdx: idx };
           })
@@ -2879,8 +2870,8 @@
             }
           }
           const endTime =
-            nextStartTime != null ? nextStartTime : line.time + 3.4;
-          const windowSec = Math.max(0.25, endTime - line.time);
+            nextStartTime != null ? nextStartTime : line.time + 3.6;
+          const windowSec = Math.max(0.35, endTime - line.time);
           const isAdlibStack =
             i > 0 && Math.abs(line.time - raw[i - 1].time) <= sameTimeEps;
           const customPairs =
@@ -3022,7 +3013,7 @@
           const elapsed = Math.max(0, currentTime - lineData.time);
           const prog = Math.max(
             0,
-            Math.min(1, elapsed / Math.max(0.25, lineData.windowSec)),
+            Math.min(1, elapsed / Math.max(0.35, lineData.windowSec)),
           );
           const plan = lineData.wordPlan || [];
 
@@ -3033,14 +3024,14 @@
 
             let localProg = 0;
             if (wp.exactStart !== null && wp.exactEnd !== null) {
-              const dur = Math.max(0.06, wp.exactEnd - wp.exactStart);
+              const dur = Math.max(0.12, wp.exactEnd - wp.exactStart);
               if (currentTime >= wp.exactEnd) {
                 localProg = 1;
               } else if (currentTime > wp.exactStart) {
                 localProg = smoothGlide((currentTime - wp.exactStart) / dur);
               }
             } else {
-              const spanLen = Math.max(0.08, wp.endRatio - wp.startRatio);
+              const spanLen = Math.max(0.16, wp.endRatio - wp.startRatio);
               if (prog >= wp.endRatio) {
                 localProg = 1;
               } else if (prog > wp.startRatio) {
@@ -3103,7 +3094,7 @@
             : "lyric-line";
           const plan =
             line.wordPlan ||
-            buildWordPlan(line.text, line.time || 0, line.endTime || 3.4);
+            buildWordPlan(line.text, line.time || 0, line.endTime || 3.6);
           const spans = [];
 
           plan.forEach((wp, wIdx) => {
@@ -3195,18 +3186,16 @@
           } else if (data.plainLyrics) {
             const plain = data.plainLyrics
               .split(/\r?\n/)
-              .filter((text) => text.trim())
-              .map((text) => {
-                const trimmed = text.trim();
-                return {
-                  time: null,
-                  endTime: null,
-                  text: trimmed,
-                  windowSec: 3.4,
-                  isAdlibStack: false,
-                  wordPlan: buildWordPlan(trimmed, 0, 3.4),
-                };
-              });
+              .map((text) => sanitizeLyricText(text))
+              .filter(Boolean)
+              .map((trimmed) => ({
+                time: null,
+                endTime: null,
+                text: trimmed,
+                windowSec: 3.6,
+                isAdlibStack: false,
+                wordPlan: buildWordPlan(trimmed, 0, 3.6),
+              }));
             lyricsCache.set(cacheKey, { lines: plain, synced: false });
             renderLyrics(plain, false, token);
           } else {
