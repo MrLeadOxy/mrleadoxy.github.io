@@ -31,8 +31,6 @@
         --lyric-dim: rgba(154, 52, 18, 0.45);
         --lyric-mid: rgba(251, 146, 60, 0.85);
         --lyric-sung: #ffedd5;
-        --active-artist-color: #fb923c;
-        --active-artist-dim: rgba(154, 52, 18, 0.45);
         --energy: 0.15;
         --low-energy: 0;
         --vocal-energy: 0;
@@ -924,12 +922,11 @@
 
       .track-artist {
         min-width: 0;
-        font: 600 clamp(0.62rem, 0.74vw, 0.76rem) var(--mono);
-        color: var(--active-artist-color);
+        font: 500 clamp(0.62rem, 0.74vw, 0.76rem) var(--mono);
+        color: #d6d3d1;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
-        transition: color 0.12s ease;
       }
 
       .track-album-pill {
@@ -1315,6 +1312,7 @@
         text-align: right;
       }
 
+      /* Artist tag bar right above the lyrics */
       .artist-legend {
         display: flex;
         flex-wrap: wrap;
@@ -1332,7 +1330,7 @@
       }
 
       .artist-legend-item {
-        --artist-swatch: var(--active-artist-color);
+        --artist-swatch: #fb923c;
         display: inline-flex;
         align-items: center;
         gap: 5px;
@@ -1341,12 +1339,13 @@
         background: rgba(255, 255, 255, 0.04);
         border: 1px solid color-mix(in srgb, var(--artist-swatch) 45%, transparent);
         color: var(--artist-swatch);
-        transition: background 0.12s ease, border-color 0.12s ease;
+        transition: background 0.12s ease, border-color 0.12s ease, transform 0.12s ease;
       }
 
       .artist-legend-item.is-speaking {
-        background: color-mix(in srgb, var(--artist-swatch) 22%, transparent);
+        background: color-mix(in srgb, var(--artist-swatch) 24%, transparent);
         border-color: var(--artist-swatch);
+        transform: scale(1.04);
       }
 
       .artist-legend-swatch {
@@ -1375,7 +1374,6 @@
         border-color: var(--track-accent);
       }
 
-      /* Rock-solid lyric viewport: no runaway spring velocity or stutter */
       .lyrics-box {
         position: relative;
         overflow-y: auto;
@@ -1589,9 +1587,7 @@
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
-        color: var(--active-artist-color);
-        font-weight: 600;
-        transition: color 0.12s ease;
+        color: var(--muted);
       }
 
       .jump-link {
@@ -2073,7 +2069,7 @@
       );
       document.head.appendChild(fontLink);
 
-      // Each artist's exact swatch, dim, mid, and sung colors so badges & lyrics match 1:1
+      // Artist palettes applied ONLY to lyric lines and the #artist-legend tag bar above lyrics
       const ARTIST_PALETTES = {
         "Lil Durk": {
           swatch: "#fb923c",
@@ -2290,7 +2286,7 @@
             meta: "2020 · STREET / PAIN",
             pacingStyle: "rap-fast",
             beatSensitivity: 1.0,
-            scrollLerp: 40,
+            scrollLerp: 52,
             lyricOffsetSec: 0,
           },
           "pelle-coat": {
@@ -2301,7 +2297,7 @@
             meta: "2023 · MELODIC PAIN",
             pacingStyle: "rap-fast",
             beatSensitivity: 0.96,
-            scrollLerp: 38,
+            scrollLerp: 52,
             lyricOffsetSec: 0,
           },
           "opps-on-deck": {
@@ -2312,7 +2308,7 @@
             meta: "2024 · CHICAGO DRILL",
             pacingStyle: "rap-fast",
             beatSensitivity: 1.02,
-            scrollLerp: 42,
+            scrollLerp: 54,
             lyricOffsetSec: 0,
           },
           "bad-kids": {
@@ -2325,7 +2321,7 @@
             pacingStyle: "anthem",
             artistWindows: [],
             beatSensitivity: 1.0,
-            scrollLerp: 40,
+            scrollLerp: 52,
             lyricOffsetSec: 0.04,
           },
         },
@@ -3135,7 +3131,7 @@
         lastSec: -1,
         lastPct: -1,
         lastCadenceText: "",
-        lastActiveArtist: "",
+        lastLegendArtist: "",
         lastCenteredAnchor: -1,
         lastStateKey: "",
         lastLowCss: "",
@@ -3196,28 +3192,20 @@
           this.scheduleIdlePrecache();
         },
 
-        applyActiveArtistColor(artistName) {
+        // Highlight only the active artist pill in #artist-legend above the lyrics
+        highlightLegendArtist(artistName) {
           const roster = getRosterForSong(this.currentSong);
-          const targetArtist =
-            artistName || roster[0] || this.currentSong.artist || "Lil Durk";
-          const pal = getArtistPalette(targetArtist, roster);
-          const rootStyle = document.documentElement.style;
-          rootStyle.setProperty("--active-artist-color", pal.swatch);
-          rootStyle.setProperty("--active-artist-dim", pal.dim);
-          rootStyle.setProperty("--lyric-dim", pal.dim);
-          rootStyle.setProperty("--lyric-mid", pal.mid);
-          rootStyle.setProperty("--lyric-sung", pal.sung);
-
-          if (artistLegend) {
-            const items = artistLegend.querySelectorAll(".artist-legend-item");
-            for (let i = 0; i < items.length; i += 1) {
-              const item = items[i];
-              const isSpeaking =
-                item.dataset.artist &&
-                item.dataset.artist.toLowerCase() ===
-                  String(targetArtist).toLowerCase();
-              item.classList.toggle("is-speaking", isSpeaking);
-            }
+          const target = String(
+            artistName || roster[0] || this.currentSong.artist || "",
+          ).toLowerCase();
+          if (target === this.lastLegendArtist) return;
+          this.lastLegendArtist = target;
+          if (!artistLegend) return;
+          const items = artistLegend.querySelectorAll(".artist-legend-item");
+          for (let i = 0; i < items.length; i += 1) {
+            const el = items[i];
+            const elArtist = String(el.dataset.artist || "").toLowerCase();
+            el.classList.toggle("is-speaking", Boolean(target && elArtist === target));
           }
         },
 
@@ -3366,7 +3354,7 @@
           this.vocalFlux = 0;
           this.cadenceMomentum = saved.calibratedRate;
           this.lastStateKey = "";
-          this.lastActiveArtist = "";
+          this.lastLegendArtist = "";
         },
 
         calibrateFromLineTransition(activeIndices) {
@@ -3508,8 +3496,6 @@
           const roster = getRosterForSong(song);
           const primaryArtist = roster[0] || song.lyricArtist || song.artist;
           const primaryPalette = getArtistPalette(primaryArtist, roster);
-          style.setProperty("--active-artist-color", primaryPalette.swatch);
-          style.setProperty("--active-artist-dim", primaryPalette.dim);
           style.setProperty("--lyric-dim", primaryPalette.dim);
           style.setProperty("--lyric-mid", primaryPalette.mid);
           style.setProperty("--lyric-sung", primaryPalette.sung);
@@ -3519,8 +3505,9 @@
           trackAlbum.textContent = song.album || "ALBUM";
           lyricsTitle.textContent = `Lyrics — ${song.title}`;
           lyricsEra.textContent = song.meta || "TRACK";
+          this.lastLegendArtist = "";
           this.renderLegend(song);
-          this.applyActiveArtistColor(primaryArtist);
+          this.highlightLegendArtist(primaryArtist);
         },
 
         renderLegend(song) {
@@ -4259,7 +4246,7 @@
 
         markManualScroll() {
           this.hasTargetScroll = false;
-          this.manualScrollUntil = Date.now() + 1300;
+          this.manualScrollUntil = Date.now() + 900;
           lyricsBox.classList.add("is-user-scrolling");
           if (this.autoLock && !this.tagMode) {
             syncModeLabel.textContent = "MANUAL SCROLL · PAUSED";
@@ -4272,7 +4259,7 @@
             if (this.autoLock && !this.tagMode) {
               this.syncLyrics(true, this.getExactTime(), 0);
             }
-          }, 1300);
+          }, 900);
         },
 
         clearManualScroll() {
@@ -4701,18 +4688,12 @@
             (primaryLine && primaryLine.artist) ||
             getRosterForSong(this.currentSong)[0] ||
             "";
-          if (activeArtistName && activeArtistName !== this.lastActiveArtist) {
-            this.lastActiveArtist = activeArtistName;
-            this.applyActiveArtistColor(activeArtistName);
-          }
+          this.highlightLegendArtist(activeArtistName);
 
           if (!this.tagMode && Date.now() > this.manualScrollUntil) {
-            const artistTag = activeArtistName
-              ? activeArtistName.toUpperCase()
-              : "VOCAL";
             const driftTag =
               Math.abs(this.localDriftSec) >= 0.08 ? " · DRIFT FIX" : "";
-            const label = `${artistTag} · ${primaryTag}${driftTag}`;
+            const label = `${primaryTag}${driftTag}`;
             if (label !== this.lastCadenceText) {
               this.lastCadenceText = label;
               syncModeLabel.textContent = label;
@@ -4768,15 +4749,14 @@
           }
           const h = Math.min(0.05, Math.max(0.002, dtSec));
           const diff = this.targetScrollTop - lyricsBox.scrollTop;
-          if (Math.abs(diff) < 0.75) {
+          if (Math.abs(diff) < 1.5) {
             lyricsBox.scrollTop = this.targetScrollTop;
             this.hasTargetScroll = false;
             return;
           }
-          // Critically damped exponential glide: crisp, zero overshoot, zero bounce
           const rate =
-            (this.currentSong && this.currentSong.scrollLerp) || 40;
-          const alpha = 1 - Math.exp(-rate * 0.45 * h);
+            (this.currentSong && this.currentSong.scrollLerp) || 52;
+          const alpha = 1 - Math.exp(-rate * h);
           lyricsBox.scrollTop += diff * alpha;
         },
 
@@ -4795,7 +4775,7 @@
           this.hasTargetScroll = false;
           this.lastCenteredAnchor = -1;
           this.lastCadenceText = "";
-          this.lastActiveArtist = "";
+          this.lastLegendArtist = "";
 
           if (this.trackEnvelope && lines.length > 0) {
             if (!this.autoOffsetApplied) {
@@ -5391,7 +5371,9 @@
           });
 
           songPlayer.addEventListener("timeupdate", () => {
-            this.syncLyrics(false, this.getExactTime(), 0);
+            if (this.rafId === null) {
+              this.syncLyrics(false, this.getExactTime(), 0);
+            }
           });
 
           songPlayer.addEventListener("seeking", () => {
