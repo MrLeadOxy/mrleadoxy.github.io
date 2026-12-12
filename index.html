@@ -2505,8 +2505,8 @@
         lastCadenceText: "",
         lastCenteredAnchor: -1,
 
-        // Instantaneous vocal-gated highlight state (zero delay)
-        heldStopByLine: new Map(),
+        // Tracks accumulated pause/stop duration per line so pauses hold the glow without advancing
+        linePauseClock: new Map(),
 
         targetScrollTop: 0,
         scrollVel: 0,
@@ -2937,14 +2937,14 @@
           // Fast release so stops drop immediately with zero lingering delay
           const attack = (cur, target) =>
             target < cur
-              ? cur + (target - cur) * 0.85
-              : cur + (target - cur) * 0.65;
+              ? cur + (target - cur) * 0.88
+              : cur + (target - cur) * 0.68;
 
           this.overallEnergy = attack(this.overallEnergy, bands.overall);
           this.lowEnergy = attack(this.lowEnergy, bands.low);
           this.vocalEnergy = attack(this.vocalEnergy, bands.vocal);
 
-          if (bands.vocal === 0 || this.vocalEnergy < 0.04) {
+          if (bands.vocal === 0 || this.vocalEnergy < 0.05) {
             this.vocalEnergy = 0;
           }
           if (bands.overall === 0 || this.overallEnergy < 0.02) {
@@ -3160,7 +3160,7 @@
               const bands = this.sampleBands(nowMs);
               this.renderMeter(bands, false);
               const t = this.getExactTime();
-              this.syncLyrics(false, t);
+              this.syncLyrics(false, t, dt);
               this.stepScroll(dt);
             }
 
@@ -3206,12 +3206,12 @@
             return;
           const clamped = Math.min(1, Math.max(0, ratio));
           const targetTime = clamped * songPlayer.duration;
-          this.heldStopByLine.clear();
+          this.linePauseClock.clear();
           songPlayer.currentTime = targetTime;
           this.clearManualScroll();
           this.lastCenteredAnchor = -1;
           this.lastPct = -1;
-          this.syncLyrics(true, targetTime);
+          this.syncLyrics(true, targetTime, 0);
         },
 
         seekBySeconds(deltaSec) {
@@ -3221,12 +3221,12 @@
             songPlayer.duration,
             Math.max(0, songPlayer.currentTime + deltaSec),
           );
-          this.heldStopByLine.clear();
+          this.linePauseClock.clear();
           songPlayer.currentTime = next;
           this.clearManualScroll();
           this.lastCenteredAnchor = -1;
           this.lastPct = -1;
-          this.syncLyrics(true, next);
+          this.syncLyrics(true, next, 0);
         },
 
         stepTrack(delta) {
@@ -3249,7 +3249,7 @@
           this.currentSong = song;
           this.stopLoop();
           this.clearManualScroll();
-          this.heldStopByLine.clear();
+          this.linePauseClock.clear();
           this.hasTargetScroll = false;
           this.scrollVel = 0;
           this.lastCenteredAnchor = -1;
@@ -3291,7 +3291,7 @@
             this.lastCenteredAnchor = -1;
             this.lastCadenceText = "";
             if (this.autoLock && !this.tagMode) {
-              this.syncLyrics(true, this.getExactTime());
+              this.syncLyrics(true, this.getExactTime(), 0);
             }
           }, 2600);
         },
@@ -3378,19 +3378,18 @@
           }
         },
 
-        // Instant zero-delay word highlight: stops immediately when artist stops, slows down immediately when artist slows down
-        applyWordSweep(activeIndices, currentTime) {
+        // Learns and holds pauses/stops: when the artist pauses or drops vocals, pausedOffset accumulates so the glow stops cleanly
+        applyWordSweep(activeIndices, currentTime, dtSec = 0) {
           this.setLineStates(activeIndices);
           let primaryLine = null;
           const isPlaying = !songPlayer.paused && !songPlayer.ended;
           const vocalLevel = this.vocalEnergy;
-          const isStopped = !isPlaying || vocalLevel <= 0.04;
-          const isSlow = !isStopped && vocalLevel < 0.34;
-          // Direct pace factor: 0 when stopped, slowed (0.35..0.85) when slow, 1.0 when full
+          const isStopped = !isPlaying || vocalLevel < 0.14;
+          const isSlow = !isStopped && vocalLevel < 0.36;
           const paceFactor = isStopped
             ? 0
             : isSlow
-              ? Math.max(0.35, Math.min(0.85, vocalLevel * 2.2))
+              ? Math.max(0.45, Math.min(0.85, vocalLevel * 2.1))
               : 1.0;
 
           for (const idx of activeIndices) {
@@ -3407,24 +3406,33 @@
               continue;
             }
 
-            const plan = (line && line.wordPlan) || [];
-            let stopSnap = this.heldStopByLine.get(idx);
-
-            if (isStopped) {
-              // Freeze immediately at current position with zero delay
-              if (stopSnap == null) {
-                stopSnap = currentTime;
-                this.heldStopByLine.set(idx, stopSnap);
-              }
-            } else {
-              if (stopSnap != null) {
-                // Jump frozen anchor forward to currentTime so resuming has zero lag
-                this.heldStopByLine.delete(idx);
-              }
+            let clock = this.linePauseClock.get(idx);
+            if (!clock) {
+              clock = { pausedOffset: 0, lastAudioTime: currentTime };
+              this.linePauseClock.set(idx, clock);
             }
 
-            const evalTime = stopSnap != null ? stopSnap : currentTime;
+            // Detect backward seek/scrub
+            if (currentTime + 0.05 < clock.lastAudioTime) {
+              clock.pausedOffset = 0;
+            }
 
+            const audioDelta = Math.max(0, currentTime - clock.lastAudioTime);
+            clock.lastAudioTime = currentTime;
+
+            if (isStopped && audioDelta > 0) {
+              clock.pausedOffset += audioDelta;
+            } else if (!isStopped && paceFactor < 1.0 && audioDelta > 0) {
+              // When artist slows down, hold back a portion of elapsed audio time
+              clock.pausedOffset += audioDelta * (1 - paceFactor);
+            }
+
+            const adjustedTime = Math.max(
+              line ? line.time || 0 : 0,
+              currentTime - clock.pausedOffset,
+            );
+
+            const plan = (line && line.wordPlan) || [];
             for (let w = 0; w < spans.length; w += 1) {
               const span = spans[w];
               const wp = plan[w];
@@ -3434,13 +3442,12 @@
 
               const dur = Math.max(0.08, wp.endSec - wp.startSec);
               let frac = 0;
-              if (evalTime <= wp.startSec) {
+              if (adjustedTime <= wp.startSec) {
                 frac = 0;
-              } else if (evalTime >= wp.endSec) {
+              } else if (adjustedTime >= wp.endSec) {
                 frac = 1;
               } else {
-                const rawFrac = (evalTime - wp.startSec) / dur;
-                frac = Math.min(1, Math.max(0, rawFrac * paceFactor));
+                frac = Math.min(1, Math.max(0, (adjustedTime - wp.startSec) / dur));
               }
 
               span.style.setProperty("--wipe-stop", `${(frac * 100).toFixed(1)}%`);
@@ -3455,7 +3462,7 @@
             const paceTag = !isPlaying
               ? "READY"
               : isStopped
-                ? "STOPPED"
+                ? "PAUSED"
                 : isSlow
                   ? "SLOW"
                   : "SYNCED";
@@ -3550,7 +3557,7 @@
           this.lines = lines;
           this.lineEls = [];
           this.wordSpans = [];
-          this.heldStopByLine.clear();
+          this.linePauseClock.clear();
           this.hasTargetScroll = false;
           this.scrollVel = 0;
           this.lastCenteredAnchor = -1;
@@ -3626,14 +3633,14 @@
                   (this.currentSong && this.currentSong.lyricOffsetSec) || 0,
                 );
                 const seekTarget = Math.max(0, line.time - offset);
-                this.heldStopByLine.clear();
+                this.linePauseClock.clear();
                 this.clearManualScroll();
                 this.lastCenteredAnchor = -1;
                 this.programmaticScrollUntil = Date.now() + 180;
                 this.lastPct = -1;
                 songPlayer.currentTime = seekTarget;
                 this.play();
-                this.syncLyrics(true, seekTarget);
+                this.syncLyrics(true, seekTarget, 0);
               }
             });
 
@@ -3651,7 +3658,7 @@
           } else {
             this.programmaticScrollUntil = Date.now() + 150;
             lyricsBox.scrollTop = 0;
-            this.syncLyrics(true, this.getExactTime());
+            this.syncLyrics(true, this.getExactTime(), 0);
           }
         },
 
@@ -3763,7 +3770,7 @@
           }
         },
 
-        syncLyrics(snap = false, explicitTimeSec = null) {
+        syncLyrics(snap = false, explicitTimeSec = null, dtSec = 0) {
           const t =
             explicitTimeSec != null
               ? Math.max(0, explicitTimeSec)
@@ -3780,7 +3787,7 @@
           );
           const activeIndices = this.getActiveIndices(effectiveTime);
 
-          this.applyWordSweep(activeIndices, effectiveTime);
+          this.applyWordSweep(activeIndices, effectiveTime, dtSec);
 
           if (
             !this.tagMode &&
@@ -3855,12 +3862,12 @@
           prevBtn.addEventListener("click", () => {
             this.wakeAudioContext();
             if (songPlayer.currentTime > 3) {
-              this.heldStopByLine.clear();
+              this.linePauseClock.clear();
               songPlayer.currentTime = 0;
               this.clearManualScroll();
               this.lastCenteredAnchor = -1;
               this.lastPct = -1;
-              this.syncLyrics(true, 0);
+              this.syncLyrics(true, 0, 0);
             } else {
               this.stepTrack(-1);
             }
@@ -3886,7 +3893,7 @@
             speedBtn.textContent = `${rate.toFixed(2).replace(/\.00$/, ".0")}x`;
             speedBtn.classList.toggle("is-active", rate !== 1.0);
             this.lastCadenceText = "";
-            this.syncLyrics(true, this.getExactTime());
+            this.syncLyrics(true, this.getExactTime(), 0);
             showToast(`Speed: ${speedBtn.textContent}`);
           });
 
@@ -3897,7 +3904,7 @@
             if (this.autoLock) {
               this.clearManualScroll();
               this.lastCenteredAnchor = -1;
-              this.syncLyrics(true, this.getExactTime());
+              this.syncLyrics(true, this.getExactTime(), 0);
               showToast("Lyric auto-center locked");
             } else {
               this.hasTargetScroll = false;
@@ -3920,7 +3927,7 @@
             } else {
               this.lastCenteredAnchor = -1;
               this.lastCadenceText = "";
-              this.syncLyrics(true, this.getExactTime());
+              this.syncLyrics(true, this.getExactTime(), 0);
               showToast("Tag mode OFF");
             }
           });
@@ -4024,21 +4031,21 @@
             this.wakeAudioContext();
             songPlayer.playbackRate = this.getPlaybackRate();
             this.syncPlayIcon();
-            this.syncLyrics(true, this.getExactTime());
+            this.syncLyrics(true, this.getExactTime(), 0);
             this.startLoop();
           });
 
           songPlayer.addEventListener("pause", () => {
             this.stopLoop();
             this.syncPlayIcon();
-            this.syncLyrics(false, this.getExactTime());
+            this.syncLyrics(false, this.getExactTime(), 0);
           });
 
           songPlayer.addEventListener("ended", () => {
             this.stopLoop();
             this.syncPlayIcon();
             if (this.loop) {
-              this.heldStopByLine.clear();
+              this.linePauseClock.clear();
               songPlayer.currentTime = 0;
               this.clearManualScroll();
               this.lastCenteredAnchor = -1;
@@ -4049,7 +4056,7 @@
           });
 
           songPlayer.addEventListener("timeupdate", () => {
-            this.syncLyrics(false, this.getExactTime());
+            this.syncLyrics(false, this.getExactTime(), 0);
           });
 
           songPlayer.addEventListener("seeking", () => {
@@ -4058,12 +4065,12 @@
 
           songPlayer.addEventListener("seeked", () => {
             const t = this.getExactTime();
-            this.heldStopByLine.clear();
+            this.linePauseClock.clear();
             this.clearManualScroll();
             this.lastCenteredAnchor = -1;
             this.lastPct = -1;
             this.syncPlayIcon();
-            this.syncLyrics(true, t);
+            this.syncLyrics(true, t, 0);
           });
 
           songPlayer.addEventListener("loadedmetadata", () => {
@@ -4071,7 +4078,7 @@
             this.lastSec = -1;
             this.lastPct = -1;
             if (songPlayer.paused) setDeckStatus("READY");
-            this.syncLyrics(true, t);
+            this.syncLyrics(true, t, 0);
           });
 
           songPlayer.addEventListener("waiting", () => {
