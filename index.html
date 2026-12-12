@@ -1521,7 +1521,8 @@
       }
 
       .lyric-word {
-        --wipe: 0%;
+        --wipe-pos: -18%;
+        --feather: 22%;
         --word-lift: 0px;
         position: relative;
         display: inline-block;
@@ -1541,8 +1542,18 @@
         inset: 0;
         color: var(--line-sung);
         pointer-events: none;
-        clip-path: inset(-24% calc(100% - var(--wipe)) -24% 0%);
-        -webkit-clip-path: inset(-24% calc(100% - var(--wipe)) -24% 0%);
+        -webkit-mask-image: linear-gradient(
+          90deg,
+          #000 0%,
+          #000 calc(var(--wipe-pos) - var(--feather)),
+          transparent calc(var(--wipe-pos) + var(--feather))
+        );
+        mask-image: linear-gradient(
+          90deg,
+          #000 0%,
+          #000 calc(var(--wipe-pos) - var(--feather)),
+          transparent calc(var(--wipe-pos) + var(--feather))
+        );
       }
 
       .lyric-line.is-near .lyric-word,
@@ -1989,7 +2000,7 @@
           <a class="jump-link" id="back-to-profile-link" href="#profile-section"
             >↑ profile</a
           >
-          <span id="sync-mode-label">CADENCE SYNTH · 1.0x FLOW</span>
+          <span id="sync-mode-label">CADENCE SYNTH · 1.00x FLOW</span>
         </div>
       </div>
     </section>
@@ -2935,6 +2946,17 @@
       let lastCadenceLabel = "";
       const lyricsCache = new Map();
 
+      function setWordWipePos(span, progress01) {
+        const clamped = Math.max(0, Math.min(1, progress01));
+        const posPct = -22 + clamped * 144;
+        span.style.setProperty("--wipe-pos", `${posPct.toFixed(2)}%`);
+      }
+
+      function setWordInstantFilled(span, filled) {
+        span.style.setProperty("--wipe-pos", filled ? "135%" : "-22%");
+        span.style.setProperty("--word-lift", "0px");
+      }
+
       function fadeToPause() {
         intentionalPause = true;
         if (fadeRafId !== null) {
@@ -3389,14 +3411,22 @@
         for (const w of words) {
           syllables += countWordSyllables(w);
         }
-        const safeWin = Math.max(0.45, Math.min(9.0, Number(windowSec) || 2.8));
+        const safeWin = Math.max(0.45, Math.min(10.0, Number(windowSec) || 2.8));
         const sps = syllables / safeWin;
-        // Map syllables-per-sec (~1.6 slow drawl to ~6.5 rapid drill/double-time) to cadence speed [0.78 .. 1.45]
-        const rawFactor = 0.78 + Math.max(0, Math.min(1, (sps - 1.5) / 5.0)) * 0.67;
+        // True cadence range: slow drawl (~1.2 syl/s) -> ~0.48x, pocket (~3.0 syl/s) -> ~1.00x, double-time (~6.2+ syl/s) -> ~1.48x
+        let rawFactor;
+        if (sps < 3.0) {
+          const slowRatio = Math.max(0, Math.min(1, (sps - 1.1) / 1.9));
+          rawFactor = 0.48 + slowRatio * 0.52;
+        } else {
+          const fastRatio = Math.max(0, Math.min(1, (sps - 3.0) / 3.4));
+          rawFactor = 1.0 + fastRatio * 0.48;
+        }
         let cadenceLabel = "POCKET FLOW";
-        if (sps >= 5.4) cadenceLabel = "DOUBLE-TIME";
-        else if (sps >= 4.0) cadenceLabel = "RAPID CADENCE";
-        else if (sps <= 2.1) cadenceLabel = "DRAWN-OUT";
+        if (sps >= 5.3) cadenceLabel = "DOUBLE-TIME";
+        else if (sps >= 3.9) cadenceLabel = "RAPID CADENCE";
+        else if (sps <= 1.8) cadenceLabel = "SLOW DRAG";
+        else if (sps <= 2.55) cadenceLabel = "LAID-BACK";
         return {
           syllables,
           syllablesPerSec: sps,
@@ -3409,17 +3439,27 @@
         const clean = token.toLowerCase().replace(/[^a-z0-9'*∗＊#]/g, "");
         if (!clean) return 1;
         const syl = countWordSyllables(clean);
-        // Faster delivery tightens syllable hold spread so rapid bars snap cleanly in sequence
-        const sylSpread = syl * (0.34 / Math.sqrt(Math.max(0.7, cadenceFactor)));
-        return Math.max(0.65, clean.length * 0.1 + sylSpread + 0.35);
+        // When artist slows down (cadenceFactor < 1), give longer syllables & holds extra time
+        const slowStretch = cadenceFactor < 1 ? 1 + (1 - cadenceFactor) * 0.9 : 1;
+        const sylSpread = syl * (0.34 / Math.sqrt(Math.max(0.45, cadenceFactor)));
+        return (
+          Math.max(0.65, clean.length * 0.1 + sylSpread + 0.35) * slowStretch
+        );
       }
 
       function shapeCadenceProgress(rawProg, cadenceFactor) {
         const c = Math.max(0, Math.min(1, rawProg));
         if (c <= 0 || c >= 1) return c;
-        // Rap delivery often hits early on the downbeat and rides into the bar
+        // Slow delivery uses a heavier ease-in curve (> 1.0) so the synth noticeably drags & slows down;
+        // fast delivery uses a punchy front-loaded curve (< 1.0)
         const exponent =
-          cadenceFactor >= 1.18 ? 0.78 : cadenceFactor <= 0.9 ? 1.14 : 0.92;
+          cadenceFactor < 0.72
+            ? 1.72
+            : cadenceFactor < 0.96
+              ? 1.38
+              : cadenceFactor >= 1.18
+                ? 0.78
+                : 0.94;
         return Math.pow(c, exponent);
       }
 
@@ -3463,8 +3503,12 @@
         });
       }
 
-      function smoothGlide(t) {
+      function smoothGlide(t, cadenceFactor = 1) {
         const c = Math.max(0, Math.min(1, t));
+        if (cadenceFactor < 0.95) {
+          // Slower, gentler cubic glide when the artist slows down
+          return c * c * (3 - 2 * c) * 0.65 + c * c * 0.35;
+        }
         return c * c * (3 - 2 * c);
       }
 
@@ -3673,10 +3717,9 @@
           if (!isActive) {
             const spans = lyricWordSpans[i];
             if (spans) {
-              const wipe = hasActive && i < minActive ? "100%" : "0%";
+              const isFilled = hasActive && i < minActive;
               for (let w = 0; w < spans.length; w += 1) {
-                spans[w].style.setProperty("--wipe", wipe);
-                spans[w].style.setProperty("--word-lift", "0px");
+                setWordInstantFilled(spans[w], isFilled);
               }
             }
           }
@@ -3719,10 +3762,19 @@
           const prog = shapeCadenceProgress(rawProg, cadence.cadenceFactor);
           const plan = (lineData && lineData.wordPlan) || [];
 
+          // Wider, softer alpha feather when slowing down so transitions never look stepped/pixelated
+          const featherPct =
+            cadence.cadenceFactor < 0.85
+              ? 30
+              : cadence.cadenceFactor > 1.15
+                ? 18
+                : 24;
+
           for (let w = 0; w < spans.length; w += 1) {
             const span = spans[w];
             const wp = plan[w];
             if (!wp) continue;
+            span.style.setProperty("--feather", `${featherPct}%`);
 
             let localProg = 0;
             if (wp.exactStart !== null && wp.exactEnd !== null) {
@@ -3730,22 +3782,29 @@
               if (currentTime >= wp.exactEnd) {
                 localProg = 1;
               } else if (currentTime > wp.exactStart) {
-                localProg = smoothGlide((currentTime - wp.exactStart) / dur);
+                localProg = smoothGlide(
+                  (currentTime - wp.exactStart) / dur,
+                  cadence.cadenceFactor,
+                );
               }
             } else {
               const spanLen = Math.max(0.06, wp.endRatio - wp.startRatio);
               if (prog >= wp.endRatio) {
                 localProg = 1;
               } else if (prog > wp.startRatio) {
-                localProg = smoothGlide((prog - wp.startRatio) / spanLen);
+                localProg = smoothGlide(
+                  (prog - wp.startRatio) / spanLen,
+                  cadence.cadenceFactor,
+                );
               }
             }
 
-            span.style.setProperty("--wipe", `${(localProg * 100).toFixed(2)}%`);
+            setWordWipePos(span, localProg);
+            const liftAmp =
+              cadence.cadenceFactor < 0.85 ? 1.1 : 1.5 + cadence.cadenceFactor * 0.85;
             const liftPx =
               localProg > 0 && localProg < 1
-                ? Math.sin(localProg * Math.PI) *
-                  (-1.5 - cadence.cadenceFactor * 0.9)
+                ? Math.sin(localProg * Math.PI) * -liftAmp
                 : 0;
             span.style.setProperty("--word-lift", `${liftPx.toFixed(2)}px`);
           }
