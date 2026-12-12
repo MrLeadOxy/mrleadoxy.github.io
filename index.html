@@ -2300,7 +2300,7 @@
             artistWindows: [],
             beatSensitivity: 1.0,
             scrollLerp: 22,
-            lyricOffsetSec: 0,
+            lyricOffsetSec: 0.06,
           },
         },
         wordTimings: {},
@@ -2357,7 +2357,7 @@
         reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
       const OVERRIDE_STORAGE_KEY = "mrleadoxy_artist_overrides_v1";
-      const CALIBRATION_STORAGE_KEY = "mrleadoxy_track_calibration_v8";
+      const CALIBRATION_STORAGE_KEY = "mrleadoxy_track_calibration_v9";
       const ENVELOPE_FPS = 50;
 
       function setDeckStatus(text) {
@@ -2480,7 +2480,7 @@
           entry &&
           typeof entry.lyricOffsetSec === "number" &&
           Number.isFinite(entry.lyricOffsetSec)
-            ? Math.max(0, Math.min(0.15, entry.lyricOffsetSec))
+            ? Math.max(baseOffset, Math.min(0.15, entry.lyricOffsetSec))
             : baseOffset;
         const lineRates =
           entry && entry.lineRates && typeof entry.lineRates === "object"
@@ -2808,17 +2808,18 @@
           return task;
         },
 
-        estimateAutoOffset(lines, env) {
-          if (!env || !Array.isArray(lines) || lines.length < 4) return 0;
+        estimateAutoOffset(lines, env, floorOffset = 0) {
+          const minOff = Math.max(0, Number(floorOffset || 0));
+          if (!env || !Array.isArray(lines) || lines.length < 4) return minOff;
           const validLines = lines.filter(
             (l) => typeof l.time === "number" && l.time > 0.5 && !l.isTagHit,
           );
-          if (validLines.length < 4) return 0;
+          if (validLines.length < 4) return minOff;
 
-          let bestOffset = 0;
+          let bestOffset = minOff;
           let bestScore = -Infinity;
 
-          for (let off = 0; off <= 0.12; off += 0.02) {
+          for (let off = minOff; off <= 0.14; off += 0.02) {
             let score = 0;
             for (let i = 0; i < validLines.length; i += 1) {
               const t = validLines[i].time + off;
@@ -2841,14 +2842,14 @@
               );
               score += (at - pre * 0.75) * 1.4 + flux * 1.1;
             }
-            score -= Math.abs(off) * 0.14;
+            score -= Math.abs(off - minOff) * 0.14;
             if (score > bestScore) {
               bestScore = score;
               bestOffset = off;
             }
           }
 
-          return Number(Math.max(0, Math.min(0.12, bestOffset)).toFixed(3));
+          return Number(Math.max(minOff, Math.min(0.14, bestOffset)).toFixed(3));
         },
 
         computeLocalDriftOffset(lines, centerIdx, baseOffset, env) {
@@ -4112,12 +4113,17 @@
 
             if (this.lines.length > 0) {
               if (!this.autoOffsetApplied) {
+                const floorOff = Math.max(0, Number(song.lyricOffsetSec || 0));
                 const autoOff = VocalOnsetAnalyzer.estimateAutoOffset(
                   this.lines,
                   env,
+                  floorOff,
                 );
                 if (typeof autoOff === "number" && Number.isFinite(autoOff)) {
-                  this.activeOffsetSec = Math.max(0, Math.min(0.12, autoOff));
+                  this.activeOffsetSec = Math.max(
+                    floorOff,
+                    Math.min(0.14, autoOff),
+                  );
                   this.autoOffsetApplied = true;
                   this.persistTrackCalibration(key);
                 }
@@ -4396,40 +4402,16 @@
                   1,
                   Math.max(0, warpedTarget * 0.65 + linearRatio * 0.35),
                 );
-            let state = this.linePacer.get(lineIdx);
-            if (!state) {
-              state = {
-                progress: directTarget,
-                vel: 0,
-                momentum: 1,
-                lastTime: effectiveTime,
-              };
-              this.linePacer.set(lineIdx, state);
-            }
-            if (!isPlaying || effectiveTime + 0.08 < state.lastTime) {
-              state.progress = directTarget;
-              state.lastTime = effectiveTime;
-              out.progress = state.progress;
-              out.modeTag = isPlaying ? (isAnthem ? "ANTHEM LOCK" : "RAP LOCK") : "READY";
-              return out;
-            }
-            state.lastTime = effectiveTime;
-            const h = Math.min(0.05, Math.max(0.002, dtSec || 1 / 60));
-            const blend = 1 - Math.exp(-(isAnthem ? 65 : 48) * h);
-            let nextProg = state.progress + (directTarget - state.progress) * blend;
-            if (isAnthem) {
-              if (nextProg > directTarget) {
-                nextProg = directTarget;
-              }
-            } else if (directTarget - nextProg > 0.04) {
-              nextProg = directTarget - 0.04;
-            }
+            let nextProg = directTarget;
             if (linearRatio >= 0.995) {
               nextProg = 1;
             }
-            state.progress = Math.min(1, Math.max(0, nextProg));
-            out.progress = state.progress;
-            out.modeTag = isAnthem ? "ANTHEM LOCK" : "RAP LOCK";
+            out.progress = nextProg;
+            out.modeTag = isPlaying
+              ? isAnthem
+                ? "ANTHEM LOCK"
+                : "RAP LOCK"
+              : "READY";
             return out;
           }
 
@@ -4724,12 +4706,20 @@
 
           if (this.trackEnvelope && lines.length > 0) {
             if (!this.autoOffsetApplied) {
+              const floorOff = Math.max(
+                0,
+                Number((this.currentSong && this.currentSong.lyricOffsetSec) || 0),
+              );
               const autoOff = VocalOnsetAnalyzer.estimateAutoOffset(
                 lines,
                 this.trackEnvelope,
+                floorOff,
               );
               if (typeof autoOff === "number" && Number.isFinite(autoOff)) {
-                this.activeOffsetSec = Math.max(0, Math.min(0.12, autoOff));
+                this.activeOffsetSec = Math.max(
+                  floorOff,
+                  Math.min(0.14, autoOff),
+                );
                 this.autoOffsetApplied = true;
                 this.persistTrackCalibration(this.currentKey);
               }
