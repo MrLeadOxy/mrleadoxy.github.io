@@ -4390,7 +4390,7 @@
             const directTarget = isAnthem
               ? Math.min(
                   1,
-                  Math.max(0, warpedTarget * 0.88 + linearRatio * 0.12),
+                  Math.max(0, warpedTarget * 0.96 + linearRatio * 0.04),
                 )
               : Math.min(
                   1,
@@ -4415,14 +4415,14 @@
             }
             state.lastTime = effectiveTime;
             const h = Math.min(0.05, Math.max(0.002, dtSec || 1 / 60));
-            const blend = 1 - Math.exp(-(isAnthem ? 36 : 48) * h);
+            const blend = 1 - Math.exp(-(isAnthem ? 24 : 48) * h);
             let nextProg = state.progress + (directTarget - state.progress) * blend;
             if (isAnthem) {
-              if (nextProg - directTarget > 0.015) {
-                nextProg = directTarget + 0.015;
+              if (nextProg > directTarget) {
+                nextProg = directTarget;
               }
-              if (directTarget - nextProg > 0.03) {
-                nextProg = directTarget - 0.03;
+              if (directTarget - nextProg > 0.02) {
+                nextProg = directTarget - 0.02;
               }
             } else if (directTarget - nextProg > 0.04) {
               nextProg = directTarget - 0.04;
