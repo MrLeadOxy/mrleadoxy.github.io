@@ -1748,7 +1748,7 @@
         transform: translate3d(0, 0, 0) scale(var(--line-scale));
         transition:
           opacity 220ms var(--ease-smooth),
-          transform 240ms var(--ease-spring),
+          transform 200ms var(--ease-smooth),
           color 200ms var(--ease-smooth);
         cursor: pointer;
         user-select: none;
@@ -1771,7 +1771,7 @@
       .lyric-line.is-active.is-vocal-hold,
       .lyric-line.is-tag-hit.is-active {
         --line-opacity: 1;
-        --line-scale: calc(1.025 + var(--vocal-energy) * 0.015);
+        --line-scale: 1.015;
         color: var(--line-mid);
         text-shadow: 0 0 18px var(--line-glow);
       }
@@ -1782,9 +1782,8 @@
       }
 
       .lyric-line.is-adlib-stack {
-        padding-top: 2px;
-        padding-bottom: 8px;
-        font-size: clamp(0.86rem, 1.02vw, 1.1rem);
+        padding: 9px 8px;
+        font-size: clamp(0.88rem, 1.04vw, 1.12rem);
         font-style: italic;
       }
 
@@ -2427,7 +2426,7 @@
       const BASE_SITE_DEEP = "#7c2d12";
       const BASE_SITE_GLOW = "rgba(234, 88, 12, 0.45)";
 
-      const SCROLL_SMOOTH_RATE = 5.4;
+      const SCROLL_SMOOTH_RATE = 8.2;
 
       const CONFIG = {
         discordId: "304018371509485568",
@@ -4621,7 +4620,7 @@
               targetScale = 1;
             } else if (i >= minA && i <= maxA) {
               targetOpacity = 1;
-              targetScale = 1.02 + this.vocalEnergy * 0.012;
+              targetScale = 1.015;
             } else if (i < minA) {
               const distPast = minA - i;
               targetOpacity = Math.max(0.24, 0.54 - (distPast - 1) * 0.11);
@@ -4693,30 +4692,18 @@
           this.highlightLegendArtist(activeArtistName);
         },
 
-        queueCenterScroll(activeIndices, snap = false, effectiveTime = null) {
+        queueCenterScroll(activeIndices, snap = false) {
           if (this.tagMode || !this.autoLock || !activeIndices.length) return;
 
           const first = this.lineEls[activeIndices[0]];
           const last = this.lineEls[activeIndices[activeIndices.length - 1]];
           if (!first || !last) return;
 
-          const baseHeight = first.offsetHeight || 40;
-          let mid =
+          const firstHeight = first.offsetHeight || 40;
+          const lastHeight = last.offsetHeight || firstHeight;
+          const mid =
             first.offsetTop +
-            (last.offsetTop - first.offsetTop + baseHeight) * 0.5;
-
-          const anchorIdx = activeIndices[0];
-          const line = this.lines[anchorIdx];
-          const nextEl = this.lineEls[anchorIdx + 1];
-          if (line && nextEl && typeof effectiveTime === "number") {
-            const progress = this.computeLineProgress(line, effectiveTime);
-            if (progress > 0.58) {
-              const nextMid =
-                nextEl.offsetTop + (nextEl.offsetHeight || baseHeight) * 0.5;
-              const blend = ((progress - 0.58) / 0.42) * 0.52;
-              mid += (nextMid - mid) * blend;
-            }
-          }
+            (last.offsetTop + lastHeight - first.offsetTop) * 0.5;
 
           const maxScroll = Math.max(
             0,
@@ -4727,7 +4714,7 @@
             Math.max(0, mid - lyricsBox.clientHeight * 0.5),
           );
 
-          this.lastCenteredAnchor = anchorIdx;
+          this.lastCenteredAnchor = activeIndices[0];
           this.targetScrollTop = nextTop;
 
           if (snap || reducedMotion) {
@@ -5122,7 +5109,7 @@
             this.autoLock &&
             Date.now() > this.manualScrollUntil
           ) {
-            this.queueCenterScroll(activeIndices, snap, effectiveTime);
+            this.queueCenterScroll(activeIndices, snap);
           }
         },
 
