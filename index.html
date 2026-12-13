@@ -789,11 +789,15 @@
         gap: 10px;
       }
 
-      /* guns.lol-style About Me card (full layout) */
+      /* Centered About Me card layout */
+      #about-card {
+        text-align: center;
+      }
+
       .about-header-row {
         display: flex;
         align-items: center;
-        justify-content: space-between;
+        justify-content: center;
         flex-wrap: wrap;
         gap: 6px;
         margin-bottom: 8px;
@@ -802,6 +806,7 @@
       .about-handle-chip {
         display: inline-flex;
         align-items: center;
+        justify-content: center;
         gap: 6px;
         padding: 3.5px 9px;
         border-radius: 999px;
@@ -830,20 +835,24 @@
           rgba(234, 88, 12, 0.045)
         );
         margin-bottom: 8px;
+        text-align: center;
       }
 
       .about-bio-text {
-        margin: 0;
+        margin: 0 auto;
+        max-width: 36ch;
         color: #f7f4f1;
         font-size: 0.78rem;
         font-weight: 500;
         line-height: 1.44;
         letter-spacing: -0.01em;
+        text-align: center;
       }
 
       .about-vibe-tags {
         display: flex;
         flex-wrap: wrap;
+        justify-content: center;
         gap: 5px;
         margin-top: 7px;
       }
@@ -870,6 +879,7 @@
         border-radius: 11px;
         border: 1px solid rgba(234, 88, 12, 0.22);
         background: rgba(255, 255, 255, 0.025);
+        text-align: center;
         transition:
           border-color 0.16s ease,
           background 0.16s ease;
@@ -885,6 +895,7 @@
         font: 600 0.5rem var(--mono);
         letter-spacing: 0.09em;
         text-transform: uppercase;
+        text-align: center;
       }
 
       .about-tile-val {
@@ -895,11 +906,13 @@
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
+        text-align: center;
       }
 
       .about-pills-row {
         display: flex;
         flex-wrap: wrap;
+        justify-content: center;
         gap: 5px;
         margin-top: 7px;
       }
@@ -917,6 +930,7 @@
         color: #f5efe9;
         font: 600 0.54rem var(--mono);
         letter-spacing: 0.04em;
+        text-align: center;
       }
 
       .about-pill-item strong {
@@ -928,11 +942,12 @@
         margin-top: 7px;
         padding: 7px 10px;
         border-radius: 11px;
-        border-left: 2px solid var(--accent-2);
+        border: 1px solid rgba(234, 88, 12, 0.24);
         background: rgba(234, 88, 12, 0.08);
         color: #e7e2dc;
         font: 500 0.6rem var(--mono);
         line-height: 1.38;
+        text-align: center;
       }
 
       .server-card {
@@ -2161,7 +2176,7 @@
       </main>
     </section>
 
-    <!-- 2. ABOUT ME (GUNS.LOL BIO CARD — FULL) -->
+    <!-- 2. ABOUT ME (CENTERED BIO CARD) -->
     <section class="page-section" id="about-section">
       <div class="glass-card" id="about-card">
         <div class="topline">about me</div>
@@ -2171,7 +2186,7 @@
             <span class="about-live-dot" aria-hidden="true"></span>
             <span id="about-handle">@mrleadoxy</span>
           </span>
-          <span class="about-handle-chip" id="about-role">music · discord · builds</span>
+          <span class="about-handle-chip" id="about-role">otf · 4pf · 1300</span>
         </div>
 
         <div class="about-bio-box">
@@ -2609,7 +2624,7 @@
             "otf",
             "4pf",
             "1300",
-            "even so ot",
+            "hit me up",
             "day ones only",
             "late nights",
           ],
@@ -2621,11 +2636,11 @@
           ],
           pills: [
             { key: "Crew", val: "OTF · 4PF · 1300" },
-            { key: "Mood", val: "Even so OT" },
+            { key: "Mood", val: "Hit me up" },
             { key: "Zone", val: "EST · Indiana" },
           ],
           motto:
-            "“Even so OT — comfort feels great in the moment, but real growth happens when you push past routine, stay loyal to your people, and learn from friction.”",
+            "“Why would I sacrifice those around me? Late nights, real ones only, and moving at my own pace.”",
         },
         servers: [
           {
