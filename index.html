@@ -782,7 +782,6 @@
         gap: 8px;
       }
 
-      /* Games Photo List Showcase */
       .games-list-wrap {
         display: flex;
         flex-direction: column;
@@ -832,7 +831,7 @@
         position: relative;
         width: 74px;
         height: 54px;
-        padding: 6px;
+        padding: 5px;
         border-radius: 12px;
         overflow: hidden;
         flex: 0 0 auto;
@@ -906,7 +905,7 @@
         .game-thumb-frame {
           width: 64px;
           height: 48px;
-          padding: 5px;
+          padding: 4px;
         }
       }
 
@@ -2378,60 +2377,42 @@
             subtitle:
               "User-created multiplayer games, hangouts, and custom worlds",
             fallbackText: "RBLX",
-            photoUrl: buildUrl(
-              ["upload", "wikimedia", "org"],
-              "/wikipedia/commons/thumb/3/3a/Roblox_player_icon_black.svg/512px-Roblox_player_icon_black.svg.png",
-            ),
+            photoUrl: "roblox.jpg",
           },
           {
             title: "CSR 2 Racing",
             subtitle:
               "High-detail drag racing, car tuning, and crew battles",
             fallbackText: "CSR 2",
-            photoUrl: buildUrl(
-              ["upload", "wikimedia", "org"],
-              "/wikipedia/commons/thumb/c/c8/CSR_Racing_logo.png/512px-CSR_Racing_logo.png",
-            ),
+            photoUrl: "csr2.jpg",
           },
           {
             title: "Dragon City",
             subtitle:
               "Dragon collecting, breeding, island building, and elemental battles",
             fallbackText: "DC",
-            photoUrl: buildUrl(
-              ["upload", "wikimedia", "org"],
-              "/wikipedia/commons/thumb/a/a2/Dragon_City_logo.png/512px-Dragon_City_logo.png",
-            ),
+            photoUrl: "dragon-city.png",
           },
           {
             title: "Grand Theft Auto",
             subtitle:
               "Open-world action, chaos, and crime stories across the series",
             fallbackText: "GTA",
-            photoUrl: buildUrl(
-              ["upload", "wikimedia", "org"],
-              "/wikipedia/commons/thumb/5/53/Rockstar_Games_Logo.svg/512px-Rockstar_Games_Logo.svg.png",
-            ),
+            photoUrl: "gta.png",
           },
           {
             title: "Forza Horizon",
             subtitle:
               "Open-world festival driving, cruising, and car culture",
             fallbackText: "FORZA",
-            photoUrl: buildUrl(
-              ["upload", "wikimedia", "org"],
-              "/wikipedia/commons/thumb/7/75/Forza_Horizon_logo.svg/512px-Forza_Horizon_logo.svg.png",
-            ),
+            photoUrl: "forza-horizon.png",
           },
           {
             title: "Minecraft",
             subtitle:
               "Open-ended block building, survival runs, and late-night sandboxes",
             fallbackText: "MC",
-            photoUrl: buildUrl(
-              ["upload", "wikimedia", "org"],
-              "/wikipedia/commons/thumb/5/51/Minecraft_logo.svg/512px-Minecraft_logo.svg.png",
-            ),
+            photoUrl: "minecraft.jpg",
           },
         ],
         socials: [
@@ -2819,7 +2800,6 @@
           img.src = url;
           img.alt = game.title || "Game photo";
           img.loading = "lazy";
-          img.referrerPolicy = "no-referrer";
           img.addEventListener(
             "error",
             () => {
