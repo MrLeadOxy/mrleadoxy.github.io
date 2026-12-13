@@ -266,7 +266,7 @@
         justify-content: space-between;
         gap: 8px;
         width: 100%;
-        margin-top: 10px;
+        margin-top: 12px;
         padding-top: 9px;
         border-top: 1px solid rgba(234, 88, 12, 0.18);
       }
@@ -913,126 +913,84 @@
         color: #ffffff;
       }
 
-      /* Distinct, asymmetric editorial layout for About Me */
+      /* Distinct editorial ledger layout for About Me */
       .about-card {
-        border-color: rgba(251, 146, 60, 0.4);
-        background:
-          radial-gradient(
-            circle at 100% 0%,
-            rgba(234, 88, 12, 0.16),
-            transparent 52%
-          ),
-          linear-gradient(
-            160deg,
-            rgba(34, 19, 12, 0.98),
-            rgba(9, 9, 13, 0.99) 58%,
-            rgba(18, 11, 7, 0.99)
-          );
+        padding: clamp(20px, 2.2vw, 28px) clamp(18px, 2vw, 26px)
+          clamp(14px, 1.5vw, 20px);
+        border-color: rgba(251, 146, 60, 0.34);
+        background: linear-gradient(
+          180deg,
+          rgba(16, 12, 10, 0.98),
+          rgba(7, 7, 10, 0.99)
+        );
+        box-shadow:
+          0 24px 60px rgba(0, 0, 0, 0.86),
+          inset 0 1px rgba(255, 237, 213, 0.12);
       }
 
-      .about-header-bar {
+      .about-eyebrow {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 8px;
-        margin-bottom: 12px;
+        gap: 10px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
         font: 600 0.58rem var(--mono);
         letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+
+      .about-eyebrow span:last-child {
+        color: var(--accent-2);
+      }
+
+      .about-lead {
+        margin: 14px 0 16px;
+        color: var(--ink);
+        font-size: clamp(1.02rem, 1.25vw, 1.18rem);
+        font-weight: 500;
+        line-height: 1.52;
+        letter-spacing: -0.015em;
+        text-align: left;
+      }
+
+      .about-ledger {
+        display: grid;
+        grid-template-columns: 1fr;
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+      }
+
+      .about-row {
+        display: grid;
+        grid-template-columns: 84px minmax(0, 1fr);
+        align-items: baseline;
+        gap: 12px;
+        padding: 10px 0 10px 10px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        border-left: 2px solid transparent;
+        text-align: left;
+        transition:
+          border-left-color 0.16s var(--ease-smooth),
+          padding-left 0.16s var(--ease-smooth);
+      }
+
+      .about-row:hover {
+        border-left-color: var(--accent-2);
+        padding-left: 13px;
+      }
+
+      .about-key {
+        font: 600 0.58rem var(--mono);
+        letter-spacing: 0.12em;
         text-transform: uppercase;
         color: var(--accent-2);
       }
 
-      .about-tag-pill {
-        padding: 2px 7px;
-        border-radius: 999px;
-        border: 1px solid rgba(251, 146, 60, 0.38);
-        background: rgba(234, 88, 12, 0.14);
-        color: var(--accent-3);
-        font-size: 0.52rem;
-        letter-spacing: 0.08em;
-      }
-
-      .about-manifesto {
-        position: relative;
-        padding: 14px 14px 14px 17px;
-        border-radius: 15px;
-        border: 1px solid rgba(234, 88, 12, 0.28);
-        border-left: 3px solid var(--accent-2);
-        background: linear-gradient(
-          135deg,
-          rgba(234, 88, 12, 0.09),
-          rgba(12, 10, 12, 0.94) 55%
-        );
-        text-align: left;
-      }
-
-      .about-quote {
-        margin: 0;
-        color: #ffffff;
-        font-size: clamp(0.98rem, 1.25vw, 1.14rem);
-        font-weight: 700;
-        line-height: 1.42;
-        letter-spacing: -0.02em;
-      }
-
-      .about-reach-row {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 8px;
-        margin-top: 10px;
-        padding-top: 9px;
-        border-top: 1px dashed rgba(251, 146, 60, 0.24);
-        color: var(--muted);
-        font: 600 0.62rem var(--mono);
-      }
-
-      .about-reach-metric {
-        color: var(--accent-2);
-        font-variant-numeric: tabular-nums;
-      }
-
-      .about-pills {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 6px;
-        margin-top: 10px;
-      }
-
-      .about-chip {
-        padding: 5px 9px;
-        border-radius: 999px;
-        border: 1px solid rgba(234, 88, 12, 0.28);
-        background: rgba(255, 255, 255, 0.03);
-        color: #e7e5e4;
-        font: 600 0.58rem var(--mono);
-        letter-spacing: 0.05em;
-        cursor: pointer;
-        transition:
-          transform 0.14s var(--ease-spring),
-          border-color 0.14s ease,
-          background 0.14s ease,
-          color 0.14s ease;
-      }
-
-      .about-chip:hover,
-      .about-chip.is-selected {
-        transform: translate3d(0, -1px, 0);
-        border-color: var(--accent-2);
-        background: rgba(234, 88, 12, 0.24);
-        color: #ffffff;
-      }
-
-      .about-note-box {
-        margin-top: 9px;
-        padding: 8px 11px;
-        border-radius: 12px;
-        border: 1px solid rgba(234, 88, 12, 0.2);
-        background: rgba(9, 9, 13, 0.85);
+      .about-val {
         color: #d6d3d1;
-        font-size: 0.72rem;
-        line-height: 1.4;
-        text-align: left;
+        font-size: 0.8rem;
+        line-height: 1.42;
       }
 
       .slot-row {
@@ -2137,21 +2095,14 @@
     <!-- 2. ABOUT ME -->
     <section class="page-section" id="about-section">
       <div class="glass-card about-card" id="about-card">
-        <div class="about-header-bar">
-          <span>02 · personal note</span>
-          <span class="about-tag-pill">UNFILTERED</span>
+        <div class="about-eyebrow">
+          <span>02 / about</span>
+          <span>mrleadoxy</span>
         </div>
 
-        <div class="about-manifesto">
-          <p class="about-quote" id="about-line-1"></p>
-          <div class="about-reach-row">
-            <span>COMMUNITY REACH</span>
-            <span class="about-reach-metric" id="about-line-2"></span>
-          </div>
-        </div>
+        <p class="about-lead" id="about-lead"></p>
 
-        <div class="about-pills" id="about-chips" role="group" aria-label="Mindset highlights"></div>
-        <div class="about-note-box" id="about-note-box"></div>
+        <div class="about-ledger" id="about-ledger"></div>
 
         <div
           class="section-nav-row"
@@ -2570,22 +2521,24 @@
           },
         ],
         about: {
-          lines: [
-            "Own your life, control your fate, follow your mind.",
-            "2.4M+ REACH",
-          ],
-          highlights: [
+          lead:
+            "Keeping things straightforward—built around late nights, solid people, and moving at my own pace without forcing a front.",
+          rows: [
             {
-              label: "MINDSET",
-              note: "Move on your own terms — don't hand steering over to noise or expectations.",
+              key: "ROTATION",
+              val: "Melodic street, Chicago drill, and late-night tracks",
             },
             {
-              label: "LOYALTY",
-              note: "Day-ones stay solid; real ones aren't stepping-stones.",
+              key: "CIRCLES",
+              val: "Day-ones first; low drama, high loyalty",
             },
             {
-              label: "REACH",
-              note: "Over 2.4 million people have crossed paths with what I put out.",
+              key: "REACH",
+              val: "2.4M+ total views across socials",
+            },
+            {
+              key: "BASE",
+              val: "Indiana (ET) · Discord & music links live",
             },
           ],
         },
@@ -2932,44 +2885,36 @@
       }
 
       function renderAboutSection() {
-        const line1El = $("about-line-1");
-        const line2El = $("about-line-2");
-        const chipsEl = $("about-chips");
-        const noteBoxEl = $("about-note-box");
+        const leadEl = $("about-lead");
+        const ledgerEl = $("about-ledger");
         const aboutCfg = CONFIG.about || {};
-        const lines = Array.isArray(aboutCfg.lines)
-          ? aboutCfg.lines
-          : [
-              "Own your life, control your fate, follow your mind.",
-              "2.4M+ REACH",
-            ];
 
-        if (line1El) line1El.textContent = lines[0] || "";
-        if (line2El) line2El.textContent = lines[1] || "";
+        if (leadEl) {
+          leadEl.textContent =
+            aboutCfg.lead ||
+            "Keeping things straightforward—built around late nights, solid people, and moving at my own pace without forcing a front.";
+        }
 
-        const highlights = Array.isArray(aboutCfg.highlights)
-          ? aboutCfg.highlights
-          : [];
-        if (chipsEl && noteBoxEl && highlights.length > 0) {
-          let activeIdx = 0;
-          const selectChip = (idx) => {
-            activeIdx = idx;
-            const btns = chipsEl.querySelectorAll(".about-chip");
-            btns.forEach((b, i) => b.classList.toggle("is-selected", i === idx));
-            noteBoxEl.textContent = highlights[idx].note || "";
-          };
-
+        if (ledgerEl) {
+          const rows = Array.isArray(aboutCfg.rows) ? aboutCfg.rows : [];
           const frag = document.createDocumentFragment();
-          highlights.forEach((item, idx) => {
-            const btn = document.createElement("button");
-            btn.type = "button";
-            btn.className = "about-chip";
-            btn.textContent = item.label;
-            btn.addEventListener("click", () => selectChip(idx));
-            frag.appendChild(btn);
+          rows.forEach((item) => {
+            const row = document.createElement("div");
+            row.className = "about-row";
+
+            const keySpan = document.createElement("span");
+            keySpan.className = "about-key";
+            keySpan.textContent = item.key || "";
+
+            const valSpan = document.createElement("span");
+            valSpan.className = "about-val";
+            valSpan.textContent = item.val || "";
+
+            row.appendChild(keySpan);
+            row.appendChild(valSpan);
+            frag.appendChild(row);
           });
-          chipsEl.replaceChildren(frag);
-          selectChip(0);
+          ledgerEl.replaceChildren(frag);
         }
       }
 
