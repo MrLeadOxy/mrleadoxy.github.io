@@ -3174,7 +3174,7 @@
           copyBtn.setAttribute("aria-label", `Copy invite link for ${code}`);
           copyBtn.addEventListener("click", (e) => {
             e.stopPropagation();
-            copyText(inviteUrl, `Copied ${inviteUrl}`);
+            copyText(inviteUrl, `Copied ${inviteUrl}`, copyBtn);
           });
 
           const link = document.createElement("a");
@@ -3496,6 +3496,7 @@
         manualScrollUntil: 0,
         manualScrollTimer: null,
         rafId: null,
+        wakeLock: null,
         lastTickMs: null,
         lastMeterMs: 0,
         lastSec: -1,
@@ -3554,11 +3555,58 @@
           this.loadTrack(this.pickRandomKey(), { autoplay: false });
         },
 
+        canHoldMusicWakeLock() {
+          return (
+            this.inSection &&
+            !document.hidden &&
+            !songPlayer.paused &&
+            !songPlayer.ended &&
+            typeof navigator !== "undefined" &&
+            "wakeLock" in navigator &&
+            typeof navigator.wakeLock.request === "function"
+          );
+        },
+
+        async requestMusicWakeLock() {
+          if (!this.canHoldMusicWakeLock()) return;
+          if (this.wakeLock && !this.wakeLock.released) return;
+
+          try {
+            const sentinel = await navigator.wakeLock.request("screen");
+            if (!this.canHoldMusicWakeLock()) {
+              await sentinel.release();
+              return;
+            }
+            this.wakeLock = sentinel;
+            sentinel.addEventListener(
+              "release",
+              () => {
+                if (this.wakeLock === sentinel) {
+                  this.wakeLock = null;
+                }
+              },
+              { once: true },
+            );
+          } catch {
+            this.wakeLock = null;
+          }
+        },
+
+        async releaseMusicWakeLock() {
+          const current = this.wakeLock;
+          this.wakeLock = null;
+          if (!current || current.released) return;
+          try {
+            await current.release();
+          } catch {}
+        },
+
         stopAllMusicOnLeave() {
           this.closeDropdown();
           this.inSection = false;
           this.lyricPulse = 0;
           this.stopLoop();
+          this.releaseMusicWakeLock();
           try {
             songPlayer.pause();
           } catch {}
@@ -4461,6 +4509,7 @@
           if (promise && typeof promise.catch === "function") {
             promise.catch(() => {
               this.syncPlayIcon();
+              this.releaseMusicWakeLock();
             });
           }
         },
@@ -4469,6 +4518,7 @@
           this.pausedByUser = true;
           songPlayer.pause();
           this.stopLoop();
+          this.releaseMusicWakeLock();
           this.syncPlayIcon();
         },
 
@@ -4535,6 +4585,7 @@
           this.smoothedTimeSec = 0;
           this.lastRenderedTimeSec = null;
           this.stopLoop();
+          this.releaseMusicWakeLock();
           this.clearManualScroll();
           this.hasTargetScroll = false;
           this.lastCenteredAnchor = -1;
@@ -5266,6 +5317,7 @@
             }
           } else if (!songPlayer.paused && !songPlayer.ended) {
             this.startLoop();
+            this.requestMusicWakeLock();
           }
         },
 
@@ -5464,16 +5516,19 @@
             this.syncPlayIcon();
             this.syncLyrics(true, t);
             this.startLoop();
+            this.requestMusicWakeLock();
           });
 
           songPlayer.addEventListener("pause", () => {
             this.stopLoop();
+            this.releaseMusicWakeLock();
             this.syncPlayIcon();
             this.syncLyrics(false, this.getExactTime());
           });
 
           songPlayer.addEventListener("ended", () => {
             this.stopLoop();
+            this.releaseMusicWakeLock();
             this.syncPlayIcon();
             if (this.loop) {
               this.lastStateKey = "";
@@ -5524,12 +5579,14 @@
 
           songPlayer.addEventListener("playing", () => {
             this.startLoop();
+            this.requestMusicWakeLock();
           });
 
           songPlayer.addEventListener("volumechange", () => this.syncMuteIcon());
 
           songPlayer.addEventListener("error", () => {
             this.stopLoop();
+            this.releaseMusicWakeLock();
             this.syncPlayIcon();
           });
         },
@@ -5740,7 +5797,7 @@
         }, 4000);
       }
 
-      async function copyText(value, successMessage) {
+      async function copyText(value, successMessage, badgeEl = null) {
         try {
           if (navigator.clipboard && window.isSecureContext)
             await navigator.clipboard.writeText(value);
@@ -5757,10 +5814,15 @@
             if (!copied) throw new Error("Copy failed");
           }
           showToast(successMessage || `Copied @${value}`);
-          $("copy-label").textContent = "COPIED";
-          setTimeout(() => {
-            $("copy-label").textContent = "COPY";
-          }, 1500);
+          if (badgeEl) {
+            const originalLabel = badgeEl.dataset.defaultLabel || badgeEl.textContent;
+            badgeEl.dataset.defaultLabel = originalLabel;
+            badgeEl.textContent = "COPIED";
+            clearTimeout(badgeEl._copyTimer);
+            badgeEl._copyTimer = setTimeout(() => {
+              badgeEl.textContent = originalLabel;
+            }, 1500);
+          }
         } catch {
           showToast("Copy failed — select manually");
         }
@@ -5768,7 +5830,11 @@
 
       $("copy-discord").addEventListener("click", () => {
         PresenceController.syncRest();
-        copyText(CONFIG.discordHandle, `Copied @${CONFIG.discordHandle}`);
+        copyText(
+          CONFIG.discordHandle,
+          `Copied @${CONFIG.discordHandle}`,
+          $("copy-label"),
+        );
       });
 
       document.addEventListener("keydown", (e) => {
@@ -6324,6 +6390,13 @@
         } else {
           document.body.classList.remove("is-hidden-tab");
           refreshLiveStateInPlace();
+          if (
+            MusicEngine.inSection &&
+            !songPlayer.paused &&
+            !songPlayer.ended
+          ) {
+            MusicEngine.requestMusicWakeLock();
+          }
           if (bgVideo && bgVideo.style.display !== "none" && hasEntered) {
             bgVideo.play().catch(() => {});
           }
