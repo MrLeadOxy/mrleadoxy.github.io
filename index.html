@@ -789,21 +789,49 @@
         gap: 10px;
       }
 
-      /* Boxed About Me card layout */
+      /* About Me (classic boxed layout, zero repetition) */
       #about-card {
         text-align: center;
       }
 
+      .about-header-row {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 7px;
+        margin-bottom: 10px;
+      }
+
+      .about-top-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        border: 1px solid rgba(234, 88, 12, 0.34);
+        background: rgba(234, 88, 12, 0.08);
+        color: var(--accent-3);
+        font: 600 0.58rem var(--mono);
+        letter-spacing: 0.05em;
+      }
+
+      .about-top-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--accent);
+        box-shadow: 0 0 8px var(--accent);
+      }
+
       .about-bio-box {
         width: 100%;
-        margin-top: 10px;
-        padding: 14px 15px;
+        padding: 13px 14px;
         border-radius: 14px;
         border: 1px solid rgba(234, 88, 12, 0.24);
         background:
           radial-gradient(
             circle at 50% 0%,
-            rgba(234, 88, 12, 0.12),
+            rgba(234, 88, 12, 0.11),
             transparent 70%
           ),
           rgba(255, 255, 255, 0.025);
@@ -811,10 +839,28 @@
 
       .about-bio-text {
         margin: 0;
-        color: #e7e5e4;
-        font-size: 0.86rem;
-        line-height: 1.58;
+        color: #f3efe9;
+        font-size: 0.84rem;
+        line-height: 1.52;
         text-align: center;
+      }
+
+      .about-vibe-tags {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 6px;
+        margin-top: 10px;
+      }
+
+      .about-vibe-tag {
+        padding: 3px 9px;
+        border-radius: 999px;
+        border: 1px solid rgba(251, 146, 60, 0.28);
+        background: rgba(234, 88, 12, 0.09);
+        color: var(--accent-2);
+        font: 600 0.54rem var(--mono);
+        letter-spacing: 0.04em;
       }
 
       .about-grid {
@@ -822,15 +868,15 @@
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 8px;
         width: 100%;
-        margin-top: 8px;
+        margin-top: 9px;
       }
 
       .about-box {
-        padding: 11px 12px;
+        padding: 10px 11px;
         border-radius: 13px;
         border: 1px solid rgba(234, 88, 12, 0.22);
         background: rgba(255, 255, 255, 0.025);
-        text-align: left;
+        text-align: center;
         transition:
           transform 0.16s var(--ease-smooth),
           border-color 0.16s var(--ease-smooth),
@@ -844,9 +890,9 @@
       }
 
       .about-box-label {
-        margin: 0 0 4px;
-        color: var(--accent-2);
-        font: 600 0.58rem var(--mono);
+        margin: 0 0 3px;
+        color: var(--muted);
+        font: 600 0.54rem var(--mono);
         letter-spacing: 0.1em;
         text-transform: uppercase;
       }
@@ -854,9 +900,39 @@
       .about-box-value {
         margin: 0;
         color: var(--ink);
-        font-size: 0.84rem;
-        font-weight: 600;
+        font-size: 0.8rem;
+        font-weight: 700;
         line-height: 1.3;
+      }
+
+      .about-pills-row {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 6px;
+        margin-top: 9px;
+      }
+
+      .about-mini-pill {
+        padding: 4px 9px;
+        border-radius: 999px;
+        border: 1px solid rgba(234, 88, 12, 0.28);
+        background: rgba(234, 88, 12, 0.08);
+        color: var(--accent-3);
+        font: 600 0.54rem var(--mono);
+        letter-spacing: 0.03em;
+      }
+
+      .about-quote-strip {
+        margin-top: 9px;
+        padding: 10px 12px;
+        border-radius: 12px;
+        border: 1px solid rgba(234, 88, 12, 0.2);
+        background: rgba(255, 255, 255, 0.02);
+        color: #d6d3d1;
+        font: 500 0.66rem var(--mono);
+        font-style: italic;
+        line-height: 1.45;
       }
 
       .server-card {
@@ -2087,10 +2163,16 @@
       <div class="glass-card" id="about-card">
         <div class="topline">about me</div>
 
+        <div class="about-header-row" id="about-top-pills"></div>
+
         <div class="about-bio-box">
           <p class="about-bio-text" id="about-bio"></p>
+          <div class="about-vibe-tags" id="about-tags"></div>
         </div>
+
         <div class="about-grid" id="about-grid"></div>
+        <div class="about-pills-row" id="about-mini-pills"></div>
+        <div class="about-quote-strip" id="about-quote"></div>
 
         <div
           class="section-nav-row"
@@ -2509,13 +2591,21 @@
           },
         ],
         about: {
-          bio: "Always experimenting with new ideas, sharpening my craft, and keeping things low-key.",
-          boxes: [
-            { label: "Setup", value: "PC & Duals" },
-            { label: "Games", value: "FPS & Co-op" },
-            { label: "Creating", value: "Sites & Visuals" },
-            { label: "DMs", value: "Open" },
+          topPills: [
+            { text: "Indiana, US", dot: true },
+            { text: "Web & Gaming", dot: false },
           ],
+          bio: "Low-key builder always experimenting with clean dark interfaces, tweaking setups, and hopping on with the squad after hours.",
+          tags: ["UI design", "PC builds", "story mode", "late sessions", "customizing"],
+          boxes: [
+            { label: "Focus", value: "Sites & Visuals" },
+            { label: "Games", value: "FPS & Co-op" },
+            { label: "Rig", value: "Custom Duals" },
+            { label: "Status", value: "Locked In" },
+          ],
+          miniPills: ["Gear: OLED & Mech", "Pace: Unrushed", "DMs: Open"],
+          quote:
+            '"Quality over noise — always learning, improving, and keeping the circle solid."',
         },
         servers: [
           {
@@ -2861,11 +2951,49 @@
 
       function renderAboutSection() {
         const aboutCfg = CONFIG.about || {};
+        const topPillsEl = $("about-top-pills");
         const bioEl = $("about-bio");
+        const tagsEl = $("about-tags");
         const gridEl = $("about-grid");
+        const miniPillsEl = $("about-mini-pills");
+        const quoteEl = $("about-quote");
+
+        if (topPillsEl) {
+          const pills = Array.isArray(aboutCfg.topPills) ? aboutCfg.topPills : [];
+          const frag = document.createDocumentFragment();
+          pills.forEach((item) => {
+            const pill = document.createElement("span");
+            pill.className = "about-top-pill";
+            if (item.dot) {
+              const dot = document.createElement("span");
+              dot.className = "about-top-dot";
+              dot.setAttribute("aria-hidden", "true");
+              pill.appendChild(dot);
+            }
+            const text = document.createElement("span");
+            text.textContent = item.text || "";
+            pill.appendChild(text);
+            frag.appendChild(pill);
+          });
+          topPillsEl.replaceChildren(frag);
+          topPillsEl.hidden = pills.length === 0;
+        }
 
         if (bioEl) {
           bioEl.textContent = aboutCfg.bio || "";
+        }
+
+        if (tagsEl) {
+          const tags = Array.isArray(aboutCfg.tags) ? aboutCfg.tags : [];
+          const frag = document.createDocumentFragment();
+          tags.forEach((tag) => {
+            const el = document.createElement("span");
+            el.className = "about-vibe-tag";
+            el.textContent = tag;
+            frag.appendChild(el);
+          });
+          tagsEl.replaceChildren(frag);
+          tagsEl.hidden = tags.length === 0;
         }
 
         if (gridEl) {
@@ -2889,6 +3017,26 @@
           });
           gridEl.replaceChildren(frag);
           gridEl.hidden = items.length === 0;
+        }
+
+        if (miniPillsEl) {
+          const mini = Array.isArray(aboutCfg.miniPills)
+            ? aboutCfg.miniPills
+            : [];
+          const frag = document.createDocumentFragment();
+          mini.forEach((txt) => {
+            const pill = document.createElement("span");
+            pill.className = "about-mini-pill";
+            pill.textContent = txt;
+            frag.appendChild(pill);
+          });
+          miniPillsEl.replaceChildren(frag);
+          miniPillsEl.hidden = mini.length === 0;
+        }
+
+        if (quoteEl) {
+          quoteEl.textContent = aboutCfg.quote || "";
+          quoteEl.hidden = !aboutCfg.quote;
         }
       }
 
