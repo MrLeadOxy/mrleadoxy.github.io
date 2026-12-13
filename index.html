@@ -10,31 +10,37 @@
     <link rel="canonical" href="https://mrleadoxy.com/" />
     <meta
       name="description"
-      content="OTF | 4PF | 1300 — mrleadoxy.com · Discord server, socials, live status, music & synced lyrics."
+      content="OTF | 4PF | 1300 — Official profile, live Discord presence, socials & synced lyrics."
     />
 
-    <!-- OpenGraph / Discord Embed Card -->
+    <!-- Discord Embed Card -->
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="mrleadoxy.com" />
-    <meta property="og:title" content="MrLeadOxy — mrleadoxy.com" />
+    <meta property="og:site_name" content="MrLeadOxy" />
+    <meta property="og:title" content="MrLeadOxy" />
     <meta
       property="og:description"
-      content="OTF | 4PF | 1300 · Official links, Discord server, live presence & synced lyrics."
+      content="OTF | 4PF | 1300 · Why would I sacrifice those around me?"
     />
     <meta property="og:url" content="https://mrleadoxy.com/" />
     <meta property="og:image" content="https://mrleadoxy.com/og-image.png" />
-    <meta property="og:image:alt" content="MrLeadOxy — mrleadoxy.com" />
+    <meta
+      property="og:image:secure_url"
+      content="https://mrleadoxy.com/og-image.png"
+    />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="MrLeadOxy profile banner" />
 
-    <!-- Twitter / Large Card Preview -->
+    <!-- Large Card Fallback -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="MrLeadOxy — mrleadoxy.com" />
+    <meta name="twitter:title" content="MrLeadOxy" />
     <meta
       name="twitter:description"
-      content="OTF | 4PF | 1300 · Official links, Discord server, live presence & synced lyrics."
+      content="OTF | 4PF | 1300 · Why would I sacrifice those around me?"
     />
     <meta name="twitter:image" content="https://mrleadoxy.com/og-image.png" />
 
-    <title>MrLeadOxy — mrleadoxy.com</title>
+    <title>MrLeadOxy</title>
     <style>
       :root {
         color-scheme: dark;
@@ -647,122 +653,44 @@
         );
       }
 
-      /* Big Discord Showcase Card */
-      .big-discord-card {
-        position: relative;
-        overflow: hidden;
-        width: 100%;
-        border: 1px solid rgba(251, 146, 60, 0.36);
-        border-radius: 18px;
-        background:
-          radial-gradient(
-            ellipse 90% 60% at 50% 0%,
-            rgba(249, 115, 22, 0.16),
-            transparent 72%
-          ),
-          linear-gradient(
-            160deg,
-            rgba(26, 15, 9, 0.98),
-            rgba(10, 9, 13, 0.99)
-          );
-        box-shadow:
-          0 14px 32px rgba(0, 0, 0, 0.55),
-          inset 0 1px rgba(255, 237, 213, 0.14);
-        text-align: left;
-        transition:
-          transform 0.18s var(--ease-smooth),
-          border-color 0.18s ease,
-          box-shadow 0.18s ease;
-      }
-
-      .big-discord-card:hover {
-        transform: translate3d(0, -2px, 0);
-        border-color: var(--line-hot);
-        box-shadow:
-          0 18px 38px rgba(0, 0, 0, 0.65),
-          0 0 24px rgba(249, 115, 22, 0.18);
-      }
-
-      .big-discord-banner {
-        position: relative;
-        height: 56px;
-        width: 100%;
-        background:
-          radial-gradient(
-            circle at 20% 35%,
-            rgba(251, 146, 60, 0.42),
-            transparent 60%
-          ),
-          radial-gradient(
-            circle at 82% 25%,
-            rgba(124, 45, 18, 0.62),
-            transparent 65%
-          ),
-          linear-gradient(125deg, #2b1409, #120b12 55%, #1d0e08);
-        background-position: center;
-        background-size: cover;
-        border-bottom: 1px solid rgba(249, 115, 22, 0.25);
-      }
-
-      .big-discord-banner::after {
-        content: "";
-        position: absolute;
-        inset: 0;
-        background: linear-gradient(
-          180deg,
-          rgba(7, 6, 9, 0.08) 0%,
-          rgba(10, 9, 13, 0.85) 100%
-        );
-      }
-
-      .big-discord-body {
-        position: relative;
-        padding: 0 13px 12px;
-      }
-
-      .big-discord-top {
-        display: flex;
-        align-items: flex-end;
-        justify-content: space-between;
-        gap: 10px;
-        margin-top: -22px;
-      }
-
-      .big-discord-avatar-wrap {
-        position: relative;
-        flex: 0 0 auto;
-        width: 48px;
-        height: 48px;
-        border-radius: 50%;
-        padding: 2px;
-        background: #0c0a0e;
-        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.7);
-      }
-
-      .discord-avatar {
-        font-size: 0.95rem;
-      }
-
-      .big-discord-actions {
-        display: flex;
-        align-items: center;
-        gap: 6px;
-        padding-bottom: 2px;
-      }
-
       .discord-card {
         display: flex;
         align-items: center;
         gap: 10px;
         width: 100%;
-        padding: 0;
-        border: 0;
-        background: transparent;
+        padding: 10px 12px;
+        border: 1px solid var(--line);
+        border-radius: 16px;
         color: inherit;
+        background: linear-gradient(
+          145deg,
+          rgba(255, 255, 255, 0.045),
+          rgba(249, 115, 22, 0.035)
+        );
         cursor: pointer;
         text-align: left;
         font-family: var(--body);
-        margin-top: 8px;
+        transition:
+          transform 0.16s var(--ease-smooth),
+          background 0.16s,
+          border-color 0.16s;
+      }
+
+      .discord-card:hover {
+        transform: translate3d(0, -1px, 0);
+        background: rgba(249, 115, 22, 0.09);
+        border-color: var(--line-hot);
+      }
+
+      .discord-avatar-wrap {
+        position: relative;
+        flex: 0 0 auto;
+        width: 38px;
+        height: 38px;
+      }
+
+      .discord-avatar {
+        font-size: 0.82rem;
       }
 
       .discord-copy {
@@ -771,82 +699,35 @@
       }
 
       .discord-name {
-        display: flex;
-        align-items: center;
-        gap: 6px;
-        font-size: 0.96rem;
+        font-size: 0.9rem;
         font-weight: 700;
-        color: #ffffff;
-      }
-
-      .discord-handle-tag {
-        color: var(--muted);
-        font: 500 0.66rem var(--mono);
       }
 
       .discord-status {
         overflow: hidden;
-        margin-top: 3px;
-        color: #e7e5e4;
-        font-size: 0.75rem;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-      }
-
-      .discord-subdetail {
-        overflow: hidden;
         margin-top: 2px;
-        color: var(--accent-2);
-        font: 500 0.6rem var(--mono);
+        color: var(--muted);
+        font-size: 0.72rem;
         text-overflow: ellipsis;
         white-space: nowrap;
       }
 
       .copy-label {
-        padding: 5px 9px;
-        border: 1px solid rgba(249, 115, 22, 0.42);
-        border-radius: 9px;
+        padding: 4px 8px;
+        border: 1px solid rgba(249, 115, 22, 0.34);
+        border-radius: 8px;
         color: #fff6ed;
-        background: rgba(249, 115, 22, 0.2);
-        font: 600 0.58rem var(--mono);
+        background: rgba(249, 115, 22, 0.18);
+        font: 600 0.56rem var(--mono);
         letter-spacing: 0.06em;
-        cursor: pointer;
         transition:
           background 0.16s,
-          border-color 0.16s,
-          transform 0.14s var(--ease-smooth);
+          border-color 0.16s;
       }
 
-      .copy-label:hover {
+      .discord-card:hover .copy-label {
         border-color: var(--accent);
-        background: rgba(249, 115, 22, 0.32);
-        transform: translate3d(0, -1px, 0);
-      }
-
-      .big-discord-join {
-        padding: 5px 10px;
-        border-radius: 9px;
-        border: 1px solid rgba(251, 146, 60, 0.55);
-        background: linear-gradient(
-          145deg,
-          rgba(249, 115, 22, 0.32),
-          rgba(124, 45, 18, 0.26)
-        );
-        color: #ffffff;
-        text-decoration: none;
-        font: 700 0.58rem var(--mono);
-        letter-spacing: 0.07em;
-        text-transform: uppercase;
-        transition:
-          background 0.15s ease,
-          border-color 0.15s ease,
-          transform 0.14s var(--ease-smooth);
-      }
-
-      .big-discord-join:hover {
-        background: rgba(249, 115, 22, 0.46);
-        border-color: var(--accent-3);
-        transform: translate3d(0, -1px, 0);
+        background: rgba(249, 115, 22, 0.28);
       }
 
       .socials {
@@ -2303,63 +2184,32 @@
         </h1>
         <p class="subtitle" id="moving-bio">OTF | 4PF | 1300</p>
         <div class="divider"></div>
-
-        <!-- BIG DISCORD CARD -->
-        <div class="big-discord-card" id="big-discord-card">
-          <div class="big-discord-banner" id="big-discord-banner"></div>
-          <div class="big-discord-body">
-            <div class="big-discord-top">
-              <div class="big-discord-avatar-wrap">
-                <div class="discord-avatar" id="discord-avatar" aria-hidden="true">
-                  M
-                </div>
-                <img
-                  class="discord-decoration"
-                  id="discord-decoration"
-                  alt=""
-                  aria-hidden="true"
-                  hidden
-                />
-              </div>
-              <div class="big-discord-actions">
-                <button
-                  class="copy-label"
-                  id="copy-discord"
-                  type="button"
-                  aria-label="Copy Discord username mrleadoxy"
-                >
-                  COPY @MRLEADOXY
-                </button>
-                <a
-                  class="big-discord-join"
-                  href="https://discord.gg/Jh63RJmran"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  JOIN
-                </a>
-              </div>
+        <button
+          class="discord-card"
+          id="copy-discord"
+          type="button"
+          aria-label="Copy Discord username mrleadoxy"
+        >
+          <div class="discord-avatar-wrap">
+            <div class="discord-avatar" id="discord-avatar" aria-hidden="true">
+              M
             </div>
-
-            <button
-              class="discord-card"
-              id="discord-card-focus"
-              type="button"
-              aria-label="Copy Discord username mrleadoxy"
-            >
-              <div class="discord-copy">
-                <div class="discord-name">
-                  <span id="discord-display-name">MrLeadOxy</span>
-                  <span class="discord-handle-tag">@mrleadoxy</span>
-                </div>
-                <div class="discord-status" id="discord-status" aria-live="polite">
-                  Connecting to Discord…
-                </div>
-                <div class="discord-subdetail" id="discord-subdetail" hidden></div>
-              </div>
-            </button>
+            <img
+              class="discord-decoration"
+              id="discord-decoration"
+              alt=""
+              aria-hidden="true"
+              hidden
+            />
           </div>
-        </div>
+          <div class="discord-copy">
+            <div class="discord-name">mrleadoxy</div>
+            <div class="discord-status" id="discord-status" aria-live="polite">
+              Connecting to Discord…
+            </div>
+          </div>
+          <span class="copy-label">COPY</span>
+        </button>
 
         <nav class="socials" aria-label="Social links" id="socials-nav"></nav>
 
@@ -6100,16 +5950,7 @@
         copyText(
           CONFIG.discordHandle,
           `Copied @${CONFIG.discordHandle}`,
-          $("copy-discord"),
-        );
-      });
-
-      $("discord-card-focus").addEventListener("click", () => {
-        PresenceController.syncRest();
-        copyText(
-          CONFIG.discordHandle,
-          `Copied @${CONFIG.discordHandle}`,
-          $("copy-discord"),
+          $("copy-discord").querySelector(".copy-label"),
         );
       });
 
@@ -6217,10 +6058,7 @@
           if (!data) return;
           this.lastMessageMs = Date.now();
           const dot = $("main-presence"),
-            statusText = $("discord-status"),
-            subDetail = $("discord-subdetail"),
-            displayNameEl = $("discord-display-name"),
-            bannerEl = $("big-discord-banner");
+            statusText = $("discord-status");
 
           const status = ["online", "idle", "dnd", "offline"].includes(
             data.discord_status,
@@ -6236,20 +6074,6 @@
           );
 
           const user = data.discord_user || {};
-          if (displayNameEl && (user.global_name || user.username)) {
-            displayNameEl.textContent = user.global_name || user.username;
-          }
-
-          if (bannerEl) {
-            if (user.banner) {
-              const bExt = user.banner.startsWith("a_") ? "gif" : "png";
-              const bannerUrl = `${DISCORD_CDN}/banners/${CONFIG.discordId}/${user.banner}.${bExt}?size=480`;
-              bannerEl.style.backgroundImage = `url("${bannerUrl}")`;
-            } else {
-              bannerEl.style.backgroundImage = "";
-            }
-          }
-
           if (user.avatar) {
             const extension = user.avatar.startsWith("a_") ? "gif" : "png",
               avatarUrl = `${DISCORD_CDN}/avatars/${CONFIG.discordId}/${user.avatar}.${extension}?size=256`;
@@ -6291,26 +6115,16 @@
             ? data.activities
             : [],
             custom = activities.find((activity) => activity.type === 4),
-            game = activities.find((activity) => activity.type === 0),
-            listening = activities.find((activity) => activity.type === 2);
+            game = activities.find((activity) => activity.type === 0);
 
           let message =
             status === "dnd"
               ? "Do Not Disturb"
               : status.charAt(0).toUpperCase() + status.slice(1);
-          let detailLine = "";
-
           if (data.listening_to_spotify && data.spotify) {
-            message = `Listening to ${data.spotify.song}`;
-            detailLine = `${data.spotify.artist}${data.spotify.album ? ` · ${data.spotify.album}` : ""}`;
+            message = `Listening to ${data.spotify.song} — ${data.spotify.artist}`;
           } else if (game) {
             message = `Playing ${game.name}`;
-            detailLine = [game.details, game.state].filter(Boolean).join(" · ");
-          } else if (listening && listening.name) {
-            message = `${listening.name}`;
-            detailLine = [listening.details, listening.state]
-              .filter(Boolean)
-              .join(" · ");
           } else if (custom && custom.state) {
             message = custom.emoji?.name
               ? `${custom.emoji.name} ${custom.state}`
@@ -6320,18 +6134,13 @@
           if (statusText.textContent !== message) {
             statusText.textContent = message;
           }
-          if (subDetail) {
-            subDetail.textContent = detailLine;
-            subDetail.hidden = !detailLine;
-          }
         },
 
         async syncRest() {
           if (this.syncInFlight) return;
           this.syncInFlight = true;
           const dot = $("main-presence"),
-            statusText = $("discord-status"),
-            subDetail = $("discord-subdetail");
+            statusText = $("discord-status");
           try {
             const response = await fetch(
               `${LANYARD_API}${encodeURIComponent(CONFIG.discordId)}?t=${Date.now()}`,
@@ -6353,7 +6162,6 @@
               renderStatusBadgeIcon(dot, "offline");
               dot.title = "Discord status unavailable";
               statusText.textContent = "Discord presence unavailable";
-              if (subDetail) subDetail.hidden = true;
             }
           } finally {
             this.syncInFlight = false;
