@@ -789,25 +789,26 @@
         gap: 10px;
       }
 
-      /* guns.lol-style About Me card */
+      /* guns.lol-style About Me card (full layout) */
       .about-header-row {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 8px;
-        margin-bottom: 10px;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-bottom: 8px;
       }
 
       .about-handle-chip {
         display: inline-flex;
         align-items: center;
         gap: 6px;
-        padding: 4px 10px;
+        padding: 3.5px 9px;
         border-radius: 999px;
         border: 1px solid rgba(251, 146, 60, 0.36);
         background: rgba(234, 88, 12, 0.12);
         color: var(--accent-3);
-        font: 600 0.62rem var(--mono);
+        font: 600 0.58rem var(--mono);
         letter-spacing: 0.05em;
       }
 
@@ -820,40 +821,40 @@
       }
 
       .about-bio-box {
-        padding: 12px 13px;
-        border-radius: 15px;
+        padding: 10px 12px;
+        border-radius: 14px;
         border: 1px solid rgba(234, 88, 12, 0.25);
         background: linear-gradient(
           150deg,
           rgba(255, 255, 255, 0.04),
           rgba(234, 88, 12, 0.045)
         );
-        margin-bottom: 10px;
+        margin-bottom: 8px;
       }
 
       .about-bio-text {
         margin: 0;
         color: #f7f4f1;
-        font-size: 0.84rem;
+        font-size: 0.78rem;
         font-weight: 500;
-        line-height: 1.5;
+        line-height: 1.44;
         letter-spacing: -0.01em;
       }
 
       .about-vibe-tags {
         display: flex;
         flex-wrap: wrap;
-        gap: 6px;
-        margin-top: 9px;
+        gap: 5px;
+        margin-top: 7px;
       }
 
       .about-vibe-tag {
-        padding: 3px 8px;
-        border-radius: 8px;
+        padding: 2.5px 7px;
+        border-radius: 7px;
         border: 1px solid rgba(251, 146, 60, 0.24);
         background: rgba(12, 10, 13, 0.72);
         color: var(--accent-2);
-        font: 600 0.56rem var(--mono);
+        font: 600 0.52rem var(--mono);
         letter-spacing: 0.05em;
         text-transform: lowercase;
       }
@@ -861,12 +862,12 @@
       .about-grid {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 8px;
+        gap: 6px;
       }
 
       .about-tile {
-        padding: 9px 11px;
-        border-radius: 13px;
+        padding: 7px 9px;
+        border-radius: 11px;
         border: 1px solid rgba(234, 88, 12, 0.22);
         background: rgba(255, 255, 255, 0.025);
         transition:
@@ -881,30 +882,57 @@
 
       .about-tile-label {
         color: var(--muted);
-        font: 600 0.54rem var(--mono);
+        font: 600 0.5rem var(--mono);
         letter-spacing: 0.09em;
         text-transform: uppercase;
       }
 
       .about-tile-val {
-        margin-top: 3px;
+        margin-top: 2px;
         color: #ffffff;
-        font-size: 0.78rem;
+        font-size: 0.72rem;
         font-weight: 700;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
       }
 
+      .about-pills-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 5px;
+        margin-top: 7px;
+      }
+
+      .about-pill-item {
+        flex: 1 1 auto;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        padding: 4px 8px;
+        border-radius: 9px;
+        border: 1px solid rgba(234, 88, 12, 0.26);
+        background: rgba(234, 88, 12, 0.08);
+        color: #f5efe9;
+        font: 600 0.54rem var(--mono);
+        letter-spacing: 0.04em;
+      }
+
+      .about-pill-item strong {
+        color: var(--accent-2);
+        font-weight: 700;
+      }
+
       .about-quote-strip {
-        margin-top: 8px;
-        padding: 8px 11px;
-        border-radius: 12px;
+        margin-top: 7px;
+        padding: 7px 10px;
+        border-radius: 11px;
         border-left: 2px solid var(--accent-2);
         background: rgba(234, 88, 12, 0.08);
         color: #e7e2dc;
-        font: 500 0.66rem var(--mono);
-        line-height: 1.4;
+        font: 500 0.6rem var(--mono);
+        line-height: 1.38;
       }
 
       .server-card {
@@ -2133,7 +2161,7 @@
       </main>
     </section>
 
-    <!-- 2. ABOUT ME (GUNS.LOL BIO CARD) -->
+    <!-- 2. ABOUT ME (GUNS.LOL BIO CARD — FULL) -->
     <section class="page-section" id="about-section">
       <div class="glass-card" id="about-card">
         <div class="topline">about me</div>
@@ -2143,7 +2171,7 @@
             <span class="about-live-dot" aria-hidden="true"></span>
             <span id="about-handle">@mrleadoxy</span>
           </span>
-          <span class="about-handle-chip" id="about-role">late night · music &amp; builds</span>
+          <span class="about-handle-chip" id="about-role">music · discord · builds</span>
         </div>
 
         <div class="about-bio-box">
@@ -2152,6 +2180,8 @@
         </div>
 
         <div class="about-grid" id="about-grid"></div>
+
+        <div class="about-pills-row" id="about-pills"></div>
 
         <div class="about-quote-strip" id="about-quote"></div>
 
@@ -2573,17 +2603,29 @@
         ],
         about: {
           handle: "@mrleadoxy",
-          roleTag: "music · discord · builds",
-          bio: "Loyalty first, late nights on repeat, and keeping my circle tight. Always down for good music, real conversations, and building things that actually mean something.",
-          vibes: ["day ones only", "late nights", "street & melodic", "no fake energy"],
+          roleTag: "otf · 4pf · 1300",
+          bio: "Loyalty first, late nights on repeat, and keeping my circle tight — OTF, 4PF, 1300. Always down for good music, real conversations, and building things that actually mean something.",
+          vibes: [
+            "otf",
+            "4pf",
+            "1300",
+            "even so ot",
+            "day ones only",
+            "late nights",
+          ],
           highlights: [
             { label: "Location", value: "Indiana, US" },
             { label: "Rotation", value: "Durk · Vonoff1700" },
             { label: "Status", value: "Tuned in & active" },
             { label: "Circle", value: "OTF · 4PF · 1300" },
           ],
+          pills: [
+            { key: "Crew", val: "OTF · 4PF · 1300" },
+            { key: "Mood", val: "Even so OT" },
+            { key: "Zone", val: "EST · Indiana" },
+          ],
           motto:
-            "“Comfort feels great in the moment, but real growth usually happens when you push past routine, sit with hard questions, and learn from friction.”",
+            "“Even so OT — comfort feels great in the moment, but real growth happens when you push past routine, stay loyal to your people, and learn from friction.”",
         },
         servers: [
           {
@@ -2934,18 +2976,19 @@
         const bioEl = $("about-bio");
         const vibesEl = $("about-vibes");
         const gridEl = $("about-grid");
+        const pillsEl = $("about-pills");
         const quoteEl = $("about-quote");
 
         if (handleEl) {
           handleEl.textContent = aboutCfg.handle || `@${CONFIG.discordHandle}`;
         }
         if (roleEl) {
-          roleEl.textContent = aboutCfg.roleTag || "music · discord · builds";
+          roleEl.textContent = aboutCfg.roleTag || "otf · 4pf · 1300";
         }
         if (bioEl) {
           bioEl.textContent =
             aboutCfg.bio ||
-            "Loyalty first, late nights on repeat, and keeping my circle tight.";
+            "Loyalty first, late nights on repeat, and keeping my circle tight — OTF, 4PF, 1300.";
         }
 
         if (vibesEl) {
@@ -2984,6 +3027,24 @@
           });
           gridEl.replaceChildren(frag);
           gridEl.hidden = items.length === 0;
+        }
+
+        if (pillsEl) {
+          const pills = Array.isArray(aboutCfg.pills) ? aboutCfg.pills : [];
+          const frag = document.createDocumentFragment();
+          pills.forEach((p) => {
+            const chip = document.createElement("span");
+            chip.className = "about-pill-item";
+            const k = document.createElement("strong");
+            k.textContent = `${p.key || ""}:`;
+            const v = document.createElement("span");
+            v.textContent = p.val || "";
+            chip.appendChild(k);
+            chip.appendChild(v);
+            frag.appendChild(chip);
+          });
+          pillsEl.replaceChildren(frag);
+          pillsEl.hidden = pills.length === 0;
         }
 
         if (quoteEl) {
