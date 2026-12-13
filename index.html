@@ -499,7 +499,8 @@
       }
 
       .avatar-decoration,
-      .discord-decoration {
+      .discord-decoration,
+      .friend-decoration {
         position: absolute;
         inset: -10%;
         z-index: 2;
@@ -3250,12 +3251,20 @@
           av.id = `friend-avatar-${idx}`;
           av.textContent = (friend.name || "F").slice(0, 1).toUpperCase();
 
+          const frameImg = document.createElement("img");
+          frameImg.className = "friend-decoration";
+          frameImg.id = `friend-decoration-${idx}`;
+          frameImg.alt = "";
+          frameImg.setAttribute("aria-hidden", "true");
+          frameImg.hidden = true;
+
           const dot = document.createElement("span");
           dot.className = "presence is-mini";
           dot.id = `friend-presence-${idx}`;
           renderStatusBadgeIcon(dot, "offline");
 
           avWrap.appendChild(av);
+          avWrap.appendChild(frameImg);
           avWrap.appendChild(dot);
 
           const copy = document.createElement("div");
@@ -5825,6 +5834,7 @@
         applyFriend(idx, friend, data) {
           const dot = $(`friend-presence-${idx}`);
           const av = $(`friend-avatar-${idx}`);
+          const frameImg = $(`friend-decoration-${idx}`);
           const nameEl = $(`friend-name-${idx}`);
           const statusEl = $(`friend-status-${idx}`);
           if (!dot || !av || !statusEl) return;
@@ -5848,6 +5858,23 @@
             if (av.style.backgroundImage !== `url("${url}")`) {
               av.style.backgroundImage = `url("${url}")`;
               av.textContent = "";
+            }
+          }
+
+          if (frameImg) {
+            const decoration =
+              user.avatar_decoration_data && user.avatar_decoration_data.asset;
+            if (decoration) {
+              const nextSrc = `${DISCORD_CDN}/avatar-decoration-presets/${decoration}.png?size=128`;
+              if (frameImg.src !== nextSrc) {
+                frameImg.onerror = () => {
+                  frameImg.hidden = true;
+                };
+                frameImg.src = nextSrc;
+              }
+              frameImg.hidden = false;
+            } else {
+              frameImg.hidden = true;
             }
           }
 
