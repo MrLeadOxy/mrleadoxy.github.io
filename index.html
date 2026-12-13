@@ -1686,15 +1686,15 @@
       .lyrics-box {
         position: relative;
         overflow-y: auto;
-        height: min(39vh, 298px);
-        min-height: 180px;
-        padding: 66px 14px 74px;
+        height: min(41vh, 320px);
+        min-height: 190px;
+        padding: 68px 16px 76px;
         border: 1px solid rgba(234, 88, 12, 0.36);
         border-radius: 16px;
         background:
           radial-gradient(
-            ellipse 76% 46% at 50% 50%,
-            rgba(234, 88, 12, calc(0.06 + var(--vocal-energy) * 0.09)),
+            ellipse 80% 48% at 50% 50%,
+            rgba(234, 88, 12, calc(0.07 + var(--vocal-energy) * 0.11)),
             transparent 72%
           ),
           rgba(10, 8, 9, 0.98);
@@ -1733,8 +1733,8 @@
 
       @media (min-width: 1440px) {
         .lyrics-box {
-          height: min(42vh, 368px);
-          padding: 92px 24px 102px;
+          height: min(44vh, 392px);
+          padding: 96px 26px 106px;
         }
       }
 
@@ -1747,12 +1747,13 @@
         --line-mid: rgba(231, 229, 228, 0.58);
         --line-sung: #ffffff;
         --slide-y: 0px;
+        position: relative;
         margin: 0 auto;
         max-width: 100%;
-        padding: 8px 4px;
-        font-size: clamp(1rem, 1.2vw, 1.3rem);
+        padding: 8px 6px;
+        font-size: clamp(1rem, 1.22vw, 1.32rem);
         font-weight: 700;
-        line-height: 1.38;
+        line-height: 1.4;
         letter-spacing: -0.015em;
         color: var(--line-dim);
         opacity: 0.36;
@@ -1946,9 +1947,9 @@
           height: 37px;
         }
         .lyrics-box {
-          height: min(36vh, 255px);
-          min-height: 160px;
-          padding: 54px 10px 60px;
+          height: min(37vh, 268px);
+          min-height: 168px;
+          padding: 56px 12px 62px;
         }
         .song-select-btn {
           width: 88px;
@@ -2599,7 +2600,7 @@
         reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
       const OVERRIDE_STORAGE_KEY = "mrleadoxy_artist_overrides_v1";
-      const LYRIC_CACHE_STORAGE_KEY = "mrleadoxy_lyric_cache_v1";
+      const LYRIC_CACHE_STORAGE_KEY = "mrleadoxy_lyric_cache_v2";
 
       function safeReadJson(key, fallback) {
         try {
@@ -3155,6 +3156,52 @@
         list.replaceChildren(frag);
       }
 
+      const OVERRIDE_STORAGE_KEY = "mrleadoxy_artist_overrides_v1";
+      const LYRIC_CACHE_STORAGE_KEY = "mrleadoxy_lyric_cache_v2";
+
+      function safeReadJson(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          if (!raw) return fallback;
+          const parsed = JSON.parse(raw);
+          return parsed && typeof parsed === "object" ? parsed : fallback;
+        } catch {
+          return fallback;
+        }
+      }
+
+      function safeWriteJson(key, value) {
+        try {
+          localStorage.setItem(key, JSON.stringify(value));
+        } catch {}
+      }
+
+      function showToast(message) {
+        const toast = $("toast");
+        toast.textContent = message;
+        toast.classList.add("show");
+        clearTimeout(showToast.timer);
+        showToast.timer = setTimeout(
+          () => toast.classList.remove("show"),
+          1800,
+        );
+      }
+
+      function setSvgPaths(svgEl, pathSpecs) {
+        const frag = document.createDocumentFragment();
+        for (const spec of pathSpecs) {
+          const el = document.createElementNS(
+            "http://www.w3.org/2000/svg",
+            spec.tag,
+          );
+          for (const [k, v] of Object.entries(spec.attrs)) {
+            el.setAttribute(k, v);
+          }
+          frag.appendChild(el);
+        }
+        svgEl.replaceChildren(frag);
+      }
+
       const artistOverridesBySong = safeReadJson(OVERRIDE_STORAGE_KEY, {});
       const persistentLyricCache = safeReadJson(LYRIC_CACHE_STORAGE_KEY, {});
 
@@ -3166,7 +3213,7 @@
         if (!cacheKey || !entry || !Array.isArray(entry.lines)) return;
         persistentLyricCache[cacheKey] = {
           synced: Boolean(entry.synced),
-          lines: entry.lines.slice(0, 260).map((l) => ({
+          lines: entry.lines.slice(0, 320).map((l) => ({
             time: l.time,
             endTime: l.endTime,
             text: l.text,
@@ -3174,6 +3221,7 @@
             isTagHit: Boolean(l.isTagHit),
             vocalSpan: l.vocalSpan,
             isAdlibStack: Boolean(l.isAdlibStack),
+            customPairs: l.customPairs || null,
           })),
         };
         safeWriteJson(LYRIC_CACHE_STORAGE_KEY, persistentLyricCache);
@@ -3251,12 +3299,14 @@
         return false;
       }
 
-      function buildWordWeights(text, customPairs = null) {
+      function buildWordWeights(text, customPairs = null, lineDurationSec = 2.0) {
         const tokens = text.trim().split(/\s+/).filter(Boolean);
         if (!tokens.length) {
           return {
             tokens: [],
             weights: [],
+            wordStarts: [],
+            wordEnds: [],
             totalWeight: 1,
             pairs: null,
           };
@@ -3268,9 +3318,25 @@
         for (let idx = 0; idx < tokens.length; idx += 1) {
           const token = tokens[idx];
           const clean = token.toLowerCase().replace(/[^a-z0-9'*∗＊#]/g, "");
-          const w = Math.max(0.75, clean.length * 0.25 + 0.6);
+          const hasPausePunct = /[,.;:!?—-]$/.test(token);
+          const syllableApprox = Math.max(1, Math.ceil(clean.length / 2.6));
+          const w =
+            Math.max(0.7, syllableApprox * 0.42 + clean.length * 0.14 + 0.45) +
+            (hasPausePunct && idx < tokens.length - 1 ? 0.35 : 0);
           weights[idx] = w;
           totalWeight += w;
+        }
+
+        const safeTotal = Math.max(0.5, totalWeight);
+        const wordStarts = new Array(tokens.length);
+        const wordEnds = new Array(tokens.length);
+        let cursorFrac = 0;
+
+        for (let idx = 0; idx < tokens.length; idx += 1) {
+          const frac = weights[idx] / safeTotal;
+          wordStarts[idx] = cursorFrac;
+          wordEnds[idx] = Math.min(1, cursorFrac + frac);
+          cursorFrac += frac;
         }
 
         const pairs =
@@ -3281,7 +3347,10 @@
         return {
           tokens,
           weights,
-          totalWeight: Math.max(0.5, totalWeight),
+          wordStarts,
+          wordEnds,
+          totalWeight: safeTotal,
+          lineDurationSec,
           pairs,
         };
       }
@@ -3654,9 +3723,13 @@
             else if (winArtist) currentArtist = winArtist;
 
             const isTagHit = isProducerTagLine(cleanText);
-            const vocalSpan = isTagHit
-              ? 0.25
-              : Math.max(0.4, line.vocalSpan || 2.2);
+            const lineSpan = Math.max(
+              0.45,
+              typeof line.endTime === "number" && line.endTime > line.time
+                ? line.endTime - line.time
+                : line.vocalSpan || 2.2,
+            );
+            const vocalSpan = isTagHit ? 0.25 : lineSpan;
 
             return {
               ...line,
@@ -3665,8 +3738,11 @@
               palette: getArtistPalette(currentArtist, roster, song),
               isTagHit,
               vocalSpan,
-              wordModel:
-                line.wordModel || buildWordWeights(cleanText, line.customPairs),
+              wordModel: buildWordWeights(
+                cleanText,
+                line.customPairs,
+                lineSpan,
+              ),
             };
           });
         },
@@ -3699,15 +3775,14 @@
             }
             const words = line.text.trim().split(/\s+/).filter(Boolean);
             const gapToNext = nextStart != null ? nextStart - line.time : null;
-            const effectiveWindow =
+            const naturalSpan = Math.max(0.9, Math.min(4.4, words.length * 0.34 + 0.38));
+            const lineEnd =
               gapToNext != null
-                ? Math.min(gapToNext, Math.max(0.85, words.length * 0.34 + 0.4))
-                : Math.max(1.4, words.length * 0.3);
-            const lineEnd = Math.max(
-              line.time + 0.55,
-              line.time + Math.min(4.2, effectiveWindow),
-            );
-            const vocalSpan = Math.max(0.55, lineEnd - line.time);
+                ? gapToNext > 5.0
+                  ? line.time + naturalSpan
+                  : line.time + Math.max(0.5, Math.min(gapToNext - 0.04, naturalSpan * 1.12))
+                : line.time + naturalSpan;
+            const vocalSpan = Math.max(0.5, lineEnd - line.time);
             const isAdlibStack =
               i > 0 && Math.abs(line.time - raw[i - 1].time) <= eps;
             const customPairs =
@@ -4450,7 +4525,7 @@
             line && typeof line.endTime === "number" && line.endTime > lineStart
               ? line.endTime - lineStart
               : (line && line.vocalSpan) || 2.2;
-          const lineSpan = Math.max(0.55, Math.min(4.5, rawSpan));
+          const lineSpan = Math.max(0.5, Math.min(4.5, rawSpan));
 
           if (model && model.pairs) {
             let wAccum = 0;
@@ -4475,7 +4550,12 @@
           }
 
           const elapsed = Math.max(0, effectiveTime - lineStart);
-          out.progress = Math.min(1, elapsed / lineSpan);
+          const linear = Math.min(1, elapsed / lineSpan);
+          const eased =
+            linear < 0.5
+              ? 2 * linear * linear
+              : 1 - Math.pow(-2 * linear + 2, 2) / 2;
+          out.progress = Math.min(1, eased * 0.85 + linear * 0.15);
           return out;
         },
 
@@ -4696,7 +4776,9 @@
             el.style.setProperty("--line-sung", pal.sung);
             el.style.setProperty("--slide-y", "0px");
 
-            const model = line.wordModel || buildWordWeights(line.text);
+            const model =
+              line.wordModel ||
+              buildWordWeights(line.text, line.customPairs, line.vocalSpan || 2.0);
             line.wordModel = model;
             const tokens = model.tokens;
             const spans = [];
@@ -4770,7 +4852,7 @@
         scoreLyricCandidate(item, song, lookupArtist) {
           if (!item || typeof item !== "object") return -999;
           let score = 0;
-          if (item.syncedLyrics) score += 40;
+          if (item.syncedLyrics) score += 45;
           else if (item.plainLyrics) score += 10;
 
           const titleA = String(item.trackName || item.name || "").toLowerCase();
@@ -4795,10 +4877,10 @@
               : 0;
           if (dur > 0 && typeof item.duration === "number" && item.duration > 0) {
             const diff = Math.abs(item.duration - dur);
-            if (diff <= 2) score += 20;
-            else if (diff <= 5) score += 12;
-            else if (diff <= 12) score += 4;
-            else score -= 8;
+            if (diff <= 1.5) score += 24;
+            else if (diff <= 4) score += 14;
+            else if (diff <= 10) score += 5;
+            else score -= 10;
           }
 
           return score;
