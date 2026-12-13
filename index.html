@@ -989,15 +989,18 @@
         width: 38px;
         height: 38px;
         border-radius: 10px;
+        overflow: hidden;
         border: 1px solid rgba(234, 88, 12, 0.38);
         background: linear-gradient(
           145deg,
           rgba(234, 88, 12, 0.2),
           rgba(124, 45, 18, 0.14)
         );
+        background-position: center;
+        background-size: cover;
         color: var(--accent-3);
-        font: 700 0.6rem var(--mono);
-        letter-spacing: 0.05em;
+        font: 700 0.62rem var(--mono);
+        letter-spacing: 0.04em;
       }
 
       .slot-copy {
@@ -1021,6 +1024,7 @@
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
+        font-variant-numeric: tabular-nums;
       }
 
       .join-btn {
@@ -2476,17 +2480,13 @@
         },
         servers: [
           {
-            badge: "SRV 1",
-            name: "Main Server",
-            description: "Hangout, presence hub & crew updates",
+            inviteCode: "Jh63RJmran",
             url: buildUrl(["discord", "gg"], "/Jh63RJmran"),
             cta: "JOIN",
           },
           {
-            badge: "SRV 2",
-            name: "Partner Server Slot",
-            description: "Add your next promoted Discord server here",
-            url: buildUrl(["discord", "gg"], "/Jh63RJmran"),
+            inviteCode: "6kGJMbWTM",
+            url: buildUrl(["discord", "gg"], "/6kGJMbWTM"),
             cta: "JOIN",
           },
         ],
@@ -2962,35 +2962,112 @@
         }
       }
 
+      const DISCORD_INVITE_API = buildUrl(
+        ["discord", "com"],
+        "/api/v10/invites/",
+      );
+      const DISCORD_CDN_ICONS = buildUrl(["cdn", "discordapp", "com"], "/icons/");
+
+      function getServerInitials(name) {
+        const words = String(name || "")
+          .trim()
+          .split(/\s+/)
+          .filter(Boolean);
+        if (!words.length) return "SRV";
+        if (words.length === 1) return words[0].slice(0, 3).toUpperCase();
+        return words
+          .slice(0, 3)
+          .map((w) => w[0])
+          .join("")
+          .toUpperCase();
+      }
+
+      async function syncServerInvite(idx, srv) {
+        const code = String(srv.inviteCode || "").trim();
+        const badge = $(`server-badge-${idx}`);
+        const title = $(`server-title-${idx}`);
+        const sub = $(`server-sub-${idx}`);
+        if (!code || !badge || !title || !sub) return;
+
+        try {
+          const res = await fetch(
+            `${DISCORD_INVITE_API}${encodeURIComponent(code)}?with_counts=true&t=${Date.now()}`,
+            {
+              cache: "no-store",
+              headers: { Accept: "application/json" },
+              signal: AbortSignal.timeout
+                ? AbortSignal.timeout(4000)
+                : undefined,
+            },
+          );
+          if (!res.ok) throw new Error("Invite fetch failed");
+          const data = await res.json();
+          const guild = data && data.guild ? data.guild : null;
+          if (!guild || !guild.name) throw new Error("Missing guild");
+
+          title.textContent = guild.name;
+
+          if (guild.icon) {
+            const ext = guild.icon.startsWith("a_") ? "gif" : "png";
+            const iconUrl = `${DISCORD_CDN_ICONS}${guild.id}/${guild.icon}.${ext}?size=128`;
+            badge.style.backgroundImage = `url("${iconUrl}")`;
+            badge.textContent = "";
+          } else {
+            badge.style.backgroundImage = "";
+            badge.textContent = getServerInitials(guild.name);
+          }
+
+          const members =
+            typeof data.approximate_member_count === "number"
+              ? `${data.approximate_member_count.toLocaleString()} members`
+              : null;
+          const online =
+            typeof data.approximate_presence_count === "number"
+              ? `${data.approximate_presence_count.toLocaleString()} online`
+              : null;
+          const parts = [members, online, `discord.gg/${code}`].filter(Boolean);
+          sub.textContent = parts.join(" · ");
+        } catch {
+          title.textContent = `discord.gg/${code}`;
+          sub.textContent = "Live invite info unavailable";
+        }
+      }
+
       function renderServersSection() {
         const list = $("servers-list");
         if (!list) return;
+        const servers = Array.isArray(CONFIG.servers) ? CONFIG.servers : [];
         const frag = document.createDocumentFragment();
-        (CONFIG.servers || []).forEach((srv) => {
+
+        servers.forEach((srv, idx) => {
+          const code = String(srv.inviteCode || "").trim();
           const row = document.createElement("div");
           row.className = "slot-row";
 
           const badge = document.createElement("div");
           badge.className = "slot-badge";
-          badge.textContent = srv.badge || "SRV";
+          badge.id = `server-badge-${idx}`;
+          badge.textContent = `#${idx + 1}`;
 
           const copy = document.createElement("div");
           copy.className = "slot-copy";
 
           const title = document.createElement("div");
           title.className = "slot-title";
-          title.textContent = srv.name || "Discord Server";
+          title.id = `server-title-${idx}`;
+          title.textContent = `discord.gg/${code}`;
 
           const sub = document.createElement("div");
           sub.className = "slot-sub";
-          sub.textContent = srv.description || "";
+          sub.id = `server-sub-${idx}`;
+          sub.textContent = "Fetching live server info…";
 
           copy.appendChild(title);
           copy.appendChild(sub);
 
           const link = document.createElement("a");
           link.className = "join-btn";
-          link.href = srv.url || "#";
+          link.href = srv.url || `https://discord.gg/${code}`;
           link.target = "_blank";
           link.rel = "noopener noreferrer";
           link.textContent = srv.cta || "JOIN";
@@ -2999,8 +3076,18 @@
           row.appendChild(copy);
           row.appendChild(link);
           frag.appendChild(row);
+
+          syncServerInvite(idx, srv);
         });
+
         list.replaceChildren(frag);
+      }
+
+      function refreshServersInfo() {
+        const servers = Array.isArray(CONFIG.servers) ? CONFIG.servers : [];
+        servers.forEach((srv, idx) => {
+          syncServerInvite(idx, srv);
+        });
       }
 
       function renderFriendsSection() {
@@ -5173,6 +5260,7 @@
         PresenceController.startSocket();
         PresenceController.syncRest();
         FriendsPresence.syncAll();
+        refreshServersInfo();
         loadVisitCount(true);
         if (bgVideo && bgVideo.style.display !== "none") {
           bgVideo.play().catch(() => {});
@@ -5736,6 +5824,7 @@
         PresenceController.startSocket();
         PresenceController.syncRest();
         FriendsPresence.syncAll();
+        refreshServersInfo();
         loadVisitCount(true);
       }
 
@@ -5761,6 +5850,11 @@
         if (document.hidden) return;
         FriendsPresence.syncAll();
       }, 15000);
+
+      const serversPollTimer = setInterval(() => {
+        if (document.hidden) return;
+        refreshServersInfo();
+      }, 60000);
 
       const visitPollTimer = setInterval(() => {
         if (document.hidden) return;
@@ -5803,6 +5897,7 @@
         clearInterval(bioIntervalId);
         clearInterval(presenceWatchTimer);
         clearInterval(friendsPollTimer);
+        clearInterval(serversPollTimer);
         clearInterval(visitPollTimer);
         clearTimeout(nameTimerId);
         clearTimeout(bioFadeTimerId);
