@@ -1667,7 +1667,9 @@
         color: var(--line-dim);
         opacity: 0.38;
         transform: translate3d(0, var(--slide-y), 0);
-        will-change: transform, opacity;
+        transition:
+          color 180ms var(--ease-smooth),
+          opacity 180ms var(--ease-smooth);
         cursor: pointer;
         user-select: none;
       }
@@ -1718,6 +1720,7 @@
         --fill: 0%;
         display: inline;
         color: var(--line-dim);
+        transition: color 140ms var(--ease-smooth);
       }
 
       .lyric-line.is-active .lyric-word {
@@ -2270,9 +2273,9 @@
           sung: "#ffffff",
         },
         "Vonoff1700": {
-          swatch: "#38bdf8",
-          dim: "rgba(100, 150, 175, 0.36)",
-          mid: "rgba(56, 189, 248, 0.64)",
+          swatch: "#c084fc",
+          dim: "rgba(145, 110, 175, 0.36)",
+          mid: "rgba(192, 132, 252, 0.64)",
           sung: "#ffffff",
         },
         "Polo G": {
@@ -2297,21 +2300,21 @@
           sung: "#ffffff",
         },
         {
-          swatch: "#38bdf8",
-          dim: "rgba(100, 150, 175, 0.36)",
-          mid: "rgba(56, 189, 248, 0.64)",
-          sung: "#ffffff",
-        },
-        {
-          swatch: "#facc15",
-          dim: "rgba(165, 150, 90, 0.36)",
-          mid: "rgba(250, 204, 21, 0.64)",
-          sung: "#ffffff",
-        },
-        {
           swatch: "#c084fc",
           dim: "rgba(145, 110, 175, 0.36)",
           mid: "rgba(192, 132, 252, 0.64)",
+          sung: "#ffffff",
+        },
+        {
+          swatch: "#60a5fa",
+          dim: "rgba(96, 130, 175, 0.36)",
+          mid: "rgba(96, 165, 250, 0.64)",
+          sung: "#ffffff",
+        },
+        {
+          swatch: "#f87171",
+          dim: "rgba(175, 105, 105, 0.36)",
+          mid: "rgba(248, 113, 113, 0.64)",
           sung: "#ffffff",
         },
       ];
@@ -2359,7 +2362,8 @@
         ],
         counterNamespace: "mrleadoxy-com",
         counterKey: "visits",
-        lyricLeadInSec: 0.04,
+        lyricLeadInSec: 0.08,
+        instrumentalGapSec: 5.5,
         simultaneousAdlibEps: 0.05,
         playbackRates: [1.0, 1.15, 0.85],
         socials: [
@@ -2504,6 +2508,24 @@
         reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
       const OVERRIDE_STORAGE_KEY = "mrleadoxy_artist_overrides_v1";
+      const LYRIC_CACHE_STORAGE_KEY = "mrleadoxy_lyric_cache_v1";
+
+      function safeReadJson(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          if (!raw) return fallback;
+          const parsed = JSON.parse(raw);
+          return parsed && typeof parsed === "object" ? parsed : fallback;
+        } catch {
+          return fallback;
+        }
+      }
+
+      function safeWriteJson(key, value) {
+        try {
+          localStorage.setItem(key, JSON.stringify(value));
+        } catch {}
+      }
 
       function showToast(message) {
         const toast = $("toast");
@@ -3042,25 +3064,28 @@
         list.replaceChildren(frag);
       }
 
-      function loadArtistOverrides() {
-        try {
-          const raw = localStorage.getItem(OVERRIDE_STORAGE_KEY);
-          const parsed = raw ? JSON.parse(raw) : {};
-          return parsed && typeof parsed === "object" ? parsed : {};
-        } catch {
-          return {};
-        }
-      }
-
-      const artistOverridesBySong = loadArtistOverrides();
+      const artistOverridesBySong = safeReadJson(OVERRIDE_STORAGE_KEY, {});
+      const persistentLyricCache = safeReadJson(LYRIC_CACHE_STORAGE_KEY, {});
 
       function saveArtistOverrides() {
-        try {
-          localStorage.setItem(
-            OVERRIDE_STORAGE_KEY,
-            JSON.stringify(artistOverridesBySong),
-          );
-        } catch {}
+        safeWriteJson(OVERRIDE_STORAGE_KEY, artistOverridesBySong);
+      }
+
+      function savePersistentLyricEntry(cacheKey, entry) {
+        if (!cacheKey || !entry || !Array.isArray(entry.lines)) return;
+        persistentLyricCache[cacheKey] = {
+          synced: Boolean(entry.synced),
+          lines: entry.lines.slice(0, 260).map((l) => ({
+            time: l.time,
+            endTime: l.endTime,
+            text: l.text,
+            artist: l.artist,
+            isTagHit: Boolean(l.isTagHit),
+            vocalSpan: l.vocalSpan,
+            isAdlibStack: Boolean(l.isAdlibStack),
+          })),
+        };
+        safeWriteJson(LYRIC_CACHE_STORAGE_KEY, persistentLyricCache);
       }
 
       function splitSongArtists(song) {
@@ -3107,6 +3132,8 @@
       function sanitizeLyricText(rawText) {
         return String(rawText || "")
           .replace(/\[(?:censored|explicit|bleep|expletive)\]/gi, "")
+          .replace(/[’′`]/g, "'")
+          .replace(/[–—]/g, "-")
           .replace(/\s{2,}/g, " ")
           .trim();
       }
@@ -3230,6 +3257,14 @@
         pacingScratch: { progress: 0 },
 
         init() {
+          for (const [k, entry] of Object.entries(persistentLyricCache)) {
+            if (entry && Array.isArray(entry.lines)) {
+              this.cache.set(k, {
+                lines: entry.lines,
+                synced: Boolean(entry.synced),
+              });
+            }
+          }
           this.buildDropdown();
           this.bindEvents();
           this.syncMuteIcon();
@@ -3279,7 +3314,12 @@
 
         getPlaybackRate() {
           const rates = CONFIG.playbackRates || [1.0, 1.15, 0.85];
-          return rates[this.speedIndex] || 1.0;
+          const baseRate = rates[this.speedIndex] || 1.0;
+          const pacing =
+            this.currentSong && typeof this.currentSong.pacingMultiplier === "number"
+              ? this.currentSong.pacingMultiplier
+              : 1.0;
+          return Math.max(0.5, Math.min(2.0, baseRate * pacing));
         },
 
         buildDropdown() {
@@ -3505,7 +3545,7 @@
 
           return parsedLines.map((line, idx) => {
             const cue = this.extractArtistCue(line.text, song, songKey);
-            const cleanText = cue.text || line.text;
+            const cleanText = sanitizeLyricText(cue.text || line.text);
             const saved = this.getLineOverride(songKey, line, idx);
             const configLineArtist =
               perLineMap &&
@@ -4196,10 +4236,23 @@
             }
           }
 
+          const anchorLine = this.lines[anchor];
+          const gapThreshold =
+            (this.currentSong && this.currentSong.instrumentalGapSec) ||
+            CONFIG.instrumentalGapSec ||
+            5.5;
+          const anchorEnd =
+            typeof anchorLine.endTime === "number" && anchorLine.endTime > anchorLine.time
+              ? anchorLine.endTime
+              : anchorLine.time + (anchorLine.vocalSpan || 2.5);
+          if (probeTime - anchorEnd > gapThreshold) {
+            return [];
+          }
+
           const active = [anchor];
           for (let i = anchor - 1; i >= 0; i -= 1) {
             if (
-              Math.abs(this.lines[i].time - this.lines[anchor].time) <= eps
+              Math.abs(this.lines[i].time - anchorLine.time) <= eps
             ) {
               active.unshift(i);
             } else {
@@ -4621,8 +4674,10 @@
               : 0;
           if (dur > 0 && typeof item.duration === "number" && item.duration > 0) {
             const diff = Math.abs(item.duration - dur);
-            if (diff <= 3) score += 15;
-            else if (diff <= 10) score += 6;
+            if (diff <= 2) score += 20;
+            else if (diff <= 5) score += 12;
+            else if (diff <= 12) score += 4;
+            else score -= 8;
           }
 
           return score;
@@ -4655,10 +4710,17 @@
           );
 
           const api = buildUrl(["lrclib", "net"], "/api/");
+          const durSec =
+            Number.isFinite(songPlayer.duration) && songPlayer.duration > 0
+              ? Math.round(songPlayer.duration)
+              : null;
           const getParams = new URLSearchParams({
             artist_name: lookupArtist,
             track_name: song.title,
           });
+          if (durSec) {
+            getParams.set("duration", String(durSec));
+          }
           const searchParams = new URLSearchParams({
             q: `${lookupArtist} ${song.title}`.trim(),
           });
@@ -4666,16 +4728,30 @@
           try {
             let data = null;
             const res = await fetch(`${api}get?${getParams}`, {
+              headers: { "User-Agent": "MrLeadOxyProfile/1.0" },
               signal: AbortSignal.timeout
                 ? AbortSignal.timeout(5000)
                 : undefined,
             });
             if (res.ok) {
               data = await res.json();
+            } else if (durSec) {
+              const fallbackGet = new URLSearchParams({
+                artist_name: lookupArtist,
+                track_name: song.title,
+              });
+              const fbRes = await fetch(`${api}get?${fallbackGet}`, {
+                headers: { "User-Agent": "MrLeadOxyProfile/1.0" },
+                signal: AbortSignal.timeout
+                  ? AbortSignal.timeout(4000)
+                  : undefined,
+              });
+              if (fbRes.ok) data = await fbRes.json();
             }
 
             if (!data || !data.syncedLyrics) {
               const sRes = await fetch(`${api}search?${searchParams}`, {
+                headers: { "User-Agent": "MrLeadOxyProfile/1.0" },
                 signal: AbortSignal.timeout
                   ? AbortSignal.timeout(5000)
                   : undefined,
@@ -4715,6 +4791,7 @@
               const parsed = this.parseLrc(data.syncedLyrics, songKey, song);
               if (!parsed.length) throw new Error("Empty LRC");
               this.cache.set(cacheKey, { lines: parsed, synced: true });
+              savePersistentLyricEntry(cacheKey, { lines: parsed, synced: true });
               this.renderLines(parsed, true, token);
             } else if (data.plainLyrics) {
               const dur =
@@ -4742,6 +4819,7 @@
               );
               if (!plain.length) throw new Error("Empty plain");
               this.cache.set(cacheKey, { lines: plain, synced: true });
+              savePersistentLyricEntry(cacheKey, { lines: plain, synced: true });
               this.renderLines(plain, true, token);
             } else {
               throw new Error("Missing lyrics");
@@ -5079,6 +5157,7 @@
       MusicEngine.init();
 
       let rafEmber = null;
+      let resizeTimer = null;
       function initEmbers() {
         if (reducedMotion || !emberCanvas) return;
         const ctx = emberCanvas.getContext("2d");
@@ -5108,7 +5187,14 @@
         };
 
         resize();
-        window.addEventListener("resize", resize, { passive: true });
+        window.addEventListener(
+          "resize",
+          () => {
+            clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(resize, 120);
+          },
+          { passive: true },
+        );
 
         let lastEmberMs = 0;
         const step = (now) => {
@@ -5811,6 +5897,7 @@
         MusicEngine.stopAllMusicOnLeave();
         PresenceController.closeSocket();
         if (rafEmber !== null) cancelAnimationFrame(rafEmber);
+        clearTimeout(resizeTimer);
         clearInterval(clockIntervalId);
         clearInterval(bioIntervalId);
         clearInterval(presenceWatchTimer);
