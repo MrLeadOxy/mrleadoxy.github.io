@@ -2263,6 +2263,10 @@
         lyricLeadInSec: 0.04,
         simultaneousAdlibEps: 0.05,
         playbackRates: [1.0, 1.15, 0.85],
+        roblox: {
+          userId: "12158222683",
+          proxyUrl: "", // Paste your Cloudflare Worker URL here once deployed
+        },
         socials: [
           {
             label: "Discord",
@@ -2305,7 +2309,7 @@
           {
             badge: "RBLX",
             name: "Roblox",
-            detail: "Standby · Ready for live game feed",
+            detail: "ID 12158222683 · Add proxyUrl for live game",
             statusLabel: "STANDBY",
             live: false,
           },
@@ -2586,7 +2590,10 @@
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "profile-link";
-        btn.setAttribute("aria-label", `Go ${arrow === "↑" ? "up" : "down"} to ${text}`);
+        btn.setAttribute(
+          "aria-label",
+          `Go ${arrow === "↑" ? "up" : "down"} to ${text}`,
+        );
 
         const arw = document.createElement("span");
         arw.className = "profile-link-arrow";
@@ -2682,7 +2689,8 @@
 
           const pill = document.createElement("span");
           pill.className = game.live ? "status-pill is-live" : "status-pill";
-          pill.textContent = game.statusLabel || (game.live ? "LIVE" : "STANDBY");
+          pill.textContent =
+            game.statusLabel || (game.live ? "LIVE" : "STANDBY");
 
           row.appendChild(badge);
           row.appendChild(copy);
@@ -2800,6 +2808,56 @@
         });
         list.replaceChildren(frag);
       }
+
+      const RobloxPresence = {
+        applyGame(payload) {
+          if (!Array.isArray(CONFIG.games) || !CONFIG.games[0]) return;
+          const target = CONFIG.games[0];
+          const data = payload || {};
+          const userId = (CONFIG.roblox && CONFIG.roblox.userId) || "12158222683";
+
+          if (data.playing && data.gameName) {
+            target.name = data.gameName;
+            target.detail = data.placeId
+              ? `Playing live · Place ${data.placeId}`
+              : "Playing live on Roblox";
+            target.statusLabel = "LIVE";
+            target.live = true;
+          } else if (data.presenceType === 1) {
+            target.name = "Roblox";
+            target.detail = `Online · ID ${userId}`;
+            target.statusLabel = "ONLINE";
+            target.live = false;
+          } else {
+            target.name = "Roblox";
+            target.detail = `Standby · ID ${userId}`;
+            target.statusLabel = "STANDBY";
+            target.live = false;
+          }
+
+          renderGamesSection();
+        },
+
+        async sync() {
+          const cfg = CONFIG.roblox || {};
+          if (!cfg.userId || !cfg.proxyUrl) return;
+          try {
+            const sep = cfg.proxyUrl.includes("?") ? "&" : "?";
+            const res = await fetch(
+              `${cfg.proxyUrl}${sep}userId=${encodeURIComponent(cfg.userId)}&t=${Date.now()}`,
+              {
+                cache: "no-store",
+                signal: AbortSignal.timeout
+                  ? AbortSignal.timeout(4000)
+                  : undefined,
+              },
+            );
+            if (!res.ok) return;
+            const data = await res.json();
+            this.applyGame(data);
+          } catch {}
+        },
+      };
 
       function loadArtistOverrides() {
         try {
@@ -3270,7 +3328,9 @@
             const cleanText = cue.text || line.text;
             const saved = this.getLineOverride(songKey, line, idx);
             const configLineArtist =
-              perLineMap && typeof perLineMap[idx] === "string" && perLineMap[idx].trim()
+              perLineMap &&
+              typeof perLineMap[idx] === "string" &&
+              perLineMap[idx].trim()
                 ? perLineMap[idx].trim()
                 : null;
             const winArtist = this.getWindowArtist(song, line.time);
@@ -4031,7 +4091,8 @@
           const out = this.pacingScratch;
           const model = line && line.wordModel;
           const totalWeight = model ? model.totalWeight : 1;
-          const lineStart = line && typeof line.time === "number" ? line.time : 0;
+          const lineStart =
+            line && typeof line.time === "number" ? line.time : 0;
           const rawSpan =
             line && typeof line.endTime === "number" && line.endTime > lineStart
               ? line.endTime - lineStart
@@ -4921,6 +4982,7 @@
         hasEntered = true;
         PresenceController.startSocket();
         PresenceController.syncRest();
+        RobloxPresence.sync();
         FriendsPresence.syncAll();
         loadVisitCount(true);
         if (bgVideo && bgVideo.style.display !== "none") {
@@ -5484,12 +5546,14 @@
         updateClock();
         PresenceController.startSocket();
         PresenceController.syncRest();
+        RobloxPresence.sync();
         FriendsPresence.syncAll();
         loadVisitCount(true);
       }
 
       PresenceController.syncRest();
       PresenceController.startSocket();
+      RobloxPresence.sync();
       FriendsPresence.syncAll();
       loadVisitCount(false);
 
@@ -5505,6 +5569,11 @@
           PresenceController.syncRest();
         }
       }, 2500);
+
+      const robloxPollTimer = setInterval(() => {
+        if (document.hidden) return;
+        RobloxPresence.sync();
+      }, 15000);
 
       const friendsPollTimer = setInterval(() => {
         if (document.hidden) return;
@@ -5550,6 +5619,7 @@
         clearInterval(clockIntervalId);
         clearInterval(bioIntervalId);
         clearInterval(presenceWatchTimer);
+        clearInterval(robloxPollTimer);
         clearInterval(friendsPollTimer);
         clearInterval(visitPollTimer);
         clearTimeout(nameTimerId);
