@@ -782,156 +782,185 @@
         gap: 8px;
       }
 
-      /* Curated Games Board Showcase */
-      .games-board {
+      /* Games Photo List Showcase */
+      .games-list-wrap {
         display: flex;
         flex-direction: column;
-        gap: 10px;
+        gap: 9px;
       }
 
-      .board-label-row {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 8px;
-        color: var(--accent-2);
-        font: 600 0.56rem var(--mono);
-        letter-spacing: 0.12em;
-        text-transform: uppercase;
-      }
-
-      .featured-game-card {
+      .game-photo-row {
+        position: relative;
         display: grid;
-        grid-template-columns: 74px minmax(0, 1fr);
-        gap: 12px;
+        grid-template-columns: 76px minmax(0, 1fr) auto;
         align-items: center;
-        padding: 11px;
-        border: 1px solid rgba(251, 146, 60, 0.42);
-        border-radius: 15px;
+        gap: 11px;
+        padding: 9px 11px;
+        border: 1px solid rgba(234, 88, 12, 0.28);
+        border-radius: 16px;
         background: linear-gradient(
           145deg,
-          rgba(234, 88, 12, 0.14),
-          rgba(255, 255, 255, 0.03)
+          rgba(255, 255, 255, 0.045),
+          rgba(234, 88, 12, 0.05) 65%,
+          rgba(16, 10, 7, 0.96)
+        );
+        box-shadow:
+          0 10px 24px rgba(0, 0, 0, 0.45),
+          inset 0 1px rgba(255, 237, 213, 0.05);
+        transition:
+          transform 0.16s var(--ease-smooth),
+          border-color 0.16s ease,
+          background 0.16s ease,
+          box-shadow 0.16s ease;
+      }
+
+      .game-photo-row:hover {
+        transform: translate3d(0, -2px, 0);
+        border-color: rgba(251, 146, 60, 0.62);
+        background: linear-gradient(
+          145deg,
+          rgba(234, 88, 12, 0.15),
+          rgba(255, 255, 255, 0.04) 60%,
+          rgba(20, 12, 8, 0.98)
+        );
+        box-shadow:
+          0 14px 28px rgba(0, 0, 0, 0.58),
+          0 0 18px rgba(234, 88, 12, 0.16);
+      }
+
+      .game-photo-row.is-primary {
+        border-color: rgba(251, 146, 60, 0.46);
+        background: linear-gradient(
+          145deg,
+          rgba(234, 88, 12, 0.16),
+          rgba(124, 45, 18, 0.08) 60%,
+          rgba(16, 10, 7, 0.98)
         );
       }
 
-      .game-art-box {
+      .game-thumb-frame {
+        position: relative;
+        width: 76px;
+        height: 54px;
+        border-radius: 11px;
+        overflow: hidden;
+        flex: 0 0 auto;
+        border: 1px solid rgba(251, 146, 60, 0.38);
+        background: linear-gradient(
+          145deg,
+          rgba(234, 88, 12, 0.24),
+          rgba(124, 45, 18, 0.16) 55%,
+          rgba(11, 9, 13, 0.98)
+        );
         display: grid;
         place-items: center;
-        width: 100%;
-        aspect-ratio: 1 / 1;
-        border-radius: 11px;
-        border: 1px solid rgba(234, 88, 12, 0.36);
-        background: linear-gradient(
-          150deg,
-          rgba(234, 88, 12, 0.25),
-          rgba(124, 45, 18, 0.16) 60%,
-          rgba(12, 10, 14, 0.96)
-        );
-        color: var(--accent-3);
-        font: 700 0.64rem var(--mono);
-        letter-spacing: 0.06em;
-        text-align: center;
-        padding: 6px;
-        overflow: hidden;
+        box-shadow: 0 6px 14px rgba(0, 0, 0, 0.5);
       }
 
-      .game-art-box img {
+      .game-thumb-frame img {
         width: 100%;
         height: 100%;
         object-fit: cover;
         display: block;
       }
 
-      .featured-game-title {
-        font-size: 0.95rem;
-        font-weight: 700;
-        color: #ffffff;
-        line-height: 1.25;
+      .game-thumb-fallback {
+        padding: 4px;
+        color: var(--accent-3);
+        font: 700 0.6rem var(--mono);
+        letter-spacing: 0.07em;
+        text-align: center;
+        text-transform: uppercase;
       }
 
-      .featured-game-sub {
-        margin-top: 2px;
-        color: var(--muted);
-        font: 500 0.62rem var(--mono);
-      }
-
-      .vibe-chip-row {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 5px;
-        margin-top: 7px;
-      }
-
-      .vibe-chip {
-        padding: 2.5px 7px;
-        border-radius: 999px;
-        border: 1px solid rgba(234, 88, 12, 0.32);
-        background: rgba(255, 255, 255, 0.04);
-        color: #f6ede6;
-        font: 600 0.52rem var(--mono);
-        letter-spacing: 0.05em;
-      }
-
-      .games-like-grid {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 8px;
-      }
-
-      .like-game-tile {
+      .game-info-col {
+        min-width: 0;
         display: flex;
         flex-direction: column;
-        gap: 6px;
-        padding: 8px;
-        border: 1px solid rgba(234, 88, 12, 0.26);
-        border-radius: 13px;
-        background: linear-gradient(
-          145deg,
-          rgba(255, 255, 255, 0.04),
-          rgba(234, 88, 12, 0.04)
-        );
-        transition:
-          transform 0.16s var(--ease-smooth),
-          border-color 0.16s ease,
-          background 0.16s ease;
+        gap: 3px;
       }
 
-      .like-game-tile:hover {
-        transform: translate3d(0, -1px, 0);
-        border-color: rgba(251, 146, 60, 0.55);
-        background: rgba(234, 88, 12, 0.09);
-      }
-
-      .like-game-tile .game-art-box {
-        aspect-ratio: 4 / 3;
-      }
-
-      .like-game-name {
-        font-size: 0.78rem;
+      .game-name-line {
+        font-size: 0.9rem;
         font-weight: 700;
         color: #ffffff;
+        letter-spacing: -0.015em;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
       }
 
-      .like-game-meta {
+      .game-sub-line {
         color: var(--muted);
-        font: 500 0.54rem var(--mono);
+        font: 500 0.6rem var(--mono);
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
       }
 
-      @media (max-width: 420px) {
-        .featured-game-card {
+      .game-badge-pill {
+        flex: 0 0 auto;
+        padding: 4px 8px;
+        border-radius: 999px;
+        border: 1px solid rgba(251, 146, 60, 0.42);
+        background: rgba(234, 88, 12, 0.18);
+        color: var(--accent-3);
+        font: 600 0.54rem var(--mono);
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      @media (max-width: 400px) {
+        .game-photo-row {
           grid-template-columns: 64px minmax(0, 1fr);
-          gap: 10px;
+          gap: 9px;
         }
-        .games-like-grid {
-          grid-template-columns: 1fr;
+        .game-thumb-frame {
+          width: 64px;
+          height: 48px;
         }
+        .game-badge-pill {
+          grid-column: 1 / -1;
+          justify-self: start;
+        }
+      }
+
+      .about-panel {
+        padding: 14px;
+        border-radius: 15px;
+        border: 1px solid rgba(234, 88, 12, 0.26);
+        background: linear-gradient(
+          160deg,
+          rgba(255, 255, 255, 0.032),
+          rgba(234, 88, 12, 0.03)
+        );
+      }
+
+      .about-body {
+        margin: 0;
+        color: #f1eeeb;
+        font-size: 0.86rem;
+        line-height: 1.55;
+        text-align: center;
+      }
+
+      .about-tags {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 6px;
+        margin-top: 11px;
+      }
+
+      .about-tag {
+        padding: 4px 9px;
+        border-radius: 999px;
+        border: 1px solid rgba(234, 88, 12, 0.36);
+        background: rgba(234, 88, 12, 0.14);
+        color: var(--accent-3);
+        font: 600 0.56rem var(--mono);
+        letter-spacing: 0.07em;
+        text-transform: uppercase;
       }
 
       .slot-row {
@@ -997,44 +1026,6 @@
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
-      }
-
-      .about-panel {
-        padding: 14px;
-        border-radius: 15px;
-        border: 1px solid rgba(234, 88, 12, 0.26);
-        background: linear-gradient(
-          160deg,
-          rgba(255, 255, 255, 0.032),
-          rgba(234, 88, 12, 0.03)
-        );
-      }
-
-      .about-body {
-        margin: 0;
-        color: #f1eeeb;
-        font-size: 0.86rem;
-        line-height: 1.55;
-        text-align: center;
-      }
-
-      .about-tags {
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: center;
-        gap: 6px;
-        margin-top: 11px;
-      }
-
-      .about-tag {
-        padding: 4px 9px;
-        border-radius: 999px;
-        border: 1px solid rgba(234, 88, 12, 0.36);
-        background: rgba(234, 88, 12, 0.14);
-        color: var(--accent-3);
-        font: 600 0.56rem var(--mono);
-        letter-spacing: 0.07em;
-        text-transform: uppercase;
       }
 
       .join-btn {
@@ -2013,11 +2004,11 @@
       </main>
     </section>
 
-    <!-- 2. CURATED GAMES SHOWCASE -->
+    <!-- 2. GAMES PHOTO LIST -->
     <section class="page-section" id="games-section">
       <div class="glass-card" id="games-card">
-        <div class="topline">games in rotation</div>
-        <div class="games-board" id="games-list"></div>
+        <div class="topline">games i play</div>
+        <div class="games-list-wrap" id="games-list"></div>
         <div
           class="section-nav-row"
           data-section-nav="games-section"
@@ -2396,35 +2387,40 @@
         lyricLeadInSec: 0.04,
         simultaneousAdlibEps: 0.05,
         playbackRates: [1.0, 1.15, 0.85],
-        gamesBoard: {
-          featured: {
-            artLabel: "GTA V",
-            artUrl: "",
+        gamesList: [
+          {
             title: "Grand Theft Auto V Enhanced",
-            subtitle: "PS5 · Mainline Rotation",
-            tags: ["In Rotation", "PS5", "Open World"],
+            subtitle: "PS5 · Open World Mainline",
+            badge: "MAIN",
+            primary: true,
+            fallbackText: "GTA V",
+            photoUrl: "",
           },
-          likes: [
-            {
-              artLabel: "RBLX",
-              artUrl: "",
-              title: "Roblox",
-              meta: "ID 12158222683 · PS5/Phone",
-            },
-            {
-              artLabel: "MC",
-              artUrl: "",
-              title: "Minecraft",
-              meta: "Sandbox · Late Nights",
-            },
-            {
-              artLabel: "PS5",
-              artUrl: "",
-              title: "PS5 Rotation",
-              meta: "Curated Console Picks",
-            },
-          ],
-        },
+          {
+            title: "Roblox",
+            subtitle: "ID 12158222683 · PS5 & Mobile",
+            badge: "ROBLOX",
+            primary: false,
+            fallbackText: "RBLX",
+            photoUrl: "",
+          },
+          {
+            title: "Minecraft",
+            subtitle: "Sandbox · Late Night Sessions",
+            badge: "SANDBOX",
+            primary: false,
+            fallbackText: "MC",
+            photoUrl: "",
+          },
+          {
+            title: "PS5 Rotation",
+            subtitle: "Console Picks & Co-op Runs",
+            badge: "PS5",
+            primary: false,
+            fallbackText: "PS5",
+            photoUrl: "",
+          },
+        ],
         socials: [
           {
             label: "Discord",
@@ -2796,109 +2792,76 @@
         setActiveCardState(currentSectionId);
       }
 
-      function createGameArtwork(item) {
-        const box = document.createElement("div");
-        box.className = "game-art-box";
-        if (item && item.artUrl) {
+      function createGameThumb(game) {
+        const frame = document.createElement("div");
+        frame.className = "game-thumb-frame";
+
+        const fallback = document.createElement("span");
+        fallback.className = "game-thumb-fallback";
+        fallback.textContent = game.fallbackText || game.title || "GAME";
+
+        const url = String(game.photoUrl || "").trim();
+        if (url) {
           const img = document.createElement("img");
-          img.src = item.artUrl;
-          img.alt = item.title || item.artLabel || "Game cover";
+          img.src = url;
+          img.alt = game.title || "Game photo";
           img.loading = "lazy";
-          box.appendChild(img);
+          img.addEventListener(
+            "error",
+            () => {
+              img.remove();
+              frame.appendChild(fallback);
+            },
+            { once: true },
+          );
+          frame.appendChild(img);
         } else {
-          box.textContent = (item && (item.artLabel || item.title)) || "GAME";
+          frame.appendChild(fallback);
         }
-        return box;
+
+        return frame;
       }
 
       function renderGamesSection() {
-        const container = $("games-list");
-        if (!container) return;
-        const board = CONFIG.gamesBoard || {};
-        const featured = board.featured || {
-          artLabel: "GTA V",
-          title: "Grand Theft Auto V Enhanced",
-          subtitle: "PS5 · Top Pick",
-          tags: ["In Rotation", "PS5"],
-        };
-        const likes = Array.isArray(board.likes) ? board.likes : [];
-
+        const list = $("games-list");
+        if (!list) return;
+        const items = Array.isArray(CONFIG.gamesList) ? CONFIG.gamesList : [];
         const frag = document.createDocumentFragment();
 
-        const topHeader = document.createElement("div");
-        topHeader.className = "board-label-row";
-        const topLeft = document.createElement("span");
-        topLeft.textContent = "FAVORITE GAME";
-        const topRight = document.createElement("span");
-        topRight.textContent = "CURATED PICK";
-        topHeader.appendChild(topLeft);
-        topHeader.appendChild(topRight);
+        items.forEach((game) => {
+          const row = document.createElement("article");
+          row.className = game.primary
+            ? "game-photo-row is-primary"
+            : "game-photo-row";
 
-        const featCard = document.createElement("div");
-        featCard.className = "featured-game-card";
-        featCard.appendChild(createGameArtwork(featured));
+          row.appendChild(createGameThumb(game));
 
-        const featBody = document.createElement("div");
-        const featTitle = document.createElement("div");
-        featTitle.className = "featured-game-title";
-        featTitle.textContent = featured.title || "Favorite Game";
+          const infoCol = document.createElement("div");
+          infoCol.className = "game-info-col";
 
-        const featSub = document.createElement("div");
-        featSub.className = "featured-game-sub";
-        featSub.textContent = featured.subtitle || "";
+          const titleEl = document.createElement("div");
+          titleEl.className = "game-name-line";
+          titleEl.textContent = game.title || "Game";
 
-        featBody.appendChild(featTitle);
-        featBody.appendChild(featSub);
+          const subEl = document.createElement("div");
+          subEl.className = "game-sub-line";
+          subEl.textContent = game.subtitle || "";
 
-        if (Array.isArray(featured.tags) && featured.tags.length > 0) {
-          const chipRow = document.createElement("div");
-          chipRow.className = "vibe-chip-row";
-          featured.tags.forEach((tagText) => {
-            const chip = document.createElement("span");
-            chip.className = "vibe-chip";
-            chip.textContent = tagText;
-            chipRow.appendChild(chip);
-          });
-          featBody.appendChild(chipRow);
-        }
+          infoCol.appendChild(titleEl);
+          infoCol.appendChild(subEl);
+          row.appendChild(infoCol);
 
-        featCard.appendChild(featBody);
+          if (game.badge) {
+            const badgeEl = document.createElement("span");
+            badgeEl.className = "game-badge-pill";
+            badgeEl.textContent = game.badge;
+            row.appendChild(badgeEl);
+          }
 
-        const likesHeader = document.createElement("div");
-        likesHeader.className = "board-label-row";
-        const likesLeft = document.createElement("span");
-        likesLeft.textContent = "GAMES I LIKE";
-        const likesRight = document.createElement("span");
-        likesRight.textContent = "STATIC ROTATION";
-        likesHeader.appendChild(likesLeft);
-        likesHeader.appendChild(likesRight);
-
-        const grid = document.createElement("div");
-        grid.className = "games-like-grid";
-
-        likes.forEach((item) => {
-          const tile = document.createElement("article");
-          tile.className = "like-game-tile";
-          tile.appendChild(createGameArtwork(item));
-
-          const nameEl = document.createElement("div");
-          nameEl.className = "like-game-name";
-          nameEl.textContent = item.title || "Game";
-
-          const metaEl = document.createElement("div");
-          metaEl.className = "like-game-meta";
-          metaEl.textContent = item.meta || "";
-
-          tile.appendChild(nameEl);
-          tile.appendChild(metaEl);
-          grid.appendChild(tile);
+          frag.appendChild(row);
         });
 
-        frag.appendChild(topHeader);
-        frag.appendChild(featCard);
-        frag.appendChild(likesHeader);
-        frag.appendChild(grid);
-        container.replaceChildren(frag);
+        list.replaceChildren(frag);
       }
 
       function renderAboutSection() {
