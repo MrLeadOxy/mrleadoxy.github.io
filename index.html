@@ -794,60 +794,56 @@
         text-align: center;
       }
 
+      .about-statement {
+        padding: 15px 16px;
+        border-radius: 16px;
+        border: 1px solid rgba(234, 88, 12, 0.24);
+        background:
+          radial-gradient(
+            ellipse 80% 70% at 50% 0%,
+            rgba(234, 88, 12, 0.11),
+            transparent 70%
+          ),
+          rgba(255, 255, 255, 0.025);
+      }
+
       .about-bio-text {
-        margin: 4px auto 14px;
-        max-width: 33ch;
-        color: #f3efeb;
-        font-size: 0.86rem;
+        margin: 0 auto;
+        max-width: 31ch;
+        color: #f5f2ee;
+        font-size: 0.88rem;
         font-weight: 500;
-        line-height: 1.58;
+        line-height: 1.62;
         letter-spacing: -0.01em;
       }
 
-      .about-stats {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
+      .about-focus-row {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 7px;
+        margin-top: 12px;
+      }
+
+      .about-focus-chip {
+        display: inline-flex;
+        align-items: center;
         gap: 6px;
-        padding: 10px 6px;
-        border-radius: 14px;
-        border: 1px solid rgba(234, 88, 12, 0.22);
-        background: linear-gradient(
-          155deg,
-          rgba(255, 255, 255, 0.035),
-          rgba(234, 88, 12, 0.04)
-        );
+        padding: 5px 11px;
+        border-radius: 999px;
+        border: 1px solid rgba(251, 146, 60, 0.28);
+        background: rgba(234, 88, 12, 0.09);
+        color: var(--accent-3);
+        font: 600 0.58rem var(--mono);
+        letter-spacing: 0.05em;
       }
 
-      .about-stat {
-        position: relative;
-        padding: 2px 6px;
-      }
-
-      .about-stat + .about-stat::before {
-        content: "";
-        position: absolute;
-        left: -3px;
-        top: 18%;
-        bottom: 18%;
-        width: 1px;
-        background: rgba(234, 88, 12, 0.22);
-      }
-
-      .about-stat-label {
-        color: var(--muted);
-        font: 600 0.5rem var(--mono);
-        letter-spacing: 0.1em;
-        text-transform: uppercase;
-      }
-
-      .about-stat-val {
-        margin-top: 3px;
-        color: #ffffff;
-        font-size: 0.72rem;
-        font-weight: 700;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
+      .about-focus-dot {
+        width: 5px;
+        height: 5px;
+        border-radius: 50%;
+        background: var(--accent-2);
+        box-shadow: 0 0 6px var(--accent-2);
       }
 
       .server-card {
@@ -1931,14 +1927,6 @@
         .spotify-card {
           padding: 11px 11px 10px;
         }
-        .about-stats {
-          grid-template-columns: 1fr;
-          gap: 8px;
-          padding: 10px 12px;
-        }
-        .about-stat + .about-stat::before {
-          display: none;
-        }
         .socials {
           gap: 7px;
         }
@@ -2086,9 +2074,10 @@
       <div class="glass-card" id="about-card">
         <div class="topline">about me</div>
 
-        <p class="about-bio-text" id="about-bio"></p>
-
-        <div class="about-stats" id="about-stats"></div>
+        <div class="about-statement">
+          <p class="about-bio-text" id="about-bio"></p>
+          <div class="about-focus-row" id="about-focus"></div>
+        </div>
 
         <div
           class="section-nav-row"
@@ -2507,12 +2496,8 @@
           },
         ],
         about: {
-          bio: "Just someone who likes building things, hopping on games, and keeping life low-key.",
-          stats: [
-            { label: "State", value: "Indiana" },
-            { label: "Vibe", value: "Chill · Real" },
-            { label: "DMs", value: "Open" },
-          ],
+          bio: "Always tinkering with new web projects, tweaking UI details, and unwinding with games after hours.",
+          focus: ["Web & UI", "PC Gaming"],
         },
         servers: [
           {
@@ -2859,33 +2844,32 @@
       function renderAboutSection() {
         const aboutCfg = CONFIG.about || {};
         const bioEl = $("about-bio");
-        const statsEl = $("about-stats");
+        const focusEl = $("about-focus");
 
         if (bioEl) {
           bioEl.textContent = aboutCfg.bio || "";
         }
 
-        if (statsEl) {
-          const items = Array.isArray(aboutCfg.stats) ? aboutCfg.stats : [];
+        if (focusEl) {
+          const items = Array.isArray(aboutCfg.focus) ? aboutCfg.focus : [];
           const frag = document.createDocumentFragment();
-          items.forEach((item) => {
-            const tile = document.createElement("div");
-            tile.className = "about-stat";
+          items.forEach((label) => {
+            const chip = document.createElement("span");
+            chip.className = "about-focus-chip";
 
-            const lbl = document.createElement("div");
-            lbl.className = "about-stat-label";
-            lbl.textContent = item.label || "";
+            const dot = document.createElement("span");
+            dot.className = "about-focus-dot";
+            dot.setAttribute("aria-hidden", "true");
 
-            const val = document.createElement("div");
-            val.className = "about-stat-val";
-            val.textContent = item.value || "";
+            const text = document.createElement("span");
+            text.textContent = label;
 
-            tile.appendChild(lbl);
-            tile.appendChild(val);
-            frag.appendChild(tile);
+            chip.appendChild(dot);
+            chip.appendChild(text);
+            frag.appendChild(chip);
           });
-          statsEl.replaceChildren(frag);
-          statsEl.hidden = items.length === 0;
+          focusEl.replaceChildren(frag);
+          focusEl.hidden = items.length === 0;
         }
       }
 
