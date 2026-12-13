@@ -1683,7 +1683,7 @@
         border-color: var(--accent-2);
       }
 
-      /* Apple Music-inspired lyric stage: softer ambient glow, feathered edges, damped motion */
+      /* Smooth Apple Music-like lyric stage: no blur churn, steady scroll & clean word wipe */
       .lyrics-box {
         position: relative;
         overflow-y: auto;
@@ -1695,12 +1695,12 @@
         background:
           radial-gradient(
             ellipse 76% 52% at 50% 50%,
-            rgba(251, 146, 60, calc(0.08 + var(--vocal-energy) * 0.14)),
-            rgba(124, 45, 18, calc(0.04 + var(--low-energy) * 0.08)) 55%,
+            rgba(251, 146, 60, calc(0.08 + var(--vocal-energy) * 0.12)),
+            rgba(124, 45, 18, calc(0.04 + var(--low-energy) * 0.07)) 55%,
             transparent 78%
           ),
-          rgba(12, 10, 12, 0.84);
-        backdrop-filter: blur(16px) saturate(1.3);
+          rgba(12, 10, 12, 0.86);
+        backdrop-filter: blur(16px) saturate(1.25);
         box-shadow:
           inset 0 1px rgba(255, 237, 213, 0.08),
           inset 0 0 36px rgba(0, 0, 0, 0.42);
@@ -1764,13 +1764,12 @@
         line-height: 1.42;
         letter-spacing: -0.02em;
         color: var(--line-dim);
-        opacity: 0.34;
+        opacity: 0.36;
         transform-origin: center center;
         transform: translate3d(0, var(--slide-y), 0) scale(var(--line-scale));
         transition:
-          color 240ms var(--ease-smooth),
-          opacity 240ms var(--ease-smooth),
-          filter 240ms var(--ease-smooth);
+          color 280ms var(--ease-smooth),
+          opacity 280ms var(--ease-smooth);
         cursor: pointer;
         user-select: none;
       }
@@ -1779,7 +1778,6 @@
         --slide-y: 0px;
         --line-scale: 1;
         opacity: 0.96;
-        filter: none;
         border-radius: 9px;
         margin-bottom: 3px;
         border: 1px dashed var(--line-mid);
@@ -1793,34 +1791,30 @@
       .lyric-line.is-near {
         --line-scale: 0.992;
         color: var(--line-mid);
-        opacity: 0.64;
-        filter: blur(0.15px);
+        opacity: 0.66;
       }
 
       .lyric-line.is-past {
-        --line-scale: 0.98;
+        --line-scale: 0.982;
         color: var(--line-mid);
-        opacity: 0.42;
-        filter: blur(0.25px);
+        opacity: 0.44;
       }
 
       .lyric-line.is-far {
-        --line-scale: 0.965;
+        --line-scale: 0.968;
         color: var(--line-dim);
-        opacity: 0.2;
-        filter: blur(0.45px);
+        opacity: 0.24;
       }
 
       .lyric-line.is-active,
       .lyric-line.is-active.is-vocal-hold,
       .lyric-line.is-tag-hit.is-active {
-        --line-scale: 1.032;
+        --line-scale: 1.03;
         color: var(--line-sung);
         opacity: 1;
-        filter: none;
         text-shadow:
-          0 0 22px color-mix(in srgb, var(--line-mid) 42%, transparent),
-          0 4px 16px rgba(0, 0, 0, 0.45);
+          0 0 20px color-mix(in srgb, var(--line-mid) 36%, transparent),
+          0 3px 12px rgba(0, 0, 0, 0.4);
       }
 
       .lyric-line.is-adlib-stack {
@@ -1832,24 +1826,19 @@
 
       .lyric-word {
         --fill: 0%;
-        --word-lift: 0px;
-        --word-scale: 1;
         display: inline-block;
         color: var(--line-mid);
         transform-origin: center bottom;
-        transform: translate3d(0, var(--word-lift), 0) scale(var(--word-scale));
-        transition:
-          color 180ms var(--ease-smooth),
-          transform 160ms var(--ease-spring);
+        transform: translate3d(0, 0, 0) scale(1);
+        transition: color 200ms var(--ease-smooth);
       }
 
       .lyric-line.is-active .lyric-word {
         background-image: linear-gradient(
           90deg,
           var(--line-sung) 0%,
-          var(--line-sung) max(0%, calc(var(--fill) - 10%)),
-          color-mix(in srgb, var(--line-sung) 76%, var(--line-mid)) var(--fill),
-          var(--line-mid) min(100%, calc(var(--fill) + 12%)),
+          var(--line-sung) max(0%, calc(var(--fill) - 4%)),
+          var(--line-mid) min(100%, calc(var(--fill) + 4%)),
           var(--line-mid) 100%
         );
         -webkit-background-clip: text;
@@ -1857,16 +1846,9 @@
         color: transparent;
       }
 
-      .lyric-line.is-active .lyric-word.is-word-current {
-        --word-lift: -1.5px;
-        --word-scale: 1.035;
-      }
-
       .lyric-line.is-active.is-tag-hit .lyric-word,
       .lyric-line.is-active.is-instant .lyric-word {
-        --fill: 112%;
-        --word-lift: 0px;
-        --word-scale: 1;
+        --fill: 105%;
       }
 
       .lyric-line:hover,
@@ -1876,12 +1858,10 @@
         -webkit-background-clip: border-box;
         background-clip: border-box;
         opacity: 1;
-        filter: none;
       }
 
       .lyrics-box.is-user-scrolling .lyric-line:not(.is-active) {
         opacity: 0.88;
-        filter: none;
       }
 
       .music-footer-block {
@@ -2479,8 +2459,8 @@
       const BASE_SITE_DEEP = "#7c2d12";
       const BASE_SITE_GLOW = "rgba(234, 88, 12, 0.45)";
 
-      // Damped, unhurried Apple Music-like spring stiffness
-      const SPRING_STIFFNESS = 220;
+      // Smooth exponential scroll rate (1/sec) for steady, jitter-free Apple Music glide
+      const SCROLL_SMOOTH_RATE = 6.5;
 
       const CONFIG = {
         discordId: "304018371509485568",
@@ -2568,7 +2548,7 @@
             album: "JCYW2",
             meta: "2020 · STREET / PAIN",
             beatSensitivity: 1.0,
-            scrollLerp: SPRING_STIFFNESS,
+            scrollRate: SCROLL_SMOOTH_RATE,
             lyricOffsetSec: 0,
           },
           "pelle-coat": {
@@ -2578,7 +2558,7 @@
             album: "ALMOST HEALED",
             meta: "2023 · MELODIC PAIN",
             beatSensitivity: 0.96,
-            scrollLerp: SPRING_STIFFNESS,
+            scrollRate: SCROLL_SMOOTH_RATE,
             lyricOffsetSec: 0,
           },
           "opps-on-deck": {
@@ -2588,7 +2568,7 @@
             album: "#FMHFYH",
             meta: "2024 · CHICAGO DRILL",
             beatSensitivity: 1.02,
-            scrollLerp: SPRING_STIFFNESS,
+            scrollRate: SCROLL_SMOOTH_RATE,
             lyricOffsetSec: 0,
           },
         },
@@ -3196,6 +3176,26 @@
         list.replaceChildren(frag);
       }
 
+      const OVERRIDE_STORAGE_KEY = "mrleadoxy_artist_overrides_v1";
+      const LYRIC_CACHE_STORAGE_KEY = "mrleadoxy_lyric_cache_v3";
+
+      function safeReadJson(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          if (!raw) return fallback;
+          const parsed = JSON.parse(raw);
+          return parsed && typeof parsed === "object" ? parsed : fallback;
+        } catch {
+          return fallback;
+        }
+      }
+
+      function safeWriteJson(key, value) {
+        try {
+          localStorage.setItem(key, JSON.stringify(value));
+        } catch {}
+      }
+
       const artistOverridesBySong = safeReadJson(OVERRIDE_STORAGE_KEY, {});
       const persistentLyricCache = safeReadJson(LYRIC_CACHE_STORAGE_KEY, {});
 
@@ -3300,7 +3300,6 @@
         return Number(m[1]) * 60 + Number(m[2]) + ms / 1000;
       }
 
-      // Supports Enhanced LRC inline word timestamps like `<00:12.47>word`
       function extractEnhancedWordPairs(rawLineText, fallbackStartSec, fallbackEndSec) {
         const text = String(rawLineText || "").trim();
         const tagMatches = Array.from(
@@ -3352,8 +3351,6 @@
           return {
             tokens: [],
             weights: [],
-            wordStarts: [],
-            wordEnds: [],
             totalWeight: 1,
             pairs: null,
           };
@@ -3375,17 +3372,6 @@
         }
 
         const safeTotal = Math.max(0.5, totalWeight);
-        const wordStarts = new Array(tokens.length);
-        const wordEnds = new Array(tokens.length);
-        let cursorFrac = 0;
-
-        for (let idx = 0; idx < tokens.length; idx += 1) {
-          const frac = weights[idx] / safeTotal;
-          wordStarts[idx] = cursorFrac;
-          wordEnds[idx] = Math.min(1, cursorFrac + frac);
-          cursorFrac += frac;
-        }
-
         const pairs =
           Array.isArray(customPairs) && customPairs.length === tokens.length
             ? customPairs
@@ -3394,8 +3380,6 @@
         return {
           tokens,
           weights,
-          wordStarts,
-          wordEnds,
           totalWeight: safeTotal,
           lineDurationSec,
           pairs,
@@ -3443,13 +3427,11 @@
         lyricPulse: 0,
 
         targetScrollTop: 0,
-        scrollVel: 0,
         hasTargetScroll: false,
-        lineSlideOffsets: [],
-        lineSlideVelocities: [],
         lines: [],
         lineEls: [],
         wordSpans: [],
+        prevActiveIndices: [],
         cache: new Map(),
         audioCtx: null,
         analyser: null,
@@ -3463,7 +3445,6 @@
         specBins: new Float32Array(36).fill(0),
         peakBins: new Float32Array(36).fill(0),
         bandsScratch: { overall: 0, low: 0, vocal: 0, air: 0 },
-        pacingScratch: { progress: 0, activeWordIdx: -1, activeWordLocalFrac: 0 },
 
         init() {
           for (const [k, entry] of Object.entries(persistentLyricCache)) {
@@ -4419,7 +4400,6 @@
           this.stopLoop();
           this.clearManualScroll();
           this.hasTargetScroll = false;
-          this.scrollVel = 0;
           this.lastCenteredAnchor = -1;
           this.lastStateKey = "";
           this.lastSec = -1;
@@ -4446,17 +4426,16 @@
 
         markManualScroll() {
           this.hasTargetScroll = false;
-          this.scrollVel = 0;
-          this.manualScrollUntil = Date.now() + 850;
+          this.manualScrollUntil = Date.now() + 900;
           lyricsBox.classList.add("is-user-scrolling");
           clearTimeout(this.manualScrollTimer);
           this.manualScrollTimer = setTimeout(() => {
             lyricsBox.classList.remove("is-user-scrolling");
             this.lastCenteredAnchor = -1;
             if (this.autoLock && !this.tagMode) {
-              this.syncLyrics(false, this.getExactTime());
+              this.syncLyrics(true, this.getExactTime());
             }
-          }, 850);
+          }, 900);
         },
 
         clearManualScroll() {
@@ -4554,28 +4533,42 @@
             el.classList.toggle("is-near", isNear);
             el.classList.toggle("is-far", isFar);
             el.classList.toggle("is-tag-hit", Boolean(line && line.isTagHit));
+          }
 
-            if (!isActive && this.wordSpans[i]) {
-              const filled = hasActive && i < minA;
-              const targetFill = filled ? "112%" : "0%";
-              const spans = this.wordSpans[i];
-              for (let s = 0; s < spans.length; s += 1) {
-                const span = spans[s];
-                if (span._lastFill !== targetFill) {
-                  span._lastFill = targetFill;
-                  span.style.setProperty("--fill", targetFill);
-                }
-                if (span._isCurrent) {
-                  span._isCurrent = false;
-                  span.classList.remove("is-word-current");
-                }
+          for (let p = 0; p < this.prevActiveIndices.length; p += 1) {
+            const prevIdx = this.prevActiveIndices[p];
+            if (activeIndices.indexOf(prevIdx) !== -1) continue;
+            const spans = this.wordSpans[prevIdx];
+            if (!spans) continue;
+            const targetFill = prevIdx < minA ? "105%" : "0%";
+            for (let s = 0; s < spans.length; s += 1) {
+              const span = spans[s];
+              if (span._lastFill !== targetFill) {
+                span._lastFill = targetFill;
+                span.style.setProperty("--fill", targetFill);
               }
             }
           }
+
+          for (let i = 0; i < this.wordSpans.length; i += 1) {
+            if (activeIndices.indexOf(i) !== -1) continue;
+            if (this.prevActiveIndices.indexOf(i) !== -1) continue;
+            const spans = this.wordSpans[i];
+            if (!spans) continue;
+            const targetFill = hasActive && i < minA ? "105%" : "0%";
+            for (let s = 0; s < spans.length; s += 1) {
+              const span = spans[s];
+              if (span._lastFill !== targetFill) {
+                span._lastFill = targetFill;
+                span.style.setProperty("--fill", targetFill);
+              }
+            }
+          }
+
+          this.prevActiveIndices = activeIndices.slice();
         },
 
-        computeLineProgress(line, lineIdx, effectiveTime) {
-          const out = this.pacingScratch;
+        computeLineProgress(line, effectiveTime) {
           const model = line && line.wordModel;
           const totalWeight = model ? model.totalWeight : 1;
           const lineStart =
@@ -4586,9 +4579,6 @@
               : (line && line.vocalSpan) || 2.2;
           const lineSpan = Math.max(0.5, Math.min(4.5, rawSpan));
 
-          out.activeWordIdx = -1;
-          out.activeWordLocalFrac = 0;
-
           if (model && model.pairs && model.pairs.length > 0) {
             let wAccum = 0;
             for (let i = 0; i < model.pairs.length; i += 1) {
@@ -4597,21 +4587,15 @@
               const s = pair[0];
               const e = Math.max(s + 0.04, pair[1]);
               if (effectiveTime <= s) {
-                if (i === 0) out.activeWordIdx = 0;
-                out.progress = wAccum / totalWeight;
-                return out;
+                return wAccum / totalWeight;
               }
               if (effectiveTime < e) {
                 const frac = Math.min(1, Math.max(0, (effectiveTime - s) / (e - s)));
-                out.activeWordIdx = i;
-                out.activeWordLocalFrac = frac;
-                out.progress = (wAccum + frac * w) / totalWeight;
-                return out;
+                return (wAccum + frac * w) / totalWeight;
               }
               wAccum += w;
             }
-            out.progress = 1;
-            return out;
+            return 1;
           }
 
           const elapsed = Math.max(0, effectiveTime - lineStart);
@@ -4620,25 +4604,7 @@
             linear < 0.5
               ? 2 * linear * linear
               : 1 - Math.pow(-2 * linear + 2, 2) / 2;
-          out.progress = Math.min(1, eased * 0.85 + linear * 0.15);
-
-          if (model && model.tokens && model.tokens.length > 0) {
-            const targetW = out.progress * totalWeight;
-            let accum = 0;
-            for (let i = 0; i < model.tokens.length; i += 1) {
-              const w = model.weights[i] || 1;
-              if (targetW <= accum + w || i === model.tokens.length - 1) {
-                out.activeWordIdx = i;
-                out.activeWordLocalFrac = Math.min(
-                  1,
-                  Math.max(0, (targetW - accum) / w),
-                );
-                break;
-              }
-              accum += w;
-            }
-          }
-          return out;
+          return Math.min(1, eased * 0.85 + linear * 0.15);
         },
 
         applyWordSweep(activeIndices, effectiveTime) {
@@ -4657,21 +4623,17 @@
               this.lyricPulse = 1;
               for (let w = 0; w < spans.length; w += 1) {
                 const span = spans[w];
-                if (span._lastFill !== "112%") {
-                  span._lastFill = "112%";
-                  span.style.setProperty("--fill", "112%");
-                }
-                if (span._isCurrent) {
-                  span._isCurrent = false;
-                  span.classList.remove("is-word-current");
+                if (span._lastFill !== "105%") {
+                  span._lastFill = "105%";
+                  span.style.setProperty("--fill", "105%");
                 }
               }
               continue;
             }
 
-            const paced = this.computeLineProgress(line, idx, effectiveTime);
+            const progress = this.computeLineProgress(line, effectiveTime);
             if (a === 0) {
-              this.lyricPulse = paced.progress;
+              this.lyricPulse = progress;
             }
 
             if (!spans.length) continue;
@@ -4679,7 +4641,7 @@
             const model = line && line.wordModel;
             const weights = model && model.weights;
             const totalWeight = (model && model.totalWeight) || spans.length;
-            const targetWeightPos = paced.progress * totalWeight;
+            const targetWeightPos = progress * totalWeight;
 
             let accum = 0;
             for (let w = 0; w < spans.length; w += 1) {
@@ -4691,24 +4653,17 @@
 
               let localFill = 0;
               if (targetWeightPos >= endW) {
-                localFill = 112;
+                localFill = 105;
               } else if (targetWeightPos > startW) {
-                localFill = ((targetWeightPos - startW) / wordW) * 112;
+                localFill = ((targetWeightPos - startW) / wordW) * 105;
               }
 
-              const fillStr = `${localFill.toFixed(1)}%`;
-              if (span._lastFill !== fillStr) {
+              const quantized = Math.round(localFill);
+              if (span._lastFillNum !== quantized) {
+                span._lastFillNum = quantized;
+                const fillStr = `${quantized}%`;
                 span._lastFill = fillStr;
                 span.style.setProperty("--fill", fillStr);
-              }
-
-              const shouldLift =
-                w === paced.activeWordIdx &&
-                localFill > 2 &&
-                localFill < 108;
-              if (shouldLift !== Boolean(span._isCurrent)) {
-                span._isCurrent = shouldLift;
-                span.classList.toggle("is-word-current", shouldLift);
               }
             }
           }
@@ -4736,8 +4691,10 @@
           const last = this.lineEls[activeIndices[activeIndices.length - 1]];
           if (!first || !last) return;
 
+          const baseHeight = first.offsetHeight || 40;
           const mid =
-            (first.offsetTop + last.offsetTop + last.offsetHeight) * 0.5;
+            first.offsetTop +
+            (last.offsetTop - first.offsetTop + baseHeight) * 0.5;
           const maxScroll = Math.max(
             0,
             lyricsBox.scrollHeight - lyricsBox.clientHeight,
@@ -4751,13 +4708,7 @@
 
           if (snap || reducedMotion) {
             lyricsBox.scrollTop = this.targetScrollTop;
-            this.scrollVel = 0;
             this.hasTargetScroll = false;
-            for (let i = 0; i < this.lineEls.length; i += 1) {
-              this.lineSlideOffsets[i] = 0;
-              this.lineSlideVelocities[i] = 0;
-              this.lineEls[i].style.setProperty("--slide-y", "0px");
-            }
           } else {
             this.hasTargetScroll = true;
           }
@@ -4765,6 +4716,7 @@
 
         stepScroll(dtSec) {
           if (
+            !this.hasTargetScroll ||
             this.tagMode ||
             !this.autoLock ||
             Date.now() <= this.manualScrollUntil
@@ -4772,62 +4724,18 @@
             return;
           }
           const h = Math.min(0.05, Math.max(0.001, dtSec));
-          const k =
-            (this.currentSong && this.currentSong.scrollLerp) || SPRING_STIFFNESS;
-          const c = 2 * Math.sqrt(k);
+          const rate =
+            (this.currentSong && this.currentSong.scrollRate) ||
+            SCROLL_SMOOTH_RATE;
+          const alpha = 1 - Math.exp(-rate * h);
+          const cur = lyricsBox.scrollTop;
+          const diff = this.targetScrollTop - cur;
 
-          const subSteps = 3;
-          const subH = h / subSteps;
-
-          if (this.hasTargetScroll) {
-            let pos = lyricsBox.scrollTop;
-            let vel = this.scrollVel;
-            const target = this.targetScrollTop;
-
-            for (let s = 0; s < subSteps; s += 1) {
-              const accel = k * (target - pos) - c * vel;
-              vel += accel * subH;
-              pos += vel * subH;
-            }
-
-            if (Math.abs(target - pos) < 0.15 && Math.abs(vel) < 0.25) {
-              lyricsBox.scrollTop = target;
-              this.scrollVel = 0;
-              this.hasTargetScroll = false;
-            } else {
-              lyricsBox.scrollTop = pos;
-              this.scrollVel = vel;
-            }
-          }
-
-          const activeAnchor = this.lastCenteredAnchor;
-          for (let i = 0; i < this.lineEls.length; i += 1) {
-            let targetSlide = 0;
-            if (activeAnchor >= 0) {
-              const delta = i - activeAnchor;
-              if (delta > 0 && delta <= 2) {
-                targetSlide = 3 * delta;
-              } else if (delta < 0 && delta >= -2) {
-                targetSlide = 1.5 * delta;
-              }
-            }
-            let sPos = this.lineSlideOffsets[i] || 0;
-            let sVel = this.lineSlideVelocities[i] || 0;
-            for (let s = 0; s < subSteps; s += 1) {
-              const acc = k * (targetSlide - sPos) - c * sVel;
-              sVel += acc * subH;
-              sPos += sVel * subH;
-            }
-            if (Math.abs(targetSlide - sPos) < 0.02 && Math.abs(sVel) < 0.05) {
-              sPos = targetSlide;
-              sVel = 0;
-            }
-            this.lineSlideOffsets[i] = sPos;
-            this.lineSlideVelocities[i] = sVel;
-            this.lineEls[i].style.setProperty(
-              "--slide-y",
-              `${sPos.toFixed(2)}px`,
-            );
+          if (Math.abs(diff) < 0.25) {
+            lyricsBox.scrollTop = this.targetScrollTop;
+            this.hasTargetScroll = false;
+          } else {
+            lyricsBox.scrollTop = cur + diff * alpha;
           }
         },
 
@@ -4837,11 +4745,9 @@
           this.lines = lines;
           this.lineEls = [];
           this.wordSpans = [];
-          this.lineSlideOffsets = [];
-          this.lineSlideVelocities = [];
+          this.prevActiveIndices = [];
           this.lastStateKey = "";
           this.hasTargetScroll = false;
-          this.scrollVel = 0;
           this.lastCenteredAnchor = -1;
 
           if (!lines.length) {
@@ -4883,7 +4789,7 @@
               const span = document.createElement("span");
               span.className = "lyric-word";
               span._lastFill = "0%";
-              span._isCurrent = false;
+              span._lastFillNum = 0;
               span.style.setProperty("--fill", "0%");
               span.textContent = tokens[wIdx];
               el.appendChild(span);
@@ -4931,8 +4837,6 @@
             frag.appendChild(el);
             this.lineEls.push(el);
             this.wordSpans.push(spans);
-            this.lineSlideOffsets.push(0);
-            this.lineSlideVelocities.push(0);
           });
 
           lyricsBox.replaceChildren(frag);
