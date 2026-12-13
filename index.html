@@ -6,26 +6,35 @@
       name="viewport"
       content="width=device-width, initial-scale=1, viewport-fit=cover"
     />
-    <meta name="theme-color" content="#070609" />
+    <meta name="theme-color" content="#f97316" />
+    <link rel="canonical" href="https://mrleadoxy.com/" />
     <meta
       name="description"
-      content="mrleadoxy.com — socials, Discord server, live status, music & synced lyrics."
+      content="OTF | 4PF | 1300 — mrleadoxy.com · Discord server, socials, live status, music & synced lyrics."
     />
-    <meta property="og:type" content="profile" />
-    <meta property="og:site_name" content="MrLeadOxy" />
-    <meta property="og:title" content="MrLeadOxy" />
+
+    <!-- OpenGraph / Discord Embed Card -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="mrleadoxy.com" />
+    <meta property="og:title" content="MrLeadOxy — mrleadoxy.com" />
     <meta
       property="og:description"
-      content="mrleadoxy.com — socials, Discord server, live presence, and music."
+      content="OTF | 4PF | 1300 · Official links, Discord server, live presence & synced lyrics."
     />
     <meta property="og:url" content="https://mrleadoxy.com/" />
-    <meta name="twitter:card" content="summary" />
-    <meta name="twitter:title" content="MrLeadOxy" />
+    <meta property="og:image" content="https://mrleadoxy.com/og-image.png" />
+    <meta property="og:image:alt" content="MrLeadOxy — mrleadoxy.com" />
+
+    <!-- Twitter / Large Card Preview -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="MrLeadOxy — mrleadoxy.com" />
     <meta
       name="twitter:description"
-      content="mrleadoxy.com — socials, Discord server, live presence, and music."
+      content="OTF | 4PF | 1300 · Official links, Discord server, live presence & synced lyrics."
     />
-    <title>MrLeadOxy</title>
+    <meta name="twitter:image" content="https://mrleadoxy.com/og-image.png" />
+
+    <title>MrLeadOxy — mrleadoxy.com</title>
     <style>
       :root {
         color-scheme: dark;
@@ -39,7 +48,6 @@
         --accent: #f97316;
         --accent-2: #fb923c;
         --accent-3: #ffedd5;
-        --verified: #38bdf8;
         --track-accent: #f97316;
         --track-deep: #7c2d12;
         --track-glow: rgba(249, 115, 22, 0.45);
@@ -472,7 +480,7 @@
         align-items: center;
         justify-content: center;
         gap: 8px;
-        margin-bottom: 10px;
+        margin-bottom: 12px;
         color: #f5e8dc;
         font: 600 0.6rem var(--mono);
         letter-spacing: 0.18em;
@@ -489,72 +497,6 @@
 
       .topline::after {
         transform: rotate(180deg);
-      }
-
-      .domain-action-bar {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 6px;
-        margin: 0 auto 11px;
-      }
-
-      .verified-domain-link {
-        display: inline-flex;
-        align-items: center;
-        gap: 5px;
-        padding: 4px 10px;
-        border-radius: 999px;
-        border: 1px solid rgba(56, 189, 248, 0.34);
-        background: rgba(56, 189, 248, 0.08);
-        color: #bae6fd;
-        text-decoration: none;
-        font: 600 0.58rem var(--mono);
-        letter-spacing: 0.05em;
-        transition:
-          border-color 0.15s ease,
-          background 0.15s ease,
-          color 0.15s ease,
-          transform 0.15s ease;
-      }
-
-      .verified-domain-link:hover {
-        border-color: var(--verified);
-        background: rgba(56, 189, 248, 0.16);
-        color: #ffffff;
-        transform: translate3d(0, -1px, 0);
-      }
-
-      .verified-dot {
-        width: 6px;
-        height: 6px;
-        border-radius: 50%;
-        background: var(--verified);
-        box-shadow: 0 0 8px var(--verified);
-      }
-
-      .domain-quick-btn {
-        padding: 4px 8px;
-        border-radius: 999px;
-        border: 1px solid rgba(249, 115, 22, 0.32);
-        background: rgba(249, 115, 22, 0.1);
-        color: var(--accent-3);
-        font: 600 0.54rem var(--mono);
-        letter-spacing: 0.06em;
-        text-transform: uppercase;
-        cursor: pointer;
-        transition:
-          border-color 0.15s ease,
-          background 0.15s ease,
-          color 0.15s ease,
-          transform 0.15s ease;
-      }
-
-      .domain-quick-btn:hover {
-        border-color: var(--accent-2);
-        background: rgba(249, 115, 22, 0.22);
-        color: #ffffff;
-        transform: translate3d(0, -1px, 0);
       }
 
       .avatar-wrap {
@@ -705,44 +647,122 @@
         );
       }
 
+      /* Big Discord Showcase Card */
+      .big-discord-card {
+        position: relative;
+        overflow: hidden;
+        width: 100%;
+        border: 1px solid rgba(251, 146, 60, 0.36);
+        border-radius: 18px;
+        background:
+          radial-gradient(
+            ellipse 90% 60% at 50% 0%,
+            rgba(249, 115, 22, 0.16),
+            transparent 72%
+          ),
+          linear-gradient(
+            160deg,
+            rgba(26, 15, 9, 0.98),
+            rgba(10, 9, 13, 0.99)
+          );
+        box-shadow:
+          0 14px 32px rgba(0, 0, 0, 0.55),
+          inset 0 1px rgba(255, 237, 213, 0.14);
+        text-align: left;
+        transition:
+          transform 0.18s var(--ease-smooth),
+          border-color 0.18s ease,
+          box-shadow 0.18s ease;
+      }
+
+      .big-discord-card:hover {
+        transform: translate3d(0, -2px, 0);
+        border-color: var(--line-hot);
+        box-shadow:
+          0 18px 38px rgba(0, 0, 0, 0.65),
+          0 0 24px rgba(249, 115, 22, 0.18);
+      }
+
+      .big-discord-banner {
+        position: relative;
+        height: 56px;
+        width: 100%;
+        background:
+          radial-gradient(
+            circle at 20% 35%,
+            rgba(251, 146, 60, 0.42),
+            transparent 60%
+          ),
+          radial-gradient(
+            circle at 82% 25%,
+            rgba(124, 45, 18, 0.62),
+            transparent 65%
+          ),
+          linear-gradient(125deg, #2b1409, #120b12 55%, #1d0e08);
+        background-position: center;
+        background-size: cover;
+        border-bottom: 1px solid rgba(249, 115, 22, 0.25);
+      }
+
+      .big-discord-banner::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          180deg,
+          rgba(7, 6, 9, 0.08) 0%,
+          rgba(10, 9, 13, 0.85) 100%
+        );
+      }
+
+      .big-discord-body {
+        position: relative;
+        padding: 0 13px 12px;
+      }
+
+      .big-discord-top {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 10px;
+        margin-top: -22px;
+      }
+
+      .big-discord-avatar-wrap {
+        position: relative;
+        flex: 0 0 auto;
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        padding: 2px;
+        background: #0c0a0e;
+        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.7);
+      }
+
+      .discord-avatar {
+        font-size: 0.95rem;
+      }
+
+      .big-discord-actions {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding-bottom: 2px;
+      }
+
       .discord-card {
         display: flex;
         align-items: center;
         gap: 10px;
         width: 100%;
-        padding: 10px 12px;
-        border: 1px solid var(--line);
-        border-radius: 15px;
+        padding: 0;
+        border: 0;
+        background: transparent;
         color: inherit;
-        background: linear-gradient(
-          145deg,
-          rgba(255, 255, 255, 0.045),
-          rgba(249, 115, 22, 0.045)
-        );
         cursor: pointer;
         text-align: left;
-        transition:
-          transform 0.16s var(--ease-smooth),
-          border-color 0.16s,
-          background 0.16s;
         font-family: var(--body);
-      }
-
-      .discord-card:hover {
-        transform: translate3d(0, -2px, 0);
-        border-color: var(--line-hot);
-        background: rgba(249, 115, 22, 0.13);
-      }
-
-      .discord-avatar-wrap {
-        position: relative;
-        flex: 0 0 auto;
-        width: 40px;
-        height: 40px;
-      }
-
-      .discord-avatar {
-        font-size: 0.88rem;
+        margin-top: 8px;
       }
 
       .discord-copy {
@@ -754,15 +774,21 @@
         display: flex;
         align-items: center;
         gap: 6px;
-        font-size: 0.9rem;
+        font-size: 0.96rem;
         font-weight: 700;
+        color: #ffffff;
+      }
+
+      .discord-handle-tag {
+        color: var(--muted);
+        font: 500 0.66rem var(--mono);
       }
 
       .discord-status {
         overflow: hidden;
-        margin-top: 2px;
-        color: var(--muted);
-        font-size: 0.72rem;
+        margin-top: 3px;
+        color: #e7e5e4;
+        font-size: 0.75rem;
         text-overflow: ellipsis;
         white-space: nowrap;
       }
@@ -770,28 +796,57 @@
       .discord-subdetail {
         overflow: hidden;
         margin-top: 2px;
-        color: rgba(251, 146, 60, 0.9);
-        font: 500 0.58rem var(--mono);
+        color: var(--accent-2);
+        font: 500 0.6rem var(--mono);
         text-overflow: ellipsis;
         white-space: nowrap;
       }
 
       .copy-label {
-        padding: 5px 8px;
-        border: 1px solid rgba(249, 115, 22, 0.36);
-        border-radius: 8px;
+        padding: 5px 9px;
+        border: 1px solid rgba(249, 115, 22, 0.42);
+        border-radius: 9px;
         color: #fff6ed;
-        background: rgba(249, 115, 22, 0.18);
+        background: rgba(249, 115, 22, 0.2);
         font: 600 0.58rem var(--mono);
         letter-spacing: 0.06em;
+        cursor: pointer;
         transition:
           background 0.16s,
-          border-color 0.16s;
+          border-color 0.16s,
+          transform 0.14s var(--ease-smooth);
       }
 
-      .discord-card:hover .copy-label {
+      .copy-label:hover {
         border-color: var(--accent);
-        background: rgba(249, 115, 22, 0.28);
+        background: rgba(249, 115, 22, 0.32);
+        transform: translate3d(0, -1px, 0);
+      }
+
+      .big-discord-join {
+        padding: 5px 10px;
+        border-radius: 9px;
+        border: 1px solid rgba(251, 146, 60, 0.55);
+        background: linear-gradient(
+          145deg,
+          rgba(249, 115, 22, 0.32),
+          rgba(124, 45, 18, 0.26)
+        );
+        color: #ffffff;
+        text-decoration: none;
+        font: 700 0.58rem var(--mono);
+        letter-spacing: 0.07em;
+        text-transform: uppercase;
+        transition:
+          background 0.15s ease,
+          border-color 0.15s ease,
+          transform 0.14s var(--ease-smooth);
+      }
+
+      .big-discord-join:hover {
+        background: rgba(249, 115, 22, 0.46);
+        border-color: var(--accent-3);
+        transform: translate3d(0, -1px, 0);
       }
 
       .socials {
@@ -2219,27 +2274,6 @@
     <section class="page-section is-active-section" id="profile-section">
       <main class="glass-card profile-card is-section-active" id="profile-card">
         <div class="topline">digital presence</div>
-        <div class="domain-action-bar">
-          <a
-            class="verified-domain-link"
-            id="site-link-pill"
-            href="https://mrleadoxy.com/"
-            target="_blank"
-            rel="noopener noreferrer"
-            title="Open mrleadoxy.com"
-          >
-            <span class="verified-dot" aria-hidden="true"></span>
-            <span>mrleadoxy.com</span>
-          </a>
-          <button
-            class="domain-quick-btn"
-            id="copy-site-link-btn"
-            type="button"
-            title="Copy mrleadoxy.com link"
-          >
-            COPY LINK
-          </button>
-        </div>
         <div class="avatar-wrap">
           <div
             class="avatar"
@@ -2269,35 +2303,63 @@
         </h1>
         <p class="subtitle" id="moving-bio">OTF | 4PF | 1300</p>
         <div class="divider"></div>
-        <button
-          class="discord-card"
-          id="copy-discord"
-          type="button"
-          aria-label="Copy Discord username mrleadoxy"
-        >
-          <div class="discord-avatar-wrap">
-            <div class="discord-avatar" id="discord-avatar" aria-hidden="true">
-              M
+
+        <!-- BIG DISCORD CARD -->
+        <div class="big-discord-card" id="big-discord-card">
+          <div class="big-discord-banner" id="big-discord-banner"></div>
+          <div class="big-discord-body">
+            <div class="big-discord-top">
+              <div class="big-discord-avatar-wrap">
+                <div class="discord-avatar" id="discord-avatar" aria-hidden="true">
+                  M
+                </div>
+                <img
+                  class="discord-decoration"
+                  id="discord-decoration"
+                  alt=""
+                  aria-hidden="true"
+                  hidden
+                />
+              </div>
+              <div class="big-discord-actions">
+                <button
+                  class="copy-label"
+                  id="copy-discord"
+                  type="button"
+                  aria-label="Copy Discord username mrleadoxy"
+                >
+                  COPY @MRLEADOXY
+                </button>
+                <a
+                  class="big-discord-join"
+                  href="https://discord.gg/Jh63RJmran"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  JOIN
+                </a>
+              </div>
             </div>
-            <img
-              class="discord-decoration"
-              id="discord-decoration"
-              alt=""
-              aria-hidden="true"
-              hidden
-            />
+
+            <button
+              class="discord-card"
+              id="discord-card-focus"
+              type="button"
+              aria-label="Copy Discord username mrleadoxy"
+            >
+              <div class="discord-copy">
+                <div class="discord-name">
+                  <span id="discord-display-name">MrLeadOxy</span>
+                  <span class="discord-handle-tag">@mrleadoxy</span>
+                </div>
+                <div class="discord-status" id="discord-status" aria-live="polite">
+                  Connecting to Discord…
+                </div>
+                <div class="discord-subdetail" id="discord-subdetail" hidden></div>
+              </div>
+            </button>
           </div>
-          <div class="discord-copy">
-            <div class="discord-name">
-              <span>mrleadoxy</span>
-            </div>
-            <div class="discord-status" id="discord-status" aria-live="polite">
-              Connecting to Discord…
-            </div>
-            <div class="discord-subdetail" id="discord-subdetail" hidden></div>
-          </div>
-          <span class="copy-label" id="copy-label">COPY</span>
-        </button>
+        </div>
 
         <nav class="socials" aria-label="Social links" id="socials-nav"></nav>
 
@@ -5831,18 +5893,6 @@
       });
       socialsNav.replaceChildren(socialFrag);
 
-      const copySiteLinkBtn = $("copy-site-link-btn");
-      if (copySiteLinkBtn) {
-        copySiteLinkBtn.addEventListener("click", (e) => {
-          e.stopPropagation();
-          copyText(
-            CONFIG.siteUrl,
-            `Copied ${CONFIG.siteUrl}`,
-            copySiteLinkBtn,
-          );
-        });
-      }
-
       renderAboutSection();
       renderServersSection();
       renderFriendsSection();
@@ -6044,12 +6094,22 @@
         }
       }
 
-      $("copy-discord").addEventListener("click", () => {
+      $("copy-discord").addEventListener("click", (e) => {
+        e.stopPropagation();
         PresenceController.syncRest();
         copyText(
           CONFIG.discordHandle,
           `Copied @${CONFIG.discordHandle}`,
-          $("copy-label"),
+          $("copy-discord"),
+        );
+      });
+
+      $("discord-card-focus").addEventListener("click", () => {
+        PresenceController.syncRest();
+        copyText(
+          CONFIG.discordHandle,
+          `Copied @${CONFIG.discordHandle}`,
+          $("copy-discord"),
         );
       });
 
@@ -6158,7 +6218,9 @@
           this.lastMessageMs = Date.now();
           const dot = $("main-presence"),
             statusText = $("discord-status"),
-            subDetail = $("discord-subdetail");
+            subDetail = $("discord-subdetail"),
+            displayNameEl = $("discord-display-name"),
+            bannerEl = $("big-discord-banner");
 
           const status = ["online", "idle", "dnd", "offline"].includes(
             data.discord_status,
@@ -6174,6 +6236,20 @@
           );
 
           const user = data.discord_user || {};
+          if (displayNameEl && (user.global_name || user.username)) {
+            displayNameEl.textContent = user.global_name || user.username;
+          }
+
+          if (bannerEl) {
+            if (user.banner) {
+              const bExt = user.banner.startsWith("a_") ? "gif" : "png";
+              const bannerUrl = `${DISCORD_CDN}/banners/${CONFIG.discordId}/${user.banner}.${bExt}?size=480`;
+              bannerEl.style.backgroundImage = `url("${bannerUrl}")`;
+            } else {
+              bannerEl.style.backgroundImage = "";
+            }
+          }
+
           if (user.avatar) {
             const extension = user.avatar.startsWith("a_") ? "gif" : "png",
               avatarUrl = `${DISCORD_CDN}/avatars/${CONFIG.discordId}/${user.avatar}.${extension}?size=256`;
@@ -6599,21 +6675,23 @@
         if (document.hidden || document.visibilityState !== "visible") {
           document.body.classList.add("is-hidden-tab");
           PresenceController.closeSocket();
-          if (bgVideo && bgVideo.style.display !== "none") {
-            bgVideo.pause();
-          }
+          if (bgVideo && !bgVideo.paused) bgVideo.pause();
+          MusicEngine.stopLoop();
+          MusicEngine.releaseMusicWakeLock();
         } else {
           document.body.classList.remove("is-hidden-tab");
           refreshLiveStateInPlace();
+          if (bgVideo && bgVideo.style.display !== "none" && hasEntered) {
+            bgVideo.play().catch(() => {});
+          }
           if (
             MusicEngine.inSection &&
             !songPlayer.paused &&
             !songPlayer.ended
           ) {
+            MusicEngine.syncLyrics(true, MusicEngine.getExactTime());
+            MusicEngine.startLoop();
             MusicEngine.requestMusicWakeLock();
-          }
-          if (bgVideo && bgVideo.style.display !== "none" && hasEntered) {
-            bgVideo.play().catch(() => {});
           }
         }
       });
@@ -6624,27 +6702,26 @@
         }
       });
 
+      window.addEventListener("online", () => {
+        if (!document.hidden) {
+          refreshLiveStateInPlace();
+        }
+      });
+
       window.addEventListener("pagehide", () => {
-        MusicEngine.stopAllMusicOnLeave();
-        PresenceController.closeSocket();
-        if (rafEmber !== null) cancelAnimationFrame(rafEmber);
-        clearTimeout(resizeTimer);
         clearInterval(clockIntervalId);
+        clearTimeout(nameTimerId);
         clearInterval(bioIntervalId);
+        clearTimeout(bioFadeTimerId);
         clearInterval(presenceWatchTimer);
         clearInterval(friendsPollTimer);
         clearInterval(serversPollTimer);
         clearInterval(visitPollTimer);
-        clearTimeout(nameTimerId);
-        clearTimeout(bioFadeTimerId);
+        if (rafEmber !== null) cancelAnimationFrame(rafEmber);
+        PresenceController.closeSocket();
+        MusicEngine.stopLoop();
+        MusicEngine.releaseMusicWakeLock();
       });
-
-      if (bgVideo) {
-        bgVideo.addEventListener("error", () => {
-          bgVideo.pause();
-          bgVideo.style.display = "none";
-        });
-      }
     </script>
   </body>
 </html>
