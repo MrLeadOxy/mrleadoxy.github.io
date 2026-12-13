@@ -264,7 +264,7 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 6px;
+        gap: 8px;
         width: 100%;
         margin-top: 10px;
         padding-top: 9px;
@@ -275,43 +275,6 @@
         display: flex;
         align-items: center;
         gap: 5px;
-      }
-
-      .section-dots {
-        display: flex;
-        align-items: center;
-        gap: 4px;
-      }
-
-      .section-dot-btn {
-        display: grid;
-        place-items: center;
-        width: 18px;
-        height: 18px;
-        padding: 0;
-        border: 1px solid rgba(234, 88, 12, 0.22);
-        border-radius: 999px;
-        background: rgba(255, 255, 255, 0.02);
-        color: var(--muted);
-        font: 600 0.5rem var(--mono);
-        cursor: pointer;
-        transition:
-          color 0.14s ease,
-          border-color 0.14s ease,
-          background 0.14s ease,
-          transform 0.14s ease;
-      }
-
-      .section-dot-btn:hover {
-        color: #ffffff;
-        border-color: var(--accent-2);
-        transform: translate3d(0, -1px, 0);
-      }
-
-      .section-dot-btn.is-current {
-        color: #ffffff;
-        border-color: var(--accent-2);
-        background: rgba(234, 88, 12, 0.28);
       }
 
       .section-nav-spacer {
@@ -425,6 +388,7 @@
         justify-content: center;
         position: relative;
         overflow: hidden;
+        --enter-y: 0px;
       }
 
       .page-section.is-active-section {
@@ -450,17 +414,18 @@
           0 24px 60px rgba(0, 0, 0, 0.84),
           inset 0 1px rgba(251, 146, 60, 0.22);
         opacity: 0;
-        transform: translate3d(0, 10px, 0) scale(0.99);
+        transform: translate3d(0, var(--enter-y, 0px), 0);
+        will-change: transform, opacity;
         transition:
-          opacity 0.28s var(--ease-smooth),
-          transform 0.32s var(--ease-smooth),
+          opacity 0.26s var(--ease-smooth),
+          transform 0.42s var(--ease-smooth),
           border-color 0.2s var(--ease-smooth),
           box-shadow 0.24s var(--ease-smooth);
       }
 
       .glass-card.is-section-active {
         opacity: 1;
-        transform: translate3d(0, 0, 0) scale(1);
+        transform: translate3d(0, 0, 0);
         border-color: rgba(234, 88, 12, 0.42);
       }
 
@@ -2738,11 +2703,14 @@
       let hasEntered = false;
       let currentSectionId = "profile-section";
 
-      function setActiveCardState(activeId) {
+      function setActiveCardState(activeId, scrollDir = 0) {
+        const enterOffsetPx = scrollDir > 0 ? 44 : scrollDir < 0 ? -44 : 0;
+
         SECTION_MAP.forEach((secItem) => {
           const isMatch = secItem.secId === activeId;
           if (secItem.el) {
             secItem.el.classList.toggle("is-active-section", isMatch);
+            secItem.el.style.setProperty("--enter-y", `${enterOffsetPx}px`);
             const cardEl = secItem.el.querySelector(".glass-card");
             if (cardEl) {
               cardEl.classList.remove("is-section-active");
@@ -2755,19 +2723,23 @@
             }
           }
         });
-
-        const dotBtns = document.querySelectorAll(".section-dot-btn");
-        dotBtns.forEach((btn) => {
-          btn.classList.toggle("is-current", btn.dataset.targetSec === activeId);
-        });
       }
 
       function jumpToSection(targetEl, secId) {
         if (!targetEl) return;
+        const prevIdx = SECTION_MAP.findIndex((s) => s.secId === currentSectionId);
+        const nextIdx = SECTION_MAP.findIndex((s) => s.secId === secId);
+        const scrollDir =
+          prevIdx >= 0 && nextIdx >= 0 && prevIdx !== nextIdx
+            ? nextIdx > prevIdx
+              ? 1
+              : -1
+            : 0;
+
         const prevSecId = currentSectionId;
         currentSectionId = secId;
         window.scrollTo(0, 0);
-        setActiveCardState(secId);
+        setActiveCardState(secId, scrollDir);
 
         if (prevSecId === "music-section" && secId !== "music-section") {
           MusicEngine.stopAllMusicOnLeave();
@@ -2814,27 +2786,6 @@
           const leftGroup = document.createElement("div");
           leftGroup.className = "section-nav-group";
 
-          const centerDots = document.createElement("div");
-          centerDots.className = "section-dots";
-          SECTION_MAP.forEach((secItem, sIdx) => {
-            const dotBtn = document.createElement("button");
-            dotBtn.type = "button";
-            dotBtn.className =
-              secItem.secId === hostSecId
-                ? "section-dot-btn is-current"
-                : "section-dot-btn";
-            dotBtn.dataset.targetSec = secItem.secId;
-            dotBtn.textContent = String(sIdx + 1);
-            dotBtn.title = `Jump to ${secItem.label}`;
-            dotBtn.setAttribute("aria-label", `Jump to ${secItem.label}`);
-            dotBtn.addEventListener("click", (e) => {
-              e.stopPropagation();
-              hasEntered = true;
-              jumpToSection(secItem.el, secItem.secId);
-            });
-            centerDots.appendChild(dotBtn);
-          });
-
           const rightGroup = document.createElement("div");
           rightGroup.className = "section-nav-group";
 
@@ -2868,9 +2819,9 @@
             rightGroup.appendChild(spacer);
           }
 
-          bar.replaceChildren(leftGroup, centerDots, rightGroup);
+          bar.replaceChildren(leftGroup, rightGroup);
         });
-        setActiveCardState(currentSectionId);
+        setActiveCardState(currentSectionId, 0);
       }
 
       function renderAboutSection() {
@@ -5579,7 +5530,7 @@
       $("enter-button").addEventListener("click", () => {
         window.scrollTo(0, 0);
         $("enter-screen").classList.add("is-hidden");
-        setActiveCardState("profile-section");
+        setActiveCardState("profile-section", 0);
         hasEntered = true;
         PresenceController.startSocket();
         PresenceController.syncRest();
@@ -5745,11 +5696,19 @@
           document.activeElement !== scrubberTrack
         ) {
           MusicEngine.seekBySeconds(5);
-        } else if (e.key >= "1" && e.key <= "5") {
-          const item = SECTION_MAP[Number(e.key) - 1];
-          if (item) {
+        } else if (e.key === "ArrowDown" || e.key === "PageDown") {
+          const idx = SECTION_MAP.findIndex((s) => s.secId === currentSectionId);
+          if (idx >= 0 && idx < SECTION_MAP.length - 1) {
+            const next = SECTION_MAP[idx + 1];
             hasEntered = true;
-            jumpToSection(item.el, item.secId);
+            jumpToSection(next.el, next.secId);
+          }
+        } else if (e.key === "ArrowUp" || e.key === "PageUp") {
+          const idx = SECTION_MAP.findIndex((s) => s.secId === currentSectionId);
+          if (idx > 0) {
+            const prev = SECTION_MAP[idx - 1];
+            hasEntered = true;
+            jumpToSection(prev.el, prev.secId);
           }
         }
       });
