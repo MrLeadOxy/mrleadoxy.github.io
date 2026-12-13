@@ -794,24 +794,16 @@
         text-align: center;
       }
 
-      .about-header-row {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        flex-wrap: wrap;
-        gap: 6px;
-        margin-bottom: 8px;
-      }
-
-      .about-handle-chip {
+      .about-meta-pill {
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        gap: 6px;
-        padding: 3.5px 9px;
+        gap: 7px;
+        margin: 0 auto 12px;
+        padding: 4px 11px;
         border-radius: 999px;
-        border: 1px solid rgba(251, 146, 60, 0.36);
-        background: rgba(234, 88, 12, 0.12);
+        border: 1px solid rgba(251, 146, 60, 0.3);
+        background: rgba(234, 88, 12, 0.1);
         color: var(--accent-3);
         font: 600 0.58rem var(--mono);
         letter-spacing: 0.05em;
@@ -825,129 +817,73 @@
         box-shadow: 0 0 8px var(--accent-2);
       }
 
-      .about-bio-box {
-        padding: 10px 12px;
-        border-radius: 14px;
-        border: 1px solid rgba(234, 88, 12, 0.25);
-        background: linear-gradient(
-          150deg,
-          rgba(255, 255, 255, 0.04),
-          rgba(234, 88, 12, 0.045)
-        );
-        margin-bottom: 8px;
-        text-align: center;
+      .about-meta-sep {
+        color: rgba(251, 146, 60, 0.5);
       }
 
       .about-bio-text {
-        margin: 0 auto;
-        max-width: 36ch;
-        color: #f7f4f1;
-        font-size: 0.78rem;
+        margin: 0 auto 14px;
+        max-width: 34ch;
+        color: #f3efeb;
+        font-size: 0.84rem;
         font-weight: 500;
-        line-height: 1.44;
+        line-height: 1.55;
         letter-spacing: -0.01em;
-        text-align: center;
       }
 
-      .about-vibe-tags {
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: center;
-        gap: 5px;
-        margin-top: 7px;
-      }
-
-      .about-vibe-tag {
-        padding: 2.5px 7px;
-        border-radius: 7px;
-        border: 1px solid rgba(251, 146, 60, 0.24);
-        background: rgba(12, 10, 13, 0.72);
-        color: var(--accent-2);
-        font: 600 0.52rem var(--mono);
-        letter-spacing: 0.05em;
-        text-transform: lowercase;
-      }
-
-      .about-grid {
+      .about-stats {
         display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: 6px;
-      }
-
-      .about-tile {
-        padding: 7px 9px;
-        border-radius: 11px;
+        padding: 9px 6px;
+        border-radius: 14px;
         border: 1px solid rgba(234, 88, 12, 0.22);
-        background: rgba(255, 255, 255, 0.025);
-        text-align: center;
-        transition:
-          border-color 0.16s ease,
-          background 0.16s ease;
+        background: linear-gradient(
+          155deg,
+          rgba(255, 255, 255, 0.035),
+          rgba(234, 88, 12, 0.04)
+        );
       }
 
-      .about-tile:hover {
-        border-color: rgba(251, 146, 60, 0.46);
-        background: rgba(234, 88, 12, 0.06);
+      .about-stat {
+        position: relative;
+        padding: 2px 6px;
       }
 
-      .about-tile-label {
+      .about-stat + .about-stat::before {
+        content: "";
+        position: absolute;
+        left: -3px;
+        top: 18%;
+        bottom: 18%;
+        width: 1px;
+        background: rgba(234, 88, 12, 0.22);
+      }
+
+      .about-stat-label {
         color: var(--muted);
         font: 600 0.5rem var(--mono);
-        letter-spacing: 0.09em;
+        letter-spacing: 0.1em;
         text-transform: uppercase;
-        text-align: center;
       }
 
-      .about-tile-val {
-        margin-top: 2px;
+      .about-stat-val {
+        margin-top: 3px;
         color: #ffffff;
-        font-size: 0.72rem;
+        font-size: 0.7rem;
         font-weight: 700;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
-        text-align: center;
       }
 
-      .about-pills-row {
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: center;
-        gap: 5px;
-        margin-top: 7px;
-      }
-
-      .about-pill-item {
-        flex: 1 1 auto;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 4px;
-        padding: 4px 8px;
-        border-radius: 9px;
-        border: 1px solid rgba(234, 88, 12, 0.26);
-        background: rgba(234, 88, 12, 0.08);
-        color: #f5efe9;
-        font: 600 0.54rem var(--mono);
-        letter-spacing: 0.04em;
-        text-align: center;
-      }
-
-      .about-pill-item strong {
-        color: var(--accent-2);
-        font-weight: 700;
-      }
-
-      .about-quote-strip {
-        margin-top: 7px;
-        padding: 7px 10px;
-        border-radius: 11px;
-        border: 1px solid rgba(234, 88, 12, 0.24);
-        background: rgba(234, 88, 12, 0.08);
-        color: #e7e2dc;
-        font: 500 0.6rem var(--mono);
-        line-height: 1.38;
-        text-align: center;
+      .about-motto {
+        margin: 12px auto 0;
+        max-width: 34ch;
+        color: rgba(251, 146, 60, 0.88);
+        font: 500 0.62rem var(--mono);
+        font-style: italic;
+        line-height: 1.45;
       }
 
       .server-card {
@@ -2031,8 +1967,13 @@
         .spotify-card {
           padding: 11px 11px 10px;
         }
-        .about-grid {
+        .about-stats {
           grid-template-columns: 1fr;
+          gap: 8px;
+          padding: 10px 12px;
+        }
+        .about-stat + .about-stat::before {
+          display: none;
         }
         .socials {
           gap: 7px;
@@ -2181,24 +2122,18 @@
       <div class="glass-card" id="about-card">
         <div class="topline">about me</div>
 
-        <div class="about-header-row">
-          <span class="about-handle-chip">
-            <span class="about-live-dot" aria-hidden="true"></span>
-            <span id="about-handle">@mrleadoxy</span>
-          </span>
-          <span class="about-handle-chip" id="about-role">otf · 4pf · 1300</span>
+        <div class="about-meta-pill">
+          <span class="about-live-dot" aria-hidden="true"></span>
+          <span id="about-handle">@mrleadoxy</span>
+          <span class="about-meta-sep" aria-hidden="true">·</span>
+          <span id="about-location">Indiana, EST</span>
         </div>
 
-        <div class="about-bio-box">
-          <p class="about-bio-text" id="about-bio"></p>
-          <div class="about-vibe-tags" id="about-vibes"></div>
-        </div>
+        <p class="about-bio-text" id="about-bio"></p>
 
-        <div class="about-grid" id="about-grid"></div>
+        <div class="about-stats" id="about-stats"></div>
 
-        <div class="about-pills-row" id="about-pills"></div>
-
-        <div class="about-quote-strip" id="about-quote"></div>
+        <p class="about-motto" id="about-quote"></p>
 
         <div
           class="section-nav-row"
@@ -2618,29 +2553,14 @@
         ],
         about: {
           handle: "@mrleadoxy",
-          roleTag: "otf · 4pf · 1300",
-          bio: "Loyalty first, late nights on repeat, and keeping my circle tight — OTF, 4PF, 1300. Always down for good music, real conversations, and building things that actually mean something.",
-          vibes: [
-            "otf",
-            "4pf",
-            "1300",
-            "hit me up",
-            "day ones only",
-            "late nights",
-          ],
-          highlights: [
-            { label: "Location", value: "Indiana, US" },
+          location: "Indiana, EST",
+          bio: "Loyalty first, late nights on repeat, and keeping the circle tight. Always down for good music, real conversations, and building things that last.",
+          stats: [
+            { label: "Crew", value: "OTF · 4PF · 1300" },
             { label: "Rotation", value: "Durk · Vonoff1700" },
-            { label: "Status", value: "Tuned in & active" },
-            { label: "Circle", value: "OTF · 4PF · 1300" },
+            { label: "Vibe", value: "DMs open" },
           ],
-          pills: [
-            { key: "Crew", val: "OTF · 4PF · 1300" },
-            { key: "Mood", val: "Hit me up" },
-            { key: "Zone", val: "EST · Indiana" },
-          ],
-          motto:
-            "“Why would I sacrifice those around me? Late nights, real ones only, and moving at my own pace.”",
+          motto: "“Why would I sacrifice those around me?”",
         },
         servers: [
           {
@@ -2987,79 +2907,42 @@
       function renderAboutSection() {
         const aboutCfg = CONFIG.about || {};
         const handleEl = $("about-handle");
-        const roleEl = $("about-role");
+        const locationEl = $("about-location");
         const bioEl = $("about-bio");
-        const vibesEl = $("about-vibes");
-        const gridEl = $("about-grid");
-        const pillsEl = $("about-pills");
+        const statsEl = $("about-stats");
         const quoteEl = $("about-quote");
 
         if (handleEl) {
           handleEl.textContent = aboutCfg.handle || `@${CONFIG.discordHandle}`;
         }
-        if (roleEl) {
-          roleEl.textContent = aboutCfg.roleTag || "otf · 4pf · 1300";
+        if (locationEl) {
+          locationEl.textContent = aboutCfg.location || "Indiana, EST";
         }
         if (bioEl) {
-          bioEl.textContent =
-            aboutCfg.bio ||
-            "Loyalty first, late nights on repeat, and keeping my circle tight — OTF, 4PF, 1300.";
+          bioEl.textContent = aboutCfg.bio || "";
         }
 
-        if (vibesEl) {
-          const vibes = Array.isArray(aboutCfg.vibes) ? aboutCfg.vibes : [];
-          const frag = document.createDocumentFragment();
-          vibes.forEach((v) => {
-            const tag = document.createElement("span");
-            tag.className = "about-vibe-tag";
-            tag.textContent = v;
-            frag.appendChild(tag);
-          });
-          vibesEl.replaceChildren(frag);
-          vibesEl.hidden = vibes.length === 0;
-        }
-
-        if (gridEl) {
-          const items = Array.isArray(aboutCfg.highlights)
-            ? aboutCfg.highlights
-            : [];
+        if (statsEl) {
+          const items = Array.isArray(aboutCfg.stats) ? aboutCfg.stats : [];
           const frag = document.createDocumentFragment();
           items.forEach((item) => {
             const tile = document.createElement("div");
-            tile.className = "about-tile";
+            tile.className = "about-stat";
 
             const lbl = document.createElement("div");
-            lbl.className = "about-tile-label";
+            lbl.className = "about-stat-label";
             lbl.textContent = item.label || "";
 
             const val = document.createElement("div");
-            val.className = "about-tile-val";
+            val.className = "about-stat-val";
             val.textContent = item.value || "";
 
             tile.appendChild(lbl);
             tile.appendChild(val);
             frag.appendChild(tile);
           });
-          gridEl.replaceChildren(frag);
-          gridEl.hidden = items.length === 0;
-        }
-
-        if (pillsEl) {
-          const pills = Array.isArray(aboutCfg.pills) ? aboutCfg.pills : [];
-          const frag = document.createDocumentFragment();
-          pills.forEach((p) => {
-            const chip = document.createElement("span");
-            chip.className = "about-pill-item";
-            const k = document.createElement("strong");
-            k.textContent = `${p.key || ""}:`;
-            const v = document.createElement("span");
-            v.textContent = p.val || "";
-            chip.appendChild(k);
-            chip.appendChild(v);
-            frag.appendChild(chip);
-          });
-          pillsEl.replaceChildren(frag);
-          pillsEl.hidden = pills.length === 0;
+          statsEl.replaceChildren(frag);
+          statsEl.hidden = items.length === 0;
         }
 
         if (quoteEl) {
