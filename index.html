@@ -1030,7 +1030,7 @@
       }
 
       .about-panel {
-        padding: 16px 14px;
+        padding: 18px 14px;
         border-radius: 16px;
         border: 1px solid rgba(234, 88, 12, 0.28);
         background: linear-gradient(
@@ -1045,7 +1045,7 @@
         display: flex;
         flex-direction: column;
         align-items: center;
-        gap: 6px;
+        gap: 8px;
       }
 
       .about-line {
@@ -1053,7 +1053,7 @@
         color: #f5f2ef;
         font-size: 0.9rem;
         font-weight: 700;
-        line-height: 1.4;
+        line-height: 1.42;
         letter-spacing: -0.01em;
         text-align: center;
       }
@@ -1061,60 +1061,10 @@
       .about-subline {
         margin: 0;
         color: var(--accent-2);
-        font: 500 0.68rem var(--mono);
-        letter-spacing: 0.04em;
+        font: 500 0.7rem var(--mono);
+        line-height: 1.4;
+        letter-spacing: 0.03em;
         text-align: center;
-      }
-
-      .about-highlights {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 7px;
-        margin-top: 12px;
-      }
-
-      .about-stat {
-        padding: 8px 10px;
-        border-radius: 12px;
-        border: 1px solid rgba(234, 88, 12, 0.22);
-        background: rgba(255, 255, 255, 0.025);
-        text-align: left;
-      }
-
-      .about-stat-label {
-        color: var(--muted);
-        font: 600 0.52rem var(--mono);
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
-      }
-
-      .about-stat-val {
-        margin-top: 2px;
-        color: #ffffff;
-        font-size: 0.78rem;
-        font-weight: 700;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-      }
-
-      .about-tags {
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: center;
-        gap: 6px;
-        margin-top: 12px;
-      }
-
-      .about-tag {
-        padding: 4px 9px;
-        border-radius: 999px;
-        border: 1px solid rgba(234, 88, 12, 0.36);
-        background: rgba(234, 88, 12, 0.14);
-        color: var(--accent-3);
-        font: 600 0.56rem var(--mono);
-        letter-spacing: 0.07em;
-        text-transform: uppercase;
       }
 
       .slot-row {
@@ -2184,8 +2134,6 @@
             <p class="about-line" id="about-line-1"></p>
             <p class="about-subline" id="about-line-2"></p>
           </div>
-          <div class="about-highlights" id="about-highlights"></div>
-          <div class="about-tags" id="about-tags"></div>
         </div>
         <div
           class="section-nav-row"
@@ -2634,15 +2582,8 @@
         about: {
           lines: [
             "Own your life, control your fate, follow your mind.",
-            "Known by over 2.4 million people",
+            "Known by over 2.4 million people.",
           ],
-          highlights: [
-            { label: "Reach", value: "2.4M+" },
-            { label: "Region", value: "Indiana · EST" },
-            { label: "Rotation", value: "Hip-Hop & Drill" },
-            { label: "Handle", value: "@mrleadoxy" },
-          ],
-          tags: ["OTF", "4PF", "1300"],
         },
         servers: [
           {
@@ -3034,50 +2975,16 @@
       function renderAboutSection() {
         const line1El = $("about-line-1");
         const line2El = $("about-line-2");
-        const highlightsEl = $("about-highlights");
-        const tagsEl = $("about-tags");
         const aboutCfg = CONFIG.about || {};
         const lines = Array.isArray(aboutCfg.lines)
           ? aboutCfg.lines
           : [
               "Own your life, control your fate, follow your mind.",
-              "Known by over 2.4 million people",
+              "Known by over 2.4 million people.",
             ];
 
         if (line1El) line1El.textContent = lines[0] || "";
         if (line2El) line2El.textContent = lines[1] || "";
-
-        if (highlightsEl && Array.isArray(aboutCfg.highlights)) {
-          const hFrag = document.createDocumentFragment();
-          aboutCfg.highlights.forEach((item) => {
-            const box = document.createElement("div");
-            box.className = "about-stat";
-
-            const lbl = document.createElement("div");
-            lbl.className = "about-stat-label";
-            lbl.textContent = item.label || "";
-
-            const val = document.createElement("div");
-            val.className = "about-stat-val";
-            val.textContent = item.value || "";
-
-            box.appendChild(lbl);
-            box.appendChild(val);
-            hFrag.appendChild(box);
-          });
-          highlightsEl.replaceChildren(hFrag);
-        }
-
-        if (tagsEl && Array.isArray(aboutCfg.tags)) {
-          const frag = document.createDocumentFragment();
-          aboutCfg.tags.forEach((tag) => {
-            const chip = document.createElement("span");
-            chip.className = "about-tag";
-            chip.textContent = tag;
-            frag.appendChild(chip);
-          });
-          tagsEl.replaceChildren(frag);
-        }
       }
 
       const DISCORD_INVITE_API = buildUrl(
@@ -3175,10 +3082,9 @@
           }
 
           const chName =
-            data.channel && data.channel.name ? `#${data.channel.name}` : null;
-          sub.textContent =
-            [chName, `discord.gg/${code}`].filter(Boolean).join(" · ") ||
-            `discord.gg/${code}`;
+            data.channel && data.channel.name ? `#${data.channel.name}` : "";
+          sub.textContent = chName;
+          sub.hidden = !chName;
 
           const newPills = [];
           if (typeof data.approximate_member_count === "number") {
@@ -3218,10 +3124,15 @@
           }
           pills.replaceChildren(...newPills);
         } catch {
-          title.textContent = `discord.gg/${code}`;
-          sub.textContent = "Live invite info unavailable";
-          pills.replaceChildren(makeServerPill(`code: ${code}`));
+          title.textContent = guildNameFallback(code);
+          sub.textContent = "";
+          sub.hidden = true;
+          pills.replaceChildren();
         }
+      }
+
+      function guildNameFallback(code) {
+        return code || "Server";
       }
 
       function renderServersSection() {
@@ -3256,12 +3167,13 @@
           const title = document.createElement("div");
           title.className = "slot-title";
           title.id = `server-title-${idx}`;
-          title.textContent = `discord.gg/${code}`;
+          title.textContent = guildNameFallback(code);
 
           const sub = document.createElement("div");
           sub.className = "slot-sub";
           sub.id = `server-sub-${idx}`;
-          sub.textContent = "Fetching live server info…";
+          sub.textContent = "";
+          sub.hidden = true;
 
           copy.appendChild(title);
           copy.appendChild(sub);
