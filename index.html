@@ -97,7 +97,8 @@
       body.is-hidden-tab .aurora,
       body.is-hidden-tab .orb,
       body.is-hidden-tab .vinyl-disc.is-spinning,
-      body.is-hidden-tab .cursor {
+      body.is-hidden-tab .cursor,
+      body.is-hidden-tab .thought-bubble-shell {
         animation-play-state: paused !important;
       }
 
@@ -913,84 +914,151 @@
         color: #ffffff;
       }
 
-      /* Distinct editorial ledger layout for About Me */
-      .about-card {
-        padding: clamp(20px, 2.2vw, 28px) clamp(18px, 2vw, 26px)
-          clamp(14px, 1.5vw, 20px);
-        border-color: rgba(251, 146, 60, 0.34);
-        background: linear-gradient(
-          180deg,
-          rgba(16, 12, 10, 0.98),
-          rgba(7, 7, 10, 0.99)
-        );
-        box-shadow:
-          0 24px 60px rgba(0, 0, 0, 0.86),
-          inset 0 1px rgba(255, 237, 213, 0.12);
+      /* Thought Bubble (💭) layout for About Me */
+      .thought-stage {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        width: min(100%, calc(var(--card-w) + 28px));
+        opacity: 0;
+        transform: translate3d(0, var(--enter-y, 0px), 0);
+        will-change: transform, opacity;
+        transition:
+          opacity 0.26s var(--ease-smooth),
+          transform 0.42s var(--ease-smooth);
       }
 
-      .about-eyebrow {
+      .thought-stage.is-section-active {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+      }
+
+      .thought-bubble-shell {
+        position: relative;
+        width: 100%;
+        padding: clamp(20px, 2.2vw, 28px) clamp(20px, 2.4vw, 30px)
+          clamp(18px, 2vw, 24px);
+        border-radius: 44px;
+        border: 1px solid rgba(251, 146, 60, 0.44);
+        background:
+          radial-gradient(
+            ellipse 80% 45% at 50% 0%,
+            rgba(234, 88, 12, 0.18),
+            transparent 70%
+          ),
+          linear-gradient(
+            165deg,
+            rgba(32, 19, 12, 0.97),
+            rgba(10, 10, 14, 0.99) 62%,
+            rgba(18, 11, 7, 0.99)
+          );
+        box-shadow:
+          0 24px 60px rgba(0, 0, 0, 0.85),
+          0 0 36px rgba(234, 88, 12, 0.12),
+          inset 0 1px rgba(255, 237, 213, 0.22);
+        animation: bubbleFloat 5.5s ease-in-out infinite;
+      }
+
+      @keyframes bubbleFloat {
+        0%,
+        100% {
+          transform: translate3d(0, 0, 0);
+        }
+        50% {
+          transform: translate3d(0, -4px, 0);
+        }
+      }
+
+      .thought-top {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 10px;
-        padding-bottom: 10px;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-        font: 600 0.58rem var(--mono);
+        gap: 8px;
+        margin-bottom: 12px;
+        color: var(--accent-2);
+        font: 600 0.62rem var(--mono);
         letter-spacing: 0.16em;
         text-transform: uppercase;
-        color: var(--muted);
       }
 
-      .about-eyebrow span:last-child {
-        color: var(--accent-2);
+      .thought-emoji {
+        font-size: 1rem;
+        line-height: 1;
+        filter: drop-shadow(0 0 8px rgba(251, 146, 60, 0.45));
       }
 
-      .about-lead {
-        margin: 14px 0 16px;
-        color: var(--ink);
-        font-size: clamp(1.02rem, 1.25vw, 1.18rem);
+      .thought-main {
+        margin: 0 0 14px;
+        color: #ffffff;
+        font-size: clamp(1rem, 1.25vw, 1.15rem);
         font-weight: 500;
-        line-height: 1.52;
+        line-height: 1.5;
         letter-spacing: -0.015em;
-        text-align: left;
+        text-align: center;
       }
 
-      .about-ledger {
-        display: grid;
-        grid-template-columns: 1fr;
-        border-top: 1px solid rgba(255, 255, 255, 0.08);
+      .thought-chips {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 6px;
+        margin-bottom: 14px;
       }
 
-      .about-row {
-        display: grid;
-        grid-template-columns: 84px minmax(0, 1fr);
-        align-items: baseline;
-        gap: 12px;
-        padding: 10px 0 10px 10px;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-        border-left: 2px solid transparent;
-        text-align: left;
-        transition:
-          border-left-color 0.16s var(--ease-smooth),
-          padding-left 0.16s var(--ease-smooth);
+      .thought-chip {
+        padding: 5px 10px;
+        border-radius: 999px;
+        border: 1px solid rgba(251, 146, 60, 0.28);
+        background: rgba(234, 88, 12, 0.1);
+        color: #f5efe9;
+        font-size: 0.68rem;
+        line-height: 1.25;
       }
 
-      .about-row:hover {
-        border-left-color: var(--accent-2);
-        padding-left: 13px;
+      .thought-tail {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 7px;
+        margin-top: 8px;
+        pointer-events: none;
       }
 
-      .about-key {
-        font: 600 0.58rem var(--mono);
-        letter-spacing: 0.12em;
-        text-transform: uppercase;
-        color: var(--accent-2);
+      .thought-puff {
+        border-radius: 50%;
+        border: 1px solid rgba(251, 146, 60, 0.42);
+        background: linear-gradient(
+          145deg,
+          rgba(32, 19, 12, 0.96),
+          rgba(12, 10, 14, 0.98)
+        );
+        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.65);
       }
 
-      .about-val {
-        color: #d6d3d1;
-        font-size: 0.8rem;
-        line-height: 1.42;
+      .thought-puff-lg {
+        width: 18px;
+        height: 18px;
+      }
+
+      .thought-puff-sm {
+        width: 10px;
+        height: 10px;
+        opacity: 0.85;
+      }
+
+      .thought-nav-card {
+        width: min(100%, var(--card-w));
+        margin-top: 8px;
+        padding: 4px 14px 10px;
+        border-radius: 18px;
+        border: 1px solid rgba(234, 88, 12, 0.24);
+        background: rgba(9, 9, 13, 0.92);
+      }
+
+      .thought-nav-card .section-nav-row {
+        margin-top: 4px;
+        padding-top: 6px;
+        border-top: 0;
       }
 
       .slot-row {
@@ -1950,6 +2018,10 @@
         .spotify-card {
           padding: 11px 11px 10px;
         }
+        .thought-bubble-shell {
+          padding: 18px 16px 16px;
+          border-radius: 32px;
+        }
         .socials {
           gap: 7px;
         }
@@ -2092,23 +2164,32 @@
       </main>
     </section>
 
-    <!-- 2. ABOUT ME -->
+    <!-- 2. ABOUT ME (THOUGHT BUBBLE) -->
     <section class="page-section" id="about-section">
-      <div class="glass-card about-card" id="about-card">
-        <div class="about-eyebrow">
-          <span>02 / about</span>
-          <span>mrleadoxy</span>
+      <div class="thought-stage" id="about-card">
+        <div class="thought-bubble-shell">
+          <div class="thought-top">
+            <span>mrleadoxy · thoughts</span>
+            <span class="thought-emoji" aria-hidden="true">💭</span>
+          </div>
+
+          <p class="thought-main" id="about-lead"></p>
+
+          <div class="thought-chips" id="about-chips"></div>
         </div>
 
-        <p class="about-lead" id="about-lead"></p>
+        <div class="thought-tail" aria-hidden="true">
+          <span class="thought-puff thought-puff-lg"></span>
+          <span class="thought-puff thought-puff-sm"></span>
+        </div>
 
-        <div class="about-ledger" id="about-ledger"></div>
-
-        <div
-          class="section-nav-row"
-          data-section-nav="about-section"
-          aria-label="Section navigation"
-        ></div>
+        <div class="thought-nav-card">
+          <div
+            class="section-nav-row"
+            data-section-nav="about-section"
+            aria-label="Section navigation"
+          ></div>
+        </div>
       </div>
     </section>
 
@@ -2522,24 +2603,12 @@
         ],
         about: {
           lead:
-            "Keeping things straightforward—built around late nights, solid people, and moving at my own pace without forcing a front.",
-          rows: [
-            {
-              key: "ROTATION",
-              val: "Melodic street, Chicago drill, and late-night tracks",
-            },
-            {
-              key: "CIRCLES",
-              val: "Day-ones first; low drama, high loyalty",
-            },
-            {
-              key: "REACH",
-              val: "2.4M+ total views across socials",
-            },
-            {
-              key: "BASE",
-              val: "Indiana (ET) · Discord & music links live",
-            },
+            "Why would I sacrifice those around me? Late nights, real ones only, and moving at my own pace.",
+          thoughts: [
+            "Day-ones over everything",
+            "2.4M+ views across socials",
+            "Late-night street & drill rotation",
+            "Indiana (ET)",
           ],
         },
         servers: [
@@ -2771,7 +2840,9 @@
           if (secItem.el) {
             secItem.el.classList.toggle("is-active-section", isMatch);
             secItem.el.style.setProperty("--enter-y", `${enterOffsetPx}px`);
-            const cardEl = secItem.el.querySelector(".glass-card");
+            const cardEl = secItem.el.querySelector(
+              ".glass-card, .thought-stage",
+            );
             if (cardEl) {
               cardEl.classList.remove("is-section-active");
               if (isMatch) {
@@ -2886,35 +2957,29 @@
 
       function renderAboutSection() {
         const leadEl = $("about-lead");
-        const ledgerEl = $("about-ledger");
+        const chipsEl = $("about-chips");
         const aboutCfg = CONFIG.about || {};
 
         if (leadEl) {
           leadEl.textContent =
             aboutCfg.lead ||
-            "Keeping things straightforward—built around late nights, solid people, and moving at my own pace without forcing a front.";
+            "Why would I sacrifice those around me? Late nights, real ones only, and moving at my own pace.";
         }
 
-        if (ledgerEl) {
-          const rows = Array.isArray(aboutCfg.rows) ? aboutCfg.rows : [];
+        if (chipsEl) {
+          const items = Array.isArray(aboutCfg.thoughts)
+            ? aboutCfg.thoughts
+            : Array.isArray(aboutCfg.rows)
+              ? aboutCfg.rows.map((r) => r.val).filter(Boolean)
+              : [];
           const frag = document.createDocumentFragment();
-          rows.forEach((item) => {
-            const row = document.createElement("div");
-            row.className = "about-row";
-
-            const keySpan = document.createElement("span");
-            keySpan.className = "about-key";
-            keySpan.textContent = item.key || "";
-
-            const valSpan = document.createElement("span");
-            valSpan.className = "about-val";
-            valSpan.textContent = item.val || "";
-
-            row.appendChild(keySpan);
-            row.appendChild(valSpan);
-            frag.appendChild(row);
+          items.forEach((txt) => {
+            const chip = document.createElement("span");
+            chip.className = "thought-chip";
+            chip.textContent = txt;
+            frag.appendChild(chip);
           });
-          ledgerEl.replaceChildren(frag);
+          chipsEl.replaceChildren(frag);
         }
       }
 
