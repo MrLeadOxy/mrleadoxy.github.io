@@ -1727,12 +1727,14 @@
         display: none;
       }
 
+      /* Continuous Apple Music-style line sweep */
       .lyric-line {
         --line-dim: rgba(168, 162, 158, 0.34);
         --line-mid: rgba(231, 229, 228, 0.64);
         --line-sung: #ffffff;
         --line-opacity: 0.42;
         --line-scale: 0.985;
+        --line-sweep: 0%;
         position: relative;
         margin: 0 auto;
         max-width: 100%;
@@ -1746,9 +1748,9 @@
         transform-origin: center center;
         transform: translate3d(0, 0, 0) scale(var(--line-scale));
         transition:
-          opacity 360ms cubic-bezier(0.22, 1, 0.36, 1),
-          transform 380ms cubic-bezier(0.22, 1, 0.36, 1),
-          color 320ms cubic-bezier(0.22, 1, 0.36, 1);
+          opacity 340ms var(--ease-smooth),
+          transform 360ms var(--ease-smooth),
+          color 300ms var(--ease-smooth);
         cursor: pointer;
         user-select: none;
       }
@@ -1770,9 +1772,28 @@
       .lyric-line.is-active.is-vocal-hold,
       .lyric-line.is-tag-hit.is-active {
         --line-opacity: 1;
-        --line-scale: 1.028;
-        color: var(--line-sung);
+        --line-scale: 1.032;
         text-shadow: 0 2px 14px rgba(0, 0, 0, 0.45);
+      }
+
+      .lyric-line.is-active .lyric-phrase {
+        display: inline;
+        background-image: linear-gradient(
+          90deg,
+          var(--line-sung) 0%,
+          var(--line-sung) calc(var(--line-sweep) - 10%),
+          rgba(255, 255, 255, 0.78) calc(var(--line-sweep) - 3%),
+          var(--line-mid) calc(var(--line-sweep) + 12%),
+          var(--line-mid) 100%
+        );
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+
+      .lyric-line.is-active.is-tag-hit .lyric-phrase,
+      .lyric-line.is-active.is-instant .lyric-phrase {
+        --line-sweep: 112%;
       }
 
       .lyric-line.is-adlib-stack {
@@ -1783,34 +1804,17 @@
       }
 
       .lyric-word {
-        --fill: 0%;
         display: inline-block;
-        color: var(--line-mid);
         transform: translate3d(0, 0, 0);
-        transition: color 240ms cubic-bezier(0.22, 1, 0.36, 1);
+        transition: transform 220ms var(--ease-smooth);
       }
 
-      .lyric-line.is-active .lyric-word {
-        background-image: linear-gradient(
-          90deg,
-          var(--line-sung) 0%,
-          var(--line-sung) calc(var(--fill) - 9%),
-          rgba(255, 255, 255, 0.82) calc(var(--fill) - 3%),
-          var(--line-mid) calc(var(--fill) + 9%),
-          var(--line-mid) 100%
-        );
-        -webkit-background-clip: text;
-        background-clip: text;
-        color: transparent;
-      }
-
-      .lyric-line.is-active.is-tag-hit .lyric-word,
-      .lyric-line.is-active.is-instant .lyric-word {
-        --fill: 105%;
+      .lyric-word.is-current-word {
+        transform: translate3d(0, -1.5px, 0);
       }
 
       .lyric-line:hover,
-      .lyric-line:hover .lyric-word {
+      .lyric-line:hover .lyric-phrase {
         color: var(--line-sung);
         background-image: none;
         -webkit-background-clip: border-box;
@@ -2579,7 +2583,7 @@
         reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
       const OVERRIDE_STORAGE_KEY = "mrleadoxy_artist_overrides_v1";
-      const LYRIC_CACHE_STORAGE_KEY = "mrleadoxy_lyric_cache_v4";
+      const LYRIC_CACHE_STORAGE_KEY = "mrleadoxy_lyric_cache_v5";
 
       function safeReadJson(key, fallback) {
         try {
@@ -3378,6 +3382,7 @@
         hasTargetScroll: false,
         lines: [],
         lineEls: [],
+        phraseEls: [],
         wordSpans: [],
         prevActiveIndices: [],
         cache: new Map(),
@@ -4476,6 +4481,7 @@
           for (let i = 0; i < this.lineEls.length; i += 1) {
             const el = this.lineEls[i];
             const line = this.lines[i];
+            const phrase = this.phraseEls[i];
             let isActive = false;
             for (let a = 0; a < activeIndices.length; a += 1) {
               if (activeIndices[a] === i) {
@@ -4505,34 +4511,16 @@
             el.classList.toggle("is-near", isNear);
             el.classList.toggle("is-far", isFar);
             el.classList.toggle("is-tag-hit", Boolean(line && line.isTagHit));
-          }
 
-          for (let p = 0; p < this.prevActiveIndices.length; p += 1) {
-            const prevIdx = this.prevActiveIndices[p];
-            if (activeIndices.indexOf(prevIdx) !== -1) continue;
-            const spans = this.wordSpans[prevIdx];
-            if (!spans) continue;
-            const targetFill = prevIdx < minA ? "108%" : "0%";
-            for (let s = 0; s < spans.length; s += 1) {
-              const span = spans[s];
-              if (span._lastFill !== targetFill) {
-                span._lastFill = targetFill;
-                span.style.setProperty("--fill", targetFill);
-              }
+            if (!isActive && phrase) {
+              const sweepVal = hasActive && i < minA ? "115%" : "0%";
+              phrase.style.setProperty("--line-sweep", sweepVal);
             }
-          }
 
-          for (let i = 0; i < this.wordSpans.length; i += 1) {
-            if (activeIndices.indexOf(i) !== -1) continue;
-            if (this.prevActiveIndices.indexOf(i) !== -1) continue;
             const spans = this.wordSpans[i];
-            if (!spans) continue;
-            const targetFill = hasActive && i < minA ? "108%" : "0%";
-            for (let s = 0; s < spans.length; s += 1) {
-              const span = spans[s];
-              if (span._lastFill !== targetFill) {
-                span._lastFill = targetFill;
-                span.style.setProperty("--fill", targetFill);
+            if (!isActive && spans) {
+              for (let s = 0; s < spans.length; s += 1) {
+                spans[s].classList.remove("is-current-word");
               }
             }
           }
@@ -4601,7 +4589,7 @@
               targetScale = 0.992;
             } else if (i >= minA && i <= maxA) {
               targetOpacity = 1;
-              targetScale = 1.028;
+              targetScale = 1.032;
             } else if (i < minA) {
               const distPast = minA - i;
               targetOpacity = Math.max(0.2, 0.58 - (distPast - 1) * 0.11);
@@ -4622,18 +4610,14 @@
           for (let a = 0; a < activeIndices.length; a += 1) {
             const idx = activeIndices[a];
             const line = this.lines[idx];
+            const phrase = this.phraseEls[idx];
             const spans = this.wordSpans[idx] || [];
             if (!primaryLine) primaryLine = line;
 
             if (line && line.isTagHit) {
               this.lyricPulse = 1;
-              for (let w = 0; w < spans.length; w += 1) {
-                const span = spans[w];
-                if (span._lastFill !== "105%") {
-                  span._lastFill = "105%";
-                  span._lastFillNum = 105;
-                  span.style.setProperty("--fill", "105%");
-                }
+              if (phrase) {
+                phrase.style.setProperty("--line-sweep", "115%");
               }
               continue;
             }
@@ -4643,34 +4627,28 @@
               this.lyricPulse = progress;
             }
 
-            if (!spans.length) continue;
+            if (phrase) {
+              const sweepPct = (progress * 115).toFixed(2);
+              phrase.style.setProperty("--line-sweep", `${sweepPct}%`);
+            }
 
-            const model = line && line.wordModel;
-            const weights = model && model.weights;
-            const totalWeight = (model && model.totalWeight) || spans.length;
-            const targetWeightPos = progress * totalWeight;
-
-            let accum = 0;
-            for (let w = 0; w < spans.length; w += 1) {
-              const span = spans[w];
-              const wordW = weights && weights[w] != null ? weights[w] : 1;
-              const startW = accum;
-              const endW = accum + wordW;
-              accum = endW;
-
-              let localFill = 0;
-              if (targetWeightPos >= endW) {
-                localFill = 108;
-              } else if (targetWeightPos > startW) {
-                localFill = ((targetWeightPos - startW) / wordW) * 108;
+            if (spans.length > 0) {
+              const model = line && line.wordModel;
+              const weights = model && model.weights;
+              const totalWeight = (model && model.totalWeight) || spans.length;
+              const targetWeightPos = progress * totalWeight;
+              let accum = 0;
+              let currentWordIdx = spans.length - 1;
+              for (let w = 0; w < spans.length; w += 1) {
+                const wordW = weights && weights[w] != null ? weights[w] : 1;
+                if (targetWeightPos <= accum + wordW) {
+                  currentWordIdx = w;
+                  break;
+                }
+                accum += wordW;
               }
-
-              const quantized = Math.round(localFill * 2) / 2;
-              if (span._lastFillNum !== quantized) {
-                span._lastFillNum = quantized;
-                const fillStr = `${quantized}%`;
-                span._lastFill = fillStr;
-                span.style.setProperty("--fill", fillStr);
+              for (let w = 0; w < spans.length; w += 1) {
+                spans[w].classList.toggle("is-current-word", w === currentWordIdx);
               }
             }
           }
@@ -4757,6 +4735,7 @@
           const prevScroll = lyricsBox.scrollTop;
           this.lines = lines;
           this.lineEls = [];
+          this.phraseEls = [];
           this.wordSpans = [];
           this.prevActiveIndices = [];
           this.lastStateKey = "";
@@ -4789,6 +4768,10 @@
             el.style.setProperty("--line-mid", pal.mid);
             el.style.setProperty("--line-sung", pal.sung);
 
+            const phrase = document.createElement("span");
+            phrase.className = "lyric-phrase";
+            phrase.style.setProperty("--line-sweep", "0%");
+
             const model =
               line.wordModel ||
               buildWordWeights(
@@ -4801,16 +4784,15 @@
             const spans = [];
 
             for (let wIdx = 0; wIdx < tokens.length; wIdx += 1) {
-              if (wIdx > 0) el.appendChild(document.createTextNode(" "));
+              if (wIdx > 0) phrase.appendChild(document.createTextNode(" "));
               const span = document.createElement("span");
               span.className = "lyric-word";
-              span._lastFill = "0%";
-              span._lastFillNum = 0;
-              span.style.setProperty("--fill", "0%");
               span.textContent = tokens[wIdx];
-              el.appendChild(span);
+              phrase.appendChild(span);
               spans.push(span);
             }
+
+            el.appendChild(phrase);
 
             el.addEventListener("click", (e) => {
               e.stopPropagation();
@@ -4852,6 +4834,7 @@
             el.dataset.index = String(index);
             frag.appendChild(el);
             this.lineEls.push(el);
+            this.phraseEls.push(phrase);
             this.wordSpans.push(spans);
           });
 
