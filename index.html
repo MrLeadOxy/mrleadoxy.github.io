@@ -794,40 +794,13 @@
         text-align: center;
       }
 
-      .about-meta-pill {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 7px;
-        margin: 0 auto 12px;
-        padding: 4px 11px;
-        border-radius: 999px;
-        border: 1px solid rgba(251, 146, 60, 0.3);
-        background: rgba(234, 88, 12, 0.1);
-        color: var(--accent-3);
-        font: 600 0.58rem var(--mono);
-        letter-spacing: 0.05em;
-      }
-
-      .about-live-dot {
-        width: 6px;
-        height: 6px;
-        border-radius: 50%;
-        background: var(--accent-2);
-        box-shadow: 0 0 8px var(--accent-2);
-      }
-
-      .about-meta-sep {
-        color: rgba(251, 146, 60, 0.5);
-      }
-
       .about-bio-text {
-        margin: 0 auto 14px;
-        max-width: 34ch;
+        margin: 4px auto 14px;
+        max-width: 33ch;
         color: #f3efeb;
-        font-size: 0.84rem;
+        font-size: 0.86rem;
         font-weight: 500;
-        line-height: 1.55;
+        line-height: 1.58;
         letter-spacing: -0.01em;
       }
 
@@ -835,7 +808,7 @@
         display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: 6px;
-        padding: 9px 6px;
+        padding: 10px 6px;
         border-radius: 14px;
         border: 1px solid rgba(234, 88, 12, 0.22);
         background: linear-gradient(
@@ -870,20 +843,11 @@
       .about-stat-val {
         margin-top: 3px;
         color: #ffffff;
-        font-size: 0.7rem;
+        font-size: 0.72rem;
         font-weight: 700;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
-      }
-
-      .about-motto {
-        margin: 12px auto 0;
-        max-width: 34ch;
-        color: rgba(251, 146, 60, 0.88);
-        font: 500 0.62rem var(--mono);
-        font-style: italic;
-        line-height: 1.45;
       }
 
       .server-card {
@@ -2122,18 +2086,9 @@
       <div class="glass-card" id="about-card">
         <div class="topline">about me</div>
 
-        <div class="about-meta-pill">
-          <span class="about-live-dot" aria-hidden="true"></span>
-          <span id="about-handle">@mrleadoxy</span>
-          <span class="about-meta-sep" aria-hidden="true">·</span>
-          <span id="about-location">Indiana, EST</span>
-        </div>
-
         <p class="about-bio-text" id="about-bio"></p>
 
         <div class="about-stats" id="about-stats"></div>
-
-        <p class="about-motto" id="about-quote"></p>
 
         <div
           class="section-nav-row"
@@ -2552,15 +2507,12 @@
           },
         ],
         about: {
-          handle: "@mrleadoxy",
-          location: "Indiana, EST",
-          bio: "Loyalty first, late nights on repeat, and keeping the circle tight. Always down for good music, real conversations, and building things that last.",
+          bio: "Just someone who likes building things, hopping on games, and keeping life low-key.",
           stats: [
-            { label: "Crew", value: "OTF · 4PF · 1300" },
-            { label: "Rotation", value: "Durk · Vonoff1700" },
-            { label: "Vibe", value: "DMs open" },
+            { label: "State", value: "Indiana" },
+            { label: "Vibe", value: "Chill · Real" },
+            { label: "DMs", value: "Open" },
           ],
-          motto: "“Why would I sacrifice those around me?”",
         },
         servers: [
           {
@@ -2906,18 +2858,9 @@
 
       function renderAboutSection() {
         const aboutCfg = CONFIG.about || {};
-        const handleEl = $("about-handle");
-        const locationEl = $("about-location");
         const bioEl = $("about-bio");
         const statsEl = $("about-stats");
-        const quoteEl = $("about-quote");
 
-        if (handleEl) {
-          handleEl.textContent = aboutCfg.handle || `@${CONFIG.discordHandle}`;
-        }
-        if (locationEl) {
-          locationEl.textContent = aboutCfg.location || "Indiana, EST";
-        }
         if (bioEl) {
           bioEl.textContent = aboutCfg.bio || "";
         }
@@ -2943,11 +2886,6 @@
           });
           statsEl.replaceChildren(frag);
           statsEl.hidden = items.length === 0;
-        }
-
-        if (quoteEl) {
-          quoteEl.textContent = aboutCfg.motto || "";
-          quoteEl.hidden = !aboutCfg.motto;
         }
       }
 
