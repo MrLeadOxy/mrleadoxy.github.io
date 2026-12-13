@@ -2378,7 +2378,7 @@
         displayName: "MrLeadOxy",
         bioLines: [
           "OTF | 4PF | 1300",
-          "Why would I sacrifice those around me?",
+          "Own your life, control your fate, follow your mind.",
         ],
         counterNamespace: "mrleadoxy-com",
         counterKey: "visits",
@@ -2469,7 +2469,7 @@
         ],
         about: {
           lines: [
-            "Off these drugs, I'll lose control",
+            "Own your life, control your fate, follow your mind.",
             "Known by over 2.4 million people",
           ],
           tags: ["OTF", "4PF", "1300"],
@@ -2681,6 +2681,7 @@
 
       let hasEntered = false;
       let currentSectionId = "profile-section";
+      let programScrollUntil = 0;
 
       function setActiveCardState(activeId) {
         const cards = document.querySelectorAll(".glass-card");
@@ -2692,6 +2693,7 @@
       }
 
       function syncSectionFromScroll() {
+        if (Date.now() < programScrollUntil) return;
         const midY = window.scrollY + window.innerHeight * 0.42;
         let active = SECTION_MAP[0];
         for (let i = 0; i < SECTION_MAP.length; i += 1) {
@@ -2705,8 +2707,6 @@
           setActiveCardState(active.secId);
           if (active.secId === "music-section") {
             MusicEngine.onEnterMusicSection(hasEntered);
-          } else {
-            MusicEngine.onLeaveMusicSection();
           }
         }
       }
@@ -2715,11 +2715,10 @@
         if (!targetEl) return;
         currentSectionId = secId;
         setActiveCardState(secId);
+        programScrollUntil = Date.now() + 900;
 
         if (secId === "music-section") {
           MusicEngine.onEnterMusicSection(hasEntered);
-        } else {
-          MusicEngine.onLeaveMusicSection();
         }
 
         targetEl.scrollIntoView({
@@ -2868,7 +2867,11 @@
 
       const aboutTimers = [];
 
-      function startIndependentTypewriter(el, text, { typeMs = 58, pauseMs = 2100, deleteMs = 36, initialDelay = 0 } = {}) {
+      function startIndependentTypewriter(
+        el,
+        text,
+        { typeMs = 58, pauseMs = 2100, deleteMs = 36, initialDelay = 0 } = {},
+      ) {
         if (!el) return;
         const fullText = String(text || "");
         if (reducedMotion) {
@@ -2928,20 +2931,23 @@
         const aboutCfg = CONFIG.about || {};
         const lines = Array.isArray(aboutCfg.lines)
           ? aboutCfg.lines
-          : ["Off these drugs, I'll lose control", "Known by over 2.4 million people"];
+          : [
+              "Own your life, control your fate, follow your mind.",
+              "Known by over 2.4 million people",
+            ];
 
         startIndependentTypewriter(line1El, lines[0] || "", {
-          typeMs: 56,
+          typeMs: 54,
           pauseMs: 2200,
-          deleteMs: 34,
-          initialDelay: 200,
+          deleteMs: 32,
+          initialDelay: 180,
         });
 
         startIndependentTypewriter(line2El, lines[1] || "", {
-          typeMs: 64,
+          typeMs: 62,
           pauseMs: 2600,
-          deleteMs: 38,
-          initialDelay: 650,
+          deleteMs: 36,
+          initialDelay: 620,
         });
 
         if (tagsEl && Array.isArray(aboutCfg.tags)) {
@@ -3247,9 +3253,6 @@
         stopAllMusicOnLeave() {
           this.closeDropdown();
           this.inSection = false;
-          this.playedThisVisit = false;
-          this.userSelectedTrack = false;
-          this.pausedByUser = true;
           this.lyricPulse = 0;
           this.stopLoop();
           try {
@@ -3741,7 +3744,6 @@
 
         renderReactiveStage(force = false) {
           if (!emberWaveCanvas || !emberWaveCtx) return;
-          if (!force && !this.inSection) return;
 
           const dpr = Math.min(window.devicePixelRatio || 1, 2);
           const w = emberWaveCanvas.clientWidth || 300;
