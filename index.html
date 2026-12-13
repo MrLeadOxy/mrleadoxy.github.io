@@ -786,15 +786,15 @@
       .games-list-wrap {
         display: flex;
         flex-direction: column;
-        gap: 9px;
+        gap: 8px;
       }
 
       .game-photo-row {
         position: relative;
         display: grid;
-        grid-template-columns: 76px minmax(0, 1fr) auto;
+        grid-template-columns: 74px minmax(0, 1fr);
         align-items: center;
-        gap: 11px;
+        gap: 12px;
         padding: 9px 11px;
         border: 1px solid rgba(234, 88, 12, 0.28);
         border-radius: 16px;
@@ -828,40 +828,38 @@
           0 0 18px rgba(234, 88, 12, 0.16);
       }
 
-      .game-photo-row.is-primary {
-        border-color: rgba(251, 146, 60, 0.46);
-        background: linear-gradient(
-          145deg,
-          rgba(234, 88, 12, 0.16),
-          rgba(124, 45, 18, 0.08) 60%,
-          rgba(16, 10, 7, 0.98)
-        );
-      }
-
       .game-thumb-frame {
         position: relative;
-        width: 76px;
+        width: 74px;
         height: 54px;
-        border-radius: 11px;
+        padding: 6px;
+        border-radius: 12px;
         overflow: hidden;
         flex: 0 0 auto;
-        border: 1px solid rgba(251, 146, 60, 0.38);
-        background: linear-gradient(
-          145deg,
-          rgba(234, 88, 12, 0.24),
-          rgba(124, 45, 18, 0.16) 55%,
-          rgba(11, 9, 13, 0.98)
-        );
+        border: 1px solid rgba(251, 146, 60, 0.36);
+        background: radial-gradient(
+            circle at 50% 35%,
+            rgba(251, 146, 60, 0.16),
+            transparent 72%
+          ),
+          linear-gradient(
+            145deg,
+            rgba(32, 20, 14, 0.95),
+            rgba(10, 9, 13, 0.99)
+          );
         display: grid;
         place-items: center;
-        box-shadow: 0 6px 14px rgba(0, 0, 0, 0.5);
+        box-shadow:
+          0 6px 14px rgba(0, 0, 0, 0.5),
+          inset 0 1px rgba(255, 237, 213, 0.1);
       }
 
       .game-thumb-frame img {
         width: 100%;
         height: 100%;
-        object-fit: cover;
+        object-fit: contain;
         display: block;
+        filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.65));
       }
 
       .game-thumb-fallback {
@@ -891,37 +889,24 @@
       }
 
       .game-sub-line {
-        color: var(--muted);
-        font: 500 0.6rem var(--mono);
-        white-space: nowrap;
+        color: #c2c2ce;
+        font: 500 0.68rem var(--body);
+        line-height: 1.35;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
         overflow: hidden;
-        text-overflow: ellipsis;
-      }
-
-      .game-badge-pill {
-        flex: 0 0 auto;
-        padding: 4px 8px;
-        border-radius: 999px;
-        border: 1px solid rgba(251, 146, 60, 0.42);
-        background: rgba(234, 88, 12, 0.18);
-        color: var(--accent-3);
-        font: 600 0.54rem var(--mono);
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
       }
 
       @media (max-width: 400px) {
         .game-photo-row {
           grid-template-columns: 64px minmax(0, 1fr);
-          gap: 9px;
+          gap: 10px;
         }
         .game-thumb-frame {
           width: 64px;
           height: 48px;
-        }
-        .game-badge-pill {
-          grid-column: 1 / -1;
-          justify-self: start;
+          padding: 5px;
         }
       }
 
@@ -2389,36 +2374,64 @@
         playbackRates: [1.0, 1.15, 0.85],
         gamesList: [
           {
-            title: "Grand Theft Auto V Enhanced",
-            subtitle: "PS5 · Open World Mainline",
-            badge: "MAIN",
-            primary: true,
-            fallbackText: "GTA V",
-            photoUrl: "",
+            title: "Roblox",
+            subtitle:
+              "User-created multiplayer games, hangouts, and custom worlds",
+            fallbackText: "RBLX",
+            photoUrl: buildUrl(
+              ["upload", "wikimedia", "org"],
+              "/wikipedia/commons/thumb/3/3a/Roblox_player_icon_black.svg/512px-Roblox_player_icon_black.svg.png",
+            ),
           },
           {
-            title: "Roblox",
-            subtitle: "ID 12158222683 · PS5 & Mobile",
-            badge: "ROBLOX",
-            primary: false,
-            fallbackText: "RBLX",
-            photoUrl: "",
+            title: "CSR 2 Racing",
+            subtitle:
+              "High-detail drag racing, car tuning, and crew battles",
+            fallbackText: "CSR 2",
+            photoUrl: buildUrl(
+              ["upload", "wikimedia", "org"],
+              "/wikipedia/commons/thumb/c/c8/CSR_Racing_logo.png/512px-CSR_Racing_logo.png",
+            ),
+          },
+          {
+            title: "Dragon City",
+            subtitle:
+              "Dragon collecting, breeding, island building, and elemental battles",
+            fallbackText: "DC",
+            photoUrl: buildUrl(
+              ["upload", "wikimedia", "org"],
+              "/wikipedia/commons/thumb/a/a2/Dragon_City_logo.png/512px-Dragon_City_logo.png",
+            ),
+          },
+          {
+            title: "Grand Theft Auto",
+            subtitle:
+              "Open-world action, chaos, and crime stories across the series",
+            fallbackText: "GTA",
+            photoUrl: buildUrl(
+              ["upload", "wikimedia", "org"],
+              "/wikipedia/commons/thumb/5/53/Rockstar_Games_Logo.svg/512px-Rockstar_Games_Logo.svg.png",
+            ),
+          },
+          {
+            title: "Forza Horizon",
+            subtitle:
+              "Open-world festival driving, cruising, and car culture",
+            fallbackText: "FORZA",
+            photoUrl: buildUrl(
+              ["upload", "wikimedia", "org"],
+              "/wikipedia/commons/thumb/7/75/Forza_Horizon_logo.svg/512px-Forza_Horizon_logo.svg.png",
+            ),
           },
           {
             title: "Minecraft",
-            subtitle: "Sandbox · Late Night Sessions",
-            badge: "SANDBOX",
-            primary: false,
+            subtitle:
+              "Open-ended block building, survival runs, and late-night sandboxes",
             fallbackText: "MC",
-            photoUrl: "",
-          },
-          {
-            title: "PS5 Rotation",
-            subtitle: "Console Picks & Co-op Runs",
-            badge: "PS5",
-            primary: false,
-            fallbackText: "PS5",
-            photoUrl: "",
+            photoUrl: buildUrl(
+              ["upload", "wikimedia", "org"],
+              "/wikipedia/commons/thumb/5/51/Minecraft_logo.svg/512px-Minecraft_logo.svg.png",
+            ),
           },
         ],
         socials: [
@@ -2806,6 +2819,7 @@
           img.src = url;
           img.alt = game.title || "Game photo";
           img.loading = "lazy";
+          img.referrerPolicy = "no-referrer";
           img.addEventListener(
             "error",
             () => {
@@ -2830,9 +2844,7 @@
 
         items.forEach((game) => {
           const row = document.createElement("article");
-          row.className = game.primary
-            ? "game-photo-row is-primary"
-            : "game-photo-row";
+          row.className = "game-photo-row";
 
           row.appendChild(createGameThumb(game));
 
@@ -2850,13 +2862,6 @@
           infoCol.appendChild(titleEl);
           infoCol.appendChild(subEl);
           row.appendChild(infoCol);
-
-          if (game.badge) {
-            const badgeEl = document.createElement("span");
-            badgeEl.className = "game-badge-pill";
-            badgeEl.textContent = game.badge;
-            row.appendChild(badgeEl);
-          }
 
           frag.appendChild(row);
         });
