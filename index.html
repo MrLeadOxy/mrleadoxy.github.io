@@ -913,42 +913,126 @@
         color: #ffffff;
       }
 
-      .about-panel {
-        padding: 18px 14px;
-        border-radius: 16px;
-        border: 1px solid rgba(234, 88, 12, 0.28);
-        background: linear-gradient(
-          145deg,
-          rgba(255, 255, 255, 0.042),
-          rgba(234, 88, 12, 0.05) 60%,
-          rgba(14, 9, 7, 0.97)
-        );
+      /* Distinct, asymmetric editorial layout for About Me */
+      .about-card {
+        border-color: rgba(251, 146, 60, 0.4);
+        background:
+          radial-gradient(
+            circle at 100% 0%,
+            rgba(234, 88, 12, 0.16),
+            transparent 52%
+          ),
+          linear-gradient(
+            160deg,
+            rgba(34, 19, 12, 0.98),
+            rgba(9, 9, 13, 0.99) 58%,
+            rgba(18, 11, 7, 0.99)
+          );
       }
 
-      .about-lines {
+      .about-header-bar {
         display: flex;
-        flex-direction: column;
         align-items: center;
+        justify-content: space-between;
         gap: 8px;
+        margin-bottom: 12px;
+        font: 600 0.58rem var(--mono);
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--accent-2);
       }
 
-      .about-line {
+      .about-tag-pill {
+        padding: 2px 7px;
+        border-radius: 999px;
+        border: 1px solid rgba(251, 146, 60, 0.38);
+        background: rgba(234, 88, 12, 0.14);
+        color: var(--accent-3);
+        font-size: 0.52rem;
+        letter-spacing: 0.08em;
+      }
+
+      .about-manifesto {
+        position: relative;
+        padding: 14px 14px 14px 17px;
+        border-radius: 15px;
+        border: 1px solid rgba(234, 88, 12, 0.28);
+        border-left: 3px solid var(--accent-2);
+        background: linear-gradient(
+          135deg,
+          rgba(234, 88, 12, 0.09),
+          rgba(12, 10, 12, 0.94) 55%
+        );
+        text-align: left;
+      }
+
+      .about-quote {
         margin: 0;
-        color: #f5f2ef;
-        font-size: 0.9rem;
+        color: #ffffff;
+        font-size: clamp(0.98rem, 1.25vw, 1.14rem);
         font-weight: 700;
         line-height: 1.42;
-        letter-spacing: -0.01em;
-        text-align: center;
+        letter-spacing: -0.02em;
       }
 
-      .about-subline {
-        margin: 0;
+      .about-reach-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-top: 10px;
+        padding-top: 9px;
+        border-top: 1px dashed rgba(251, 146, 60, 0.24);
+        color: var(--muted);
+        font: 600 0.62rem var(--mono);
+      }
+
+      .about-reach-metric {
         color: var(--accent-2);
-        font: 500 0.7rem var(--mono);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .about-pills {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 10px;
+      }
+
+      .about-chip {
+        padding: 5px 9px;
+        border-radius: 999px;
+        border: 1px solid rgba(234, 88, 12, 0.28);
+        background: rgba(255, 255, 255, 0.03);
+        color: #e7e5e4;
+        font: 600 0.58rem var(--mono);
+        letter-spacing: 0.05em;
+        cursor: pointer;
+        transition:
+          transform 0.14s var(--ease-spring),
+          border-color 0.14s ease,
+          background 0.14s ease,
+          color 0.14s ease;
+      }
+
+      .about-chip:hover,
+      .about-chip.is-selected {
+        transform: translate3d(0, -1px, 0);
+        border-color: var(--accent-2);
+        background: rgba(234, 88, 12, 0.24);
+        color: #ffffff;
+      }
+
+      .about-note-box {
+        margin-top: 9px;
+        padding: 8px 11px;
+        border-radius: 12px;
+        border: 1px solid rgba(234, 88, 12, 0.2);
+        background: rgba(9, 9, 13, 0.85);
+        color: #d6d3d1;
+        font-size: 0.72rem;
         line-height: 1.4;
-        letter-spacing: 0.03em;
-        text-align: center;
+        text-align: left;
       }
 
       .slot-row {
@@ -2052,14 +2136,23 @@
 
     <!-- 2. ABOUT ME -->
     <section class="page-section" id="about-section">
-      <div class="glass-card" id="about-card">
-        <div class="topline">about me</div>
-        <div class="about-panel">
-          <div class="about-lines">
-            <p class="about-line" id="about-line-1"></p>
-            <p class="about-subline" id="about-line-2"></p>
+      <div class="glass-card about-card" id="about-card">
+        <div class="about-header-bar">
+          <span>02 · personal note</span>
+          <span class="about-tag-pill">UNFILTERED</span>
+        </div>
+
+        <div class="about-manifesto">
+          <p class="about-quote" id="about-line-1"></p>
+          <div class="about-reach-row">
+            <span>COMMUNITY REACH</span>
+            <span class="about-reach-metric" id="about-line-2"></span>
           </div>
         </div>
+
+        <div class="about-pills" id="about-chips" role="group" aria-label="Mindset highlights"></div>
+        <div class="about-note-box" id="about-note-box"></div>
+
         <div
           class="section-nav-row"
           data-section-nav="about-section"
@@ -2479,7 +2572,21 @@
         about: {
           lines: [
             "Own your life, control your fate, follow your mind.",
-            "Known by over 2.4 million people.",
+            "2.4M+ REACH",
+          ],
+          highlights: [
+            {
+              label: "MINDSET",
+              note: "Move on your own terms — don't hand steering over to noise or expectations.",
+            },
+            {
+              label: "LOYALTY",
+              note: "Day-ones stay solid; real ones aren't stepping-stones.",
+            },
+            {
+              label: "REACH",
+              note: "Over 2.4 million people have crossed paths with what I put out.",
+            },
           ],
         },
         servers: [
@@ -2827,16 +2934,43 @@
       function renderAboutSection() {
         const line1El = $("about-line-1");
         const line2El = $("about-line-2");
+        const chipsEl = $("about-chips");
+        const noteBoxEl = $("about-note-box");
         const aboutCfg = CONFIG.about || {};
         const lines = Array.isArray(aboutCfg.lines)
           ? aboutCfg.lines
           : [
               "Own your life, control your fate, follow your mind.",
-              "Known by over 2.4 million people.",
+              "2.4M+ REACH",
             ];
 
         if (line1El) line1El.textContent = lines[0] || "";
         if (line2El) line2El.textContent = lines[1] || "";
+
+        const highlights = Array.isArray(aboutCfg.highlights)
+          ? aboutCfg.highlights
+          : [];
+        if (chipsEl && noteBoxEl && highlights.length > 0) {
+          let activeIdx = 0;
+          const selectChip = (idx) => {
+            activeIdx = idx;
+            const btns = chipsEl.querySelectorAll(".about-chip");
+            btns.forEach((b, i) => b.classList.toggle("is-selected", i === idx));
+            noteBoxEl.textContent = highlights[idx].note || "";
+          };
+
+          const frag = document.createDocumentFragment();
+          highlights.forEach((item, idx) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "about-chip";
+            btn.textContent = item.label;
+            btn.addEventListener("click", () => selectChip(idx));
+            frag.appendChild(btn);
+          });
+          chipsEl.replaceChildren(frag);
+          selectChip(0);
+        }
       }
 
       const DISCORD_INVITE_API = buildUrl(
