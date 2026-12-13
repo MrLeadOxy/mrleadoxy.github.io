@@ -9,23 +9,23 @@
     <meta name="theme-color" content="#070609" />
     <meta
       name="description"
-      content="Official hub for MrLeadOxy (mrleadoxy.com) — verified socials, Discord server, live status, music & synced lyrics."
+      content="mrleadoxy.com — socials, Discord server, live status, music & synced lyrics."
     />
     <meta property="og:type" content="profile" />
     <meta property="og:site_name" content="MrLeadOxy" />
-    <meta property="og:title" content="MrLeadOxy — Official Links & Hub" />
+    <meta property="og:title" content="MrLeadOxy" />
     <meta
       property="og:description"
-      content="Official hub for MrLeadOxy — socials, Discord server, live presence, and music."
+      content="mrleadoxy.com — socials, Discord server, live presence, and music."
     />
     <meta property="og:url" content="https://mrleadoxy.com/" />
     <meta name="twitter:card" content="summary" />
-    <meta name="twitter:title" content="MrLeadOxy — Official Links & Hub" />
+    <meta name="twitter:title" content="MrLeadOxy" />
     <meta
       name="twitter:description"
-      content="Official hub for MrLeadOxy — socials, Discord server, live presence, and music."
+      content="mrleadoxy.com — socials, Discord server, live presence, and music."
     />
-    <title>MrLeadOxy — Official Hub</title>
+    <title>MrLeadOxy</title>
     <style>
       :root {
         color-scheme: dark;
@@ -357,21 +357,6 @@
         pointer-events: none;
       }
 
-      .enter-card {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 12px;
-        text-align: center;
-      }
-
-      .enter-domain {
-        font: 600 0.64rem var(--mono);
-        letter-spacing: 0.16em;
-        text-transform: uppercase;
-        color: var(--accent-2);
-      }
-
       .enter-button {
         position: relative;
         padding: 15px 30px;
@@ -506,18 +491,38 @@
         transform: rotate(180deg);
       }
 
-      .verified-domain-pill {
+      .domain-action-bar {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        margin: 0 auto 11px;
+      }
+
+      .verified-domain-link {
         display: inline-flex;
         align-items: center;
         gap: 5px;
-        margin: 0 auto 11px;
         padding: 4px 10px;
         border-radius: 999px;
         border: 1px solid rgba(56, 189, 248, 0.34);
         background: rgba(56, 189, 248, 0.08);
         color: #bae6fd;
+        text-decoration: none;
         font: 600 0.58rem var(--mono);
         letter-spacing: 0.05em;
+        transition:
+          border-color 0.15s ease,
+          background 0.15s ease,
+          color 0.15s ease,
+          transform 0.15s ease;
+      }
+
+      .verified-domain-link:hover {
+        border-color: var(--verified);
+        background: rgba(56, 189, 248, 0.16);
+        color: #ffffff;
+        transform: translate3d(0, -1px, 0);
       }
 
       .verified-dot {
@@ -526,6 +531,30 @@
         border-radius: 50%;
         background: var(--verified);
         box-shadow: 0 0 8px var(--verified);
+      }
+
+      .domain-quick-btn {
+        padding: 4px 8px;
+        border-radius: 999px;
+        border: 1px solid rgba(249, 115, 22, 0.32);
+        background: rgba(249, 115, 22, 0.1);
+        color: var(--accent-3);
+        font: 600 0.54rem var(--mono);
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        cursor: pointer;
+        transition:
+          border-color 0.15s ease,
+          background 0.15s ease,
+          color 0.15s ease,
+          transform 0.15s ease;
+      }
+
+      .domain-quick-btn:hover {
+        border-color: var(--accent-2);
+        background: rgba(249, 115, 22, 0.22);
+        color: #ffffff;
+        transform: translate3d(0, -1px, 0);
       }
 
       .avatar-wrap {
@@ -2181,21 +2210,35 @@
     <div class="orb orb-two" aria-hidden="true"></div>
 
     <div class="enter-screen" id="enter-screen">
-      <div class="enter-card">
-        <span class="enter-domain">mrleadoxy.com · official hub</span>
-        <button class="enter-button" id="enter-button" type="button">
-          ✦ &nbsp; enter hub &nbsp; ✦
-        </button>
-      </div>
+      <button class="enter-button" id="enter-button" type="button">
+        ✦ &nbsp; click to enter &nbsp; ✦
+      </button>
     </div>
 
     <!-- 1. PROFILE CARD -->
     <section class="page-section is-active-section" id="profile-section">
       <main class="glass-card profile-card is-section-active" id="profile-card">
         <div class="topline">digital presence</div>
-        <div class="verified-domain-pill" title="Official custom domain">
-          <span class="verified-dot" aria-hidden="true"></span>
-          <span>mrleadoxy.com</span>
+        <div class="domain-action-bar">
+          <a
+            class="verified-domain-link"
+            id="site-link-pill"
+            href="https://mrleadoxy.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+            title="Open mrleadoxy.com"
+          >
+            <span class="verified-dot" aria-hidden="true"></span>
+            <span>mrleadoxy.com</span>
+          </a>
+          <button
+            class="domain-quick-btn"
+            id="copy-site-link-btn"
+            type="button"
+            title="Copy mrleadoxy.com link"
+          >
+            COPY LINK
+          </button>
         </div>
         <div class="avatar-wrap">
           <div
@@ -2657,6 +2700,7 @@
       const SCROLL_SMOOTH_RATE = 8.2;
 
       const CONFIG = {
+        siteUrl: "https://mrleadoxy.com/",
         discordId: "304018371509485568",
         discordHandle: "mrleadoxy",
         timezone: "America/Indiana/Indianapolis",
@@ -2711,7 +2755,7 @@
         ],
         about: {
           topPills: [
-            { text: "Verified Hub", hot: true },
+            { text: "Verified Link", hot: true },
             { text: "Business & Social", hot: false },
           ],
           bio: "Moving at my own pace and keeping the circle small. Big on loyalty, good music, and real conversations — if it's about business or something worth my time, reach out.",
@@ -5786,6 +5830,18 @@
         socialFrag.appendChild(a);
       });
       socialsNav.replaceChildren(socialFrag);
+
+      const copySiteLinkBtn = $("copy-site-link-btn");
+      if (copySiteLinkBtn) {
+        copySiteLinkBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          copyText(
+            CONFIG.siteUrl,
+            `Copied ${CONFIG.siteUrl}`,
+            copySiteLinkBtn,
+          );
+        });
+      }
 
       renderAboutSection();
       renderServersSection();
