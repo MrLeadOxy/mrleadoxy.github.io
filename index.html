@@ -906,7 +906,7 @@
       }
 
       .about-panel {
-        padding: 14px;
+        padding: 16px 14px;
         border-radius: 15px;
         border: 1px solid rgba(234, 88, 12, 0.26);
         background: linear-gradient(
@@ -916,12 +916,27 @@
         );
       }
 
-      .about-body {
+      .about-lines {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 7px;
+      }
+
+      .about-type-line {
         margin: 0;
+        min-height: 1.35em;
         color: #f1eeeb;
-        font-size: 0.86rem;
-        line-height: 1.55;
+        font-size: 0.88rem;
+        font-weight: 500;
+        line-height: 1.45;
         text-align: center;
+      }
+
+      .about-type-line .cursor {
+        height: 0.9em;
+        margin-left: 2px;
+        vertical-align: -0.08em;
       }
 
       .about-tags {
@@ -929,7 +944,7 @@
         flex-wrap: wrap;
         justify-content: center;
         gap: 6px;
-        margin-top: 11px;
+        margin-top: 13px;
       }
 
       .about-tag {
@@ -2002,7 +2017,10 @@
       <div class="glass-card" id="about-card">
         <div class="topline">about me</div>
         <div class="about-panel">
-          <p class="about-body" id="about-text"></p>
+          <div class="about-lines">
+            <p class="about-type-line" id="about-line-1"></p>
+            <p class="about-type-line" id="about-line-2"></p>
+          </div>
           <div class="about-tags" id="about-tags"></div>
         </div>
         <div
@@ -2450,8 +2468,11 @@
           },
         ],
         about: {
-          text: "Building clean personal web pages, custom music players, and tight crew spaces with real-time presence.",
-          tags: ["OTF | 4PF | 1300", "WEB & AUDIO", "CREW HUB"],
+          lines: [
+            "Off these drugs, I'll lose control",
+            "Known by over 2.4 million people",
+          ],
+          tags: ["OTF", "4PF", "1300"],
         },
         servers: [
           {
@@ -2845,15 +2866,87 @@
         list.replaceChildren(frag);
       }
 
-      function renderAboutSection() {
-        const textEl = $("about-text");
-        const tagsEl = $("about-tags");
-        if (textEl && CONFIG.about) {
-          textEl.textContent = CONFIG.about.text || "";
+      const aboutTimers = [];
+
+      function startIndependentTypewriter(el, text, { typeMs = 58, pauseMs = 2100, deleteMs = 36, initialDelay = 0 } = {}) {
+        if (!el) return;
+        const fullText = String(text || "");
+        if (reducedMotion) {
+          el.textContent = fullText;
+          return;
         }
-        if (tagsEl && CONFIG.about && Array.isArray(CONFIG.about.tags)) {
+
+        const textNode = document.createTextNode("");
+        const cursor = document.createElement("span");
+        cursor.className = "cursor";
+        cursor.setAttribute("aria-hidden", "true");
+        el.replaceChildren(textNode, cursor);
+
+        let idx = 0;
+        let deleting = false;
+        let timerId = null;
+
+        const step = () => {
+          if (document.hidden) {
+            timerId = setTimeout(step, 400);
+            aboutTimers.push(timerId);
+            return;
+          }
+
+          if (!deleting) {
+            idx = Math.min(fullText.length, idx + 1);
+            textNode.nodeValue = fullText.slice(0, idx);
+            if (idx >= fullText.length) {
+              deleting = true;
+              timerId = setTimeout(step, pauseMs);
+              aboutTimers.push(timerId);
+              return;
+            }
+            timerId = setTimeout(step, typeMs);
+          } else {
+            idx = Math.max(0, idx - 1);
+            textNode.nodeValue = fullText.slice(0, idx);
+            if (idx <= 0) {
+              deleting = false;
+              timerId = setTimeout(step, 380);
+              aboutTimers.push(timerId);
+              return;
+            }
+            timerId = setTimeout(step, deleteMs);
+          }
+          aboutTimers.push(timerId);
+        };
+
+        timerId = setTimeout(step, initialDelay);
+        aboutTimers.push(timerId);
+      }
+
+      function renderAboutSection() {
+        const line1El = $("about-line-1");
+        const line2El = $("about-line-2");
+        const tagsEl = $("about-tags");
+        const aboutCfg = CONFIG.about || {};
+        const lines = Array.isArray(aboutCfg.lines)
+          ? aboutCfg.lines
+          : ["Off these drugs, I'll lose control", "Known by over 2.4 million people"];
+
+        startIndependentTypewriter(line1El, lines[0] || "", {
+          typeMs: 56,
+          pauseMs: 2200,
+          deleteMs: 34,
+          initialDelay: 200,
+        });
+
+        startIndependentTypewriter(line2El, lines[1] || "", {
+          typeMs: 64,
+          pauseMs: 2600,
+          deleteMs: 38,
+          initialDelay: 650,
+        });
+
+        if (tagsEl && Array.isArray(aboutCfg.tags)) {
           const frag = document.createDocumentFragment();
-          CONFIG.about.tags.forEach((tag) => {
+          aboutCfg.tags.forEach((tag) => {
             const chip = document.createElement("span");
             chip.className = "about-tag";
             chip.textContent = tag;
@@ -5703,6 +5796,7 @@
         MusicEngine.stopAllMusicOnLeave();
         PresenceController.closeSocket();
         if (rafEmber !== null) cancelAnimationFrame(rafEmber);
+        aboutTimers.forEach((id) => clearTimeout(id));
         clearInterval(clockIntervalId);
         clearInterval(bioIntervalId);
         clearInterval(presenceWatchTimer);
