@@ -97,8 +97,7 @@
       body.is-hidden-tab .aurora,
       body.is-hidden-tab .orb,
       body.is-hidden-tab .vinyl-disc.is-spinning,
-      body.is-hidden-tab .cursor,
-      body.is-hidden-tab .thought-bubble-shell {
+      body.is-hidden-tab .cursor {
         animation-play-state: paused !important;
       }
 
@@ -790,6 +789,124 @@
         gap: 10px;
       }
 
+      /* guns.lol-style About Me card */
+      .about-header-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 10px;
+      }
+
+      .about-handle-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        border: 1px solid rgba(251, 146, 60, 0.36);
+        background: rgba(234, 88, 12, 0.12);
+        color: var(--accent-3);
+        font: 600 0.62rem var(--mono);
+        letter-spacing: 0.05em;
+      }
+
+      .about-live-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--accent-2);
+        box-shadow: 0 0 8px var(--accent-2);
+      }
+
+      .about-bio-box {
+        padding: 12px 13px;
+        border-radius: 15px;
+        border: 1px solid rgba(234, 88, 12, 0.25);
+        background: linear-gradient(
+          150deg,
+          rgba(255, 255, 255, 0.04),
+          rgba(234, 88, 12, 0.045)
+        );
+        margin-bottom: 10px;
+      }
+
+      .about-bio-text {
+        margin: 0;
+        color: #f7f4f1;
+        font-size: 0.84rem;
+        font-weight: 500;
+        line-height: 1.5;
+        letter-spacing: -0.01em;
+      }
+
+      .about-vibe-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 9px;
+      }
+
+      .about-vibe-tag {
+        padding: 3px 8px;
+        border-radius: 8px;
+        border: 1px solid rgba(251, 146, 60, 0.24);
+        background: rgba(12, 10, 13, 0.72);
+        color: var(--accent-2);
+        font: 600 0.56rem var(--mono);
+        letter-spacing: 0.05em;
+        text-transform: lowercase;
+      }
+
+      .about-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+      }
+
+      .about-tile {
+        padding: 9px 11px;
+        border-radius: 13px;
+        border: 1px solid rgba(234, 88, 12, 0.22);
+        background: rgba(255, 255, 255, 0.025);
+        transition:
+          border-color 0.16s ease,
+          background 0.16s ease;
+      }
+
+      .about-tile:hover {
+        border-color: rgba(251, 146, 60, 0.46);
+        background: rgba(234, 88, 12, 0.06);
+      }
+
+      .about-tile-label {
+        color: var(--muted);
+        font: 600 0.54rem var(--mono);
+        letter-spacing: 0.09em;
+        text-transform: uppercase;
+      }
+
+      .about-tile-val {
+        margin-top: 3px;
+        color: #ffffff;
+        font-size: 0.78rem;
+        font-weight: 700;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .about-quote-strip {
+        margin-top: 8px;
+        padding: 8px 11px;
+        border-radius: 12px;
+        border-left: 2px solid var(--accent-2);
+        background: rgba(234, 88, 12, 0.08);
+        color: #e7e2dc;
+        font: 500 0.66rem var(--mono);
+        line-height: 1.4;
+      }
+
       .server-card {
         position: relative;
         overflow: hidden;
@@ -912,135 +1029,6 @@
         background: rgba(255, 255, 255, 0.12);
         border-color: var(--accent-2);
         color: #ffffff;
-      }
-
-      /* Thought Bubble (💭) layout for About Me */
-      .thought-stage {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        width: min(100%, calc(var(--card-w) + 28px));
-        opacity: 0;
-        transform: translate3d(0, var(--enter-y, 0px), 0);
-        will-change: transform, opacity;
-        transition:
-          opacity 0.26s var(--ease-smooth),
-          transform 0.42s var(--ease-smooth);
-      }
-
-      .thought-stage.is-section-active {
-        opacity: 1;
-        transform: translate3d(0, 0, 0);
-      }
-
-      .thought-bubble-shell {
-        position: relative;
-        width: 100%;
-        padding: clamp(24px, 2.6vw, 34px) clamp(24px, 2.8vw, 36px);
-        border-radius: 999px;
-        border: 1px solid rgba(251, 146, 60, 0.48);
-        background:
-          radial-gradient(
-            ellipse 82% 48% at 50% 0%,
-            rgba(234, 88, 12, 0.2),
-            transparent 70%
-          ),
-          linear-gradient(
-            165deg,
-            rgba(32, 19, 12, 0.97),
-            rgba(10, 10, 14, 0.99) 62%,
-            rgba(18, 11, 7, 0.99)
-          );
-        box-shadow:
-          0 24px 60px rgba(0, 0, 0, 0.85),
-          0 0 38px rgba(234, 88, 12, 0.14),
-          inset 0 1px rgba(255, 237, 213, 0.24);
-        animation: bubbleFloat 5.5s ease-in-out infinite;
-      }
-
-      @keyframes bubbleFloat {
-        0%,
-        100% {
-          transform: translate3d(0, 0, 0);
-        }
-        50% {
-          transform: translate3d(0, -4px, 0);
-        }
-      }
-
-      .thought-top {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 8px;
-        margin-bottom: 10px;
-        color: var(--accent-2);
-        font: 600 0.62rem var(--mono);
-        letter-spacing: 0.16em;
-        text-transform: uppercase;
-      }
-
-      .thought-emoji {
-        font-size: 1rem;
-        line-height: 1;
-        filter: drop-shadow(0 0 8px rgba(251, 146, 60, 0.45));
-      }
-
-      .thought-main {
-        margin: 0 auto;
-        max-width: 34ch;
-        color: #ffffff;
-        font-size: clamp(0.98rem, 1.22vw, 1.12rem);
-        font-weight: 500;
-        line-height: 1.54;
-        letter-spacing: -0.015em;
-        text-align: center;
-      }
-
-      .thought-tail {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        gap: 7px;
-        margin-top: 8px;
-        pointer-events: none;
-      }
-
-      .thought-puff {
-        border-radius: 50%;
-        border: 1px solid rgba(251, 146, 60, 0.45);
-        background: linear-gradient(
-          145deg,
-          rgba(32, 19, 12, 0.96),
-          rgba(12, 10, 14, 0.98)
-        );
-        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.65);
-      }
-
-      .thought-puff-lg {
-        width: 20px;
-        height: 20px;
-      }
-
-      .thought-puff-sm {
-        width: 11px;
-        height: 11px;
-        opacity: 0.85;
-      }
-
-      .thought-nav-card {
-        width: min(100%, var(--card-w));
-        margin-top: 8px;
-        padding: 4px 14px 10px;
-        border-radius: 18px;
-        border: 1px solid rgba(234, 88, 12, 0.24);
-        background: rgba(9, 9, 13, 0.92);
-      }
-
-      .thought-nav-card .section-nav-row {
-        margin-top: 4px;
-        padding-top: 6px;
-        border-top: 0;
       }
 
       .slot-row {
@@ -2000,9 +1988,8 @@
         .spotify-card {
           padding: 11px 11px 10px;
         }
-        .thought-bubble-shell {
-          padding: 20px 18px;
-          border-radius: 36px;
+        .about-grid {
+          grid-template-columns: 1fr;
         }
         .socials {
           gap: 7px;
@@ -2146,30 +2133,33 @@
       </main>
     </section>
 
-    <!-- 2. ABOUT ME (THOUGHT BUBBLE) -->
+    <!-- 2. ABOUT ME (GUNS.LOL BIO CARD) -->
     <section class="page-section" id="about-section">
-      <div class="thought-stage" id="about-card">
-        <div class="thought-bubble-shell">
-          <div class="thought-top">
-            <span>mrleadoxy · thoughts</span>
-            <span class="thought-emoji" aria-hidden="true">💭</span>
-          </div>
+      <div class="glass-card" id="about-card">
+        <div class="topline">about me</div>
 
-          <p class="thought-main" id="about-lead"></p>
+        <div class="about-header-row">
+          <span class="about-handle-chip">
+            <span class="about-live-dot" aria-hidden="true"></span>
+            <span id="about-handle">@mrleadoxy</span>
+          </span>
+          <span class="about-handle-chip" id="about-role">late night · music &amp; builds</span>
         </div>
 
-        <div class="thought-tail" aria-hidden="true">
-          <span class="thought-puff thought-puff-lg"></span>
-          <span class="thought-puff thought-puff-sm"></span>
+        <div class="about-bio-box">
+          <p class="about-bio-text" id="about-bio"></p>
+          <div class="about-vibe-tags" id="about-vibes"></div>
         </div>
 
-        <div class="thought-nav-card">
-          <div
-            class="section-nav-row"
-            data-section-nav="about-section"
-            aria-label="Section navigation"
-          ></div>
-        </div>
+        <div class="about-grid" id="about-grid"></div>
+
+        <div class="about-quote-strip" id="about-quote"></div>
+
+        <div
+          class="section-nav-row"
+          data-section-nav="about-section"
+          aria-label="Section navigation"
+        ></div>
       </div>
     </section>
 
@@ -2582,8 +2572,18 @@
           },
         ],
         about: {
-          lead:
-            "Comfort feels great in the moment, but real growth usually happens when you push past routine, sit with hard questions, and learn from friction.",
+          handle: "@mrleadoxy",
+          roleTag: "music · discord · builds",
+          bio: "Loyalty first, late nights on repeat, and keeping my circle tight. Always down for good music, real conversations, and building things that actually mean something.",
+          vibes: ["day ones only", "late nights", "street & melodic", "no fake energy"],
+          highlights: [
+            { label: "Location", value: "Indiana, US" },
+            { label: "Rotation", value: "Durk · Vonoff1700" },
+            { label: "Status", value: "Tuned in & active" },
+            { label: "Circle", value: "OTF · 4PF · 1300" },
+          ],
+          motto:
+            "“Comfort feels great in the moment, but real growth usually happens when you push past routine, sit with hard questions, and learn from friction.”",
         },
         servers: [
           {
@@ -2814,9 +2814,7 @@
           if (secItem.el) {
             secItem.el.classList.toggle("is-active-section", isMatch);
             secItem.el.style.setProperty("--enter-y", `${enterOffsetPx}px`);
-            const cardEl = secItem.el.querySelector(
-              ".glass-card, .thought-stage",
-            );
+            const cardEl = secItem.el.querySelector(".glass-card");
             if (cardEl) {
               cardEl.classList.remove("is-section-active");
               if (isMatch) {
@@ -2930,13 +2928,67 @@
       }
 
       function renderAboutSection() {
-        const leadEl = $("about-lead");
         const aboutCfg = CONFIG.about || {};
+        const handleEl = $("about-handle");
+        const roleEl = $("about-role");
+        const bioEl = $("about-bio");
+        const vibesEl = $("about-vibes");
+        const gridEl = $("about-grid");
+        const quoteEl = $("about-quote");
 
-        if (leadEl) {
-          leadEl.textContent =
-            aboutCfg.lead ||
-            "Comfort feels great in the moment, but real growth usually happens when you push past routine, sit with hard questions, and learn from friction.";
+        if (handleEl) {
+          handleEl.textContent = aboutCfg.handle || `@${CONFIG.discordHandle}`;
+        }
+        if (roleEl) {
+          roleEl.textContent = aboutCfg.roleTag || "music · discord · builds";
+        }
+        if (bioEl) {
+          bioEl.textContent =
+            aboutCfg.bio ||
+            "Loyalty first, late nights on repeat, and keeping my circle tight.";
+        }
+
+        if (vibesEl) {
+          const vibes = Array.isArray(aboutCfg.vibes) ? aboutCfg.vibes : [];
+          const frag = document.createDocumentFragment();
+          vibes.forEach((v) => {
+            const tag = document.createElement("span");
+            tag.className = "about-vibe-tag";
+            tag.textContent = v;
+            frag.appendChild(tag);
+          });
+          vibesEl.replaceChildren(frag);
+          vibesEl.hidden = vibes.length === 0;
+        }
+
+        if (gridEl) {
+          const items = Array.isArray(aboutCfg.highlights)
+            ? aboutCfg.highlights
+            : [];
+          const frag = document.createDocumentFragment();
+          items.forEach((item) => {
+            const tile = document.createElement("div");
+            tile.className = "about-tile";
+
+            const lbl = document.createElement("div");
+            lbl.className = "about-tile-label";
+            lbl.textContent = item.label || "";
+
+            const val = document.createElement("div");
+            val.className = "about-tile-val";
+            val.textContent = item.value || "";
+
+            tile.appendChild(lbl);
+            tile.appendChild(val);
+            frag.appendChild(tile);
+          });
+          gridEl.replaceChildren(frag);
+          gridEl.hidden = items.length === 0;
+        }
+
+        if (quoteEl) {
+          quoteEl.textContent = aboutCfg.motto || "";
+          quoteEl.hidden = !aboutCfg.motto;
         }
       }
 
