@@ -817,7 +817,6 @@
 
       .server-banner::after {
         content: "";
-        position: inset;
         inset: 0;
         position: absolute;
         background: linear-gradient(
@@ -1032,12 +1031,13 @@
 
       .about-panel {
         padding: 16px 14px;
-        border-radius: 15px;
-        border: 1px solid rgba(234, 88, 12, 0.26);
+        border-radius: 16px;
+        border: 1px solid rgba(234, 88, 12, 0.28);
         background: linear-gradient(
-          160deg,
-          rgba(255, 255, 255, 0.032),
-          rgba(234, 88, 12, 0.03)
+          145deg,
+          rgba(255, 255, 255, 0.042),
+          rgba(234, 88, 12, 0.05) 60%,
+          rgba(14, 9, 7, 0.97)
         );
       }
 
@@ -1045,23 +1045,57 @@
         display: flex;
         flex-direction: column;
         align-items: center;
-        gap: 7px;
+        gap: 6px;
       }
 
-      .about-type-line {
+      .about-line {
         margin: 0;
-        min-height: 1.35em;
-        color: #f1eeeb;
-        font-size: 0.88rem;
-        font-weight: 500;
-        line-height: 1.45;
+        color: #f5f2ef;
+        font-size: 0.9rem;
+        font-weight: 700;
+        line-height: 1.4;
+        letter-spacing: -0.01em;
         text-align: center;
       }
 
-      .about-type-line .cursor {
-        height: 0.9em;
-        margin-left: 2px;
-        vertical-align: -0.08em;
+      .about-subline {
+        margin: 0;
+        color: var(--accent-2);
+        font: 500 0.68rem var(--mono);
+        letter-spacing: 0.04em;
+        text-align: center;
+      }
+
+      .about-highlights {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 7px;
+        margin-top: 12px;
+      }
+
+      .about-stat {
+        padding: 8px 10px;
+        border-radius: 12px;
+        border: 1px solid rgba(234, 88, 12, 0.22);
+        background: rgba(255, 255, 255, 0.025);
+        text-align: left;
+      }
+
+      .about-stat-label {
+        color: var(--muted);
+        font: 600 0.52rem var(--mono);
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      .about-stat-val {
+        margin-top: 2px;
+        color: #ffffff;
+        font-size: 0.78rem;
+        font-weight: 700;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
       }
 
       .about-tags {
@@ -1069,7 +1103,7 @@
         flex-wrap: wrap;
         justify-content: center;
         gap: 6px;
-        margin-top: 13px;
+        margin-top: 12px;
       }
 
       .about-tag {
@@ -2147,9 +2181,10 @@
         <div class="topline">about me</div>
         <div class="about-panel">
           <div class="about-lines">
-            <p class="about-type-line" id="about-line-1"></p>
-            <p class="about-type-line" id="about-line-2"></p>
+            <p class="about-line" id="about-line-1"></p>
+            <p class="about-subline" id="about-line-2"></p>
           </div>
+          <div class="about-highlights" id="about-highlights"></div>
           <div class="about-tags" id="about-tags"></div>
         </div>
         <div
@@ -2601,6 +2636,12 @@
             "Own your life, control your fate, follow your mind.",
             "Known by over 2.4 million people",
           ],
+          highlights: [
+            { label: "Reach", value: "2.4M+" },
+            { label: "Region", value: "Indiana · EST" },
+            { label: "Rotation", value: "Hip-Hop & Drill" },
+            { label: "Handle", value: "@mrleadoxy" },
+          ],
           tags: ["OTF", "4PF", "1300"],
         },
         servers: [
@@ -2990,68 +3031,10 @@
         list.replaceChildren(frag);
       }
 
-      const aboutTimers = [];
-
-      function startIndependentTypewriter(
-        el,
-        text,
-        { typeMs = 58, pauseMs = 2100, deleteMs = 36, initialDelay = 0 } = {},
-      ) {
-        if (!el) return;
-        const fullText = String(text || "");
-        if (reducedMotion) {
-          el.textContent = fullText;
-          return;
-        }
-
-        const textNode = document.createTextNode("");
-        const cursor = document.createElement("span");
-        cursor.className = "cursor";
-        cursor.setAttribute("aria-hidden", "true");
-        el.replaceChildren(textNode, cursor);
-
-        let idx = 0;
-        let deleting = false;
-        let timerId = null;
-
-        const step = () => {
-          if (document.hidden) {
-            timerId = setTimeout(step, 400);
-            aboutTimers.push(timerId);
-            return;
-          }
-
-          if (!deleting) {
-            idx = Math.min(fullText.length, idx + 1);
-            textNode.nodeValue = fullText.slice(0, idx);
-            if (idx >= fullText.length) {
-              deleting = true;
-              timerId = setTimeout(step, pauseMs);
-              aboutTimers.push(timerId);
-              return;
-            }
-            timerId = setTimeout(step, typeMs);
-          } else {
-            idx = Math.max(0, idx - 1);
-            textNode.nodeValue = fullText.slice(0, idx);
-            if (idx <= 0) {
-              deleting = false;
-              timerId = setTimeout(step, 380);
-              aboutTimers.push(timerId);
-              return;
-            }
-            timerId = setTimeout(step, deleteMs);
-          }
-          aboutTimers.push(timerId);
-        };
-
-        timerId = setTimeout(step, initialDelay);
-        aboutTimers.push(timerId);
-      }
-
       function renderAboutSection() {
         const line1El = $("about-line-1");
         const line2El = $("about-line-2");
+        const highlightsEl = $("about-highlights");
         const tagsEl = $("about-tags");
         const aboutCfg = CONFIG.about || {};
         const lines = Array.isArray(aboutCfg.lines)
@@ -3061,19 +3044,29 @@
               "Known by over 2.4 million people",
             ];
 
-        startIndependentTypewriter(line1El, lines[0] || "", {
-          typeMs: 54,
-          pauseMs: 2200,
-          deleteMs: 32,
-          initialDelay: 180,
-        });
+        if (line1El) line1El.textContent = lines[0] || "";
+        if (line2El) line2El.textContent = lines[1] || "";
 
-        startIndependentTypewriter(line2El, lines[1] || "", {
-          typeMs: 62,
-          pauseMs: 2600,
-          deleteMs: 36,
-          initialDelay: 620,
-        });
+        if (highlightsEl && Array.isArray(aboutCfg.highlights)) {
+          const hFrag = document.createDocumentFragment();
+          aboutCfg.highlights.forEach((item) => {
+            const box = document.createElement("div");
+            box.className = "about-stat";
+
+            const lbl = document.createElement("div");
+            lbl.className = "about-stat-label";
+            lbl.textContent = item.label || "";
+
+            const val = document.createElement("div");
+            val.className = "about-stat-val";
+            val.textContent = item.value || "";
+
+            box.appendChild(lbl);
+            box.appendChild(val);
+            hFrag.appendChild(box);
+          });
+          highlightsEl.replaceChildren(hFrag);
+        }
 
         if (tagsEl && Array.isArray(aboutCfg.tags)) {
           const frag = document.createDocumentFragment();
@@ -3183,14 +3176,9 @@
 
           const chName =
             data.channel && data.channel.name ? `#${data.channel.name}` : null;
-          const inviterName =
-            data.inviter && (data.inviter.global_name || data.inviter.username)
-              ? `inv by ${data.inviter.global_name || data.inviter.username}`
-              : null;
           sub.textContent =
-            [chName, inviterName, `discord.gg/${code}`]
-              .filter(Boolean)
-              .join(" · ") || `discord.gg/${code}`;
+            [chName, `discord.gg/${code}`].filter(Boolean).join(" · ") ||
+            `discord.gg/${code}`;
 
           const newPills = [];
           if (typeof data.approximate_member_count === "number") {
@@ -6135,7 +6123,6 @@
         MusicEngine.stopAllMusicOnLeave();
         PresenceController.closeSocket();
         if (rafEmber !== null) cancelAnimationFrame(rafEmber);
-        aboutTimers.forEach((id) => clearTimeout(id));
         clearInterval(clockIntervalId);
         clearInterval(bioIntervalId);
         clearInterval(presenceWatchTimer);
