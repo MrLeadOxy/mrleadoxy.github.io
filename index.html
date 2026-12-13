@@ -60,7 +60,6 @@
 
       html {
         min-height: 100%;
-        scroll-behavior: smooth;
         background: var(--bg);
       }
 
@@ -91,6 +90,11 @@
             transparent 58%
           ),
           linear-gradient(155deg, #050508, #0d0a10 50%, #050508);
+      }
+
+      body.is-section-locked {
+        height: 100svh;
+        overflow: hidden;
       }
 
       body.is-hidden-tab .aurora,
@@ -263,7 +267,7 @@
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: 8px;
+        gap: 6px;
         width: 100%;
         margin-top: 10px;
         padding-top: 9px;
@@ -273,7 +277,44 @@
       .section-nav-group {
         display: flex;
         align-items: center;
-        gap: 6px;
+        gap: 5px;
+      }
+
+      .section-dots {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
+
+      .section-dot-btn {
+        display: grid;
+        place-items: center;
+        width: 18px;
+        height: 18px;
+        padding: 0;
+        border: 1px solid rgba(234, 88, 12, 0.22);
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.02);
+        color: var(--muted);
+        font: 600 0.5rem var(--mono);
+        cursor: pointer;
+        transition:
+          color 0.14s ease,
+          border-color 0.14s ease,
+          background 0.14s ease,
+          transform 0.14s ease;
+      }
+
+      .section-dot-btn:hover {
+        color: #ffffff;
+        border-color: var(--accent-2);
+        transform: translate3d(0, -1px, 0);
+      }
+
+      .section-dot-btn.is-current {
+        color: #ffffff;
+        border-color: var(--accent-2);
+        background: rgba(234, 88, 12, 0.28);
       }
 
       .section-nav-spacer {
@@ -286,12 +327,12 @@
         display: inline-flex;
         align-items: center;
         gap: 4px;
-        padding: 4px 9px;
+        padding: 4px 8px;
         border: 1px solid rgba(234, 88, 12, 0.26);
         border-radius: 999px;
         background: rgba(255, 255, 255, 0.03);
         color: #d6d3d1;
-        font: 600 0.6rem var(--mono);
+        font: 600 0.58rem var(--mono);
         letter-spacing: 0.05em;
         text-transform: lowercase;
         cursor: pointer;
@@ -384,6 +425,11 @@
         align-items: center;
         justify-content: center;
         position: relative;
+      }
+
+      body.is-section-locked .page-section {
+        height: 100svh;
+        min-height: 100svh;
       }
 
       .glass-card {
@@ -1683,7 +1729,6 @@
         border-color: var(--accent-2);
       }
 
-      /* Mobile-safe lyric scroller without clipped text / GPU ghosting */
       .lyrics-box {
         position: relative;
         overflow-y: auto;
@@ -2716,9 +2761,21 @@
           const isMatch = hostSec && hostSec.id === activeId;
           c.classList.toggle("is-section-active", Boolean(isMatch));
         });
+
+        const dotBtns = document.querySelectorAll(".section-dot-btn");
+        dotBtns.forEach((btn) => {
+          btn.classList.toggle("is-current", btn.dataset.targetSec === activeId);
+        });
+      }
+
+      function enableSectionLock() {
+        document.body.classList.add("is-section-locked");
       }
 
       function syncSectionFromScroll() {
+        if (!hasEntered || document.body.classList.contains("is-section-locked")) {
+          return;
+        }
         if (Date.now() < programScrollUntil) return;
         const midY = window.scrollY + window.innerHeight * 0.42;
         let active = SECTION_MAP[0];
@@ -2729,8 +2786,12 @@
           }
         }
         if (active && active.secId !== currentSectionId) {
+          const prevSecId = currentSectionId;
           currentSectionId = active.secId;
           setActiveCardState(active.secId);
+          if (prevSecId === "music-section" && active.secId !== "music-section") {
+            MusicEngine.stopAllMusicOnLeave();
+          }
           if (active.secId === "music-section") {
             MusicEngine.onEnterMusicSection(hasEntered);
           }
@@ -2739,18 +2800,27 @@
 
       function jumpToSection(targetEl, secId) {
         if (!targetEl) return;
+        const prevSecId = currentSectionId;
         currentSectionId = secId;
         setActiveCardState(secId);
         programScrollUntil = Date.now() + 900;
 
+        if (prevSecId === "music-section" && secId !== "music-section") {
+          MusicEngine.stopAllMusicOnLeave();
+        }
+
+        if (document.body.classList.contains("is-section-locked")) {
+          window.scrollTo({ top: targetEl.offsetTop, behavior: "auto" });
+        } else {
+          targetEl.scrollIntoView({
+            behavior: reducedMotion ? "auto" : "smooth",
+            block: "start",
+          });
+        }
+
         if (secId === "music-section") {
           MusicEngine.onEnterMusicSection(hasEntered);
         }
-
-        targetEl.scrollIntoView({
-          behavior: reducedMotion ? "auto" : "smooth",
-          block: "start",
-        });
       }
 
       function makeStepButton({ text, arrow, onClick }) {
@@ -2776,6 +2846,7 @@
         btn.addEventListener("click", (e) => {
           e.stopPropagation();
           hasEntered = true;
+          enableSectionLock();
           onClick();
         });
 
@@ -2789,6 +2860,28 @@
           const idx = SECTION_MAP.findIndex((s) => s.secId === hostSecId);
           const leftGroup = document.createElement("div");
           leftGroup.className = "section-nav-group";
+
+          const centerDots = document.createElement("div");
+          centerDots.className = "section-dots";
+          SECTION_MAP.forEach((secItem, sIdx) => {
+            const dotBtn = document.createElement("button");
+            dotBtn.type = "button";
+            dotBtn.className =
+              secItem.secId === hostSecId
+                ? "section-dot-btn is-current"
+                : "section-dot-btn";
+            dotBtn.dataset.targetSec = secItem.secId;
+            dotBtn.textContent = String(sIdx + 1);
+            dotBtn.title = `Jump to ${secItem.label}`;
+            dotBtn.setAttribute("aria-label", `Jump to ${secItem.label}`);
+            dotBtn.addEventListener("click", (e) => {
+              e.stopPropagation();
+              hasEntered = true;
+              enableSectionLock();
+              jumpToSection(secItem.el, secItem.secId);
+            });
+            centerDots.appendChild(dotBtn);
+          });
 
           const rightGroup = document.createElement("div");
           rightGroup.className = "section-nav-group";
@@ -2823,7 +2916,7 @@
             rightGroup.appendChild(spacer);
           }
 
-          bar.replaceChildren(leftGroup, rightGroup);
+          bar.replaceChildren(leftGroup, centerDots, rightGroup);
         });
         setActiveCardState(currentSectionId);
       }
@@ -5508,12 +5601,41 @@
         passive: true,
       });
 
+      window.addEventListener(
+        "wheel",
+        (e) => {
+          if (
+            hasEntered &&
+            document.body.classList.contains("is-section-locked") &&
+            !e.target.closest("#lyrics-box")
+          ) {
+            e.preventDefault();
+          }
+        },
+        { passive: false },
+      );
+
+      window.addEventListener(
+        "touchmove",
+        (e) => {
+          if (
+            hasEntered &&
+            document.body.classList.contains("is-section-locked") &&
+            !e.target.closest("#lyrics-box")
+          ) {
+            e.preventDefault();
+          }
+        },
+        { passive: false },
+      );
+
       $("enter-button").addEventListener("click", () => {
         window.scrollTo(0, 0);
         $("enter-screen").classList.add("is-hidden");
         card.classList.add("is-visible");
         setActiveCardState("profile-section");
         hasEntered = true;
+        enableSectionLock();
         PresenceController.startSocket();
         PresenceController.syncRest();
         FriendsPresence.syncAll();
@@ -5668,6 +5790,7 @@
           const item = SECTION_MAP[Number(e.key) - 1];
           if (item) {
             hasEntered = true;
+            enableSectionLock();
             jumpToSection(item.el, item.secId);
           }
         }
