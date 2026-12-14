@@ -7,11 +7,12 @@
       content="width=device-width, initial-scale=1, viewport-fit=cover"
     />
     <meta name="theme-color" content="#f97316" />
+    <meta name="robots" content="index, follow" />
     <link rel="canonical" href="https://mrleadoxy.com/" />
-    <title>MrLeadOxy — Personal Profile, Discord Presence &amp; Music</title>
+    <title>MrLeadOxy — Official Website, Discord &amp; Music</title>
     <meta
       name="description"
-      content="MrLeadOxy's personal site featuring live Discord presence, social links, Discord servers, and an interactive music and synced lyrics player."
+      content="Official website of MrLeadOxy (mrleadoxy), featuring personal bio, live Discord presence, Discord servers, social links, and an interactive music and synced lyrics player."
     />
 
     <!-- Favicon & mobile icons (make sure these files exist at your site root) -->
@@ -19,39 +20,74 @@
     <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
 
-    <!-- Link previews for Discord, iMessage, TikTok, etc. -->
+    <!-- Link previews for Discord, Instagram, X, iMessage, TikTok, etc. -->
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://mrleadoxy.com/" />
     <meta property="og:site_name" content="MrLeadOxy" />
     <meta
       property="og:title"
-      content="MrLeadOxy — Personal Profile, Discord Presence &amp; Music"
+      content="MrLeadOxy — Official Website, Discord &amp; Music"
     />
     <meta
       property="og:description"
-      content="Live Discord presence, social links, Discord servers, and an interactive music and synced lyrics player."
+      content="Official site of MrLeadOxy (mrleadoxy) with live Discord presence, social links, Discord servers, and an interactive music and synced lyrics player."
     />
     <meta property="og:image" content="https://mrleadoxy.com/og-image.png" />
 
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:url" content="https://mrleadoxy.com/" />
+    <meta name="twitter:site" content="@mrleadoxy" />
     <meta
       name="twitter:title"
-      content="MrLeadOxy — Personal Profile, Discord Presence &amp; Music"
+      content="MrLeadOxy — Official Website, Discord &amp; Music"
     />
     <meta
       name="twitter:description"
-      content="Live Discord presence, social links, Discord servers, and an interactive music and synced lyrics player."
+      content="Official site of MrLeadOxy (mrleadoxy) with live Discord presence, social links, Discord servers, and an interactive music and synced lyrics player."
     />
     <meta name="twitter:image" content="https://mrleadoxy.com/og-image.png" />
 
-    <!-- Search result site name -->
+    <!-- Schema.org JSON-LD Structured Data (Person + WebSite) -->
+    <!-- Replace or add any extra profile URLs in sameAs as needed (e.g., "https://x.com/mrleadoxy") -->
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
-        "@type": "WebSite",
-        "name": "MrLeadOxy",
-        "alternateName": "mrleadoxy",
-        "url": "https://mrleadoxy.com/"
+        "@graph": [
+          {
+            "@type": "Person",
+            "@id": "https://mrleadoxy.com/#person",
+            "name": "MrLeadOxy",
+            "alternateName": "mrleadoxy",
+            "url": "https://mrleadoxy.com/",
+            "description": "MrLeadOxy (mrleadoxy) — personal profile, live Discord presence, community servers, social links, and interactive music and synced lyrics experience.",
+            "mainEntityOfPage": {
+              "@id": "https://mrleadoxy.com/#website"
+            },
+            "sameAs": [
+              "https://discord.gg/Jh63RJmran",
+              "https://www.tiktok.com/@mrleadoxy",
+              "https://www.instagram.com/mrleadoxy?bqrl=cWsyZ3ZyNzdqNzZj",
+              "https://www.snapchat.com/@mrleadoxy",
+              "https://www.youtube.com/@MrLeadOxy",
+              "https://open.spotify.com/user/31etdttaocnutw7dthouvqy4svom?si=Z3X4eDe9TtmmgilgAmuFCQ&utm_source=copy-link&sci=spotify%3Acard-config%3A27f40DsGMdTIN8ykghaayN"
+            ]
+          },
+          {
+            "@type": "WebSite",
+            "@id": "https://mrleadoxy.com/#website",
+            "name": "MrLeadOxy",
+            "alternateName": "mrleadoxy",
+            "url": "https://mrleadoxy.com/",
+            "description": "Official website of MrLeadOxy (mrleadoxy) featuring live Discord presence, social profiles, Discord servers, and an interactive music and synced lyrics player.",
+            "publisher": {
+              "@id": "https://mrleadoxy.com/#person"
+            },
+            "about": {
+              "@id": "https://mrleadoxy.com/#person"
+            },
+            "inLanguage": "en"
+          }
+        ]
       }
     </script>
 
@@ -137,7 +173,8 @@
           linear-gradient(155deg, #070609, #0e0a11 50%, #070609);
       }
 
-      body:not(.has-entered) .page-section,
+      /* Keep main/h1/p indexable by crawlers while visually tucked under the splash screen */
+      body:not(.has-entered) .page-section:not(#profile-section),
       body:not(.has-entered) #bg-video,
       body:not(.has-entered) .aurora,
       body:not(.has-entered) #ember-canvas,
@@ -146,6 +183,12 @@
       body:not(.has-entered) .orb {
         display: none !important;
         opacity: 0 !important;
+      }
+
+      body:not(.has-entered) #profile-section {
+        z-index: 5;
+        opacity: 0.01;
+        pointer-events: none;
       }
 
       body.is-hidden-tab .aurora,
@@ -647,7 +690,7 @@
         align-items: center;
         justify-content: center;
         min-height: 1.15rem;
-        margin: 4px 0 12px;
+        margin: 4px 0 6px;
         color: var(--accent-2);
         font: 500 0.74rem var(--mono);
         letter-spacing: 0.05em;
@@ -659,6 +702,13 @@
       .subtitle.is-fading {
         opacity: 0;
         transform: translate3d(0, 3px, 0);
+      }
+
+      .crawler-bio {
+        margin: 0 0 11px;
+        color: var(--muted);
+        font-size: 0.74rem;
+        line-height: 1.45;
       }
 
       .divider {
@@ -2175,6 +2225,11 @@
           ><span class="cursor" aria-hidden="true"></span>
         </h1>
         <p class="subtitle" id="moving-bio">Live Discord Presence</p>
+        <p class="crawler-bio" id="crawler-bio">
+          Official profile for MrLeadOxy (mrleadoxy) featuring live Discord
+          presence, social links, community servers, and an interactive music and
+          synced lyrics player.
+        </p>
         <div class="divider"></div>
         <button
           class="discord-card"
