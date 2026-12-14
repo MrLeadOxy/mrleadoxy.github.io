@@ -1357,22 +1357,13 @@
         display: flex;
         align-items: center;
         gap: 6px;
-        margin-top: 2px;
+        margin-top: 3px;
         min-width: 0;
-      }
-
-      .track-artist {
-        min-width: 0;
-        font: 500 0.64rem var(--mono);
-        color: var(--accent-2);
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
       }
 
       .track-album-pill {
         flex: 0 0 auto;
-        padding: 1.5px 6px;
+        padding: 2px 7px;
         border-radius: 999px;
         border: 1px solid rgba(251, 146, 60, 0.48);
         background: linear-gradient(
@@ -1381,10 +1372,13 @@
           rgba(124, 45, 18, 0.18)
         );
         color: var(--accent-3);
-        font: 600 0.5rem var(--mono);
+        font: 600 0.52rem var(--mono);
         letter-spacing: 0.07em;
         text-transform: uppercase;
         white-space: nowrap;
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
       }
 
       .header-actions {
@@ -2269,7 +2263,6 @@
           <div class="track-titles">
             <div class="track-title" id="track-title">248</div>
             <div class="track-subrow">
-              <span class="track-artist" id="track-artist">Lil Durk</span>
               <span class="track-album-pill" id="track-album">JCYW2</span>
             </div>
           </div>
@@ -2766,7 +2759,6 @@
         lyricsEra = $("lyrics-era"),
         artistLegend = $("artist-legend"),
         trackTitle = $("track-title"),
-        trackArtist = $("track-artist"),
         trackAlbum = $("track-album"),
         vinylDisc = $("vinyl-disc"),
         songPlayer = $("song-player"),
@@ -3824,9 +3816,11 @@
           style.setProperty("--lyric-sung", pal.sung);
 
           trackTitle.textContent = song.title;
-          trackArtist.textContent = song.artist;
-          trackArtist.style.color = pal.mid;
-          trackAlbum.textContent = song.album || "ALBUM";
+          if (trackAlbum) {
+            trackAlbum.textContent = song.album || "ALBUM";
+            trackAlbum.style.borderColor = pal.mid;
+            trackAlbum.style.color = pal.sung;
+          }
           lyricsTitle.textContent = `Lyrics — ${song.title}`;
           lyricsTitle.style.color = pal.mid;
           lyricsEra.textContent = song.meta || "TRACK";
