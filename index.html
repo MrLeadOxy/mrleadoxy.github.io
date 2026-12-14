@@ -2722,8 +2722,10 @@
             album: "SINGLE",
             meta: "2026 · MELODIC RAP / PAIN",
             beatSensitivity: 0.96,
-            scrollRate: 6.5,
-            scrollSpeed: 0.72,
+            scrollRate: 4.0,
+            scrollSpeed: 0.55,
+            scrollGlideCapPxPerSec: 85,
+            minLineScrollIntervalMs: 700,
             lyricOffsetSec: -0.35,
           },
           "insubordinate": {
@@ -3605,6 +3607,7 @@
         lastPct: -1,
         lastTimePillText: "",
         lastCenteredAnchor: -1,
+        lastScrollQueueMs: 0,
         lastStateKey: "",
         lastLowCss: "",
         lastVocalCss: "",
@@ -4622,6 +4625,7 @@
           this.clearManualScroll();
           this.hasTargetScroll = false;
           this.lastCenteredAnchor = -1;
+          this.lastScrollQueueMs = 0;
           this.lastStateKey = "";
           this.lastSec = -1;
           this.lastPct = -1;
@@ -4779,6 +4783,22 @@
         queueCenterScroll(activeIndices, snap = false) {
           if (this.tagMode || !this.autoLock || !activeIndices.length) return;
 
+          const nowMs = performance.now();
+          const minInterval =
+            this.currentSong &&
+            typeof this.currentSong.minLineScrollIntervalMs === "number"
+              ? this.currentSong.minLineScrollIntervalMs
+              : 240;
+
+          if (
+            !snap &&
+            !reducedMotion &&
+            this.hasTargetScroll &&
+            nowMs - this.lastScrollQueueMs < minInterval
+          ) {
+            return;
+          }
+
           const first = this.lineEls[activeIndices[0]];
           const last = this.lineEls[activeIndices[activeIndices.length - 1]];
           if (!first || !last) return;
@@ -4800,6 +4820,7 @@
 
           this.lastCenteredAnchor = activeIndices[0];
           this.targetScrollTop = nextTop;
+          this.lastScrollQueueMs = nowMs;
 
           if (snap || reducedMotion) {
             lyricsBox.scrollTop = this.targetScrollTop;
@@ -4826,8 +4847,16 @@
             (this.currentSong && typeof this.currentSong.scrollSpeed === "number")
               ? this.currentSong.scrollSpeed
               : 1.0;
-          const rate = Math.max(2.5, baseRate * speedScale);
-          const alpha = Math.min(0.28, 1 - Math.exp(-rate * h));
+          const rate = Math.max(2.0, baseRate * speedScale);
+          const alpha = Math.min(0.22, 1 - Math.exp(-rate * h));
+
+          const maxPxPerSec =
+            this.currentSong &&
+            typeof this.currentSong.scrollGlideCapPxPerSec === "number"
+              ? this.currentSong.scrollGlideCapPxPerSec
+              : 240;
+          const maxStepPx = Math.max(1.5, maxPxPerSec * h);
+
           const cur = lyricsBox.scrollTop;
           const diff = this.targetScrollTop - cur;
 
@@ -4835,7 +4864,11 @@
             lyricsBox.scrollTop = this.targetScrollTop;
             this.hasTargetScroll = false;
           } else {
-            lyricsBox.scrollTop = cur + diff * alpha;
+            const easedDelta = diff * alpha;
+            const clampedDelta =
+              Math.sign(easedDelta) *
+              Math.min(Math.abs(diff), Math.abs(easedDelta), maxStepPx);
+            lyricsBox.scrollTop = cur + clampedDelta;
           }
         },
 
