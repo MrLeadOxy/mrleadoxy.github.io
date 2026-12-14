@@ -867,40 +867,40 @@
         gap: 10px;
       }
 
-      /* Enhanced Glowing About Me Card */
+      /* Centered Glowing About Me Card */
       #about-card {
-        text-align: left;
-        border-color: rgba(251, 146, 60, 0.44);
+        text-align: center;
+        border-color: rgba(251, 146, 60, 0.52);
         background:
           radial-gradient(
-            ellipse 90% 42% at 50% 0%,
-            rgba(249, 115, 22, 0.22),
-            rgba(154, 52, 18, 0.08) 55%,
-            transparent 78%
+            ellipse 95% 48% at 50% 0%,
+            rgba(249, 115, 22, 0.28),
+            rgba(154, 52, 18, 0.12) 55%,
+            transparent 82%
           ),
           radial-gradient(
-            circle at 88% 85%,
-            rgba(249, 115, 22, 0.14),
-            transparent 50%
+            circle at 50% 92%,
+            rgba(249, 115, 22, 0.18),
+            transparent 58%
           ),
           linear-gradient(
             160deg,
-            rgba(38, 21, 11, 0.97),
+            rgba(42, 22, 11, 0.98),
             rgba(11, 9, 14, 0.99) 62%,
-            rgba(20, 12, 7, 0.99)
+            rgba(22, 12, 7, 0.99)
           );
         box-shadow:
-          0 24px 60px rgba(0, 0, 0, 0.86),
-          0 0 38px rgba(249, 115, 22, 0.16),
-          inset 0 1px rgba(255, 237, 213, 0.28);
+          0 26px 68px rgba(0, 0, 0, 0.9),
+          0 0 46px rgba(249, 115, 22, 0.22),
+          inset 0 1px rgba(255, 237, 213, 0.32);
       }
 
       #about-card.is-section-active {
-        border-color: rgba(251, 146, 60, 0.56);
+        border-color: rgba(251, 146, 60, 0.68);
         box-shadow:
-          0 24px 64px rgba(0, 0, 0, 0.88),
-          0 0 44px rgba(249, 115, 22, 0.22),
-          inset 0 1px rgba(255, 237, 213, 0.32);
+          0 26px 72px rgba(0, 0, 0, 0.92),
+          0 0 56px rgba(249, 115, 22, 0.3),
+          inset 0 1px rgba(255, 237, 213, 0.36);
       }
 
       #about-card::before {
@@ -909,91 +909,253 @@
         background: linear-gradient(
           90deg,
           transparent,
-          var(--accent-2) 25%,
+          var(--accent-2) 22%,
           var(--accent-3) 50%,
-          var(--accent-2) 75%,
+          var(--accent-2) 78%,
           transparent
         );
-        box-shadow: 0 0 14px rgba(251, 146, 60, 0.65);
+        box-shadow: 0 0 18px rgba(251, 146, 60, 0.8);
       }
 
       #about-card .topline {
         justify-content: center;
         color: #ffedd5;
-        text-shadow: 0 0 12px rgba(249, 115, 22, 0.45);
+        text-shadow: 0 0 14px rgba(249, 115, 22, 0.55);
       }
 
       .about-header-row {
         display: flex;
-        flex-wrap: wrap;
+        flex-direction: column;
         align-items: center;
-        justify-content: space-between;
-        gap: 8px;
+        justify-content: center;
+        gap: 6px;
         margin-bottom: 12px;
       }
 
       .about-identity {
         display: flex;
         flex-direction: column;
+        align-items: center;
         gap: 2px;
       }
 
       .about-heading {
         margin: 0;
         color: #ffffff;
-        font-size: 1.16rem;
+        font-size: 1.24rem;
         font-weight: 700;
         letter-spacing: -0.025em;
-        text-shadow: 0 0 18px rgba(249, 115, 22, 0.36);
+        text-align: center;
+        text-shadow:
+          0 0 18px rgba(249, 115, 22, 0.5),
+          0 0 34px rgba(251, 146, 60, 0.22);
       }
 
-      .about-handle {
-        color: var(--accent-2);
-        font: 500 0.66rem var(--mono);
-        letter-spacing: 0.04em;
-        text-shadow: 0 0 10px rgba(249, 115, 22, 0.28);
+      .about-bio-box {
+        position: relative;
+        width: 100%;
+        padding: 14px 15px;
+        border-radius: 16px;
+        border: 1px solid rgba(251, 146, 60, 0.44);
+        background:
+          radial-gradient(
+            ellipse 90% 65% at 50% 0%,
+            rgba(249, 115, 22, 0.18),
+            transparent 78%
+          ),
+          linear-gradient(
+            155deg,
+            rgba(255, 255, 255, 0.05),
+            rgba(249, 115, 22, 0.08)
+          );
+        box-shadow:
+          0 10px 28px rgba(0, 0, 0, 0.48),
+          0 0 28px rgba(249, 115, 22, 0.18),
+          inset 0 1px rgba(255, 237, 213, 0.18);
+        transition:
+          border-color 0.16s var(--ease-smooth),
+          box-shadow 0.16s var(--ease-smooth);
       }
 
-      .about-badges {
+      .about-bio-box:hover {
+        border-color: rgba(251, 146, 60, 0.72);
+        box-shadow:
+          0 12px 32px rgba(0, 0, 0, 0.54),
+          0 0 36px rgba(249, 115, 22, 0.3),
+          inset 0 1px rgba(255, 237, 213, 0.24);
+      }
+
+      .about-bio-text {
+        margin: 0;
+        color: #f9f6f2;
+        font-size: 0.82rem;
+        font-weight: 500;
+        line-height: 1.62;
+        text-align: center;
+      }
+
+      .about-vibe-tags {
         display: flex;
         flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
         gap: 6px;
+        margin-top: 11px;
+        padding-top: 10px;
+        border-top: 1px solid rgba(251, 146, 60, 0.26);
       }
 
-      .about-top-pill {
+      .about-vibe-tag {
+        padding: 3px 9px;
+        border-radius: 999px;
+        border: 1px solid rgba(251, 146, 60, 0.36);
+        background: rgba(249, 115, 22, 0.12);
+        color: #ffedd5;
+        font: 500 0.54rem var(--mono);
+        letter-spacing: 0.04em;
+        box-shadow: 0 0 12px rgba(249, 115, 22, 0.16);
+        transition:
+          transform 0.12s var(--ease-smooth),
+          border-color 0.12s ease,
+          background 0.12s ease,
+          color 0.12s ease,
+          box-shadow 0.12s ease;
+      }
+
+      .about-vibe-tag:hover {
+        transform: translate3d(0, -1px, 0);
+        border-color: var(--accent-2);
+        background: rgba(249, 115, 22, 0.24);
+        color: #ffffff;
+        box-shadow: 0 0 18px rgba(249, 115, 22, 0.42);
+      }
+
+      .about-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+        width: 100%;
+        margin-top: 10px;
+      }
+
+      .about-box {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 10px 12px;
+        border-radius: 14px;
+        border: 1px solid rgba(251, 146, 60, 0.34);
+        background:
+          radial-gradient(
+            ellipse 95% 75% at 50% 0%,
+            rgba(249, 115, 22, 0.12),
+            transparent 82%
+          ),
+          rgba(255, 255, 255, 0.03);
+        box-shadow:
+          0 4px 16px rgba(0, 0, 0, 0.38),
+          0 0 18px rgba(249, 115, 22, 0.12),
+          inset 0 1px rgba(255, 237, 213, 0.1);
+        text-align: center;
+        transition:
+          transform 0.14s var(--ease-smooth),
+          border-color 0.14s var(--ease-smooth),
+          background 0.14s var(--ease-smooth),
+          box-shadow 0.14s var(--ease-smooth);
+      }
+
+      .about-box:hover {
+        transform: translate3d(0, -2px, 0);
+        border-color: rgba(251, 146, 60, 0.74);
+        background:
+          radial-gradient(
+            ellipse 95% 85% at 50% 0%,
+            rgba(249, 115, 22, 0.22),
+            transparent 88%
+          ),
+          rgba(249, 115, 22, 0.1);
+        box-shadow:
+          0 8px 24px rgba(0, 0, 0, 0.48),
+          0 0 28px rgba(249, 115, 22, 0.34),
+          inset 0 1px rgba(255, 237, 213, 0.2);
+      }
+
+      .about-box-label {
+        margin: 0 0 3px;
+        color: var(--accent-2);
+        font: 600 0.54rem var(--mono);
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        text-align: center;
+        text-shadow: 0 0 12px rgba(249, 115, 22, 0.35);
+      }
+
+      .about-box-value {
+        margin: 0;
+        color: #ffffff;
+        font-size: 0.8rem;
+        font-weight: 600;
+        line-height: 1.35;
+        text-align: center;
+      }
+
+      .about-pills-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        margin-top: 10px;
+      }
+
+      .about-mini-pill {
         display: inline-flex;
         align-items: center;
+        justify-content: center;
         gap: 5px;
         padding: 4px 10px;
         border-radius: 999px;
-        border: 1px solid rgba(251, 146, 60, 0.34);
+        border: 1px solid rgba(251, 146, 60, 0.36);
         background: rgba(249, 115, 22, 0.08);
-        color: var(--accent-3);
-        font: 600 0.56rem var(--mono);
-        letter-spacing: 0.05em;
-        box-shadow: 0 0 12px rgba(249, 115, 22, 0.14);
+        color: #f3ece4;
+        font: 500 0.54rem var(--mono);
+        letter-spacing: 0.03em;
+        box-shadow: 0 0 14px rgba(249, 115, 22, 0.14);
+        transition:
+          border-color 0.12s ease,
+          color 0.12s ease,
+          background 0.12s ease,
+          box-shadow 0.12s ease;
       }
 
-      .about-top-pill.is-hot {
-        border-color: rgba(251, 146, 60, 0.75);
+      .about-mini-pill:hover {
+        border-color: rgba(251, 146, 60, 0.68);
+        color: #ffffff;
+        box-shadow: 0 0 20px rgba(249, 115, 22, 0.32);
+      }
+
+      .about-mini-pill.is-hot {
+        border-color: rgba(251, 146, 60, 0.82);
         background: linear-gradient(
           135deg,
-          rgba(249, 115, 22, 0.28),
-          rgba(154, 52, 18, 0.2)
+          rgba(249, 115, 22, 0.3),
+          rgba(154, 52, 18, 0.22)
         );
         color: #fff7ed;
         box-shadow:
-          0 0 16px rgba(249, 115, 22, 0.34),
-          inset 0 1px rgba(255, 237, 213, 0.25);
+          0 0 20px rgba(249, 115, 22, 0.42),
+          inset 0 1px rgba(255, 237, 213, 0.28);
       }
 
-      .about-top-pill.is-hot::before {
+      .about-mini-pill.is-hot::before {
         content: "";
         width: 6px;
         height: 6px;
         border-radius: 50%;
         background: #fb923c;
-        box-shadow: 0 0 8px #fb923c;
+        box-shadow: 0 0 9px #fb923c;
         animation: aboutPulse 2.2s ease-in-out infinite;
       }
 
@@ -1009,196 +1171,25 @@
         }
       }
 
-      .about-bio-box {
-        position: relative;
-        width: 100%;
-        padding: 14px 15px;
-        border-radius: 16px;
-        border: 1px solid rgba(251, 146, 60, 0.38);
-        background:
-          radial-gradient(
-            ellipse 85% 60% at 50% 0%,
-            rgba(249, 115, 22, 0.14),
-            transparent 75%
-          ),
-          linear-gradient(
-            155deg,
-            rgba(255, 255, 255, 0.045),
-            rgba(249, 115, 22, 0.06)
-          );
-        box-shadow:
-          0 8px 24px rgba(0, 0, 0, 0.45),
-          0 0 22px rgba(249, 115, 22, 0.12),
-          inset 0 1px rgba(255, 237, 213, 0.14);
-        transition:
-          border-color 0.16s var(--ease-smooth),
-          box-shadow 0.16s var(--ease-smooth);
-      }
-
-      .about-bio-box:hover {
-        border-color: rgba(251, 146, 60, 0.62);
-        box-shadow:
-          0 10px 28px rgba(0, 0, 0, 0.5),
-          0 0 28px rgba(249, 115, 22, 0.22),
-          inset 0 1px rgba(255, 237, 213, 0.2);
-      }
-
-      .about-bio-text {
-        margin: 0;
-        color: #f7f4f0;
-        font-size: 0.82rem;
-        font-weight: 500;
-        line-height: 1.62;
-        text-align: left;
-      }
-
-      .about-vibe-tags {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 6px;
-        margin-top: 11px;
-        padding-top: 10px;
-        border-top: 1px solid rgba(251, 146, 60, 0.22);
-      }
-
-      .about-vibe-tag {
-        padding: 3px 9px;
-        border-radius: 999px;
-        border: 1px solid rgba(251, 146, 60, 0.32);
-        background: rgba(249, 115, 22, 0.1);
-        color: #ffedd5;
-        font: 500 0.54rem var(--mono);
-        letter-spacing: 0.04em;
-        box-shadow: 0 0 10px rgba(249, 115, 22, 0.12);
-        transition:
-          transform 0.12s var(--ease-smooth),
-          border-color 0.12s ease,
-          background 0.12s ease,
-          color 0.12s ease,
-          box-shadow 0.12s ease;
-      }
-
-      .about-vibe-tag:hover {
-        transform: translate3d(0, -1px, 0);
-        border-color: var(--accent-2);
-        background: rgba(249, 115, 22, 0.22);
-        color: #ffffff;
-        box-shadow: 0 0 15px rgba(249, 115, 22, 0.34);
-      }
-
-      .about-grid {
-        display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 8px;
-        width: 100%;
-        margin-top: 10px;
-      }
-
-      .about-box {
-        position: relative;
-        padding: 10px 12px;
-        border-radius: 14px;
-        border: 1px solid rgba(251, 146, 60, 0.3);
-        background:
-          radial-gradient(
-            ellipse 90% 70% at 50% 0%,
-            rgba(249, 115, 22, 0.09),
-            transparent 80%
-          ),
-          rgba(255, 255, 255, 0.03);
-        box-shadow:
-          0 4px 14px rgba(0, 0, 0, 0.35),
-          0 0 14px rgba(249, 115, 22, 0.08),
-          inset 0 1px rgba(255, 237, 213, 0.08);
-        text-align: left;
-        transition:
-          transform 0.14s var(--ease-smooth),
-          border-color 0.14s var(--ease-smooth),
-          background 0.14s var(--ease-smooth),
-          box-shadow 0.14s var(--ease-smooth);
-      }
-
-      .about-box:hover {
-        transform: translate3d(0, -2px, 0);
-        border-color: rgba(251, 146, 60, 0.68);
-        background:
-          radial-gradient(
-            ellipse 95% 80% at 50% 0%,
-            rgba(249, 115, 22, 0.18),
-            transparent 85%
-          ),
-          rgba(249, 115, 22, 0.09);
-        box-shadow:
-          0 8px 22px rgba(0, 0, 0, 0.45),
-          0 0 22px rgba(249, 115, 22, 0.28),
-          inset 0 1px rgba(255, 237, 213, 0.18);
-      }
-
-      .about-box-label {
-        margin: 0 0 3px;
-        color: var(--accent-2);
-        font: 600 0.54rem var(--mono);
-        letter-spacing: 0.1em;
-        text-transform: uppercase;
-        text-shadow: 0 0 10px rgba(249, 115, 22, 0.25);
-      }
-
-      .about-box-value {
-        margin: 0;
-        color: #ffffff;
-        font-size: 0.8rem;
-        font-weight: 600;
-        line-height: 1.35;
-      }
-
-      .about-pills-row {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 6px;
-        margin-top: 10px;
-      }
-
-      .about-mini-pill {
-        padding: 4px 10px;
-        border-radius: 999px;
-        border: 1px solid rgba(251, 146, 60, 0.3);
-        background: rgba(249, 115, 22, 0.06);
-        color: #e6dfd7;
-        font: 500 0.54rem var(--mono);
-        letter-spacing: 0.03em;
-        box-shadow: 0 0 10px rgba(249, 115, 22, 0.1);
-        transition:
-          border-color 0.12s ease,
-          color 0.12s ease,
-          box-shadow 0.12s ease;
-      }
-
-      .about-mini-pill:hover {
-        border-color: rgba(251, 146, 60, 0.58);
-        color: #ffffff;
-        box-shadow: 0 0 15px rgba(249, 115, 22, 0.24);
-      }
-
       .about-quote-strip {
         margin-top: 10px;
         padding: 10px 13px;
         border-radius: 13px;
-        border-left: 2.5px solid var(--accent-2);
-        border-top: 1px solid rgba(251, 146, 60, 0.26);
-        border-right: 1px solid rgba(251, 146, 60, 0.22);
-        border-bottom: 1px solid rgba(251, 146, 60, 0.22);
-        background: linear-gradient(
-          90deg,
-          rgba(249, 115, 22, 0.15),
-          rgba(249, 115, 22, 0.04) 75%,
-          transparent
-        );
+        border: 1px solid rgba(251, 146, 60, 0.38);
+        background:
+          radial-gradient(
+            ellipse 90% 80% at 50% 50%,
+            rgba(249, 115, 22, 0.18),
+            rgba(249, 115, 22, 0.05) 80%,
+            transparent
+          );
         color: #fff5ea;
         font: 500 0.66rem var(--mono);
         line-height: 1.52;
+        text-align: center;
         box-shadow:
-          0 0 20px rgba(249, 115, 22, 0.14),
-          inset 0 1px rgba(255, 237, 213, 0.1);
+          0 0 26px rgba(249, 115, 22, 0.22),
+          inset 0 1px rgba(255, 237, 213, 0.14);
       }
 
       .server-card {
@@ -2409,7 +2400,6 @@
         <div class="about-header-row">
           <div class="about-identity">
             <h2 class="about-heading">MrLeadOxy</h2>
-            <span class="about-handle">@mrleadoxy</span>
           </div>
           <div class="about-badges" id="about-top-pills"></div>
         </div>
@@ -2810,10 +2800,7 @@
           },
         ],
         about: {
-          topPills: [
-            { text: "Verified Link", hot: true },
-            { text: "DMs Open", hot: false },
-          ],
+          topPills: [],
           bio: "Moving at my own pace and keeping things solid. Focused on good music, real energy, and genuine connections — reach out if it is about business or something worth tapping in for.",
           tags: ["late nights", "music", "lowkey", "focus", "day ones"],
           boxes: [
@@ -2822,7 +2809,11 @@
             { label: "Mindset", value: "Action Over Noise" },
             { label: "Circle", value: "Tight-Knit" },
           ],
-          miniPills: ["Timezone: EST", "Collabs: Open", "Community: Discord"],
+          miniPills: [
+            { text: "Timezone: EST", hot: false },
+            { text: "Collabs: Open", hot: false },
+            { text: "DMs Open", hot: true },
+          ],
           quote:
             '"Stay genuine, stay focused, and let the work speak for itself."',
         },
@@ -3293,10 +3284,15 @@
             ? aboutCfg.miniPills
             : [];
           const frag = document.createDocumentFragment();
-          mini.forEach((txt) => {
+          mini.forEach((entry) => {
+            const isObj = entry && typeof entry === "object";
+            const txt = isObj ? entry.text : entry;
+            const isHot = isObj ? Boolean(entry.hot) : false;
             const pill = document.createElement("span");
-            pill.className = "about-mini-pill";
-            pill.textContent = txt;
+            pill.className = isHot
+              ? "about-mini-pill is-hot"
+              : "about-mini-pill";
+            pill.textContent = txt || "";
             frag.appendChild(pill);
           });
           miniPillsEl.replaceChildren(frag);
