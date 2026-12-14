@@ -2050,15 +2050,15 @@
           0 10px 24px rgba(0, 0, 0, 0.55),
           inset 0 1px rgba(255, 237, 213, 0.11);
         transition:
-          border-color 0.1s ease,
-          box-shadow 0.1s ease;
+          border-color 0.14s ease,
+          box-shadow 0.14s ease;
       }
 
       .bass-deck.is-thumping {
-        border-color: rgba(251, 146, 60, 0.82);
+        border-color: rgba(251, 146, 60, 0.78);
         box-shadow:
-          0 0 22px rgba(249, 115, 22, 0.26),
-          inset 0 1px rgba(255, 237, 213, 0.18);
+          0 0 22px rgba(249, 115, 22, 0.24),
+          inset 0 1px rgba(255, 237, 213, 0.16);
       }
 
       .bass-top-row {
@@ -2088,15 +2088,15 @@
         opacity: 0.6;
         transform: scale(0.92);
         transition:
-          transform 0.07s ease,
-          opacity 0.07s ease,
-          background 0.07s ease;
+          transform 0.12s var(--ease-smooth),
+          opacity 0.12s ease,
+          background 0.12s ease;
       }
 
       .bass-deck.is-thumping .bass-pulse-dot {
         opacity: 1;
         background: var(--accent-3);
-        transform: scale(1.28);
+        transform: scale(1.22);
       }
 
       .bass-meter-readout {
@@ -2548,7 +2548,7 @@
             <div class="bass-top-row">
               <span class="bass-label">
                 <span class="bass-pulse-dot" aria-hidden="true"></span>
-                <span id="bass-mode-label">LOUDNESS · SUB + VOCAL</span>
+                <span id="bass-mode-label">BASS &amp; VOCAL · LIVE</span>
               </span>
               <span class="bass-meter-readout" id="bass-meter-readout">0%</span>
             </div>
@@ -2674,7 +2674,7 @@
         return FALLBACK_ARTIST_PALETTES[safeIdx % FALLBACK_ARTIST_PALETTES.length];
       }
 
-      const SCROLL_SMOOTH_RATE = 12;
+      const SCROLL_SMOOTH_RATE = 10;
 
       const CONFIG = {
         siteUrl: "https://mrleadoxy.com/",
@@ -2688,10 +2688,9 @@
         ],
         counterNamespace: "mrleadoxy-com",
         counterKey: "visits",
-        // Keep 0 so lyrics trigger right on their LRC timestamp rather than early
         lyricLeadInSec: 0,
-        // Tight gap so lyrics don't stay highlighted through instrumentals
-        instrumentalGapSec: 2.2,
+        // Tight gap so active lyrics release cleanly when a vocal line ends instead of drifting ahead
+        instrumentalGapSec: 0.65,
         simultaneousAdlibEps: 0.06,
         playbackRates: [1.0, 1.15, 0.85],
         socials: [
@@ -3013,7 +3012,7 @@
         }
       }
 
-      // Reacts to real-time artist loudness (vocal/mid-band + RMS amplitude + sub-bass)
+      // High-DPI, non-pixelated bass & vocal wave + smooth harmonic bars driven by real audio
       const BassVisualizer = {
         ctx: null,
         audioCtx: null,
@@ -3021,27 +3020,28 @@
         sourceNode: null,
         freqData: null,
         timeData: null,
-        barCount: 36,
+        barCount: 32,
         bars: [],
-        peaks: [],
         width: 0,
         height: 64,
+        dpr: 1,
         lastPctText: "",
         lastModeText: "",
         connectedAudio: null,
         trackSeed: 1,
-        smoothedLoudness: 0,
+        smoothedEnergy: 0,
+        smoothedBass: 0,
+        smoothedVocal: 0,
 
         init() {
           if (!bassCanvas) return;
-          this.ctx = bassCanvas.getContext("2d");
-          this.bars = Array.from({ length: this.barCount }, () => 0.05);
-          this.peaks = Array.from({ length: this.barCount }, () => 0.06);
+          this.ctx = bassCanvas.getContext("2d", { alpha: true });
+          this.bars = Array.from({ length: this.barCount }, () => 0.03);
           this.resize();
           window.addEventListener("resize", () => this.resize(), {
             passive: true,
           });
-          this.drawFrame(0.05, false, 0);
+          this.drawFrame(0.03, 0.03, 0.03, false, 0);
         },
 
         setTrackProfile(songKey, song) {
@@ -3052,24 +3052,30 @@
             hash = Math.imul(hash, 16777619);
           }
           this.trackSeed = ((hash >>> 0) % 997) + 1;
-          this.smoothedLoudness = 0.08;
+          this.smoothedEnergy = 0.04;
+          this.smoothedBass = 0.04;
+          this.smoothedVocal = 0.04;
         },
 
         resize() {
           if (!bassCanvas || !this.ctx) return;
           const rect = bassCanvas.getBoundingClientRect();
-          const cssW = Math.max(140, Math.floor(rect.width || 400));
-          const cssH = Math.max(44, Math.floor(rect.height || 64));
-          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          const cssW = Math.max(140, Math.round(rect.width || 400));
+          const cssH = Math.max(44, Math.round(rect.height || 64));
+          const dpr = Math.min(window.devicePixelRatio || 1, 3);
+          this.dpr = dpr;
           this.width = cssW;
           this.height = cssH;
-          bassCanvas.width = Math.floor(cssW * dpr);
-          bassCanvas.height = Math.floor(cssH * dpr);
+          bassCanvas.width = Math.round(cssW * dpr);
+          bassCanvas.height = Math.round(cssH * dpr);
           this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          this.ctx.imageSmoothingEnabled = true;
+          this.ctx.imageSmoothingQuality = "high";
         },
 
         connectAudio(audioEl) {
-          if (!audioEl || this.connectedAudio === audioEl) {
+          if (!audioEl) return;
+          if (this.connectedAudio === audioEl) {
             if (this.audioCtx && this.audioCtx.state === "suspended") {
               this.audioCtx.resume().catch(() => {});
             }
@@ -3088,8 +3094,8 @@
             }
             if (!this.analyser) {
               this.analyser = this.audioCtx.createAnalyser();
-              this.analyser.fftSize = 1024;
-              this.analyser.smoothingTimeConstant = 0.65;
+              this.analyser.fftSize = 2048;
+              this.analyser.smoothingTimeConstant = 0.82;
               this.freqData = new Uint8Array(this.analyser.frequencyBinCount);
               this.timeData = new Uint8Array(this.analyser.fftSize);
             }
@@ -3100,18 +3106,24 @@
             }
             this.connectedAudio = audioEl;
           } catch {
-            // Fallback envelope handles restricted media elements
+            // Falls back gracefully to song envelope if media CORS restricts capture
           }
         },
 
-        sampleLoudnessEnergy(isPlaying, timeSec, song, activeLineCount) {
+        sampleSongAudio(isPlaying, timeSec, song, activeLineCount, dt) {
+          const smoothRate = (rate, d) => 1 - Math.exp(-rate * Math.max(0.001, d));
+
           if (!isPlaying) {
-            this.smoothedLoudness *= 0.85;
+            const decay = smoothRate(7.5, dt);
+            this.smoothedEnergy *= 1 - decay;
+            this.smoothedBass *= 1 - decay;
+            this.smoothedVocal *= 1 - decay;
             return {
-              energy: Math.max(0.03, this.smoothedLoudness),
+              energy: Math.max(0.02, this.smoothedEnergy),
+              bass: Math.max(0.02, this.smoothedBass),
+              vocal: Math.max(0.02, this.smoothedVocal),
               liveFFT: false,
               bins: null,
-              vocalLevel: 0,
             };
           }
 
@@ -3129,7 +3141,35 @@
             const nyquist = (this.audioCtx.sampleRate || 44100) / 2;
             const binHz = nyquist / this.freqData.length;
 
-            // Compute RMS waveform loudness for true artist/vocal projection
+            // Sub-bass & bass band (28 Hz - 165 Hz)
+            const bStart = Math.max(0, Math.floor(28 / binHz));
+            const bEnd = Math.min(
+              this.freqData.length - 1,
+              Math.max(bStart + 1, Math.ceil(165 / binHz)),
+            );
+            let bSum = 0;
+            let bCount = 0;
+            for (let b = bStart; b <= bEnd; b += 1) {
+              bSum += this.freqData[b];
+              bCount += 1;
+            }
+            const rawBass = bCount > 0 ? bSum / bCount / 255 : 0;
+
+            // Vocal / midrange band (240 Hz - 3,400 Hz)
+            const vStart = Math.max(0, Math.floor(240 / binHz));
+            const vEnd = Math.min(
+              this.freqData.length - 1,
+              Math.max(vStart + 1, Math.ceil(3400 / binHz)),
+            );
+            let vSum = 0;
+            let vCount = 0;
+            for (let b = vStart; b <= vEnd; b += 1) {
+              vSum += this.freqData[b];
+              vCount += 1;
+            }
+            const rawVocal = vCount > 0 ? vSum / vCount / 255 : 0;
+
+            // Overall RMS loudness
             let rmsNorm = 0;
             if (this.timeData && this.timeData.length > 0) {
               let sqSum = 0;
@@ -3138,157 +3178,145 @@
                 sqSum += centered * centered;
               }
               const rms = Math.sqrt(sqSum / this.timeData.length);
-              rmsNorm = Math.min(1, Math.pow(rms * 3.4, 0.85));
+              rmsNorm = Math.min(1, Math.pow(rms * 3.1, 0.85));
             }
-
-            // Vocal/rap presence band (250 Hz – 3,600 Hz) + sub/low-end (25 Hz – 150 Hz)
-            const vStart = Math.max(0, Math.floor(250 / binHz));
-            const vEnd = Math.min(
-              this.freqData.length - 1,
-              Math.max(vStart + 1, Math.ceil(3600 / binHz)),
-            );
-            let vSum = 0;
-            let vCount = 0;
-            for (let b = vStart; b <= vEnd; b += 1) {
-              vSum += this.freqData[b];
-              vCount += 1;
-            }
-            const vocalAvg = vCount > 0 ? vSum / vCount / 255 : 0;
 
             const sampledBins = new Float32Array(this.barCount);
-            let combinedSum = 0;
-
+            let specSum = 0;
             for (let i = 0; i < this.barCount; i += 1) {
               const t = i / Math.max(1, this.barCount - 1);
-              // Map bars across sub-bass (25Hz) into artist vocal/presence band (3.5kHz)
-              const freqHz = 25 * Math.pow(140, t);
+              const freqHz = 28 * Math.pow(120, t);
               const binIdx = Math.min(
                 this.freqData.length - 1,
                 Math.max(0, Math.floor(freqHz / binHz)),
               );
-              const rawBin = this.freqData[binIdx] / 255;
-              // Weight mid/vocal bars slightly higher so artist loudness drives the meter clearly
-              const vocalWeight = t > 0.32 && t < 0.85 ? 1.24 : 1.05;
-              const val = Math.min(
-                1,
-                Math.pow(rawBin * vocalWeight, 0.82) * 1.18,
-              );
+              const val = Math.min(1, Math.pow(this.freqData[binIdx] / 255, 0.85) * 1.12);
               sampledBins[i] = val;
-              combinedSum += val;
+              specSum += val;
             }
+            const specAvg = specSum / Math.max(1, this.barCount);
 
-            const spectralAvg = combinedSum / Math.max(1, this.barCount);
-            const rawLoudness = Math.min(
+            const targetBass = Math.min(1, Math.pow(rawBass * 1.15, 0.85));
+            const targetVocal = Math.min(1, Math.pow(rawVocal * 1.2, 0.85));
+            const targetEnergy = Math.min(
               1,
-              spectralAvg * 0.45 + vocalAvg * 0.32 + rmsNorm * 0.36,
+              targetBass * 0.44 + targetVocal * 0.34 + rmsNorm * 0.24 + specAvg * 0.14,
             );
 
-            // Fast attack when artist raps loud, smoother release in quiet gaps
-            const rate = rawLoudness > this.smoothedLoudness ? 0.45 : 0.18;
-            this.smoothedLoudness += (rawLoudness - this.smoothedLoudness) * rate;
+            this.smoothedBass +=
+              (targetBass - this.smoothedBass) *
+              smoothRate(targetBass > this.smoothedBass ? 24 : 9, dt);
+            this.smoothedVocal +=
+              (targetVocal - this.smoothedVocal) *
+              smoothRate(targetVocal > this.smoothedVocal ? 22 : 10, dt);
+            this.smoothedEnergy +=
+              (targetEnergy - this.smoothedEnergy) *
+              smoothRate(targetEnergy > this.smoothedEnergy ? 22 : 9.5, dt);
 
             return {
-              energy: Math.max(0.05, Math.min(1, this.smoothedLoudness)),
+              energy: Math.max(0.04, Math.min(1, this.smoothedEnergy)),
+              bass: Math.max(0.04, Math.min(1, this.smoothedBass)),
+              vocal: Math.max(0.04, Math.min(1, this.smoothedVocal)),
               liveFFT: true,
               bins: sampledBins,
-              vocalLevel: vocalAvg,
             };
           }
 
-          // Fallback when audio element is cross-origin or Web Audio isn't active yet
+          // Smooth musical envelope derived from song BPM, bassDrive, and active vocal lines
           const bpm = (song && Number(song.bpm)) || 132;
           const drive = (song && Number(song.bassDrive)) || 0.88;
-          const beatPhase = (timeSec * bpm) / 60;
+          const beatSec = 60 / Math.max(60, bpm);
+          const beatPos = (timeSec % beatSec) / beatSec;
+          // Smooth sub-bass swell per beat (no hard sharp spikes)
+          const subWave = 0.52 + 0.48 * Math.cos((beatPos - 0.12) * Math.PI * 2);
           const vocalActive = activeLineCount > 0;
-          const syllableWave = vocalActive
-            ? 0.68 +
-              0.32 *
-                Math.abs(
-                  Math.sin(beatPhase * Math.PI * 3 + (this.trackSeed % 9) * 0.5),
-                )
-            : 0.24;
-          const pulse = Math.pow(
-            Math.max(0, Math.cos(beatPhase * Math.PI * 2)),
-            2.6,
+          const phraseFlow = vocalActive
+            ? 0.64 +
+              0.36 *
+                (0.5 +
+                  0.5 *
+                    Math.sin(timeSec * 5.2 + (this.trackSeed % 7) * 0.8))
+            : 0.22;
+
+          const targetBass = Math.min(1, subWave * drive * 0.92);
+          const targetVocal = Math.min(1, phraseFlow * (vocalActive ? 0.9 : 0.25));
+          const targetEnergy = Math.min(
+            1,
+            targetBass * 0.56 + targetVocal * 0.44,
           );
-          const target = Math.max(
-            0.08,
-            Math.min(
-              1,
-              (pulse * 0.48 + syllableWave * 0.52) * drive * (vocalActive ? 1.08 : 0.72),
-            ),
-          );
-          this.smoothedLoudness += (target - this.smoothedLoudness) * 0.28;
+
+          this.smoothedBass +=
+            (targetBass - this.smoothedBass) * smoothRate(16, dt);
+          this.smoothedVocal +=
+            (targetVocal - this.smoothedVocal) * smoothRate(14, dt);
+          this.smoothedEnergy +=
+            (targetEnergy - this.smoothedEnergy) * smoothRate(15, dt);
 
           return {
-            energy: this.smoothedLoudness,
+            energy: this.smoothedEnergy,
+            bass: this.smoothedBass,
+            vocal: this.smoothedVocal,
             liveFFT: false,
             bins: null,
-            vocalLevel: vocalActive ? syllableWave : 0.1,
           };
         },
 
         stepAndDraw(isPlaying, timeSec, dt, song = null, activeLineCount = 0) {
           if (!this.ctx || !this.width || !this.height) return;
-          const { energy, liveFFT, bins, vocalLevel } =
-            this.sampleLoudnessEnergy(
-              isPlaying,
-              timeSec,
-              song,
-              activeLineCount,
-            );
+          const { energy, bass, vocal, liveFFT, bins } = this.sampleSongAudio(
+            isPlaying,
+            timeSec,
+            song,
+            activeLineCount,
+            dt,
+          );
 
           const bpm = (song && Number(song.bpm)) || 132;
-          const beatPhase = (timeSec * bpm) / 60;
-          const attack = isPlaying ? 0.42 : 0.16;
-          const peakDecay = isPlaying ? 0.025 : 0.05;
+          const phase = (timeSec * bpm) / 60;
+          const blend = 1 - Math.exp(-(isPlaying ? 18 : 9) * Math.max(0.001, dt));
 
+          const rawTargets = new Array(this.barCount);
           for (let i = 0; i < this.barCount; i += 1) {
-            const normPos = i / Math.max(1, this.barCount - 1);
-            const arch =
-              0.55 +
-              0.45 * Math.sin(Math.pow(normPos, 0.75) * Math.PI * 0.92 + 0.15);
+            const norm = i / Math.max(1, this.barCount - 1);
+            // Smooth bell envelope so outer edges taper gently instead of looking jagged
+            const edgeTaper = Math.sin(Math.pow(norm, 0.78) * Math.PI * 0.92 + 0.12);
+            const arch = 0.48 + 0.52 * edgeTaper;
 
-            let target;
             if (!isPlaying) {
-              target = 0.04 * arch;
+              rawTargets[i] = 0.03 * arch;
             } else if (liveFFT && bins) {
-              const rawBin = bins[i] ?? energy;
-              target = Math.max(
-                0.05,
-                Math.min(
-                  1,
-                  (rawBin * 0.76 + energy * 0.26 + vocalLevel * 0.14) * arch,
-                ),
-              );
+              const bandMix =
+                norm < 0.38
+                  ? bins[i] * 0.65 + bass * 0.35
+                  : bins[i] * 0.62 + vocal * 0.24 + energy * 0.14;
+              rawTargets[i] = Math.max(0.05, Math.min(1, bandMix * arch * 1.06));
             } else {
-              const barMod =
-                0.65 +
-                0.35 *
+              const freqWeight = norm < 0.4 ? bass : vocal;
+              const undulation =
+                0.76 +
+                0.24 *
                   Math.sin(
-                    beatPhase * Math.PI * 2 -
-                      normPos * 3.4 +
-                      (this.trackSeed % 11) * 0.3,
+                    phase * Math.PI * 2 -
+                      norm * 2.6 +
+                      (this.trackSeed % 13) * 0.4,
                   );
-              target = Math.max(
-                0.06,
-                Math.min(1, energy * barMod * arch * 1.1),
-              );
-            }
-
-            this.bars[i] += (target - this.bars[i]) * attack;
-
-            if (this.bars[i] >= this.peaks[i]) {
-              this.peaks[i] = this.bars[i];
-            } else {
-              this.peaks[i] = Math.max(
-                this.bars[i],
-                this.peaks[i] - peakDecay * (dt * 60),
+              rawTargets[i] = Math.max(
+                0.05,
+                Math.min(1, (freqWeight * 0.68 + energy * 0.32) * undulation * arch),
               );
             }
           }
 
-          const isThumping = isPlaying && energy >= 0.42;
+          // Spatial smoothing across adjacent bars so neighboring bars never jump randomly
+          for (let i = 0; i < this.barCount; i += 1) {
+            const prev = rawTargets[Math.max(0, i - 1)];
+            const curr = rawTargets[i];
+            const next = rawTargets[Math.min(this.barCount - 1, i + 1)];
+            const smoothTarget = prev * 0.22 + curr * 0.56 + next * 0.22;
+            this.bars[i] += (smoothTarget - this.bars[i]) * blend;
+          }
+
+          const isThumping = isPlaying && bass >= 0.48;
           if (bassDeck) {
             bassDeck.classList.toggle("is-thumping", isThumping);
           }
@@ -3302,67 +3330,92 @@
 
           if (bassModeLabel) {
             const modeStr = !isPlaying
-              ? "LOUDNESS · SUB + VOCAL"
+              ? "BASS & VOCAL · STANDBY"
               : liveFFT
-                ? `LIVE LOUDNESS · ${bpm} BPM`
-                : `VOCAL SYNC · ${bpm} BPM`;
+                ? `LIVE AUDIO · ${bpm} BPM`
+                : `BASS & VOCAL · ${bpm} BPM`;
             if (modeStr !== this.lastModeText) {
               this.lastModeText = modeStr;
               bassModeLabel.textContent = modeStr;
             }
           }
 
-          this.drawFrame(energy, isPlaying, timeSec);
+          this.drawFrame(energy, bass, vocal, isPlaying, timeSec);
         },
 
-        drawFrame(energy, isPlaying, timeSec) {
+        drawFrame(energy, bass, vocal, isPlaying, timeSec) {
           const ctx = this.ctx;
           if (!ctx || !this.width || !this.height) return;
 
-          ctx.clearRect(0, 0, this.width, this.height);
+          const w = this.width;
+          const h = this.height;
+          ctx.clearRect(0, 0, w, h);
 
-          ctx.fillStyle = "rgba(251, 146, 60, 0.08)";
-          ctx.fillRect(0, Math.round(this.height * 0.35), this.width, 1);
-          ctx.fillRect(0, Math.round(this.height * 0.7), this.width, 1);
+          // Subtle baseline
+          ctx.strokeStyle = "rgba(251, 146, 60, 0.14)";
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(0, h - 1.5);
+          ctx.lineTo(w, h - 1.5);
+          ctx.stroke();
 
-          const gap = 3;
+          // Smooth rounded pill bars with high-DPI anti-aliasing
+          const gap = 4;
           const totalGap = gap * (this.barCount - 1);
-          const barW = Math.max(3, (this.width - totalGap) / this.barCount);
-          const maxBarH = Math.max(12, this.height - 8);
+          const barW = Math.max(3, (w - totalGap) / this.barCount);
+          const maxBarH = Math.max(10, h - 12);
 
-          const grad = ctx.createLinearGradient(0, this.height, 0, 4);
-          grad.addColorStop(0, "rgba(124, 45, 18, 0.95)");
-          grad.addColorStop(0.55, "#f97316");
-          grad.addColorStop(
-            1,
-            isPlaying && energy > 0.46 ? "#ffedd5" : "#fb923c",
-          );
+          const barGrad = ctx.createLinearGradient(0, h - 2, 0, 4);
+          barGrad.addColorStop(0, "rgba(124, 45, 18, 0.88)");
+          barGrad.addColorStop(0.58, "rgba(249, 115, 22, 0.92)");
+          barGrad.addColorStop(1, "rgba(255, 237, 213, 0.96)");
 
+          ctx.fillStyle = barGrad;
           for (let i = 0; i < this.barCount; i += 1) {
-            const val = this.bars[i] ?? 0.05;
-            const peakVal = this.peaks[i] ?? val;
-            const h = Math.max(4, Math.min(maxBarH, val * maxBarH));
+            const val = this.bars[i] ?? 0.03;
+            const bh = Math.max(barW, Math.min(maxBarH, val * maxBarH));
             const x = i * (barW + gap);
-            const y = this.height - h - 2;
-            const r = Math.min(4, barW * 0.45);
+            const y = h - 3 - bh;
+            const radius = Math.min(barW * 0.5, bh * 0.5, 5);
 
-            ctx.fillStyle = grad;
             ctx.beginPath();
-            ctx.roundRect(x, y, barW, h, [r, r, 1.5, 1.5]);
+            ctx.roundRect(x, y, barW, bh, radius);
             ctx.fill();
-
-            if (isPlaying) {
-              const py = Math.max(
-                2,
-                this.height - Math.min(maxBarH, peakVal * maxBarH) - 5,
-              );
-              ctx.fillStyle = "rgba(255, 237, 213, 0.78)";
-              ctx.fillRect(x, py, barW, 2);
-            }
           }
 
-          ctx.fillStyle = `rgba(251, 146, 60, ${isPlaying ? 0.38 + energy * 0.35 : 0.2})`;
-          ctx.fillRect(0, this.height - 1, this.width, 1);
+          // Smooth quadratic curve tracing the top contour of the song's energy
+          if (this.barCount >= 2) {
+            const pts = this.bars.map((val, idx) => {
+              const bh = Math.max(barW, Math.min(maxBarH, val * maxBarH));
+              return {
+                x: idx * (barW + gap) + barW * 0.5,
+                y: Math.max(3, h - 3 - bh - 2),
+              };
+            });
+
+            ctx.save();
+            ctx.beginPath();
+            ctx.moveTo(pts[0].x, pts[0].y);
+            for (let i = 1; i < pts.length - 1; i += 1) {
+              const midX = (pts[i].x + pts[i + 1].x) * 0.5;
+              const midY = (pts[i].y + pts[i + 1].y) * 0.5;
+              ctx.quadraticCurveTo(pts[i].x, pts[i].y, midX, midY);
+            }
+            const lastPt = pts[pts.length - 1];
+            ctx.lineTo(lastPt.x, lastPt.y);
+
+            ctx.strokeStyle = isPlaying
+              ? "rgba(255, 237, 213, 0.82)"
+              : "rgba(251, 146, 60, 0.34)";
+            ctx.lineWidth = 1.75;
+            ctx.lineCap = "round";
+            ctx.lineJoin = "round";
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          void bass;
+          void vocal;
           void timeSec;
         },
       };
@@ -4470,10 +4523,10 @@
 
             const isTagHit = isProducerTagLine(cleanText);
             const lineSpan = Math.max(
-              0.35,
+              0.3,
               typeof line.endTime === "number" && line.endTime > line.time
                 ? line.endTime - line.time
-                : line.vocalSpan || 1.4,
+                : line.vocalSpan || 1.1,
             );
             const vocalSpan = isTagHit ? 0.2 : lineSpan;
 
@@ -4534,16 +4587,15 @@
               1,
               item.text.split(/\s+/).filter(Boolean).length,
             );
-            // Realistic rap cadence (~0.21s per syllable/word) so lines don't drag past the vocal
             const naturalSpan = Math.max(
-              0.65,
-              Math.min(2.6, wordCount * 0.21 + 0.22),
+              0.55,
+              Math.min(2.1, wordCount * 0.17 + 0.18),
             );
             const endTime =
               nextTime != null
                 ? Math.min(
                     item.time + naturalSpan,
-                    Math.max(item.time + 0.3, nextTime - 0.02),
+                    Math.max(item.time + 0.25, nextTime - 0.04),
                   )
                 : item.time + naturalSpan;
 
@@ -4554,7 +4606,7 @@
               time: item.time,
               endTime,
               text: item.text,
-              vocalSpan: Math.max(0.3, endTime - item.time),
+              vocalSpan: Math.max(0.25, endTime - item.time),
               isAdlibStack,
             };
           });
@@ -4892,14 +4944,14 @@
           const gapThreshold =
             (this.currentSong && this.currentSong.instrumentalGapSec) ||
             CONFIG.instrumentalGapSec ||
-            2.2;
+            0.65;
           const anchorEnd =
             typeof anchorLine.endTime === "number" &&
             anchorLine.endTime > anchorLine.time
               ? anchorLine.endTime
-              : anchorLine.time + (anchorLine.vocalSpan || 1.4);
+              : anchorLine.time + (anchorLine.vocalSpan || 1.1);
 
-          // Clear active highlight once past the vocal end + tight gap so lyrics never trail ahead of beats
+          // Release highlight cleanly once past the line's vocal window so lines don't stay lit ahead
           if (probeTime - anchorEnd > gapThreshold) {
             return [];
           }
@@ -4979,7 +5031,7 @@
             !snap &&
             !reducedMotion &&
             this.hasTargetScroll &&
-            nowMs - this.lastScrollQueueMs < 140
+            nowMs - this.lastScrollQueueMs < 180
           ) {
             return;
           }
@@ -5006,6 +5058,14 @@
             Math.max(0, mid - lyricsBox.clientHeight * 0.5),
           );
 
+          if (
+            !snap &&
+            this.hasTargetScroll &&
+            Math.abs(this.targetScrollTop - nextTop) < 2
+          ) {
+            return;
+          }
+
           this.lastCenteredAnchor = activeIndices[0];
           this.targetScrollTop = nextTop;
           this.lastScrollQueueMs = nowMs;
@@ -5031,7 +5091,7 @@
           const rate =
             (this.currentSong && Number(this.currentSong.scrollRate)) ||
             SCROLL_SMOOTH_RATE;
-          const alpha = Math.min(0.32, 1 - Math.exp(-rate * h));
+          const alpha = Math.min(0.28, 1 - Math.exp(-rate * h));
           const cur = lyricsBox.scrollTop;
           const diff = this.targetScrollTop - cur;
 
@@ -5351,7 +5411,6 @@
           if (!this.lines.length) return;
 
           const offset = Number(this.activeOffsetSec || 0);
-          // Subtract positive offset so lyrics appear slightly later if a track's LRC runs early
           const effectiveTime = Math.max(
             0,
             t + (CONFIG.lyricLeadInSec || 0) - offset,
