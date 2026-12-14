@@ -2689,7 +2689,6 @@
         counterNamespace: "mrleadoxy-com",
         counterKey: "visits",
         lyricLeadInSec: 0,
-        // Tight gap so active lyrics release cleanly when a vocal line ends instead of drifting ahead
         instrumentalGapSec: 0.65,
         simultaneousAdlibEps: 0.06,
         playbackRates: [1.0, 1.15, 0.85],
@@ -2903,7 +2902,7 @@
         reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
       const OVERRIDE_STORAGE_KEY = "mrleadoxy_artist_overrides_v1";
-      const LYRIC_CACHE_STORAGE_KEY = "mrleadoxy_verse_cache_v2";
+      const LYRIC_CACHE_STORAGE_KEY = "mrleadoxy_verse_cache_v3";
 
       function safeReadJson(key, fallback) {
         try {
@@ -3012,7 +3011,6 @@
         }
       }
 
-      // High-DPI, non-pixelated bass & vocal wave + smooth harmonic bars driven by real audio
       const BassVisualizer = {
         ctx: null,
         audioCtx: null,
@@ -3105,9 +3103,7 @@
               this.analyser.connect(this.audioCtx.destination);
             }
             this.connectedAudio = audioEl;
-          } catch {
-            // Falls back gracefully to song envelope if media CORS restricts capture
-          }
+          } catch {}
         },
 
         sampleSongAudio(isPlaying, timeSec, song, activeLineCount, dt) {
@@ -3141,7 +3137,6 @@
             const nyquist = (this.audioCtx.sampleRate || 44100) / 2;
             const binHz = nyquist / this.freqData.length;
 
-            // Sub-bass & bass band (28 Hz - 165 Hz)
             const bStart = Math.max(0, Math.floor(28 / binHz));
             const bEnd = Math.min(
               this.freqData.length - 1,
@@ -3155,7 +3150,6 @@
             }
             const rawBass = bCount > 0 ? bSum / bCount / 255 : 0;
 
-            // Vocal / midrange band (240 Hz - 3,400 Hz)
             const vStart = Math.max(0, Math.floor(240 / binHz));
             const vEnd = Math.min(
               this.freqData.length - 1,
@@ -3169,7 +3163,6 @@
             }
             const rawVocal = vCount > 0 ? vSum / vCount / 255 : 0;
 
-            // Overall RMS loudness
             let rmsNorm = 0;
             if (this.timeData && this.timeData.length > 0) {
               let sqSum = 0;
@@ -3222,12 +3215,10 @@
             };
           }
 
-          // Smooth musical envelope derived from song BPM, bassDrive, and active vocal lines
           const bpm = (song && Number(song.bpm)) || 132;
           const drive = (song && Number(song.bassDrive)) || 0.88;
           const beatSec = 60 / Math.max(60, bpm);
           const beatPos = (timeSec % beatSec) / beatSec;
-          // Smooth sub-bass swell per beat (no hard sharp spikes)
           const subWave = 0.52 + 0.48 * Math.cos((beatPos - 0.12) * Math.PI * 2);
           const vocalActive = activeLineCount > 0;
           const phraseFlow = vocalActive
@@ -3278,7 +3269,6 @@
           const rawTargets = new Array(this.barCount);
           for (let i = 0; i < this.barCount; i += 1) {
             const norm = i / Math.max(1, this.barCount - 1);
-            // Smooth bell envelope so outer edges taper gently instead of looking jagged
             const edgeTaper = Math.sin(Math.pow(norm, 0.78) * Math.PI * 0.92 + 0.12);
             const arch = 0.48 + 0.52 * edgeTaper;
 
@@ -3307,7 +3297,6 @@
             }
           }
 
-          // Spatial smoothing across adjacent bars so neighboring bars never jump randomly
           for (let i = 0; i < this.barCount; i += 1) {
             const prev = rawTargets[Math.max(0, i - 1)];
             const curr = rawTargets[i];
@@ -3351,7 +3340,6 @@
           const h = this.height;
           ctx.clearRect(0, 0, w, h);
 
-          // Subtle baseline
           ctx.strokeStyle = "rgba(251, 146, 60, 0.14)";
           ctx.lineWidth = 1;
           ctx.beginPath();
@@ -3359,7 +3347,6 @@
           ctx.lineTo(w, h - 1.5);
           ctx.stroke();
 
-          // Smooth rounded pill bars with high-DPI anti-aliasing
           const gap = 4;
           const totalGap = gap * (this.barCount - 1);
           const barW = Math.max(3, (w - totalGap) / this.barCount);
@@ -3383,7 +3370,6 @@
             ctx.fill();
           }
 
-          // Smooth quadratic curve tracing the top contour of the song's energy
           if (this.barCount >= 2) {
             const pts = this.bars.map((val, idx) => {
               const bh = Math.max(barW, Math.min(maxBarH, val * maxBarH));
@@ -3414,6 +3400,7 @@
             ctx.restore();
           }
 
+          void energy;
           void bass;
           void vocal;
           void timeSec;
@@ -4951,7 +4938,6 @@
               ? anchorLine.endTime
               : anchorLine.time + (anchorLine.vocalSpan || 1.1);
 
-          // Release highlight cleanly once past the line's vocal window so lines don't stay lit ahead
           if (probeTime - anchorEnd > gapThreshold) {
             return [];
           }
