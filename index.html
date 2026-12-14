@@ -71,9 +71,9 @@
         --track-accent: #f97316;
         --track-deep: #7c2d12;
         --track-glow: rgba(249, 115, 22, 0.45);
-        --lyric-dim: rgba(194, 98, 42, 0.44);
+        --lyric-dim: rgba(194, 98, 42, 0.48);
         --lyric-mid: #f97316;
-        --lyric-sung: #ffffff;
+        --lyric-sung: #ffedd5;
         --low-energy: 0;
         --vocal-energy: 0;
         --online: #39d98a;
@@ -135,6 +135,17 @@
             transparent 58%
           ),
           linear-gradient(155deg, #070609, #0e0a11 50%, #070609);
+      }
+
+      body:not(.has-entered) .page-section,
+      body:not(.has-entered) #bg-video,
+      body:not(.has-entered) .aurora,
+      body:not(.has-entered) #ember-canvas,
+      body:not(.has-entered) .backdrop,
+      body:not(.has-entered) .grain,
+      body:not(.has-entered) .orb {
+        display: none !important;
+        opacity: 0 !important;
       }
 
       body.is-hidden-tab .aurora,
@@ -368,13 +379,7 @@
         display: grid;
         place-items: center;
         padding: 24px;
-        background:
-          radial-gradient(
-            circle at 50% 45%,
-            rgba(249, 115, 22, 0.18),
-            transparent 55%
-          ),
-          rgba(7, 6, 9, 0.97);
+        background: #070609;
         transition:
           opacity 0.18s var(--ease-smooth),
           visibility 0.18s ease;
@@ -1359,7 +1364,7 @@
       .track-artist {
         min-width: 0;
         font: 500 0.64rem var(--mono);
-        color: #d6d3d1;
+        color: var(--accent-2);
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
@@ -1815,16 +1820,17 @@
         padding: 2.5px 8px;
         border-radius: 999px;
         background: rgba(255, 255, 255, 0.035);
-        border: 1px solid color-mix(in srgb, var(--artist-swatch) 42%, transparent);
-        color: var(--artist-swatch);
+        border: 1px solid rgba(249, 115, 22, 0.34);
+        color: var(--accent-2);
         transition:
           background 0.09s ease,
           border-color 0.09s ease;
       }
 
       .artist-legend-item.is-speaking {
-        background: color-mix(in srgb, var(--artist-swatch) 24%, transparent);
-        border-color: var(--artist-swatch);
+        background: rgba(249, 115, 22, 0.22);
+        border-color: var(--accent-2);
+        color: var(--accent-3);
       }
 
       .artist-legend-swatch {
@@ -1896,9 +1902,9 @@
       }
 
       .lyric-line {
-        --line-dim: rgba(194, 98, 42, 0.44);
+        --line-dim: rgba(194, 98, 42, 0.48);
         --line-mid: #f97316;
-        --line-sung: #ffffff;
+        --line-sung: #ffedd5;
         --line-glow: rgba(249, 115, 22, 0.45);
         --line-opacity: 0.56;
         --line-scale: 1;
@@ -2125,7 +2131,7 @@
       loop
       muted
       playsinline
-      preload="metadata"
+      preload="none"
       aria-hidden="true"
     >
       <source src="bg.mp4" type="video/mp4" />
@@ -2502,118 +2508,22 @@
       );
       document.head.appendChild(fontLink);
 
-      const ARTIST_PALETTES = {
-        "Lil Durk": {
-          swatch: "#f97316",
-          dim: "rgba(194, 98, 42, 0.48)",
-          mid: "#f97316",
-          sung: "#ffedd5",
-          glow: "rgba(249, 115, 22, 0.52)",
-        },
-        "Vonoff1700": {
-          swatch: "#c084fc",
-          dim: "rgba(147, 74, 219, 0.48)",
-          mid: "#c084fc",
-          sung: "#f3e8ff",
-          glow: "rgba(192, 132, 252, 0.52)",
-        },
-        "Polo G": {
-          swatch: "#38bdf8",
-          dim: "rgba(56, 139, 214, 0.48)",
-          mid: "#38bdf8",
-          sung: "#e0f2fe",
-          glow: "rgba(56, 189, 248, 0.52)",
-        },
-        "King Von": {
-          swatch: "#f87171",
-          dim: "rgba(196, 64, 64, 0.48)",
-          mid: "#f87171",
-          sung: "#fee2e2",
-          glow: "rgba(248, 113, 113, 0.52)",
-        },
-        "Season 25": {
-          swatch: "#facc15",
-          dim: "rgba(184, 146, 26, 0.48)",
-          mid: "#facc15",
-          sung: "#fef9c3",
-          glow: "rgba(250, 204, 21, 0.52)",
-        },
-      };
-
-      const FALLBACK_ARTIST_PALETTES = [
-        {
-          swatch: "#f97316",
-          dim: "rgba(194, 98, 42, 0.48)",
-          mid: "#f97316",
-          sung: "#ffedd5",
-          glow: "rgba(249, 115, 22, 0.52)",
-        },
-        {
-          swatch: "#c084fc",
-          dim: "rgba(147, 74, 219, 0.48)",
-          mid: "#c084fc",
-          sung: "#f3e8ff",
-          glow: "rgba(192, 132, 252, 0.52)",
-        },
-        {
-          swatch: "#38bdf8",
-          dim: "rgba(56, 139, 214, 0.48)",
-          mid: "#38bdf8",
-          sung: "#e0f2fe",
-          glow: "rgba(56, 189, 248, 0.52)",
-        },
-        {
-          swatch: "#f87171",
-          dim: "rgba(196, 64, 64, 0.48)",
-          mid: "#f87171",
-          sung: "#fee2e2",
-          glow: "rgba(248, 113, 113, 0.52)",
-        },
-        {
-          swatch: "#34d399",
-          dim: "rgba(44, 158, 118, 0.48)",
-          mid: "#34d399",
-          sung: "#d1fae5",
-          glow: "rgba(52, 211, 153, 0.52)",
-        },
-      ];
-
-      function getArtistPalette(artistName, roster = [], song = null) {
-        if (song && song.artistColors && artistName && song.artistColors[artistName]) {
-          const custom = song.artistColors[artistName];
-          if (typeof custom === "string") {
-            return {
-              swatch: custom,
-              dim: "rgba(168, 162, 158, 0.42)",
-              mid: custom,
-              sung: "#ffffff",
-              glow: "rgba(249, 115, 22, 0.48)",
-            };
-          }
-          return {
-            swatch: custom.swatch || custom.mid || "#f97316",
-            dim: custom.dim || "rgba(194, 98, 42, 0.48)",
-            mid: custom.mid || custom.swatch || "#f97316",
-            sung: custom.sung || "#ffffff",
-            glow: custom.glow || "rgba(249, 115, 22, 0.52)",
-          };
-        }
-        if (artistName && ARTIST_PALETTES[artistName]) {
-          return ARTIST_PALETTES[artistName];
-        }
-        const idx = Math.max(
-          0,
-          roster.findIndex(
-            (a) => a.toLowerCase() === String(artistName || "").toLowerCase(),
-          ),
-        );
-        return FALLBACK_ARTIST_PALETTES[idx % FALLBACK_ARTIST_PALETTES.length];
-      }
-
       const BASE_SITE_ACCENT = "#f97316";
       const BASE_SITE_BRIGHT = "#fb923c";
       const BASE_SITE_DEEP = "#7c2d12";
       const BASE_SITE_GLOW = "rgba(249, 115, 22, 0.45)";
+
+      const UNIFIED_PALETTE = {
+        swatch: BASE_SITE_ACCENT,
+        dim: "rgba(194, 98, 42, 0.48)",
+        mid: BASE_SITE_ACCENT,
+        sung: "#ffedd5",
+        glow: BASE_SITE_GLOW,
+      };
+
+      function getArtistPalette() {
+        return UNIFIED_PALETTE;
+      }
 
       const SCROLL_SMOOTH_RATE = 22;
 
@@ -2843,7 +2753,7 @@
         reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
       const OVERRIDE_STORAGE_KEY = "mrleadoxy_artist_overrides_v1";
-      const LYRIC_CACHE_STORAGE_KEY = "mrleadoxy_lyric_cache_v9";
+      const LYRIC_CACHE_STORAGE_KEY = "mrleadoxy_lyric_cache_v10";
       const SPEC_BIN_COUNT = 24;
 
       function safeReadJson(key, fallback) {
@@ -3033,6 +2943,7 @@
         btn.addEventListener("click", (e) => {
           e.stopPropagation();
           hasEntered = true;
+          document.body.classList.add("has-entered");
           onClick();
         });
 
@@ -3910,26 +3821,22 @@
 
         applySongVisuals(song) {
           const style = document.documentElement.style;
-          const roster = getRosterForSong(song, this.currentKey);
-          const primaryArtist = roster[0] || song.lyricArtist || song.artist;
-          const primaryPalette = getArtistPalette(primaryArtist, roster, song);
-
-          style.setProperty("--track-accent", primaryPalette.mid || BASE_SITE_ACCENT);
+          style.setProperty("--track-accent", BASE_SITE_ACCENT);
           style.setProperty("--track-deep", BASE_SITE_DEEP);
-          style.setProperty("--track-glow", primaryPalette.glow || BASE_SITE_GLOW);
-          style.setProperty("--lyric-dim", primaryPalette.dim);
-          style.setProperty("--lyric-mid", primaryPalette.mid);
-          style.setProperty("--lyric-sung", primaryPalette.sung);
+          style.setProperty("--track-glow", BASE_SITE_GLOW);
+          style.setProperty("--lyric-dim", UNIFIED_PALETTE.dim);
+          style.setProperty("--lyric-mid", UNIFIED_PALETTE.mid);
+          style.setProperty("--lyric-sung", UNIFIED_PALETTE.sung);
 
           trackTitle.textContent = song.title;
           trackArtist.textContent = song.artist;
-          trackArtist.style.color = primaryPalette.mid;
+          trackArtist.style.color = "";
           trackAlbum.textContent = song.album || "ALBUM";
           lyricsTitle.textContent = `Lyrics — ${song.title}`;
-          lyricsTitle.style.color = primaryPalette.mid;
+          lyricsTitle.style.color = "";
           lyricsEra.textContent = song.meta || "TRACK";
           this.renderLegend(song);
-          this.highlightLegendArtist(primaryArtist);
+          this.highlightLegendArtist(song.artist);
         },
 
         renderLegend(song) {
@@ -3938,11 +3845,9 @@
           const frag = document.createDocumentFragment();
           for (let i = 0; i < roster.length; i += 1) {
             const artistName = roster[i];
-            const pal = getArtistPalette(artistName, roster, song);
             const item = document.createElement("span");
             item.className = "artist-legend-item";
             item.dataset.artist = artistName;
-            item.style.setProperty("--artist-swatch", pal.swatch);
 
             const swatch = document.createElement("span");
             swatch.className = "artist-legend-swatch";
@@ -4104,7 +4009,7 @@
               ...line,
               text: cleanText,
               artist: currentArtist,
-              palette: getArtistPalette(currentArtist, roster, song),
+              palette: UNIFIED_PALETTE,
               isTagHit,
               vocalSpan,
               customPairs: pairs,
@@ -5098,9 +5003,7 @@
           const frag = document.createDocumentFragment();
 
           lines.forEach((line, index) => {
-            const pal =
-              line.palette ||
-              getArtistPalette(line.artist, roster, this.currentSong);
+            const pal = UNIFIED_PALETTE;
             const el = document.createElement("p");
             el.className = line.isAdlibStack
               ? "lyric-line is-adlib-stack"
@@ -5841,15 +5744,17 @@
 
       $("enter-button").addEventListener("click", () => {
         window.scrollTo(0, 0);
+        hasEntered = true;
+        document.body.classList.add("has-entered");
         $("enter-screen").classList.add("is-hidden");
         setActiveCardState("profile-section", 0);
-        hasEntered = true;
         PresenceController.startSocket();
         PresenceController.syncRest();
         FriendsPresence.syncAll();
         refreshServersInfo();
         loadVisitCount(true);
         if (bgVideo && bgVideo.style.display !== "none") {
+          bgVideo.preload = "metadata";
           bgVideo.play().catch(() => {});
         }
       });
@@ -5988,6 +5893,7 @@
         if (e.code === "Space") {
           e.preventDefault();
           hasEntered = true;
+          document.body.classList.add("has-entered");
           MusicEngine.togglePlay();
         } else if (e.key === "m" || e.key === "M") {
           MusicEngine.wakeAudioContext();
@@ -5998,9 +5904,11 @@
           showToast(songPlayer.muted ? "Muted" : "Unmuted");
         } else if (e.key === "n" || e.key === "N") {
           hasEntered = true;
+          document.body.classList.add("has-entered");
           MusicEngine.stepTrack(1);
         } else if (e.key === "p" || e.key === "P") {
           hasEntered = true;
+          document.body.classList.add("has-entered");
           MusicEngine.stepTrack(-1);
         } else if (e.key === "l" || e.key === "L") {
           autolockBtn.click();
@@ -6023,6 +5931,7 @@
           if (idx >= 0 && idx < SECTION_MAP.length - 1) {
             const next = SECTION_MAP[idx + 1];
             hasEntered = true;
+            document.body.classList.add("has-entered");
             jumpToSection(next.el, next.secId);
           }
         } else if (e.key === "ArrowUp" || e.key === "PageUp") {
@@ -6030,6 +5939,7 @@
           if (idx > 0) {
             const prev = SECTION_MAP[idx - 1];
             hasEntered = true;
+            document.body.classList.add("has-entered");
             jumpToSection(prev.el, prev.secId);
           }
         }
