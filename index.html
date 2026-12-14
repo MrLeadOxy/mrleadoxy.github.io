@@ -1814,31 +1814,35 @@
 
       .artist-legend-item {
         --artist-swatch: #f97316;
+        --artist-text: #fb923c;
+        --artist-sung: #ffedd5;
         display: inline-flex;
         align-items: center;
         gap: 4px;
         padding: 2.5px 8px;
         border-radius: 999px;
         background: rgba(255, 255, 255, 0.035);
-        border: 1px solid rgba(249, 115, 22, 0.34);
-        color: var(--accent-2);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        color: var(--artist-text);
         transition:
           background 0.09s ease,
-          border-color 0.09s ease;
+          border-color 0.09s ease,
+          color 0.09s ease;
       }
 
       .artist-legend-item.is-speaking {
-        background: rgba(249, 115, 22, 0.22);
-        border-color: var(--accent-2);
-        color: var(--accent-3);
+        background: rgba(255, 255, 255, 0.09);
+        border-color: var(--artist-text);
+        color: var(--artist-sung);
       }
 
       .artist-legend-swatch {
-        width: 6px;
-        height: 6px;
+        width: 7px;
+        height: 7px;
         border-radius: 50%;
         flex: 0 0 auto;
         background: var(--artist-swatch);
+        border: 1px solid rgba(255, 255, 255, 0.28);
       }
 
       .reset-tags-btn {
@@ -2513,16 +2517,68 @@
       const BASE_SITE_DEEP = "#7c2d12";
       const BASE_SITE_GLOW = "rgba(249, 115, 22, 0.45)";
 
-      const UNIFIED_PALETTE = {
-        swatch: BASE_SITE_ACCENT,
-        dim: "rgba(194, 98, 42, 0.48)",
-        mid: BASE_SITE_ACCENT,
-        sung: "#ffedd5",
-        glow: BASE_SITE_GLOW,
+      const ARTIST_PALETTES = {
+        "lil durk": {
+          swatch: "#f97316",
+          dim: "rgba(249, 115, 22, 0.42)",
+          mid: "#f97316",
+          sung: "#ffedd5",
+          glow: "rgba(249, 115, 22, 0.48)",
+        },
+        "king von": {
+          swatch: "#09090b",
+          dim: "rgba(113, 113, 122, 0.46)",
+          mid: "#a1a1aa",
+          sung: "#ffffff",
+          glow: "rgba(24, 24, 27, 0.72)",
+        },
+        "vonoff1700": {
+          swatch: "#ef4444",
+          dim: "rgba(239, 68, 68, 0.42)",
+          mid: "#f87171",
+          sung: "#fee2e2",
+          glow: "rgba(239, 68, 68, 0.45)",
+        },
+        "polo g": {
+          swatch: "#a855f7",
+          dim: "rgba(168, 85, 247, 0.42)",
+          mid: "#c084fc",
+          sung: "#f3e8ff",
+          glow: "rgba(168, 85, 247, 0.45)",
+        },
+        "season 25": {
+          swatch: "#f59e0b",
+          dim: "rgba(245, 158, 11, 0.42)",
+          mid: "#fbbf24",
+          sung: "#fef3c7",
+          glow: "rgba(245, 158, 11, 0.45)",
+        },
       };
 
-      function getArtistPalette() {
-        return UNIFIED_PALETTE;
+      const FALLBACK_ARTIST_PALETTES = [
+        ARTIST_PALETTES["lil durk"],
+        ARTIST_PALETTES["king von"],
+        ARTIST_PALETTES["vonoff1700"],
+        ARTIST_PALETTES["polo g"],
+        ARTIST_PALETTES["season 25"],
+      ];
+
+      function getArtistPalette(artistName, fallbackIndex = 0) {
+        const key = String(artistName || "")
+          .trim()
+          .toLowerCase();
+        if (key && ARTIST_PALETTES[key]) {
+          return ARTIST_PALETTES[key];
+        }
+        if (key) {
+          for (const [k, pal] of Object.entries(ARTIST_PALETTES)) {
+            if (key.includes(k) || k.includes(key)) {
+              return pal;
+            }
+          }
+        }
+        const safeIdx = Math.abs(Number(fallbackIndex) || 0);
+        return FALLBACK_ARTIST_PALETTES[safeIdx % FALLBACK_ARTIST_PALETTES.length];
       }
 
       const SCROLL_SMOOTH_RATE = 22;
@@ -2753,7 +2809,7 @@
         reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
       const OVERRIDE_STORAGE_KEY = "mrleadoxy_artist_overrides_v1";
-      const LYRIC_CACHE_STORAGE_KEY = "mrleadoxy_lyric_cache_v10";
+      const LYRIC_CACHE_STORAGE_KEY = "mrleadoxy_lyric_cache_v11";
       const SPEC_BIN_COUNT = 24;
 
       function safeReadJson(key, fallback) {
@@ -3095,6 +3151,20 @@
         "/splashes/",
       );
 
+      function normalizeInviteCode(raw) {
+        const str = String(raw || "").trim();
+        if (!str) return "";
+        const match = str.match(
+          /(?:discord\.gg|discord\.com\/invite|discordapp\.com\/invite)\/([A-Za-z0-9-]+)/i,
+        );
+        return match ? match[1] : str.replace(/^\/+|\/+$/g, "");
+      }
+
+      function normalizeInviteUrl(srv, code) {
+        if (srv && srv.url) return String(srv.url).trim();
+        return `https://discord.gg/${code}`;
+      }
+
       function getServerInitials(name) {
         const words = String(name || "")
           .trim()
@@ -3109,6 +3179,12 @@
           .toUpperCase();
       }
 
+      function guildNameFallback(code) {
+        const clean = String(code || "").trim();
+        if (!clean) return "Discord Server";
+        return clean.charAt(0).toUpperCase() + clean.slice(1);
+      }
+
       function makeServerPill(text, extraClass = "") {
         const pill = document.createElement("span");
         pill.className = extraClass ? `server-pill ${extraClass}` : "server-pill";
@@ -3117,14 +3193,28 @@
       }
 
       async function syncServerInvite(idx, srv) {
-        const code = String(srv.inviteCode || "").trim();
+        const code = normalizeInviteCode(srv && srv.inviteCode);
         const badge = $(`server-badge-${idx}`);
         const banner = $(`server-banner-${idx}`);
         const title = $(`server-title-${idx}`);
         const sub = $(`server-sub-${idx}`);
         const desc = $(`server-desc-${idx}`);
         const pills = $(`server-pills-${idx}`);
-        if (!code || !badge || !title || !sub || !pills) return;
+        if (!badge || !title || !sub || !pills) return;
+
+        const fallbackName =
+          (srv && srv.name) || guildNameFallback(code) || `Server #${idx + 1}`;
+        title.textContent = fallbackName;
+        if (!badge.style.backgroundImage) {
+          badge.textContent = getServerInitials(fallbackName);
+        }
+
+        if (!code) {
+          sub.textContent = "";
+          sub.hidden = true;
+          pills.replaceChildren();
+          return;
+        }
 
         try {
           const res = await fetch(
@@ -3133,7 +3223,7 @@
               cache: "no-store",
               headers: { Accept: "application/json" },
               signal: AbortSignal.timeout
-                ? AbortSignal.timeout(4500)
+                ? AbortSignal.timeout(5000)
                 : undefined,
             },
           );
@@ -3214,19 +3304,25 @@
               );
             }
           } else {
-            newPills.push(makeServerPill("perma link"));
+            newPills.push(makeServerPill("invite link"));
           }
           pills.replaceChildren(...newPills);
         } catch {
-          title.textContent = guildNameFallback(code);
-          sub.textContent = "";
-          sub.hidden = true;
-          pills.replaceChildren();
+          title.textContent = fallbackName;
+          badge.style.backgroundImage = "";
+          badge.textContent = getServerInitials(fallbackName);
+          if (banner) {
+            banner.style.backgroundImage = "";
+            banner.hidden = true;
+          }
+          if (desc) {
+            desc.textContent = "";
+            desc.hidden = true;
+          }
+          sub.textContent = `discord.gg/${code}`;
+          sub.hidden = false;
+          pills.replaceChildren(makeServerPill("direct invite"));
         }
-      }
-
-      function guildNameFallback(code) {
-        return code || "Server";
       }
 
       function renderServersSection() {
@@ -3236,8 +3332,10 @@
         const frag = document.createDocumentFragment();
 
         servers.forEach((srv, idx) => {
-          const code = String(srv.inviteCode || "").trim();
-          const inviteUrl = srv.url || `https://discord.gg/${code}`;
+          const code = normalizeInviteCode(srv && srv.inviteCode);
+          const inviteUrl = normalizeInviteUrl(srv, code);
+          const initialName =
+            (srv && srv.name) || guildNameFallback(code) || `Server #${idx + 1}`;
 
           const cardEl = document.createElement("div");
           cardEl.className = "server-card";
@@ -3253,7 +3351,7 @@
           const badge = document.createElement("div");
           badge.className = "slot-badge";
           badge.id = `server-badge-${idx}`;
-          badge.textContent = `#${idx + 1}`;
+          badge.textContent = getServerInitials(initialName);
 
           const copy = document.createElement("div");
           copy.className = "slot-copy";
@@ -3261,13 +3359,13 @@
           const title = document.createElement("div");
           title.className = "slot-title";
           title.id = `server-title-${idx}`;
-          title.textContent = guildNameFallback(code);
+          title.textContent = initialName;
 
           const sub = document.createElement("div");
           sub.className = "slot-sub";
           sub.id = `server-sub-${idx}`;
-          sub.textContent = "";
-          sub.hidden = true;
+          sub.textContent = code ? `discord.gg/${code}` : "";
+          sub.hidden = !code;
 
           copy.appendChild(title);
           copy.appendChild(sub);
@@ -3279,7 +3377,7 @@
           copyBtn.type = "button";
           copyBtn.className = "copy-invite-btn";
           copyBtn.textContent = "COPY";
-          copyBtn.setAttribute("aria-label", `Copy invite link for ${code}`);
+          copyBtn.setAttribute("aria-label", `Copy invite link for ${initialName}`);
           copyBtn.addEventListener("click", (e) => {
             e.stopPropagation();
             copyText(inviteUrl, `Copied ${inviteUrl}`, copyBtn);
@@ -3290,7 +3388,7 @@
           link.href = inviteUrl;
           link.target = "_blank";
           link.rel = "noopener noreferrer";
-          link.textContent = srv.cta || "JOIN";
+          link.textContent = (srv && srv.cta) || "JOIN";
 
           actions.appendChild(copyBtn);
           actions.appendChild(link);
@@ -3820,23 +3918,26 @@
         },
 
         applySongVisuals(song) {
+          const primaryArtist =
+            getRosterForSong(song, this.currentKey)[0] || song.artist || "";
+          const pal = getArtistPalette(primaryArtist, 0);
           const style = document.documentElement.style;
           style.setProperty("--track-accent", BASE_SITE_ACCENT);
           style.setProperty("--track-deep", BASE_SITE_DEEP);
           style.setProperty("--track-glow", BASE_SITE_GLOW);
-          style.setProperty("--lyric-dim", UNIFIED_PALETTE.dim);
-          style.setProperty("--lyric-mid", UNIFIED_PALETTE.mid);
-          style.setProperty("--lyric-sung", UNIFIED_PALETTE.sung);
+          style.setProperty("--lyric-dim", pal.dim);
+          style.setProperty("--lyric-mid", pal.mid);
+          style.setProperty("--lyric-sung", pal.sung);
 
           trackTitle.textContent = song.title;
           trackArtist.textContent = song.artist;
-          trackArtist.style.color = "";
+          trackArtist.style.color = pal.mid;
           trackAlbum.textContent = song.album || "ALBUM";
           lyricsTitle.textContent = `Lyrics — ${song.title}`;
-          lyricsTitle.style.color = "";
+          lyricsTitle.style.color = pal.mid;
           lyricsEra.textContent = song.meta || "TRACK";
           this.renderLegend(song);
-          this.highlightLegendArtist(song.artist);
+          this.highlightLegendArtist(primaryArtist);
         },
 
         renderLegend(song) {
@@ -3845,9 +3946,13 @@
           const frag = document.createDocumentFragment();
           for (let i = 0; i < roster.length; i += 1) {
             const artistName = roster[i];
+            const pal = getArtistPalette(artistName, i);
             const item = document.createElement("span");
             item.className = "artist-legend-item";
             item.dataset.artist = artistName;
+            item.style.setProperty("--artist-swatch", pal.swatch);
+            item.style.setProperty("--artist-text", pal.mid);
+            item.style.setProperty("--artist-sung", pal.sung);
 
             const swatch = document.createElement("span");
             swatch.className = "artist-legend-swatch";
@@ -3876,13 +3981,28 @@
                   this.currentSong,
                   this.currentKey,
                 );
-                this.renderLines(updated, true, this.token);
+                this.applyArtistStylesInPlace(updated);
+                this.renderLegend(this.currentSong);
               }
               showToast("Cleared custom artist tags");
             });
             frag.appendChild(resetBtn);
           }
           artistLegend.replaceChildren(frag);
+        },
+
+        applyArtistStylesInPlace(updatedLines) {
+          this.lines = updatedLines;
+          for (let i = 0; i < updatedLines.length; i += 1) {
+            const line = updatedLines[i];
+            const el = this.lineEls[i];
+            if (!el) continue;
+            const pal = line.palette || getArtistPalette(line.artist, i);
+            el.style.setProperty("--line-dim", pal.dim);
+            el.style.setProperty("--line-mid", pal.mid);
+            el.style.setProperty("--line-sung", pal.sung);
+            el.style.setProperty("--line-glow", pal.glow || pal.dim);
+          }
         },
 
         getLineOverrideKey(line, idx) {
@@ -3992,6 +4112,14 @@
             else if (cue.artist) currentArtist = cue.artist;
             else if (winArtist) currentArtist = winArtist;
 
+            const rosterIdx = Math.max(
+              0,
+              roster.findIndex(
+                (a) => a.toLowerCase() === String(currentArtist).toLowerCase(),
+              ),
+            );
+            const palette = getArtistPalette(currentArtist, rosterIdx);
+
             const isTagHit = isProducerTagLine(cleanText);
             const lineSpan = Math.max(
               0.45,
@@ -4009,7 +4137,7 @@
               ...line,
               text: cleanText,
               artist: currentArtist,
-              palette: UNIFIED_PALETTE,
+              palette,
               isTagHit,
               vocalSpan,
               customPairs: pairs,
@@ -5003,7 +5131,7 @@
           const frag = document.createDocumentFragment();
 
           lines.forEach((line, index) => {
-            const pal = UNIFIED_PALETTE;
+            const pal = line.palette || getArtistPalette(line.artist, index);
             const el = document.createElement("p");
             el.className = line.isAdlibStack
               ? "lyric-line is-adlib-stack"
@@ -5051,15 +5179,14 @@
                 );
                 const nextArtist = roster[(curIdx + 1) % roster.length];
                 this.setLineOverride(this.currentKey, line, index, nextArtist);
-                const savedScroll = lyricsBox.scrollTop;
                 const updated = this.assignLineArtists(
                   this.lines,
                   this.currentSong,
                   this.currentKey,
                 );
-                this.renderLines(updated, synced, token);
+                this.applyArtistStylesInPlace(updated);
                 this.renderLegend(this.currentSong);
-                lyricsBox.scrollTop = savedScroll;
+                this.highlightLegendArtist(nextArtist);
                 showToast(`Line ${index + 1} → ${nextArtist}`);
                 return;
               }
