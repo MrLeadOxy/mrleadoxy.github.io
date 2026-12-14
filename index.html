@@ -157,32 +157,33 @@
       #bg-video {
         z-index: -4;
         object-fit: cover;
-        opacity: 0.28;
-        filter: brightness(0.46) contrast(1.08) saturate(0.88);
+        opacity: 0.24;
       }
 
       #ember-canvas {
         z-index: -2;
-        opacity: 0.62;
+        opacity: 0.55;
       }
 
       .aurora {
         position: fixed;
-        inset: -15%;
+        inset: -20%;
         z-index: -3;
         pointer-events: none;
         contain: strict;
-        opacity: 0.34;
-        filter: blur(48px);
+        opacity: 0.16;
         background:
-          conic-gradient(
-            from 180deg at 50% 45%,
-            rgba(249, 115, 22, 0.2),
-            rgba(251, 146, 60, 0.03),
-            rgba(124, 45, 18, 0.2),
-            rgba(249, 115, 22, 0.2)
+          radial-gradient(
+            circle at 30% 35%,
+            rgba(249, 115, 22, 0.26),
+            transparent 52%
+          ),
+          radial-gradient(
+            circle at 72% 65%,
+            rgba(124, 45, 18, 0.28),
+            transparent 55%
           );
-        animation: auroraSpin 34s linear infinite;
+        animation: auroraSpin 42s linear infinite;
       }
 
       @keyframes auroraSpin {
@@ -219,7 +220,7 @@
       .grain {
         inset: 0;
         z-index: -1;
-        opacity: 0.11;
+        opacity: 0.08;
         background-image:
           linear-gradient(rgba(249, 115, 22, 0.05) 1px, transparent 1px),
           linear-gradient(90deg, rgba(249, 115, 22, 0.05) 1px, transparent 1px);
@@ -228,30 +229,29 @@
 
       .orb {
         z-index: -1;
-        width: clamp(320px, 26vw, 480px);
-        height: clamp(320px, 26vw, 480px);
+        width: clamp(280px, 24vw, 420px);
+        height: clamp(280px, 24vw, 420px);
         border-radius: 50%;
-        filter: blur(68px);
-        opacity: 0.17;
-        animation: drift 16s ease-in-out infinite alternate;
+        opacity: 0.12;
+        animation: drift 20s ease-in-out infinite alternate;
       }
 
       .orb-one {
-        top: -120px;
+        top: -110px;
         left: -90px;
-        background: var(--track-accent);
+        background: radial-gradient(circle, var(--track-accent), transparent 70%);
       }
 
       .orb-two {
         right: -120px;
-        bottom: -130px;
-        background: var(--track-deep);
+        bottom: -120px;
+        background: radial-gradient(circle, var(--track-deep), transparent 70%);
         animation-delay: -6s;
       }
 
       @keyframes drift {
         to {
-          transform: translate3d(36px, 28px, 0);
+          transform: translate3d(28px, 22px, 0);
         }
       }
 
@@ -272,10 +272,10 @@
         cursor: pointer;
         touch-action: manipulation;
         transition:
-          transform 0.11s var(--ease-smooth),
-          border-color 0.11s var(--ease-smooth),
-          background 0.11s var(--ease-smooth),
-          color 0.11s var(--ease-smooth);
+          transform 0.1s var(--ease-smooth),
+          border-color 0.1s var(--ease-smooth),
+          background 0.1s var(--ease-smooth),
+          color 0.1s var(--ease-smooth);
       }
 
       .mute-inline-btn:hover {
@@ -342,10 +342,10 @@
         cursor: pointer;
         touch-action: manipulation;
         transition:
-          color 0.12s ease,
-          border-color 0.12s ease,
-          background 0.12s ease,
-          transform 0.12s ease;
+          color 0.1s ease,
+          border-color 0.1s ease,
+          background 0.1s ease,
+          transform 0.1s ease;
       }
 
       .profile-link:hover {
@@ -374,11 +374,10 @@
             rgba(249, 115, 22, 0.18),
             transparent 55%
           ),
-          rgba(7, 6, 9, 0.95);
-        backdrop-filter: blur(12px);
+          rgba(7, 6, 9, 0.97);
         transition:
-          opacity 0.22s var(--ease-smooth),
-          visibility 0.22s ease;
+          opacity 0.18s var(--ease-smooth),
+          visibility 0.18s ease;
       }
 
       .enter-screen.is-hidden {
@@ -399,14 +398,14 @@
           rgba(154, 52, 18, 0.16)
         );
         box-shadow:
-          0 0 42px rgba(249, 115, 22, 0.26),
+          0 0 32px rgba(249, 115, 22, 0.22),
           inset 0 1px rgba(255, 237, 213, 0.3);
         cursor: pointer;
         touch-action: manipulation;
         letter-spacing: 0.2em;
         text-transform: uppercase;
         font: 600 0.72rem var(--mono);
-        transition: 0.14s var(--ease-smooth);
+        transition: 0.12s var(--ease-smooth);
       }
 
       .enter-button:hover {
@@ -457,16 +456,14 @@
           rgba(18, 11, 7, 0.99)
         );
         box-shadow:
-          0 24px 60px rgba(0, 0, 0, 0.84),
+          0 20px 48px rgba(0, 0, 0, 0.82),
           inset 0 1px rgba(251, 146, 60, 0.22);
         opacity: 0;
         transform: translate3d(0, var(--enter-y, 0px), 0);
-        will-change: transform, opacity;
         transition:
-          opacity 0.2s var(--ease-smooth),
-          transform 0.32s var(--ease-smooth),
-          border-color 0.16s var(--ease-smooth),
-          box-shadow 0.2s var(--ease-smooth);
+          opacity 0.16s var(--ease-smooth),
+          transform 0.24s var(--ease-smooth),
+          border-color 0.14s var(--ease-smooth);
       }
 
       .glass-card.is-section-active {
@@ -577,8 +574,8 @@
         color: var(--offline);
         box-shadow: 0 3px 10px rgba(0, 0, 0, 0.65);
         transition:
-          color 0.14s ease,
-          transform 0.14s ease;
+          color 0.12s ease,
+          transform 0.12s ease;
       }
 
       .presence.is-mini {
@@ -650,8 +647,8 @@
         font: 500 0.74rem var(--mono);
         letter-spacing: 0.05em;
         transition:
-          opacity 0.18s var(--ease-smooth),
-          transform 0.18s var(--ease-smooth);
+          opacity 0.15s var(--ease-smooth),
+          transform 0.15s var(--ease-smooth);
       }
 
       .subtitle.is-fading {
@@ -688,9 +685,9 @@
         text-align: left;
         font-family: var(--body);
         transition:
-          transform 0.14s var(--ease-smooth),
-          background 0.14s,
-          border-color 0.14s;
+          transform 0.12s var(--ease-smooth),
+          background 0.12s,
+          border-color 0.12s;
       }
 
       .discord-card:hover {
@@ -738,8 +735,8 @@
         font: 600 0.56rem var(--mono);
         letter-spacing: 0.06em;
         transition:
-          background 0.14s,
-          border-color 0.14s;
+          background 0.12s,
+          border-color 0.12s;
       }
 
       .discord-card:hover .copy-label {
@@ -769,9 +766,9 @@
           rgba(249, 115, 22, 0.035)
         );
         transition:
-          transform 0.14s var(--ease-smooth),
-          background 0.14s,
-          border-color 0.14s;
+          transform 0.12s var(--ease-smooth),
+          background 0.12s,
+          border-color 0.12s;
       }
 
       .social:hover {
@@ -856,7 +853,7 @@
         );
         color: #fff7ed;
         box-shadow:
-          0 0 16px rgba(249, 115, 22, 0.26),
+          0 0 14px rgba(249, 115, 22, 0.22),
           inset 0 1px rgba(255, 237, 213, 0.2);
       }
 
@@ -876,7 +873,7 @@
           rgba(255, 255, 255, 0.028);
         box-shadow:
           inset 0 1px rgba(255, 237, 213, 0.14),
-          0 10px 24px rgba(0, 0, 0, 0.4);
+          0 8px 20px rgba(0, 0, 0, 0.38);
       }
 
       .about-bio-box::before {
@@ -919,14 +916,12 @@
         font: 600 0.54rem var(--mono);
         letter-spacing: 0.04em;
         transition:
-          border-color 0.14s ease,
-          box-shadow 0.14s ease,
-          transform 0.14s ease;
+          border-color 0.12s ease,
+          transform 0.12s ease;
       }
 
       .about-vibe-tag:hover {
         border-color: var(--accent-2);
-        box-shadow: 0 0 12px rgba(249, 115, 22, 0.28);
         transform: translate3d(0, -1px, 0);
       }
 
@@ -957,17 +952,15 @@
           );
         text-align: center;
         transition:
-          transform 0.14s var(--ease-smooth),
-          border-color 0.14s var(--ease-smooth),
-          background 0.14s var(--ease-smooth),
-          box-shadow 0.14s var(--ease-smooth);
+          transform 0.12s var(--ease-smooth),
+          border-color 0.12s var(--ease-smooth),
+          background 0.12s var(--ease-smooth);
       }
 
       .about-box:hover {
         transform: translate3d(0, -1px, 0);
         border-color: rgba(251, 146, 60, 0.58);
         background: rgba(249, 115, 22, 0.12);
-        box-shadow: 0 0 18px rgba(249, 115, 22, 0.2);
       }
 
       .about-box-label {
@@ -976,9 +969,7 @@
         font: 700 0.56rem var(--mono);
         letter-spacing: 0.12em;
         text-transform: uppercase;
-        text-shadow:
-          0 0 10px rgba(249, 115, 22, 0.72),
-          0 0 22px rgba(251, 146, 60, 0.42);
+        text-shadow: 0 0 8px rgba(249, 115, 22, 0.55);
       }
 
       .about-box-value {
@@ -1009,7 +1000,6 @@
         color: var(--accent-3);
         font: 600 0.54rem var(--mono);
         letter-spacing: 0.03em;
-        box-shadow: 0 0 12px rgba(249, 115, 22, 0.12);
       }
 
       .about-quote-strip {
@@ -1042,15 +1032,13 @@
           rgba(14, 9, 7, 0.97)
         );
         transition:
-          transform 0.14s var(--ease-smooth),
-          border-color 0.14s ease,
-          box-shadow 0.14s ease;
+          transform 0.12s var(--ease-smooth),
+          border-color 0.12s ease;
       }
 
       .server-card:hover {
         transform: translate3d(0, -2px, 0);
         border-color: rgba(251, 146, 60, 0.58);
-        box-shadow: 0 12px 24px rgba(0, 0, 0, 0.52);
       }
 
       .server-banner {
@@ -1142,9 +1130,9 @@
         letter-spacing: 0.06em;
         text-transform: uppercase;
         transition:
-          background 0.12s ease,
-          border-color 0.12s ease,
-          color 0.12s ease;
+          background 0.1s ease,
+          border-color 0.1s ease,
+          color 0.1s ease;
       }
 
       .copy-invite-btn:hover {
@@ -1166,9 +1154,9 @@
           rgba(249, 115, 22, 0.04)
         );
         transition:
-          transform 0.14s var(--ease-smooth),
-          border-color 0.14s ease,
-          background 0.14s ease;
+          transform 0.12s var(--ease-smooth),
+          border-color 0.12s ease,
+          background 0.12s ease;
       }
 
       .slot-row:hover {
@@ -1234,10 +1222,10 @@
         letter-spacing: 0.08em;
         text-transform: uppercase;
         transition:
-          background 0.12s ease,
-          border-color 0.12s ease,
-          color 0.12s ease,
-          transform 0.12s ease;
+          background 0.1s ease,
+          border-color 0.1s ease,
+          color 0.1s ease,
+          transform 0.1s ease;
       }
 
       .join-btn:hover {
@@ -1265,7 +1253,7 @@
         background:
           radial-gradient(
             ellipse 90% 35% at 50% 0%,
-            rgba(249, 115, 22, calc(0.11 + var(--low-energy) * 0.18)),
+            rgba(249, 115, 22, calc(0.11 + var(--low-energy) * 0.16)),
             transparent 70%
           ),
           linear-gradient(
@@ -1275,9 +1263,7 @@
             rgba(16, 10, 7, 0.99)
           );
         box-shadow:
-          0 28px 68px rgba(0, 0, 0, 0.88),
-          0 0 calc(20px + var(--low-energy) * 34px)
-            rgba(249, 115, 22, calc(0.08 + var(--low-energy) * 0.24)),
+          0 22px 54px rgba(0, 0, 0, 0.86),
           inset 0 1px rgba(255, 237, 213, 0.24);
       }
 
@@ -1320,14 +1306,11 @@
             rgba(10, 6, 4, 0.96) 4.2px
           );
         box-shadow:
-          0 0 calc(12px + var(--low-energy) * 18px) var(--track-glow),
           0 6px 14px rgba(0, 0, 0, 0.65),
           inset 0 0 8px rgba(251, 146, 60, 0.22);
-        transform: scale(calc(1 + var(--low-energy) * 0.045));
         transition:
-          border-color 0.12s ease,
-          box-shadow 0.12s ease,
-          transform 0.09s var(--ease-spring);
+          border-color 0.1s ease,
+          box-shadow 0.1s ease;
       }
 
       .vinyl-disc.is-spinning {
@@ -1363,7 +1346,6 @@
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
-        text-shadow: 0 1px 10px rgba(0, 0, 0, 0.55);
       }
 
       .track-subrow {
@@ -1433,9 +1415,9 @@
         touch-action: manipulation;
         white-space: nowrap;
         transition:
-          border-color 0.11s,
-          background 0.11s,
-          transform 0.1s var(--ease-smooth);
+          border-color 0.1s,
+          background 0.1s,
+          transform 0.09s var(--ease-smooth);
       }
 
       .song-select-btn:hover,
@@ -1457,7 +1439,7 @@
         stroke: var(--accent-2);
         fill: none;
         stroke-width: 2;
-        transition: transform 0.12s var(--ease-smooth);
+        transition: transform 0.1s var(--ease-smooth);
       }
 
       .song-select-btn[aria-expanded="true"] .song-select-caret {
@@ -1481,9 +1463,7 @@
           rgba(26, 16, 11, 0.99),
           rgba(9, 9, 13, 0.99)
         );
-        box-shadow:
-          0 20px 44px rgba(0, 0, 0, 0.88),
-          0 0 24px rgba(249, 115, 22, 0.16);
+        box-shadow: 0 18px 38px rgba(0, 0, 0, 0.88);
       }
 
       .song-dropdown-menu[hidden] {
@@ -1505,7 +1485,7 @@
         text-align: left;
         cursor: pointer;
         touch-action: manipulation;
-        transition: background 0.09s ease, color 0.09s ease;
+        transition: background 0.08s ease, color 0.08s ease;
       }
 
       .song-option:hover {
@@ -1523,7 +1503,6 @@
         height: 6px;
         border-radius: 50%;
         background: var(--accent-2);
-        box-shadow: 0 0 8px var(--accent-2);
         opacity: 0;
         flex: 0 0 auto;
       }
@@ -1544,9 +1523,7 @@
           rgba(20, 12, 8, 0.95),
           rgba(8, 7, 7, 0.97)
         );
-        box-shadow:
-          inset 0 1px rgba(255, 237, 213, 0.07),
-          0 8px 20px rgba(0, 0, 0, 0.35);
+        box-shadow: inset 0 1px rgba(255, 237, 213, 0.07);
       }
 
       .timeline-row {
@@ -1581,16 +1558,14 @@
         user-select: none;
         overflow: visible;
         transition:
-          border-color 0.09s ease,
-          box-shadow 0.09s ease,
-          height 0.1s var(--ease-spring);
+          border-color 0.08s ease,
+          height 0.09s var(--ease-spring);
       }
 
       .scrubber-track:hover,
       .scrubber-track.is-scrubbing {
         height: 13px;
         border-color: var(--accent-2);
-        box-shadow: 0 0 16px rgba(249, 115, 22, 0.34);
       }
 
       .scrubber-fill {
@@ -1612,7 +1587,6 @@
             var(--track-accent),
             var(--accent-2)
           );
-        box-shadow: 0 0 12px rgba(249, 115, 22, 0.5);
         pointer-events: none;
         will-change: width;
       }
@@ -1625,25 +1599,19 @@
         height: 18px;
         border-radius: 999px;
         background: var(--accent-3);
-        box-shadow:
-          0 0 10px rgba(251, 146, 60, 0.98),
-          0 0 3px #ffffff;
+        box-shadow: 0 0 8px rgba(251, 146, 60, 0.9);
         transform: translate3d(-50%, -50%, 0);
         pointer-events: none;
         will-change: left;
         transition:
-          height 0.1s var(--ease-spring),
-          width 0.1s var(--ease-spring),
-          box-shadow 0.09s ease;
+          height 0.09s var(--ease-spring),
+          width 0.09s var(--ease-spring);
       }
 
       .scrubber-track:hover .scrubber-thumb,
       .scrubber-track.is-scrubbing .scrubber-thumb {
         width: 5px;
         height: 22px;
-        box-shadow:
-          0 0 14px rgba(255, 237, 213, 1),
-          0 0 22px rgba(249, 115, 22, 0.9);
       }
 
       .wave-times {
@@ -1672,10 +1640,10 @@
         cursor: pointer;
         touch-action: manipulation;
         transition:
-          border-color 0.09s ease,
-          background 0.09s ease,
-          color 0.09s ease,
-          transform 0.09s var(--ease-smooth);
+          border-color 0.08s ease,
+          background 0.08s ease,
+          color 0.08s ease,
+          transform 0.08s var(--ease-smooth);
       }
 
       .time-mode-pill:hover {
@@ -1709,10 +1677,10 @@
         cursor: pointer;
         touch-action: manipulation;
         transition:
-          transform 0.09s var(--ease-spring),
-          color 0.09s ease,
-          background 0.09s ease,
-          border-color 0.09s ease;
+          transform 0.08s var(--ease-spring),
+          color 0.08s ease,
+          background 0.08s ease,
+          border-color 0.08s ease;
       }
 
       .transport-btn:hover {
@@ -1730,7 +1698,6 @@
         color: var(--accent-3);
         border-color: var(--accent-2);
         background: rgba(249, 115, 22, 0.28);
-        box-shadow: 0 0 10px rgba(249, 115, 22, 0.24);
       }
 
       .transport-btn svg {
@@ -1751,10 +1718,10 @@
         cursor: pointer;
         touch-action: manipulation;
         transition:
-          transform 0.09s var(--ease-spring),
-          color 0.09s ease,
-          border-color 0.09s ease,
-          background 0.09s ease;
+          transform 0.08s var(--ease-spring),
+          color 0.08s ease,
+          border-color 0.08s ease,
+          background 0.08s ease;
       }
 
       .deck-chip-btn:hover {
@@ -1771,7 +1738,6 @@
         color: var(--accent-3);
         border-color: var(--accent-2);
         background: rgba(249, 115, 22, 0.28);
-        box-shadow: 0 0 10px rgba(249, 115, 22, 0.22);
       }
 
       .play-toggle-btn {
@@ -1783,15 +1749,12 @@
         border-radius: 50%;
         color: #ffffff;
         background: linear-gradient(150deg, var(--accent-2), var(--track-accent), var(--track-deep));
-        box-shadow:
-          0 0 calc(12px + var(--low-energy) * 18px) var(--track-glow),
-          0 5px 14px rgba(0, 0, 0, 0.5);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
         cursor: pointer;
         touch-action: manipulation;
         transition:
-          transform 0.09s var(--ease-spring),
-          filter 0.09s ease,
-          box-shadow 0.09s ease;
+          transform 0.08s var(--ease-spring),
+          filter 0.08s ease;
       }
 
       .play-toggle-btn:hover {
@@ -1819,7 +1782,7 @@
         font: 600 0.55rem var(--mono);
         letter-spacing: 0.13em;
         text-transform: uppercase;
-        transition: color 0.12s ease;
+        transition: color 0.1s ease;
       }
 
       .lyrics-era {
@@ -1855,17 +1818,13 @@
         border: 1px solid color-mix(in srgb, var(--artist-swatch) 42%, transparent);
         color: var(--artist-swatch);
         transition:
-          background 0.1s ease,
-          border-color 0.1s ease,
-          box-shadow 0.1s ease,
-          transform 0.1s var(--ease-spring);
+          background 0.09s ease,
+          border-color 0.09s ease;
       }
 
       .artist-legend-item.is-speaking {
         background: color-mix(in srgb, var(--artist-swatch) 24%, transparent);
         border-color: var(--artist-swatch);
-        box-shadow: 0 0 10px color-mix(in srgb, var(--artist-swatch) 35%, transparent);
-        transform: translate3d(0, -0.5px, 0);
       }
 
       .artist-legend-swatch {
@@ -1874,7 +1833,6 @@
         border-radius: 50%;
         flex: 0 0 auto;
         background: var(--artist-swatch);
-        box-shadow: 0 0 6px var(--artist-swatch);
       }
 
       .reset-tags-btn {
@@ -1906,14 +1864,12 @@
         background:
           radial-gradient(
             ellipse 76% 52% at 50% 50%,
-            rgba(251, 146, 60, calc(0.08 + var(--vocal-energy) * 0.12)),
-            rgba(124, 45, 18, calc(0.04 + var(--low-energy) * 0.07)) 55%,
+            rgba(251, 146, 60, calc(0.08 + var(--vocal-energy) * 0.1)),
+            rgba(124, 45, 18, calc(0.04 + var(--low-energy) * 0.06)) 55%,
             transparent 78%
           ),
           rgba(12, 10, 12, 0.94);
-        box-shadow:
-          inset 0 1px rgba(255, 237, 213, 0.08),
-          inset 0 0 36px rgba(0, 0, 0, 0.42);
+        box-shadow: inset 0 1px rgba(255, 237, 213, 0.08);
         text-align: center;
         scrollbar-width: none;
         touch-action: pan-y;
@@ -1959,9 +1915,9 @@
         transform-origin: center center;
         transform: translate3d(0, 0, 0) scale(var(--line-scale));
         transition:
-          opacity 130ms var(--ease-smooth),
-          transform 120ms var(--ease-smooth),
-          color 120ms var(--ease-smooth);
+          opacity 100ms var(--ease-smooth),
+          transform 100ms var(--ease-smooth),
+          color 100ms var(--ease-smooth);
         cursor: pointer;
         user-select: none;
       }
@@ -1985,7 +1941,6 @@
         --line-opacity: 1;
         --line-scale: 1.015;
         color: var(--line-mid);
-        text-shadow: 0 0 18px var(--line-glow);
       }
 
       .lyric-line.is-active .lyric-phrase {
@@ -2002,9 +1957,6 @@
       .lyric-word {
         display: inline;
         color: inherit;
-        transition:
-          color 85ms ease,
-          text-shadow 85ms ease;
       }
 
       .lyric-word.is-swept-word {
@@ -2013,9 +1965,6 @@
 
       .lyric-line.is-active .lyric-word.is-current-word {
         color: var(--line-sung);
-        text-shadow:
-          0 0 12px var(--line-glow),
-          0 1px 8px rgba(0, 0, 0, 0.5);
       }
 
       .lyric-line:hover,
@@ -2055,26 +2004,24 @@
 
       .ember-wave-stage {
         position: relative;
-        height: 50px;
+        height: 48px;
         width: 100%;
         border-radius: 13px;
         border: 1px solid rgba(249, 115, 22, 0.36);
         background:
           radial-gradient(
             ellipse 76% 100% at 50% 100%,
-            rgba(249, 115, 22, calc(0.24 + var(--low-energy) * 0.22)),
+            rgba(249, 115, 22, calc(0.22 + var(--low-energy) * 0.2)),
             rgba(124, 45, 18, 0.12) 54%,
             rgba(9, 6, 5, 0.98) 100%
           );
-        box-shadow:
-          inset 0 1px rgba(255, 237, 213, 0.12),
-          0 8px 20px rgba(0, 0, 0, 0.5);
+        box-shadow: inset 0 1px rgba(255, 237, 213, 0.12);
         overflow: hidden;
       }
 
       @media (min-width: 1440px) {
         .ember-wave-stage {
-          height: 60px;
+          height: 56px;
         }
       }
 
@@ -2098,12 +2045,12 @@
           rgba(28, 20, 15, 0.98),
           rgba(12, 12, 16, 0.98)
         );
-        box-shadow: 0 14px 32px rgba(0, 0, 0, 0.72);
+        box-shadow: 0 12px 26px rgba(0, 0, 0, 0.72);
         font: 500 0.68rem var(--mono);
         opacity: 0;
         pointer-events: none;
         transform: translate3d(-50%, 12px, 0);
-        transition: 0.14s var(--ease-smooth);
+        transition: 0.12s var(--ease-smooth);
       }
 
       .toast.show {
@@ -2668,7 +2615,7 @@
       const BASE_SITE_DEEP = "#7c2d12";
       const BASE_SITE_GLOW = "rgba(249, 115, 22, 0.45)";
 
-      const SCROLL_SMOOTH_RATE = 13.5;
+      const SCROLL_SMOOTH_RATE = 22;
 
       const CONFIG = {
         siteUrl: "https://mrleadoxy.com/",
@@ -2897,6 +2844,7 @@
 
       const OVERRIDE_STORAGE_KEY = "mrleadoxy_artist_overrides_v1";
       const LYRIC_CACHE_STORAGE_KEY = "mrleadoxy_lyric_cache_v9";
+      const SPEC_BIN_COUNT = 24;
 
       function safeReadJson(key, fallback) {
         try {
@@ -2925,7 +2873,7 @@
         clearTimeout(showToast.timer);
         showToast.timer = setTimeout(
           () => toast.classList.remove("show"),
-          1600,
+          1500,
         );
       }
 
@@ -3017,7 +2965,7 @@
       let currentSectionId = "profile-section";
 
       function setActiveCardState(activeId, scrollDir = 0) {
-        const enterOffsetPx = scrollDir > 0 ? 44 : scrollDir < 0 ? -44 : 0;
+        const enterOffsetPx = scrollDir > 0 ? 32 : scrollDir < 0 ? -32 : 0;
 
         SECTION_MAP.forEach((secItem) => {
           const isMatch = secItem.secId === activeId;
@@ -3782,8 +3730,8 @@
         lowEnergy: 0,
         vocalEnergy: 0,
         airEnergy: 0,
-        specBins: new Float32Array(36).fill(0),
-        peakBins: new Float32Array(36).fill(0),
+        specBins: new Float32Array(SPEC_BIN_COUNT).fill(0),
+        peakBins: new Float32Array(SPEC_BIN_COUNT).fill(0),
         bandsScratch: { overall: 0, low: 0, vocal: 0, air: 0 },
 
         init() {
@@ -4261,8 +4209,8 @@
           try {
             this.audioCtx = new AudioCtx();
             this.analyser = this.audioCtx.createAnalyser();
-            this.analyser.fftSize = 1024;
-            this.analyser.smoothingTimeConstant = 0.08;
+            this.analyser.fftSize = 512;
+            this.analyser.smoothingTimeConstant = 0.14;
             const src = this.audioCtx.createMediaElementSource(songPlayer);
             src.connect(this.analyser);
             this.analyser.connect(this.audioCtx.destination);
@@ -4303,7 +4251,7 @@
               const len = this.freqData.length;
 
               let lowSum = 0;
-              const lowEnd = len < 14 ? len : 14;
+              const lowEnd = len < 8 ? len : 8;
               for (let i = 1; i < lowEnd; i += 1) {
                 lowSum += this.freqData[i];
               }
@@ -4314,8 +4262,8 @@
 
               let vocalSum = 0;
               let vocalPeak = 0;
-              const vStart = len - 1 < 14 ? len - 1 : 14;
-              const vEnd = len < 168 ? len : 168;
+              const vStart = len - 1 < 8 ? len - 1 : 8;
+              const vEnd = len < 84 ? len : 84;
               const vCount = Math.max(1, vEnd - vStart);
               for (let i = vStart; i < vEnd; i += 1) {
                 const v = this.freqData[i] / 255;
@@ -4329,15 +4277,15 @@
               );
 
               let airSum = 0;
-              const aStart = len - 1 < 168 ? len - 1 : 168;
-              const aEnd = len < 360 ? len : 360;
+              const aStart = len - 1 < 84 ? len - 1 : 84;
+              const aEnd = len < 180 ? len : 180;
               const aCount = Math.max(1, aEnd - aStart);
               for (let i = aStart; i < aEnd; i += 1) {
                 airSum += this.freqData[i] / 255;
               }
               const air = Math.min(1, (airSum / aCount) * 1.38 * sens);
 
-              const usableLen = Math.max(2, Math.min(len - 1, 256));
+              const usableLen = Math.max(2, Math.min(len - 1, 140));
               for (let b = 0; b < bins.length; b += 1) {
                 const t0 = Math.pow(b / bins.length, 1.42);
                 const t1 = Math.pow((b + 1) / bins.length, 1.42);
@@ -4360,7 +4308,7 @@
                 if (bins[b] >= peaks[b]) {
                   peaks[b] = bins[b];
                 } else {
-                  peaks[b] = Math.max(0, peaks[b] - 0.012);
+                  peaks[b] = Math.max(0, peaks[b] - 0.015);
                 }
               }
 
@@ -4386,9 +4334,9 @@
             Math.min(0.75, (0.35 + 0.25 * Math.sin(t * 4.3)) * sens),
           );
           for (let b = 0; b < bins.length; b += 1) {
-            const bandMix = b < 11 ? low : b < 25 ? vocal : air;
+            const bandMix = b < 8 ? low : b < 17 ? vocal : air;
             bins[b] = Math.min(1, bandMix * (0.75 + 0.25 * this.lyricPulse));
-            peaks[b] = Math.max(bins[b], peaks[b] - 0.01);
+            peaks[b] = Math.max(bins[b], peaks[b] - 0.012);
           }
           out.overall = Math.min(1, low * 0.36 + vocal * 0.68 + air * 0.14);
           out.low = low;
@@ -4400,9 +4348,9 @@
         renderReactiveStage(force = false, dt = 1 / 60) {
           if (!emberWaveCanvas || !emberWaveCtx) return;
 
-          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
           const w = emberWaveCanvas.clientWidth || 300;
-          const h = emberWaveCanvas.clientHeight || 50;
+          const h = emberWaveCanvas.clientHeight || 48;
           if (w !== this.waveW || h !== this.waveH || dpr !== this.waveDpr) {
             this.waveW = w;
             this.waveH = h;
@@ -4428,7 +4376,7 @@
           const padX = 8;
           const innerW = Math.max(12, w - padX * 2);
           const gap = 3;
-          const barW = Math.max(2.5, (innerW - gap * (n - 1)) / n);
+          const barW = Math.max(3, (innerW - gap * (n - 1)) / n);
           const baseLineY = h - 5;
           const maxBarH = h - 12;
 
@@ -4449,14 +4397,8 @@
           ctx.fillStyle = "rgba(124, 45, 18, 0.34)";
           ctx.fillRect(padX, 2.5, innerW, 2);
           if (sweepW > 1) {
-            const railGrad = ctx.createLinearGradient(padX, 0, padX + sweepW, 0);
-            railGrad.addColorStop(0, BASE_SITE_DEEP);
-            railGrad.addColorStop(0.55, BASE_SITE_ACCENT);
-            railGrad.addColorStop(1, BASE_SITE_BRIGHT);
-            ctx.fillStyle = railGrad;
-            ctx.beginPath();
-            ctx.roundRect(padX, 2, sweepW, 2.5, 1.2);
-            ctx.fill();
+            ctx.fillStyle = BASE_SITE_ACCENT;
+            ctx.fillRect(padX, 2, sweepW, 2.5);
           }
 
           ctx.fillStyle = `rgba(249, 115, 22, ${(0.18 + this.lowEnergy * 0.25).toFixed(3)})`;
@@ -4466,9 +4408,9 @@
             const rawBin = active ? bins[i] : 0;
             const centerDist = Math.abs(i - (n - 1) * 0.5) / ((n - 1) * 0.5);
             const bandBoost =
-              i < 11
+              i < 8
                 ? this.lowEnergy * 0.22
-                : i < 25
+                : i < 17
                   ? this.vocalEnergy * 0.26 * (1 - centerDist * 0.42)
                   : this.airEnergy * 0.18;
             const level = active
@@ -4478,23 +4420,11 @@
             const x = padX + i * (barW + gap);
             const y = baseLineY - 1 - barH;
 
-            const isMidBand = i >= 10 && i <= 25;
-            const barGrad = ctx.createLinearGradient(0, y, 0, baseLineY - 1);
-            if (isMidBand) {
-              barGrad.addColorStop(0, BASE_SITE_ACCENT);
-              barGrad.addColorStop(1, BASE_SITE_DEEP);
-            } else {
-              barGrad.addColorStop(0, BASE_SITE_BRIGHT);
-              barGrad.addColorStop(1, BASE_SITE_ACCENT);
-            }
-
-            ctx.fillStyle = barGrad;
+            ctx.fillStyle = i >= 7 && i <= 17 ? BASE_SITE_ACCENT : BASE_SITE_BRIGHT;
             ctx.globalAlpha = active
               ? Math.min(0.98, 0.42 + level * 0.56)
               : 0.22;
-            ctx.beginPath();
-            ctx.roundRect(x, y, barW, barH, 1.8);
-            ctx.fill();
+            ctx.fillRect(x, y, barW, barH);
 
             if (active) {
               const peakLevel = Math.max(level, peaks[i] || 0);
@@ -4508,32 +4438,6 @@
                 ctx.fillRect(x, peakY, barW, 1.5);
               }
             }
-          }
-
-          if (active && this.overallEnergy > 0.02) {
-            const lineGrad = ctx.createLinearGradient(padX, 0, padX + innerW, 0);
-            lineGrad.addColorStop(0, BASE_SITE_BRIGHT);
-            lineGrad.addColorStop(0.5, "#ffedd5");
-            lineGrad.addColorStop(1, BASE_SITE_BRIGHT);
-            ctx.globalAlpha = Math.min(0.9, 0.38 + this.overallEnergy * 0.46);
-            ctx.strokeStyle = lineGrad;
-            ctx.lineWidth = 1.4;
-            ctx.beginPath();
-            for (let i = 0; i < n; i += 1) {
-              const level = Math.min(1, bins[i]);
-              const ripple =
-                Math.sin(this.wavePhase + i * 0.36) *
-                1.8 *
-                (0.2 + this.vocalEnergy);
-              const x = padX + i * (barW + gap) + barW * 0.5;
-              const y = Math.max(
-                6,
-                baseLineY - 1 - Math.max(2.5, level * maxBarH) - 4 + ripple,
-              );
-              if (i === 0) ctx.moveTo(x, y);
-              else ctx.lineTo(x, y);
-            }
-            ctx.stroke();
           }
 
           ctx.globalAlpha = 1;
@@ -4562,20 +4466,20 @@
             this.lyricPulse = 0;
           }
 
-          const lowCss = this.lowEnergy.toFixed(3);
+          const lowCss = this.lowEnergy.toFixed(2);
           if (lowCss !== this.lastLowCss) {
             this.lastLowCss = lowCss;
             spotifyCard.style.setProperty("--low-energy", lowCss);
           }
 
-          const vocalCss = this.vocalEnergy.toFixed(3);
+          const vocalCss = this.vocalEnergy.toFixed(2);
           if (vocalCss !== this.lastVocalCss) {
             this.lastVocalCss = vocalCss;
             spotifyCard.style.setProperty("--vocal-energy", vocalCss);
           }
 
           const now = performance.now();
-          if (!force && now - this.lastMeterMs < 24) return;
+          if (!force && now - this.lastMeterMs < 32) return;
           this.lastMeterMs = now;
 
           this.renderReactiveStage(force, dt);
@@ -5051,7 +4955,7 @@
               targetScale = 1;
             }
 
-            el.style.setProperty("--line-opacity", targetOpacity.toFixed(3));
+            el.style.setProperty("--line-opacity", targetOpacity.toFixed(2));
             el.style.setProperty("--line-scale", targetScale.toFixed(3));
           }
 
@@ -5079,7 +4983,7 @@
             }
 
             if (phrase) {
-              const sweepPct = (progress * 115).toFixed(2);
+              const sweepPct = Math.round(progress * 115);
               phrase.style.setProperty("--line-sweep", `${sweepPct}%`);
             }
 
@@ -5162,7 +5066,7 @@
           const cur = lyricsBox.scrollTop;
           const diff = this.targetScrollTop - cur;
 
-          if (Math.abs(diff) < 0.25) {
+          if (Math.abs(diff) < 0.35) {
             lyricsBox.scrollTop = this.targetScrollTop;
             this.hasTargetScroll = false;
           } else {
@@ -5862,20 +5766,20 @@
 
         let width = 0;
         let height = 0;
-        const count = window.innerWidth >= 1440 ? 16 : 10;
+        const count = window.innerWidth >= 1440 ? 10 : 7;
 
         const particles = Array.from({ length: count }, () => ({
           x: Math.random(),
           y: Math.random(),
-          r: 0.9 + Math.random() * 1.3,
-          vy: 0.00018 + Math.random() * 0.00024,
-          drift: (Math.random() - 0.5) * 0.00015,
+          r: 0.9 + Math.random() * 1.2,
+          vy: 0.00018 + Math.random() * 0.00022,
+          drift: (Math.random() - 0.5) * 0.00014,
           phase: Math.random() * 6.28318,
-          alpha: 0.15 + Math.random() * 0.24,
+          alpha: 0.14 + Math.random() * 0.2,
         }));
 
         const resize = () => {
-          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
           width = window.innerWidth;
           height = window.innerHeight;
           emberCanvas.width = Math.max(1, Math.floor(width * dpr));
@@ -5899,15 +5803,14 @@
           if (
             !document.hidden &&
             document.visibilityState === "visible" &&
-            now - lastEmberMs >= 30
+            now - lastEmberMs >= 42
           ) {
             lastEmberMs = now;
             ctx.clearRect(0, 0, width, height);
             for (let i = 0; i < particles.length; i += 1) {
               const p = particles[i];
-              p.y -= p.vy * 16.67;
-              p.x +=
-                p.drift * 16.67 + Math.sin(now * 0.001 + p.phase) * 0.05;
+              p.y -= p.vy * 24;
+              p.x += p.drift * 24 + Math.sin(now * 0.001 + p.phase) * 0.04;
               if (p.y < -0.04) {
                 p.y = 1.04;
                 p.x = Math.random();
@@ -5917,11 +5820,9 @@
 
               const px = p.x * width;
               const py = p.y * height;
-              const pulse =
-                p.alpha * (0.75 + 0.25 * Math.sin(now * 0.0025 + p.phase));
               ctx.beginPath();
               ctx.arc(px, py, p.r, 0, 6.28318);
-              ctx.fillStyle = `rgba(249,115,22,${pulse.toFixed(3)})`;
+              ctx.fillStyle = `rgba(249,115,22,${p.alpha.toFixed(2)})`;
               ctx.fill();
             }
           }
@@ -6013,7 +5914,7 @@
             bioIndex = (bioIndex + 1) % CONFIG.bioLines.length;
             bio.textContent = CONFIG.bioLines[bioIndex];
             bio.classList.remove("is-fading");
-          }, 180);
+          }, 150);
         }, 4000);
       }
 
