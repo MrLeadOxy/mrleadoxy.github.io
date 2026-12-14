@@ -1403,18 +1403,6 @@
         text-overflow: ellipsis;
       }
 
-      .synth-badge-pill {
-        flex: 0 0 auto;
-        padding: 2px 6px;
-        border-radius: 999px;
-        border: 1px solid rgba(57, 217, 138, 0.4);
-        background: rgba(57, 217, 138, 0.12);
-        color: #86efac;
-        font: 600 0.48rem var(--mono);
-        letter-spacing: 0.06em;
-        text-transform: uppercase;
-      }
-
       .header-actions {
         display: flex;
         align-items: center;
@@ -1890,8 +1878,8 @@
       .lyrics-box {
         position: relative;
         overflow-y: auto;
-        height: min(42vh, 336px);
-        min-height: 196px;
+        height: min(44vh, 360px);
+        min-height: 208px;
         padding: 84px 18px 92px;
         border: 1px solid rgba(251, 146, 60, 0.22);
         border-radius: 18px;
@@ -1919,15 +1907,15 @@
 
       @media (min-width: 1440px) {
         .lyrics-box {
-          height: min(45vh, 404px);
+          height: min(48vh, 430px);
           padding: 112px 28px 120px;
         }
       }
 
       @media (max-height: 600px) {
         .lyrics-box {
-          height: min(32svh, 180px);
-          min-height: 140px;
+          height: min(34svh, 190px);
+          min-height: 148px;
           padding: 44px 14px 48px;
         }
       }
@@ -2007,63 +1995,10 @@
 
       .music-footer-block {
         margin-top: 9px;
-        padding-top: 8px;
+        padding-top: 6px;
         border-top: 1px solid rgba(249, 115, 22, 0.28);
         display: flex;
         flex-direction: column;
-        gap: 6px;
-      }
-
-      .music-footer-top {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 8px;
-        font: 600 0.56rem var(--mono);
-        letter-spacing: 0.04em;
-      }
-
-      .stage-mode-label {
-        color: var(--accent-2);
-        letter-spacing: 0.09em;
-        text-transform: uppercase;
-        font-variant-numeric: tabular-nums;
-      }
-
-      .synth-preset-label {
-        color: var(--muted);
-        font-size: 0.52rem;
-        letter-spacing: 0.06em;
-        text-transform: uppercase;
-      }
-
-      .ember-wave-stage {
-        position: relative;
-        height: 48px;
-        width: 100%;
-        border-radius: 13px;
-        border: 1px solid rgba(249, 115, 22, 0.36);
-        background:
-          radial-gradient(
-            ellipse 76% 100% at 50% 100%,
-            rgba(249, 115, 22, 0.24),
-            rgba(124, 45, 18, 0.12) 54%,
-            rgba(9, 6, 5, 0.98) 100%
-          );
-        box-shadow: inset 0 1px rgba(255, 237, 213, 0.12);
-        overflow: hidden;
-      }
-
-      @media (min-width: 1440px) {
-        .ember-wave-stage {
-          height: 56px;
-        }
-      }
-
-      #ember-wave-canvas {
-        display: block;
-        width: 100%;
-        height: 100%;
       }
 
       .toast {
@@ -2125,17 +2060,14 @@
           height: 37px;
         }
         .lyrics-box {
-          height: min(37svh, 268px);
-          min-height: 168px;
+          height: min(39svh, 280px);
+          min-height: 176px;
           padding: 58px 12px 64px;
         }
         .song-select-btn {
           width: 88px;
           height: 28px;
           padding: 0 7px;
-        }
-        .ember-wave-stage {
-          height: 44px;
         }
       }
 
@@ -2305,7 +2237,6 @@
             <div class="track-title" id="track-title">248</div>
             <div class="track-subrow">
               <span class="track-album-pill" id="track-album">JCYW2</span>
-              <span class="synth-badge-pill" id="audio-source-pill">LIVE SYNTH</span>
             </div>
           </div>
 
@@ -2345,7 +2276,7 @@
           </div>
         </div>
 
-        <audio id="song-player" preload="none"></audio>
+        <audio id="song-player" preload="metadata"></audio>
 
         <div class="player-deck">
           <div class="timeline-row">
@@ -2481,17 +2412,6 @@
         ></div>
 
         <div class="music-footer-block">
-          <div class="music-footer-top">
-            <span class="stage-mode-label" id="stage-mode-label"
-              >SPECTRUM · IDLE</span
-            >
-            <span class="synth-preset-label" id="synth-preset-label"
-              >808 + PIANO · 142 BPM</span
-            >
-          </div>
-          <div class="ember-wave-stage" aria-hidden="true">
-            <canvas id="ember-wave-canvas"></canvas>
-          </div>
           <div
             class="section-nav-row"
             data-section-nav="music-section"
@@ -2718,21 +2638,9 @@
             lrc: "248.lrc",
             album: "JCYW2",
             meta: "2020 · STREET / PAIN",
-            beatSensitivity: 1.0,
             scrollRate: SCROLL_SMOOTH_RATE,
             scrollSpeed: 1.0,
             lyricOffsetSec: 0,
-            synth: {
-              label: "DARK PIANO · 144 BPM",
-              bpm: 144,
-              duration: 186,
-              wave: "triangle",
-              bassNotes: [41.2, 41.2, 49.0, 36.71, 32.7, 32.7, 36.71, 41.2],
-              melodyNotes: [329.63, 392.0, 493.88, 392.0, 329.63, 293.66, 261.63, 293.66],
-              hatPattern: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
-              kickPattern: [1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1, 0, 0],
-              snarePattern: [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0],
-            },
           },
           "pelle-coat": {
             title: "Pelle Coat",
@@ -2741,21 +2649,9 @@
             lrc: "pelle-coat.lrc",
             album: "ALMOST HEALED",
             meta: "2023 · MELODIC PAIN",
-            beatSensitivity: 0.96,
             scrollRate: SCROLL_SMOOTH_RATE,
             scrollSpeed: 0.95,
             lyricOffsetSec: 0,
-            synth: {
-              label: "SOUL KEYS · 138 BPM",
-              bpm: 138,
-              duration: 218,
-              wave: "sine",
-              bassNotes: [43.65, 43.65, 36.71, 36.71, 32.7, 32.7, 38.89, 43.65],
-              melodyNotes: [349.23, 440.0, 523.25, 440.0, 392.0, 349.23, 329.63, 392.0],
-              hatPattern: [1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1],
-              kickPattern: [1, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 1, 0, 0, 0, 0],
-              snarePattern: [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0],
-            },
           },
           "opps-on-deck": {
             title: "Opps On Deck",
@@ -2764,21 +2660,9 @@
             lrc: "opps-on-deck.lrc",
             album: "#FMHFYH",
             meta: "2024 · CHICAGO DRILL",
-            beatSensitivity: 1.02,
             scrollRate: SCROLL_SMOOTH_RATE,
             scrollSpeed: 1.0,
             lyricOffsetSec: 0,
-            synth: {
-              label: "DRILL 808 · 152 BPM",
-              bpm: 152,
-              duration: 164,
-              wave: "sawtooth",
-              bassNotes: [36.71, 36.71, 38.89, 36.71, 43.65, 41.2, 38.89, 36.71],
-              melodyNotes: [293.66, 311.13, 293.66, 261.63, 293.66, 349.23, 311.13, 293.66],
-              hatPattern: [1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 0, 1, 1, 1, 1, 1],
-              kickPattern: [1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 1, 0],
-              snarePattern: [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 1],
-            },
           },
           "war": {
             title: "War",
@@ -2787,21 +2671,9 @@
             lrc: "War.lrc",
             album: "WHAT IT MEANS TO BE KING",
             meta: "2022 · DRILL / STREET",
-            beatSensitivity: 1.04,
             scrollRate: SCROLL_SMOOTH_RATE,
             scrollSpeed: 1.0,
             lyricOffsetSec: 0,
-            synth: {
-              label: "HEAVY BELLS · 148 BPM",
-              bpm: 148,
-              duration: 174,
-              wave: "square",
-              bassNotes: [38.89, 38.89, 38.89, 41.2, 46.25, 46.25, 41.2, 38.89],
-              melodyNotes: [311.13, 369.99, 466.16, 369.99, 311.13, 277.18, 311.13, 369.99],
-              hatPattern: [1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1],
-              kickPattern: [1, 0, 0, 1, 0, 0, 1, 0, 1, 0, 0, 1, 0, 0, 1, 0],
-              snarePattern: [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0],
-            },
           },
           "insubordinate": {
             title: "Insubordinate",
@@ -2810,21 +2682,9 @@
             lrc: "Insubordinate.lrc",
             album: "HOOD POET BLACK HEART EDITION",
             meta: "2025 · HIP-HOP / RAP",
-            beatSensitivity: 1.0,
             scrollRate: SCROLL_SMOOTH_RATE,
             scrollSpeed: 0.95,
             lyricOffsetSec: 0,
-            synth: {
-              label: "GUITAR PLUCK · 140 BPM",
-              bpm: 140,
-              duration: 192,
-              wave: "triangle",
-              bassNotes: [49.0, 49.0, 41.2, 41.2, 36.71, 36.71, 43.65, 49.0],
-              melodyNotes: [392.0, 493.88, 587.33, 493.88, 440.0, 392.0, 369.99, 440.0],
-              hatPattern: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
-              kickPattern: [1, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 1, 0],
-              snarePattern: [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0],
-            },
           },
           "shottas": {
             title: "Shottas",
@@ -2833,21 +2693,9 @@
             lrc: "Shotta's.lrc",
             album: "SINGLE",
             meta: "2026 · R&B / SOUL",
-            beatSensitivity: 0.98,
             scrollRate: SCROLL_SMOOTH_RATE,
             scrollSpeed: 0.95,
             lyricOffsetSec: 0,
-            synth: {
-              label: "WARM R&B PAD · 112 BPM",
-              bpm: 112,
-              duration: 204,
-              wave: "sine",
-              bassNotes: [43.65, 43.65, 51.91, 51.91, 38.89, 38.89, 34.65, 43.65],
-              melodyNotes: [440.0, 523.25, 659.25, 587.33, 523.25, 440.0, 392.0, 440.0],
-              hatPattern: [1, 0, 1, 0, 1, 0, 1, 1, 1, 0, 1, 0, 1, 0, 1, 0],
-              kickPattern: [1, 0, 0, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0],
-              snarePattern: [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0],
-            },
           },
         },
       };
@@ -2865,8 +2713,6 @@
         artistLegend = $("artist-legend"),
         trackTitle = $("track-title"),
         trackAlbum = $("track-album"),
-        audioSourcePill = $("audio-source-pill"),
-        synthPresetLabel = $("synth-preset-label"),
         vinylDisc = $("vinyl-disc"),
         songPlayer = $("song-player"),
         songSelectBtn = $("song-select-btn"),
@@ -2886,9 +2732,6 @@
         timeCurrent = $("time-current"),
         timeModeBtn = $("time-mode-btn"),
         timeTotal = $("time-total"),
-        stageModeLabel = $("stage-mode-label"),
-        emberWaveCanvas = $("ember-wave-canvas"),
-        emberWaveCtx = emberWaveCanvas ? emberWaveCanvas.getContext("2d") : null,
         muteBtn = $("mute-btn"),
         muteIcon = $("mute-icon"),
         emberCanvas = $("ember-canvas"),
@@ -2897,7 +2740,6 @@
 
       const OVERRIDE_STORAGE_KEY = "mrleadoxy_artist_overrides_v1";
       const LYRIC_CACHE_STORAGE_KEY = "mrleadoxy_verse_cache_v1";
-      const SPEC_BIN_COUNT = 24;
 
       function safeReadJson(key, fallback) {
         try {
@@ -3677,272 +3519,10 @@
         return `${mins}:${secs < 10 ? "0" : ""}${secs}`;
       }
 
-      /* =====================================================================
-         REAL-TIME WEB AUDIO PROCEDURAL SYNTHESIZER ENGINE
-         Generates real 808s, melodic keys/leads, hi-hats, kicks, and snares
-         with live FFT output so the player & spectrum work even without MP3s.
-      ===================================================================== */
-      const WebAudioSynth = {
-        ctx: null,
-        masterGain: null,
-        analyser: null,
-        freqData: null,
-        noiseBuffer: null,
-        isPlaying: false,
-        muted: false,
-        playbackRate: 1.0,
-        startTimeCtx: 0,
-        pausedOffsetSec: 0,
-        durationSec: 180,
-        stepTimer: null,
-        nextStepTime: 0,
-        stepIndex: 0,
-        preset: null,
-
-        ensureContext() {
-          if (!this.ctx) {
-            const AudioCtx = window.AudioContext || window.webkitAudioContext;
-            if (!AudioCtx) return false;
-            this.ctx = new AudioCtx();
-            this.masterGain = this.ctx.createGain();
-            this.masterGain.gain.value = this.muted ? 0 : 0.42;
-
-            this.analyser = this.ctx.createAnalyser();
-            this.analyser.fftSize = 256;
-            this.analyser.smoothingTimeConstant = 0.65;
-            this.freqData = new Uint8Array(this.analyser.frequencyBinCount);
-
-            this.masterGain.connect(this.analyser);
-            this.analyser.connect(this.ctx.destination);
-
-            // Pre-build white noise buffer for crisp hi-hats & snares
-            const sampleRate = this.ctx.sampleRate;
-            const length = sampleRate * 1.0;
-            this.noiseBuffer = this.ctx.createBuffer(1, length, sampleRate);
-            const data = this.noiseBuffer.getChannelData(0);
-            for (let i = 0; i < length; i++) {
-              data[i] = Math.random() * 2 - 1;
-            }
-          }
-          if (this.ctx.state === "suspended") {
-            this.ctx.resume().catch(() => {});
-          }
-          return true;
-        },
-
-        configureTrack(song) {
-          const s = (song && song.synth) || {};
-          this.preset = {
-            bpm: s.bpm || 140,
-            duration: s.duration || 180,
-            wave: s.wave || "triangle",
-            bassNotes: s.bassNotes || [41.2, 41.2, 49.0, 36.71],
-            melodyNotes: s.melodyNotes || [329.63, 392.0, 493.88, 392.0],
-            hatPattern: s.hatPattern || [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
-            kickPattern: s.kickPattern || [1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1, 0, 0],
-            snarePattern: s.snarePattern || [0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0],
-          };
-          this.durationSec = this.preset.duration;
-          this.pausedOffsetSec = 0;
-          this.stepIndex = 0;
-        },
-
-        setMuted(isMuted) {
-          this.muted = Boolean(isMuted);
-          if (this.masterGain && this.ctx) {
-            this.masterGain.gain.setTargetAtTime(
-              this.muted ? 0 : 0.42,
-              this.ctx.currentTime,
-              0.015,
-            );
-          }
-        },
-
-        setPlaybackRate(rate) {
-          const cur = this.getCurrentTime();
-          this.playbackRate = rate || 1.0;
-          if (this.isPlaying && this.ctx) {
-            this.startTimeCtx = this.ctx.currentTime - cur / this.playbackRate;
-          }
-        },
-
-        getCurrentTime() {
-          if (!this.isPlaying || !this.ctx) {
-            return Math.min(this.durationSec, Math.max(0, this.pausedOffsetSec));
-          }
-          const elapsed =
-            (this.ctx.currentTime - this.startTimeCtx) * this.playbackRate;
-          return Math.min(this.durationSec, Math.max(0, elapsed));
-        },
-
-        seek(targetSec) {
-          const clamped = Math.min(this.durationSec, Math.max(0, targetSec));
-          this.pausedOffsetSec = clamped;
-          const stepDur = 60 / (this.preset.bpm * this.playbackRate) / 4;
-          this.stepIndex = Math.floor(clamped / stepDur);
-          if (this.isPlaying && this.ctx) {
-            this.startTimeCtx =
-              this.ctx.currentTime - clamped / this.playbackRate;
-            this.nextStepTime = this.ctx.currentTime + 0.01;
-          }
-        },
-
-        trigger808(time, freq) {
-          const osc = this.ctx.createOscillator();
-          const gain = this.ctx.createGain();
-          osc.type = "sine";
-          osc.frequency.setValueAtTime(freq * 2.2, time);
-          osc.frequency.exponentialRampToValueAtTime(freq, time + 0.055);
-
-          gain.gain.setValueAtTime(0.001, time);
-          gain.gain.linearRampToValueAtTime(0.75, time + 0.012);
-          gain.gain.exponentialRampToValueAtTime(0.001, time + 0.42);
-
-          osc.connect(gain);
-          gain.connect(this.masterGain);
-          osc.start(time);
-          osc.stop(time + 0.45);
-        },
-
-        triggerSnare(time) {
-          if (!this.noiseBuffer) return;
-          const noise = this.ctx.createBufferSource();
-          noise.buffer = this.noiseBuffer;
-
-          const filter = this.ctx.createBiquadFilter();
-          filter.type = "highpass";
-          filter.frequency.setValueAtTime(1100, time);
-
-          const gain = this.ctx.createGain();
-          gain.gain.setValueAtTime(0.42, time);
-          gain.gain.exponentialRampToValueAtTime(0.001, time + 0.16);
-
-          noise.connect(filter);
-          filter.connect(gain);
-          gain.connect(this.masterGain);
-          noise.start(time);
-          noise.stop(time + 0.17);
-        },
-
-        triggerHat(time, accent = false) {
-          if (!this.noiseBuffer) return;
-          const noise = this.ctx.createBufferSource();
-          noise.buffer = this.noiseBuffer;
-
-          const filter = this.ctx.createBiquadFilter();
-          filter.type = "highpass";
-          filter.frequency.setValueAtTime(7200, time);
-
-          const gain = this.ctx.createGain();
-          gain.gain.setValueAtTime(accent ? 0.18 : 0.09, time);
-          gain.gain.exponentialRampToValueAtTime(0.001, time + 0.045);
-
-          noise.connect(filter);
-          filter.connect(gain);
-          gain.connect(this.masterGain);
-          noise.start(time);
-          noise.stop(time + 0.05);
-        },
-
-        triggerLead(time, freq, waveType) {
-          const osc = this.ctx.createOscillator();
-          const filter = this.ctx.createBiquadFilter();
-          const gain = this.ctx.createGain();
-
-          osc.type = waveType || "triangle";
-          osc.frequency.setValueAtTime(freq, time);
-
-          filter.type = "lowpass";
-          filter.frequency.setValueAtTime(2200, time);
-          filter.frequency.exponentialRampToValueAtTime(680, time + 0.28);
-
-          gain.gain.setValueAtTime(0.001, time);
-          gain.gain.linearRampToValueAtTime(0.24, time + 0.015);
-          gain.gain.exponentialRampToValueAtTime(0.001, time + 0.34);
-
-          osc.connect(filter);
-          filter.connect(gain);
-          gain.connect(this.masterGain);
-          osc.start(time);
-          osc.stop(time + 0.36);
-        },
-
-        scheduleStep(step, time) {
-          const p = this.preset;
-          if (!p) return;
-          const s16 = step % 16;
-          const bar = Math.floor(step / 16);
-
-          if (p.kickPattern[s16]) {
-            const bassFreq = p.bassNotes[bar % p.bassNotes.length];
-            this.trigger808(time, bassFreq);
-          }
-          if (p.snarePattern[s16]) {
-            this.triggerSnare(time);
-          }
-          if (p.hatPattern[s16]) {
-            this.triggerHat(time, s16 % 4 === 0);
-          }
-          if (s16 % 2 === 0) {
-            const noteIdx = (bar * 4 + (s16 >> 1)) % p.melodyNotes.length;
-            this.triggerLead(time, p.melodyNotes[noteIdx], p.wave);
-          }
-        },
-
-        schedulerTick() {
-          if (!this.isPlaying || !this.ctx) return;
-          const effectiveBpm = this.preset.bpm * this.playbackRate;
-          const stepDur = 60 / effectiveBpm / 4; // 16th note duration
-          const lookAhead = 0.12;
-
-          while (this.nextStepTime < this.ctx.currentTime + lookAhead) {
-            this.scheduleStep(this.stepIndex, this.nextStepTime);
-            this.nextStepTime += stepDur;
-            this.stepIndex += 1;
-          }
-        },
-
-        play(onEndedCallback) {
-          if (!this.ensureContext()) return;
-          if (this.isPlaying) return;
-          this.isPlaying = true;
-          this.startTimeCtx =
-            this.ctx.currentTime - this.pausedOffsetSec / this.playbackRate;
-          this.nextStepTime = this.ctx.currentTime + 0.015;
-
-          clearInterval(this.stepTimer);
-          this.stepTimer = setInterval(() => {
-            if (!this.isPlaying) return;
-            if (this.getCurrentTime() >= this.durationSec) {
-              this.pause();
-              this.pausedOffsetSec = 0;
-              if (typeof onEndedCallback === "function") onEndedCallback();
-              return;
-            }
-            this.schedulerTick();
-          }, 25);
-        },
-
-        pause() {
-          if (!this.isPlaying) return;
-          this.pausedOffsetSec = this.getCurrentTime();
-          this.isPlaying = false;
-          clearInterval(this.stepTimer);
-          this.stepTimer = null;
-        },
-
-        stop() {
-          this.pause();
-          this.pausedOffsetSec = 0;
-          this.stepIndex = 0;
-        },
-      };
-
       const MusicEngine = {
         currentKey: "248",
         currentSong: CONFIG.songs["248"],
         token: 0,
-        useSynthFallback: true,
         loop: false,
         speedIndex: 0,
         autoLock: true,
@@ -3957,17 +3537,12 @@
         rafId: null,
         wakeLock: null,
         lastTickMs: null,
-        lastMeterMs: 0,
         lastSec: -1,
         lastPct: -1,
         lastTimePillText: "",
         lastCenteredAnchor: -1,
         lastScrollQueueMs: 0,
         lastStateKey: "",
-        lastStageTag: "",
-        waveW: 0,
-        waveH: 0,
-        waveDpr: 0,
         activeOffsetSec: 0,
 
         targetScrollTop: 0,
@@ -3977,18 +3552,6 @@
         lineOffsets: [],
         prevActiveIndices: [],
         cache: new Map(),
-        audioCtx: null,
-        analyser: null,
-        freqData: null,
-        audioGraphReady: false,
-        audioGraphFailed: false,
-        overallEnergy: 0,
-        lowEnergy: 0,
-        vocalEnergy: 0,
-        airEnergy: 0,
-        specBins: new Float32Array(SPEC_BIN_COUNT).fill(0),
-        peakBins: new Float32Array(SPEC_BIN_COUNT).fill(0),
-        bandsScratch: { overall: 0, low: 0, vocal: 0, air: 0 },
 
         init() {
           for (const [k, entry] of Object.entries(persistentLyricCache)) {
@@ -4004,35 +3567,25 @@
           this.syncMuteIcon();
           this.syncPlayIcon();
           this.applySongVisuals(this.currentSong);
-          this.renderMeter({ overall: 0, low: 0, vocal: 0, air: 0 }, true);
           this.loadTrack(this.pickRandomKey(), { autoplay: false });
         },
 
         isCurrentlyPlaying() {
-          if (this.useSynthFallback) {
-            return WebAudioSynth.isPlaying;
-          }
           return !songPlayer.paused && !songPlayer.ended;
         },
 
         getDurationSec() {
-          if (this.useSynthFallback) {
-            return WebAudioSynth.durationSec || 180;
-          }
           return Number.isFinite(songPlayer.duration) && songPlayer.duration > 0
             ? songPlayer.duration
-            : WebAudioSynth.durationSec || 180;
+            : 0;
         },
 
         getExactTime() {
-          if (this.useSynthFallback) {
-            return WebAudioSynth.getCurrentTime();
-          }
           const raw = Number.isFinite(songPlayer.currentTime)
             ? Math.max(0, songPlayer.currentTime)
             : 0;
           const dur = this.getDurationSec();
-          return Math.min(dur, raw);
+          return dur > 0 ? Math.min(dur, raw) : raw;
         },
 
         canHoldMusicWakeLock() {
@@ -4082,7 +3635,6 @@
           this.inSection = false;
           this.stopLoop();
           this.releaseMusicWakeLock();
-          WebAudioSynth.pause();
           try {
             songPlayer.pause();
           } catch {}
@@ -4200,10 +3752,6 @@
           trackTitle.textContent = song.title;
           if (trackAlbum) {
             trackAlbum.textContent = song.album || "ALBUM";
-          }
-          if (synthPresetLabel) {
-            synthPresetLabel.textContent =
-              (song.synth && song.synth.label) || "SYNTH ENGINE · 140 BPM";
           }
           lyricsTitle.textContent = `LYRICS — ${song.title.toUpperCase()}`;
           lyricsEra.textContent = song.meta || "TRACK";
@@ -4483,239 +4031,6 @@
           return this.assignLineArtists(parsed, song, songKey);
         },
 
-        ensureAudioGraph() {
-          if (this.useSynthFallback) return;
-          if (this.audioGraphReady || this.audioGraphFailed) return;
-          const AudioCtx = window.AudioContext || window.webkitAudioContext;
-          if (!AudioCtx) {
-            this.audioGraphFailed = true;
-            return;
-          }
-          try {
-            if (!this.audioCtx) {
-              this.audioCtx = new AudioCtx();
-            }
-            if (!this.analyser) {
-              this.analyser = this.audioCtx.createAnalyser();
-              this.analyser.fftSize = 256;
-              this.analyser.smoothingTimeConstant = 0.65;
-              const src = this.audioCtx.createMediaElementSource(songPlayer);
-              src.connect(this.analyser);
-              this.analyser.connect(this.audioCtx.destination);
-              this.freqData = new Uint8Array(this.analyser.frequencyBinCount);
-            }
-            this.audioGraphReady = true;
-          } catch {
-            if (!this.audioCtx) {
-              this.audioGraphFailed = true;
-            }
-          }
-        },
-
-        wakeAudioContext() {
-          if (this.useSynthFallback) {
-            WebAudioSynth.ensureContext();
-            return;
-          }
-          this.ensureAudioGraph();
-          if (this.audioCtx && this.audioCtx.state === "suspended") {
-            this.audioCtx.resume().catch(() => {});
-          }
-        },
-
-        sampleBands() {
-          const out = this.bandsScratch;
-          const bins = this.specBins;
-          const peaks = this.peakBins;
-          const playing = this.isCurrentlyPlaying();
-
-          if (!playing) {
-            out.overall = 0;
-            out.low = 0;
-            out.vocal = 0;
-            out.air = 0;
-            for (let b = 0; b < bins.length; b += 1) {
-              bins[b] = Math.max(0, bins[b] * 0.72);
-              peaks[b] = Math.max(0, peaks[b] * 0.85);
-            }
-            return out;
-          }
-
-          const sens =
-            (this.currentSong && this.currentSong.beatSensitivity) || 1;
-          const activeAnalyser = this.useSynthFallback
-            ? WebAudioSynth.analyser
-            : this.analyser;
-          const activeFreqData = this.useSynthFallback
-            ? WebAudioSynth.freqData
-            : this.freqData;
-
-          if (activeAnalyser && activeFreqData) {
-            try {
-              activeAnalyser.getByteFrequencyData(activeFreqData);
-              const len = activeFreqData.length;
-
-              let lowSum = 0;
-              const lowEnd = Math.min(len, 8);
-              for (let i = 1; i < lowEnd; i += 1) {
-                lowSum += activeFreqData[i];
-              }
-              const low = Math.min(
-                1,
-                (lowSum / 255 / Math.max(1, lowEnd - 1)) * 1.15 * sens,
-              );
-
-              let vocalSum = 0;
-              const vStart = Math.min(len - 1, 8);
-              const vEnd = Math.min(len, 52);
-              const vCount = Math.max(1, vEnd - vStart);
-              for (let i = vStart; i < vEnd; i += 1) {
-                vocalSum += activeFreqData[i] / 255;
-              }
-              const vocal = Math.min(1, (vocalSum / vCount) * 1.35 * sens);
-
-              let airSum = 0;
-              const aStart = Math.min(len - 1, 52);
-              const aEnd = Math.min(len, 110);
-              const aCount = Math.max(1, aEnd - aStart);
-              for (let i = aStart; i < aEnd; i += 1) {
-                airSum += activeFreqData[i] / 255;
-              }
-              const air = Math.min(1, (airSum / aCount) * 1.5 * sens);
-
-              const usableLen = Math.max(2, Math.min(len - 1, 96));
-              for (let b = 0; b < bins.length; b += 1) {
-                const t0 = Math.pow(b / bins.length, 1.35);
-                const t1 = Math.pow((b + 1) / bins.length, 1.35);
-                const i0 = 1 + Math.floor(t0 * usableLen);
-                const i1 = Math.max(
-                  i0 + 1,
-                  Math.min(len, Math.ceil(t1 * usableLen)),
-                );
-                let peak = 0;
-                for (let k = i0; k < i1; k += 1) {
-                  const val = (activeFreqData[k] / 255) * sens * 1.18;
-                  if (val > peak) peak = val;
-                }
-                const targetBin = Math.min(1, peak);
-                bins[b] =
-                  targetBin > bins[b]
-                    ? bins[b] + (targetBin - bins[b]) * 0.85
-                    : bins[b] + (targetBin - bins[b]) * 0.38;
-
-                if (bins[b] >= peaks[b]) {
-                  peaks[b] = bins[b];
-                } else {
-                  peaks[b] = Math.max(0, peaks[b] - 0.02);
-                }
-              }
-
-              out.overall = Math.min(1, low * 0.4 + vocal * 0.5 + air * 0.2);
-              out.low = low;
-              out.vocal = vocal;
-              out.air = air;
-              return out;
-            } catch {}
-          }
-
-          return out;
-        },
-
-        renderReactiveStage() {
-          if (!emberWaveCanvas || !emberWaveCtx || !this.inSection) return;
-
-          const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-          const w = emberWaveCanvas.clientWidth || 300;
-          const h = emberWaveCanvas.clientHeight || 48;
-          if (w !== this.waveW || h !== this.waveH || dpr !== this.waveDpr) {
-            this.waveW = w;
-            this.waveH = h;
-            this.waveDpr = dpr;
-            emberWaveCanvas.width = Math.max(1, Math.floor(w * dpr));
-            emberWaveCanvas.height = Math.max(1, Math.floor(h * dpr));
-          }
-
-          const active = this.isCurrentlyPlaying();
-          const ctx = emberWaveCtx;
-          ctx.save();
-          ctx.scale(dpr, dpr);
-          ctx.clearRect(0, 0, w, h);
-
-          const bins = this.specBins;
-          const peaks = this.peakBins;
-          const n = bins.length;
-          const padX = 8;
-          const innerW = Math.max(12, w - padX * 2);
-          const gap = 3;
-          const barW = Math.max(3, (innerW - gap * (n - 1)) / n);
-          const baseLineY = h - 5;
-          const maxBarH = h - 12;
-
-          const nextStageTag = !active
-            ? "SPECTRUM · IDLE"
-            : this.lowEnergy >= 0.62
-              ? `808 SLAM · ${Math.round(this.lowEnergy * 100)}%`
-              : this.vocalEnergy >= 0.5
-                ? `LEAD SYNTH · ${Math.round(this.vocalEnergy * 100)}%`
-                : `LIVE BARS · ${Math.round(this.overallEnergy * 100)}%`;
-
-          if (stageModeLabel && nextStageTag !== this.lastStageTag) {
-            this.lastStageTag = nextStageTag;
-            stageModeLabel.textContent = nextStageTag;
-          }
-
-          ctx.fillStyle = "rgba(249, 115, 22, 0.28)";
-          ctx.fillRect(padX, baseLineY, innerW, 1.5);
-
-          for (let i = 0; i < n; i += 1) {
-            const rawBin = active ? bins[i] : 0;
-            const level = active ? Math.min(1, rawBin) : 0.05;
-            const barH = Math.max(2.5, level * maxBarH);
-            const x = padX + i * (barW + gap);
-            const y = baseLineY - 1 - barH;
-
-            ctx.fillStyle = i >= 7 && i <= 17 ? BASE_SITE_ACCENT : BASE_SITE_BRIGHT;
-            ctx.globalAlpha = active
-              ? Math.min(0.98, 0.42 + level * 0.56)
-              : 0.22;
-            ctx.fillRect(x, y, barW, barH);
-
-            if (active) {
-              const peakLevel = Math.max(level, peaks[i] || 0);
-              if (peakLevel > 0.12) {
-                const peakY = Math.max(
-                  5,
-                  baseLineY - 1 - peakLevel * maxBarH - 3.5,
-                );
-                ctx.globalAlpha = Math.min(0.95, 0.45 + peakLevel * 0.5);
-                ctx.fillStyle = "#ffedd5";
-                ctx.fillRect(x, peakY, barW, 1.5);
-              }
-            }
-          }
-
-          ctx.globalAlpha = 1;
-          ctx.restore();
-        },
-
-        renderMeter(bands, force = false) {
-          const attack = (cur, target) =>
-            target < cur
-              ? cur + (target - cur) * 0.85
-              : cur + (target - cur) * 0.8;
-
-          this.overallEnergy = attack(this.overallEnergy, bands.overall);
-          this.lowEnergy = attack(this.lowEnergy, bands.low);
-          this.vocalEnergy = attack(this.vocalEnergy, bands.vocal);
-          this.airEnergy = attack(this.airEnergy, bands.air || 0);
-
-          const now = performance.now();
-          if (!force && now - this.lastMeterMs < 32) return;
-          this.lastMeterMs = now;
-
-          this.renderReactiveStage();
-        },
-
         syncPlayIcon() {
           const playing = this.isCurrentlyPlaying();
           vinylDisc.classList.toggle("is-spinning", playing);
@@ -4746,9 +4061,7 @@
         },
 
         syncMuteIcon() {
-          const muted = this.useSynthFallback
-            ? WebAudioSynth.muted
-            : songPlayer.muted || songPlayer.volume === 0;
+          const muted = songPlayer.muted || songPlayer.volume === 0;
           muteBtn.classList.toggle("is-muted", muted);
           muteBtn.setAttribute(
             "aria-label",
@@ -4817,7 +4130,6 @@
             this.rafId = null;
           }
           this.lastTickMs = null;
-          this.renderMeter({ overall: 0, low: 0, vocal: 0, air: 0 }, true);
         },
 
         startLoop() {
@@ -4828,7 +4140,6 @@
             if (document.hidden || !this.isCurrentlyPlaying()) {
               this.rafId = null;
               this.lastTickMs = null;
-              this.renderMeter({ overall: 0, low: 0, vocal: 0, air: 0 }, true);
               return;
             }
 
@@ -4840,9 +4151,6 @@
                   )
                 : 1 / 60;
             this.lastTickMs = nowMs;
-
-            const bands = this.sampleBands();
-            this.renderMeter(bands, false);
 
             const rawTime = this.getExactTime();
             this.syncLyrics(false, rawTime);
@@ -4860,7 +4168,7 @@
           this.syncPlayIcon();
           if (this.loop) {
             this.lastStateKey = "";
-            this.seekToRatio(0);
+            songPlayer.currentTime = 0;
             this.play();
             return;
           }
@@ -4870,44 +4178,18 @@
         play() {
           this.pausedByUser = false;
           this.playedThisVisit = true;
-          this.wakeAudioContext();
-          const rate = this.getPlaybackRate();
-
-          if (this.useSynthFallback) {
-            WebAudioSynth.setPlaybackRate(rate);
-            WebAudioSynth.play(() => this.handleTrackEnd());
-            const t = this.getExactTime();
-            this.syncPlayIcon();
-            this.syncLyrics(true, t);
-            this.startLoop();
-            this.requestMusicWakeLock();
-            return;
-          }
-
-          songPlayer.playbackRate = rate;
+          songPlayer.playbackRate = this.getPlaybackRate();
           const promise = songPlayer.play();
           if (promise && typeof promise.catch === "function") {
             promise.catch(() => {
-              // Fallback immediately to live Web Audio Synth if MP3 file is missing or blocked
-              this.useSynthFallback = true;
-              if (audioSourcePill) audioSourcePill.textContent = "LIVE SYNTH";
-              WebAudioSynth.configureTrack(this.currentSong);
-              WebAudioSynth.setPlaybackRate(rate);
-              WebAudioSynth.play(() => this.handleTrackEnd());
               this.syncPlayIcon();
-              this.startLoop();
-              this.requestMusicWakeLock();
             });
           }
         },
 
         pause() {
           this.pausedByUser = true;
-          if (this.useSynthFallback) {
-            WebAudioSynth.pause();
-          } else {
-            songPlayer.pause();
-          }
+          songPlayer.pause();
           this.stopLoop();
           this.releaseMusicWakeLock();
           this.syncPlayIcon();
@@ -4927,11 +4209,7 @@
           const clamped = Math.min(1, Math.max(0, ratio));
           const targetTime = clamped * dur;
           this.lastStateKey = "";
-          if (this.useSynthFallback) {
-            WebAudioSynth.seek(targetTime);
-          } else {
-            songPlayer.currentTime = targetTime;
-          }
+          songPlayer.currentTime = targetTime;
           this.clearManualScroll();
           this.lastCenteredAnchor = -1;
           this.lastPct = -1;
@@ -4946,11 +4224,7 @@
             Math.max(0, this.getExactTime() + deltaSec),
           );
           this.lastStateKey = "";
-          if (this.useSynthFallback) {
-            WebAudioSynth.seek(next);
-          } else {
-            songPlayer.currentTime = next;
-          }
+          songPlayer.currentTime = next;
           this.clearManualScroll();
           this.lastCenteredAnchor = -1;
           this.lastPct = -1;
@@ -4995,34 +4269,10 @@
           this.syncDropdownSelection();
           this.applySongVisuals(song);
 
-          WebAudioSynth.stop();
-          WebAudioSynth.configureTrack(song);
-          WebAudioSynth.setPlaybackRate(this.getPlaybackRate());
-
-          // Probe if local MP3 exists; otherwise keep LIVE SYNTH active with zero lag
-          this.useSynthFallback = true;
-          if (audioSourcePill) audioSourcePill.textContent = "LIVE SYNTH";
-
-          if (song.file) {
-            songPlayer.pause();
-            songPlayer.src = song.file;
-            songPlayer.onloadeddata = () => {
-              if (token !== this.token) return;
-              const wasPlaying = WebAudioSynth.isPlaying;
-              const currentPos = WebAudioSynth.getCurrentTime();
-              WebAudioSynth.stop();
-              this.useSynthFallback = false;
-              if (audioSourcePill) audioSourcePill.textContent = "MASTER MP3";
-              songPlayer.currentTime = Math.min(
-                songPlayer.duration || currentPos,
-                currentPos,
-              );
-              songPlayer.playbackRate = this.getPlaybackRate();
-              if (wasPlaying) {
-                songPlayer.play().catch(() => {});
-              }
-            };
-          }
+          songPlayer.pause();
+          songPlayer.src = song.file;
+          songPlayer.load();
+          songPlayer.playbackRate = this.getPlaybackRate();
 
           this.updateProgress(0);
           this.syncPlayIcon();
@@ -5297,11 +4547,7 @@
                 this.clearManualScroll();
                 this.lastCenteredAnchor = -1;
                 this.lastPct = -1;
-                if (this.useSynthFallback) {
-                  WebAudioSynth.seek(seekTarget);
-                } else {
-                  songPlayer.currentTime = seekTarget;
-                }
+                songPlayer.currentTime = seekTarget;
                 this.play();
                 this.syncLyrics(true, seekTarget);
               }
@@ -5496,7 +4742,7 @@
               });
               this.renderLines(parsed, true, token);
             } else if (data.plainLyrics) {
-              const dur = this.getDurationSec();
+              const dur = this.getDurationSec() || 180;
               const rawLines = data.plainLyrics
                 .split(/\r?\n/)
                 .map((t) => sanitizeLyricText(t))
@@ -5559,15 +4805,6 @@
 
         onEnterMusicSection(hasEnteredPage) {
           this.inSection = true;
-          this.renderMeter(
-            {
-              overall: this.overallEnergy,
-              low: this.lowEnergy,
-              vocal: this.vocalEnergy,
-              air: this.airEnergy,
-            },
-            true,
-          );
           if (!hasEnteredPage) return;
           if (!this.playedThisVisit && !this.pausedByUser) {
             this.playedThisVisit = true;
@@ -5628,7 +4865,6 @@
           playToggleBtn.addEventListener("click", () => this.togglePlay());
 
           prevBtn.addEventListener("click", () => {
-            this.wakeAudioContext();
             if (this.getExactTime() > 3) {
               this.seekToRatio(0);
             } else {
@@ -5637,7 +4873,6 @@
           });
 
           nextBtn.addEventListener("click", () => {
-            this.wakeAudioContext();
             this.stepTrack(1);
           });
 
@@ -5652,11 +4887,7 @@
             const rates = CONFIG.playbackRates || [1.0, 1.15, 0.85];
             this.speedIndex = (this.speedIndex + 1) % rates.length;
             const rate = this.getPlaybackRate();
-            if (this.useSynthFallback) {
-              WebAudioSynth.setPlaybackRate(rate);
-            } else {
-              songPlayer.playbackRate = rate;
-            }
+            songPlayer.playbackRate = rate;
             speedBtn.textContent = `${rate.toFixed(2).replace(/\.00$/, ".0")}x`;
             speedBtn.classList.toggle("is-active", rate !== 1.0);
             this.lastTimePillText = "";
@@ -5695,14 +4926,9 @@
           });
 
           muteBtn.addEventListener("click", () => {
-            this.wakeAudioContext();
-            if (this.useSynthFallback) {
-              WebAudioSynth.setMuted(!WebAudioSynth.muted);
-            } else {
-              songPlayer.muted = !songPlayer.muted;
-              if (!songPlayer.muted && songPlayer.volume === 0) {
-                songPlayer.volume = 1;
-              }
+            songPlayer.muted = !songPlayer.muted;
+            if (!songPlayer.muted && songPlayer.volume === 0) {
+              songPlayer.volume = 1;
             }
             this.syncMuteIcon();
           });
@@ -5763,9 +4989,19 @@
             { passive: true },
           );
 
+          songPlayer.addEventListener("loadedmetadata", () => {
+            this.lastSec = -1;
+            this.lastPct = -1;
+            this.updateProgress(this.getExactTime());
+          });
+
+          songPlayer.addEventListener("durationchange", () => {
+            this.lastSec = -1;
+            this.lastPct = -1;
+            this.updateProgress(this.getExactTime());
+          });
+
           songPlayer.addEventListener("play", () => {
-            if (this.useSynthFallback) return;
-            this.wakeAudioContext();
             songPlayer.playbackRate = this.getPlaybackRate();
             this.syncPlayIcon();
             this.syncLyrics(true, this.getExactTime());
@@ -5774,14 +5010,12 @@
           });
 
           songPlayer.addEventListener("pause", () => {
-            if (this.useSynthFallback) return;
             this.stopLoop();
             this.releaseMusicWakeLock();
             this.syncPlayIcon();
           });
 
           songPlayer.addEventListener("ended", () => {
-            if (this.useSynthFallback) return;
             this.handleTrackEnd();
           });
 
@@ -5911,7 +5145,6 @@
       $("enter-button").addEventListener("click", () => {
         window.scrollTo(0, 0);
         activateSiteEntry();
-        WebAudioSynth.ensureContext();
         setActiveCardState("profile-section", 0);
         startEmbersLoop();
         PresenceController.startSocket();
@@ -6063,10 +5296,7 @@
           MusicEngine.togglePlay();
         } else if (e.key === "m" || e.key === "M") {
           muteBtn.click();
-          const isMuted = MusicEngine.useSynthFallback
-            ? WebAudioSynth.muted
-            : songPlayer.muted;
-          showToast(isMuted ? "Muted" : "Unmuted");
+          showToast(songPlayer.muted ? "Muted" : "Unmuted");
         } else if (e.key === "n" || e.key === "N") {
           activateSiteEntry();
           MusicEngine.stepTrack(1);
@@ -6611,7 +5841,6 @@
         "pagehide",
         () => {
           PresenceController.closeSocket();
-          WebAudioSynth.stop();
           clearInterval(clockIntervalId);
           clearInterval(bioIntervalId);
           clearInterval(presenceWatchTimer);
