@@ -2668,7 +2668,7 @@
       const BASE_SITE_DEEP = "#7c2d12";
       const BASE_SITE_GLOW = "rgba(249, 115, 22, 0.45)";
 
-      const SCROLL_SMOOTH_RATE = 11.5;
+      const SCROLL_SMOOTH_RATE = 13.5;
 
       const CONFIG = {
         siteUrl: "https://mrleadoxy.com/",
@@ -2682,7 +2682,7 @@
         ],
         counterNamespace: "mrleadoxy-com",
         counterKey: "visits",
-        lyricLeadInSec: 0.08,
+        lyricLeadInSec: 0.12,
         instrumentalGapSec: 5.5,
         simultaneousAdlibEps: 0.05,
         playbackRates: [1.0, 1.15, 0.85],
@@ -2824,7 +2824,7 @@
             meta: "2026 · MELODIC RAP / PAIN",
             beatSensitivity: 0.96,
             scrollRate: SCROLL_SMOOTH_RATE,
-            lyricOffsetSec: 0,
+            lyricOffsetSec: -0.35,
           },
           "insubordinate": {
             title: "Insubordinate",
@@ -2896,7 +2896,7 @@
         reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
       const OVERRIDE_STORAGE_KEY = "mrleadoxy_artist_overrides_v1";
-      const LYRIC_CACHE_STORAGE_KEY = "mrleadoxy_lyric_cache_v8";
+      const LYRIC_CACHE_STORAGE_KEY = "mrleadoxy_lyric_cache_v9";
 
       function safeReadJson(key, fallback) {
         try {
@@ -4726,22 +4726,10 @@
               this.renderMeter(bands, false, dt);
 
               const rawTime = this.getExactTime();
-              const rate = this.getPlaybackRate();
-              if (
-                this.lastRenderedTimeSec === null ||
-                Math.abs(rawTime - this.lastRenderedTimeSec) > 0.24 ||
-                rawTime < this.smoothedTimeSec - 0.1
-              ) {
-                this.smoothedTimeSec = rawTime;
-              } else {
-                const projected = this.smoothedTimeSec + dt * rate;
-                const blend = 1 - Math.exp(-22 * dt);
-                this.smoothedTimeSec =
-                  projected + (rawTime - projected) * blend;
-              }
+              this.smoothedTimeSec = rawTime;
               this.lastRenderedTimeSec = rawTime;
 
-              this.syncLyrics(false, this.smoothedTimeSec);
+              this.syncLyrics(false, rawTime);
               this.stepScroll(dt);
             }
 
@@ -5000,7 +4988,7 @@
             line && typeof line.endTime === "number" && line.endTime > lineStart
               ? line.endTime - lineStart
               : (line && line.vocalSpan) || 2.2;
-          const lineSpan = Math.max(0.55, Math.min(4.6, rawSpan));
+          const lineSpan = Math.max(0.55, Math.min(6.2, rawSpan));
 
           if (model && model.pairs && model.pairs.length > 0) {
             let wAccum = 0;
@@ -5030,7 +5018,7 @@
             linear < 0.5
               ? 2 * linear * linear
               : 1 - Math.pow(-2 * linear + 2, 2) / 2;
-          return Math.min(1, eased * 0.72 + linear * 0.28);
+          return Math.min(1, eased * 0.45 + linear * 0.55);
         },
 
         applyWordSweep(activeIndices, effectiveTime) {
@@ -5361,7 +5349,8 @@
         async loadLyrics(songKey, song, token) {
           const lookupArtist =
             song.lyricArtist || splitSongArtists(song)[0] || song.artist || "";
-          const cacheKey = `${songKey}::${song.artist}::${song.title}`;
+          const offsetTag = Number(song.lyricOffsetSec || 0).toFixed(3);
+          const cacheKey = `${songKey}::${song.artist}::${song.title}::${offsetTag}`;
 
           if (this.cache.has(cacheKey)) {
             const cached = this.cache.get(cacheKey);
@@ -5529,7 +5518,7 @@
           const offset = Number(this.activeOffsetSec || 0);
           const effectiveTime = Math.max(
             0,
-            t + (CONFIG.lyricLeadInSec || 0) + offset,
+            t + (CONFIG.lyricLeadInSec || 0) - offset,
           );
           const activeIndices = this.getActiveIndices(effectiveTime);
 
