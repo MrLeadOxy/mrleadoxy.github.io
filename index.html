@@ -172,7 +172,6 @@
           linear-gradient(155deg, #070609, #0e0a11 50%, #070609);
       }
 
-      /* Keep main/h1/p indexable by crawlers while visually tucked under the splash screen */
       body:not(.has-entered) .page-section:not(#profile-section),
       body:not(.has-entered) #bg-video,
       body:not(.has-entered) .aurora,
@@ -867,7 +866,6 @@
         gap: 10px;
       }
 
-      /* Refined, clean About Me styling */
       #about-card {
         text-align: left;
       }
@@ -2604,7 +2602,6 @@
       }
 
       const SCROLL_SMOOTH_RATE = 9;
-      const RAPID_LINE_GAP_SEC = 1.45;
 
       const CONFIG = {
         siteUrl: "https://mrleadoxy.com/",
@@ -2754,20 +2751,6 @@
             scrollRate: SCROLL_SMOOTH_RATE,
             scrollSpeed: 1.0,
             lyricOffsetSec: 0,
-          },
-          "weight-on-my-shoulders": {
-            title: "Weight on my shoulders",
-            artist: "Polo G",
-            file: "WeightOnMyShoulders.mp3",
-            lrc: "WeightOnMyShoulders.lrc",
-            album: "SINGLE",
-            meta: "2026 · MELODIC RAP / PAIN",
-            beatSensitivity: 0.96,
-            scrollRate: 4.0,
-            scrollSpeed: 0.55,
-            scrollGlideCapPxPerSec: 85,
-            minLineScrollIntervalMs: 700,
-            lyricOffsetSec: -0.35,
           },
           "insubordinate": {
             title: "Insubordinate",
@@ -3621,6 +3604,7 @@
         if (!m) return null;
         const mins = Number(m[1]);
         const secs = Number(m[2]);
+        if (mins < 0 || secs < 0 || secs >= 60) return null;
         const ms = m[3] ? Number(m[3].padEnd(3, "0")) : 0;
         return mins * 60 + secs + ms / 1000;
       }
@@ -3785,9 +3769,11 @@
 
         pickRandomKey(excludeKey = null) {
           const keys = Object.keys(CONFIG.songs);
-          if (keys.length <= 1) return keys[0];
+          if (!keys.length) return "248";
+          if (keys.length === 1) return keys[0];
           const pool = excludeKey ? keys.filter((k) => k !== excludeKey) : keys;
-          return pool[Math.floor(Math.random() * pool.length)];
+          const choices = pool.length ? pool : keys;
+          return choices[Math.floor(Math.random() * choices.length)];
         },
 
         getPlaybackRate() {
@@ -4661,8 +4647,10 @@
 
         stepTrack(delta) {
           const keys = Object.keys(CONFIG.songs);
+          if (!keys.length) return;
           const idx = keys.indexOf(this.currentKey);
-          const nextKey = keys[(idx + delta + keys.length) % keys.length];
+          const safeIdx = idx >= 0 ? idx : 0;
+          const nextKey = keys[(safeIdx + delta + keys.length) % keys.length];
           this.userSelectedTrack = true;
           this.playedThisVisit = true;
           this.pausedByUser = false;
@@ -4670,9 +4658,12 @@
         },
 
         loadTrack(songKey, { autoplay = false } = {}) {
-          const normalized = String(songKey || "248").toLowerCase();
-          const key = CONFIG.songs[normalized] ? normalized : "248";
+          const keys = Object.keys(CONFIG.songs);
+          const fallbackKey = keys[0] || "248";
+          const normalized = String(songKey || fallbackKey).toLowerCase();
+          const key = CONFIG.songs[normalized] ? normalized : fallbackKey;
           const song = CONFIG.songs[key];
+          if (!song) return;
           const token = ++this.token;
 
           this.currentKey = key;
