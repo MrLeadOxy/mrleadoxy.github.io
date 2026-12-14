@@ -1919,9 +1919,9 @@
         transform-origin: center center;
         transform: translate3d(0, 0, 0) scale(var(--line-scale));
         transition:
-          opacity 55ms var(--ease-smooth),
-          transform 55ms var(--ease-smooth),
-          color 55ms var(--ease-smooth);
+          opacity 80ms var(--ease-smooth),
+          transform 80ms var(--ease-smooth),
+          color 80ms var(--ease-smooth);
         will-change: transform, opacity, color;
         cursor: pointer;
         user-select: none;
@@ -2424,7 +2424,7 @@
         </div>
 
         <div class="lyrics-header">
-          <span id="lyrics-title">Lyrics — 248</span>
+          <span id="lyrics-title">LYRICS — 248</span>
           <span class="lyrics-era" id="lyrics-era">2020 · STREET / PAIN</span>
         </div>
         <div
@@ -2562,7 +2562,7 @@
         return FALLBACK_ARTIST_PALETTES[safeIdx % FALLBACK_ARTIST_PALETTES.length];
       }
 
-      const SCROLL_SMOOTH_RATE = 38;
+      const SCROLL_SMOOTH_RATE = 9;
       const RAPID_LINE_GAP_SEC = 1.45;
 
       const CONFIG = {
@@ -2675,6 +2675,7 @@
             meta: "2020 · STREET / PAIN",
             beatSensitivity: 1.0,
             scrollRate: SCROLL_SMOOTH_RATE,
+            scrollSpeed: 1.0,
             lyricOffsetSec: 0,
           },
           "pelle-coat": {
@@ -2686,6 +2687,7 @@
             meta: "2023 · MELODIC PAIN",
             beatSensitivity: 0.96,
             scrollRate: SCROLL_SMOOTH_RATE,
+            scrollSpeed: 0.95,
             lyricOffsetSec: 0,
           },
           "opps-on-deck": {
@@ -2697,6 +2699,7 @@
             meta: "2024 · CHICAGO DRILL",
             beatSensitivity: 1.02,
             scrollRate: SCROLL_SMOOTH_RATE,
+            scrollSpeed: 1.0,
             lyricOffsetSec: 0,
           },
           "war": {
@@ -2708,6 +2711,7 @@
             meta: "2022 · DRILL / STREET",
             beatSensitivity: 1.04,
             scrollRate: SCROLL_SMOOTH_RATE,
+            scrollSpeed: 1.0,
             lyricOffsetSec: 0,
           },
           "weight-on-my-shoulders": {
@@ -2718,7 +2722,8 @@
             album: "SINGLE",
             meta: "2026 · MELODIC RAP / PAIN",
             beatSensitivity: 0.96,
-            scrollRate: SCROLL_SMOOTH_RATE,
+            scrollRate: 6.5,
+            scrollSpeed: 0.72,
             lyricOffsetSec: -0.35,
           },
           "insubordinate": {
@@ -2730,6 +2735,7 @@
             meta: "2025 · HIP-HOP / RAP",
             beatSensitivity: 1.0,
             scrollRate: SCROLL_SMOOTH_RATE,
+            scrollSpeed: 0.95,
             lyricOffsetSec: 0,
           },
           "shottas": {
@@ -2741,6 +2747,7 @@
             meta: "2026 · R&B / SOUL",
             beatSensitivity: 0.98,
             scrollRate: SCROLL_SMOOTH_RATE,
+            scrollSpeed: 0.95,
             lyricOffsetSec: 0,
           },
         },
@@ -3806,23 +3813,22 @@
         applySongVisuals(song) {
           const primaryArtist =
             getRosterForSong(song, this.currentKey)[0] || song.artist || "";
-          const pal = getArtistPalette(primaryArtist, 0);
           const style = document.documentElement.style;
           style.setProperty("--track-accent", BASE_SITE_ACCENT);
           style.setProperty("--track-deep", BASE_SITE_DEEP);
           style.setProperty("--track-glow", BASE_SITE_GLOW);
-          style.setProperty("--lyric-dim", pal.dim);
-          style.setProperty("--lyric-mid", pal.mid);
-          style.setProperty("--lyric-sung", pal.sung);
+          style.setProperty("--lyric-dim", "rgba(194, 98, 42, 0.48)");
+          style.setProperty("--lyric-mid", BASE_SITE_ACCENT);
+          style.setProperty("--lyric-sung", BASE_SITE_BRIGHT);
 
           trackTitle.textContent = song.title;
           if (trackAlbum) {
             trackAlbum.textContent = song.album || "ALBUM";
-            trackAlbum.style.borderColor = pal.mid;
-            trackAlbum.style.color = pal.sung;
+            trackAlbum.style.borderColor = "rgba(251, 146, 60, 0.48)";
+            trackAlbum.style.color = "#ffedd5";
           }
-          lyricsTitle.textContent = `Lyrics — ${song.title}`;
-          lyricsTitle.style.color = pal.mid;
+          lyricsTitle.textContent = `LYRICS — ${song.title.toUpperCase()}`;
+          lyricsTitle.style.color = BASE_SITE_BRIGHT;
           lyricsEra.textContent = song.meta || "TRACK";
           this.renderLegend(song);
           this.highlightLegendArtist(primaryArtist);
@@ -4792,26 +4798,10 @@
             Math.max(0, mid - lyricsBox.clientHeight * 0.5),
           );
 
-          let rapidFlow = snap || reducedMotion;
-          if (
-            !rapidFlow &&
-            this.lastCenteredAnchor >= 0 &&
-            this.lines[activeIndices[0]] &&
-            this.lines[this.lastCenteredAnchor]
-          ) {
-            const dtLines = Math.abs(
-              (this.lines[activeIndices[0]].time || 0) -
-                (this.lines[this.lastCenteredAnchor].time || 0),
-            );
-            if (dtLines > 0 && dtLines <= RAPID_LINE_GAP_SEC) {
-              rapidFlow = true;
-            }
-          }
-
           this.lastCenteredAnchor = activeIndices[0];
           this.targetScrollTop = nextTop;
 
-          if (rapidFlow) {
+          if (snap || reducedMotion) {
             lyricsBox.scrollTop = this.targetScrollTop;
             this.hasTargetScroll = false;
           } else {
@@ -4829,10 +4819,15 @@
             return;
           }
           const h = Math.min(0.05, Math.max(0.001, dtSec));
-          const rate =
+          const baseRate =
             (this.currentSong && this.currentSong.scrollRate) ||
             SCROLL_SMOOTH_RATE;
-          const alpha = 1 - Math.exp(-rate * h);
+          const speedScale =
+            (this.currentSong && typeof this.currentSong.scrollSpeed === "number")
+              ? this.currentSong.scrollSpeed
+              : 1.0;
+          const rate = Math.max(2.5, baseRate * speedScale);
+          const alpha = Math.min(0.28, 1 - Math.exp(-rate * h));
           const cur = lyricsBox.scrollTop;
           const diff = this.targetScrollTop - cur;
 
