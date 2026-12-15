@@ -1953,16 +1953,16 @@
         border-color: var(--accent-2);
       }
 
-      /* APPLE MUSIC–STYLE LYRICS VIEWPORT */
-      .lyrics-box {
+      /* APPLE MUSIC–STYLE LYRICS STAGE + BOTTOM ADLIB DOCK */
+      .lyrics-stage {
         position: relative;
+        display: flex;
+        flex-direction: column;
         flex: 1 1 auto;
-        overflow-y: auto;
-        height: min(33dvh, 278px);
         min-height: 136px;
-        padding: 58px 20px 64px;
         border: 1px solid rgba(251, 146, 60, 0.28);
         border-radius: 18px;
+        overflow: hidden;
         background:
           radial-gradient(
             ellipse 85% 55% at 24% 50%,
@@ -1976,6 +1976,15 @@
             rgba(9, 8, 11, 0.98)
           );
         box-shadow: inset 0 1px rgba(255, 237, 213, 0.09);
+      }
+
+      .lyrics-box {
+        position: relative;
+        flex: 1 1 auto;
+        overflow-y: auto;
+        height: min(31dvh, 258px);
+        min-height: 112px;
+        padding: 54px 20px 44px;
         text-align: left;
         scrollbar-width: none;
         touch-action: pan-y;
@@ -1987,8 +1996,8 @@
           transparent 0%,
           rgba(0, 0, 0, 0.88) 12%,
           #000 26%,
-          #000 74%,
-          rgba(0, 0, 0, 0.88) 88%,
+          #000 76%,
+          rgba(0, 0, 0, 0.88) 89%,
           transparent 100%
         );
         mask-image: linear-gradient(
@@ -1996,8 +2005,8 @@
           transparent 0%,
           rgba(0, 0, 0, 0.88) 12%,
           #000 26%,
-          #000 74%,
-          rgba(0, 0, 0, 0.88) 88%,
+          #000 76%,
+          rgba(0, 0, 0, 0.88) 89%,
           transparent 100%
         );
       }
@@ -2011,16 +2020,16 @@
 
       @media (min-width: 1440px) {
         .lyrics-box {
-          height: min(39dvh, 348px);
-          padding: 88px 28px 94px;
+          height: min(37dvh, 326px);
+          padding: 82px 28px 66px;
         }
       }
 
       @media (max-height: 620px) {
         .lyrics-box {
-          height: min(22dvh, 126px);
-          min-height: 96px;
-          padding: 30px 14px 34px;
+          height: min(20dvh, 114px);
+          min-height: 84px;
+          padding: 26px 14px 28px;
         }
       }
 
@@ -2110,13 +2119,69 @@
         text-shadow: 0 0 22px var(--line-glow);
       }
 
-      .lyric-line.is-adlib-stack {
-        margin-top: -2px;
-        padding: 3px 8px 7px;
-        font-size: clamp(0.9rem, 1.12vw, 1.16rem);
-        font-weight: 600;
+      /* BOTTOM APPLE MUSIC–STYLE ADLIB BAR (HIDDEN UNTIL SAID) */
+      .adlib-bottom-dock {
+        position: relative;
+        z-index: 6;
+        display: none;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 3px;
+        padding: 7px 16px 9px;
+        border-top: 1px solid rgba(251, 146, 60, 0.22);
+        background: linear-gradient(
+          180deg,
+          rgba(12, 9, 11, 0.84),
+          rgba(20, 12, 8, 0.96)
+        );
+        backdrop-filter: blur(8px);
+        pointer-events: none;
+        animation: adlibSlideIn 190ms var(--ease-spring) both;
+      }
+
+      .adlib-bottom-dock.is-visible {
+        display: flex;
+      }
+
+      @keyframes adlibSlideIn {
+        from {
+          opacity: 0;
+          transform: translate3d(0, 7px, 0) scale(0.98);
+        }
+        to {
+          opacity: 1;
+          transform: translate3d(0, 0, 0) scale(1);
+        }
+      }
+
+      .adlib-dock-item {
+        --line-mid: #fb923c;
+        --line-sung: #ffffff;
+        --line-glow: rgba(251, 146, 60, 0.42);
+        --lyric-sweep: 0%;
+        display: inline-flex;
+        align-items: baseline;
+        gap: 6px;
+        font-size: clamp(0.9rem, 1.18vw, 1.18rem);
+        font-weight: 700;
         font-style: italic;
         letter-spacing: -0.015em;
+        line-height: 1.25;
+        color: var(--line-sung);
+      }
+
+      .adlib-dock-text {
+        background-image: linear-gradient(
+          90deg,
+          var(--line-sung) 0%,
+          var(--line-sung) calc(var(--lyric-sweep) - 6%),
+          var(--line-mid) calc(var(--lyric-sweep) + 4%),
+          rgba(255, 255, 255, 0.65) 100%
+        );
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        text-shadow: 0 0 18px var(--line-glow);
       }
 
       .lyric-line:not(.is-active):hover {
@@ -2267,14 +2332,14 @@
 
       @media (max-width: 640px) {
         .lyrics-box {
-          padding: 48px 14px 52px;
+          padding: 46px 14px 40px;
         }
         .lyric-line {
           padding: 6px 6px;
           font-size: clamp(1.06rem, 4.6vw, 1.32rem);
           line-height: 1.3;
         }
-        .lyric-line.is-adlib-stack {
+        .adlib-dock-item {
           font-size: clamp(0.86rem, 3.8vw, 1.02rem);
         }
         .bass-canvas {
@@ -2300,9 +2365,9 @@
           height: 40px;
         }
         .lyrics-box {
-          height: min(26dvh, 186px);
-          min-height: 116px;
-          padding: 42px 12px 46px;
+          height: min(24dvh, 172px);
+          min-height: 102px;
+          padding: 38px 12px 36px;
         }
         .song-select-btn {
           width: 96px;
@@ -2657,11 +2722,20 @@
           id="artist-legend"
           aria-label="Artist tag bar"
         ></div>
-        <div
-          class="lyrics-box"
-          id="lyrics-box"
-          aria-label="Timed lyrics"
-        ></div>
+
+        <div class="lyrics-stage">
+          <div
+            class="lyrics-box"
+            id="lyrics-box"
+            aria-label="Timed lyrics"
+          ></div>
+          <div
+            class="adlib-bottom-dock"
+            id="adlib-bottom-dock"
+            aria-live="polite"
+            aria-label="Active adlibs"
+          ></div>
+        </div>
 
         <div class="music-footer-block">
           <div class="bass-deck" id="bass-deck" aria-label="Vocal & sub-bass analyzer">
@@ -3017,6 +3091,7 @@
         musicSection = $("music-section"),
         friendsSection = $("friends-section"),
         lyricsBox = $("lyrics-box"),
+        adlibBottomDock = $("adlib-bottom-dock"),
         lyricsTitle = $("lyrics-title"),
         lyricsEra = $("lyrics-era"),
         artistLegend = $("artist-legend"),
@@ -3053,7 +3128,7 @@
         reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
       const OVERRIDE_STORAGE_KEY = "mrleadoxy_artist_overrides_v1";
-      const LYRIC_CACHE_STORAGE_KEY = "mrleadoxy_verse_cache_v6";
+      const LYRIC_CACHE_STORAGE_KEY = "mrleadoxy_verse_cache_v7";
 
       function safeReadJson(key, fallback) {
         try {
@@ -3183,6 +3258,15 @@
           total += Math.max(1, groups ? groups.length : 1);
         }
         return Math.max(1, total);
+      }
+
+      function isAdlibContent(text, isAdlibStack = false) {
+        if (isAdlibStack) return true;
+        const clean = String(text || "").trim();
+        if (!clean) return false;
+        if (/^(?:\[adlib\]|adlib:)/i.test(clean)) return true;
+        if (/^\([^()]{1,42}\)$/.test(clean)) return true;
+        return false;
       }
 
       const BassVisualizer = {
@@ -4173,7 +4257,7 @@
             vocalSpan: l.vocalSpan,
             vocalRate: l.vocalRate,
             syllables: l.syllables,
-            isAdlibStack: Boolean(l.isAdlibStack),
+            isAdlib: Boolean(l.isAdlib),
           })),
         };
         safeWriteJson(LYRIC_CACHE_STORAGE_KEY, persistentLyricCache);
@@ -4224,6 +4308,7 @@
         return String(rawText || "")
           .replace(/<[^>]+>/g, " ")
           .replace(/\[(?:censored|explicit|bleep|expletive)\]/gi, "")
+          .replace(/^(?:\[adlib\]|adlib:)\s*/i, "")
           .replace(/[’′`]/g, "'")
           .replace(/[–—]/g, "-")
           .replace(/\s{2,}/g, " ")
@@ -4294,11 +4379,14 @@
         lastCenteredAnchor: -1,
         lastScrollQueueMs: 0,
         lastStateKey: "",
+        lastAdlibKey: "",
         activeOffsetSec: 0,
 
         targetScrollTop: 0,
         hasTargetScroll: false,
         lines: [],
+        mainLineEntries: [],
+        adlibLineEntries: [],
         lineEls: [],
         lineOffsets: [],
         prevActiveIndices: [],
@@ -4606,11 +4694,12 @@
 
         applyArtistStylesInPlace(updatedLines) {
           this.lines = updatedLines;
-          for (let i = 0; i < updatedLines.length; i += 1) {
-            const line = updatedLines[i];
-            const el = this.lineEls[i];
-            if (!el) continue;
-            const pal = line.palette || getArtistPalette(line.artist, i);
+          for (let i = 0; i < this.mainLineEntries.length; i += 1) {
+            const entry = this.mainLineEntries[i];
+            const line = updatedLines[entry.lineIdx];
+            const el = entry.el;
+            if (!line || !el) continue;
+            const pal = line.palette || getArtistPalette(line.artist, entry.lineIdx);
             el.style.setProperty("--line-dim", pal.dim);
             el.style.setProperty("--line-mid", pal.mid);
             el.style.setProperty("--line-sung", pal.sung);
@@ -4712,8 +4801,13 @@
             song && Array.isArray(song.lyricArtists) ? song.lyricArtists : null;
 
           return parsedLines.map((line, idx) => {
-            const cue = this.extractArtistCue(line.text, song, songKey);
-            const cleanText = sanitizeLyricText(cue.text || line.text);
+            const rawTrimmed = String(line.text || "").trim();
+            const isAdlib = isAdlibContent(
+              rawTrimmed,
+              Boolean(line.isAdlib || line.isAdlibStack),
+            );
+            const cue = this.extractArtistCue(rawTrimmed, song, songKey);
+            const cleanText = sanitizeLyricText(cue.text || rawTrimmed);
             const saved = this.getLineOverride(songKey, line, idx);
             const configLineArtist =
               perLineMap &&
@@ -4763,6 +4857,7 @@
               vocalSpan,
               vocalRate: syllables / vocalSpan,
               syllables,
+              isAdlib,
             };
           });
         },
@@ -4794,9 +4889,10 @@
             );
             if (!timeTags.length) continue;
 
-            const body = sanitizeLyricText(
-              trimmed.replace(/\[(\d{1,2}:\d{2}(?:[.:]\d{1,3})?)\]/g, ""),
-            );
+            const rawBody = trimmed
+              .replace(/\[(\d{1,2}:\d{2}(?:[.:]\d{1,3})?)\]/g, "")
+              .trim();
+            const body = sanitizeLyricText(rawBody);
             if (!body) continue;
 
             for (const tag of timeTags) {
@@ -4805,6 +4901,7 @@
                 rawLines.push({
                   time: Math.max(0, sec + lrcOffsetSec),
                   text: body,
+                  rawText: rawBody,
                 });
               }
             }
@@ -4822,14 +4919,21 @@
             }
 
             const syllables = estimateSyllables(item.text);
-            const fallbackHold = Math.max(1.8, Math.min(5.0, syllables * 0.34));
-            const endTime =
-              nextTime != null
+            const isAdlib = isAdlibContent(
+              item.rawText || item.text,
+              i > 0 && Math.abs(item.time - rawLines[i - 1].time) <= eps,
+            );
+            const fallbackHold = isAdlib
+              ? Math.max(1.1, Math.min(2.6, syllables * 0.28 + 0.6))
+              : Math.max(1.8, Math.min(5.0, syllables * 0.34));
+            const endTime = isAdlib
+              ? Math.min(
+                  nextTime != null ? nextTime : item.time + fallbackHold,
+                  item.time + Math.max(1.0, Math.min(3.2, syllables * 0.3 + 0.65)),
+                )
+              : nextTime != null
                 ? Math.min(item.time + 7.5, Math.max(item.time + 0.35, nextTime))
                 : item.time + fallbackHold;
-
-            const isAdlibStack =
-              i > 0 && Math.abs(item.time - rawLines[i - 1].time) <= eps;
 
             return {
               time: item.time,
@@ -4837,7 +4941,7 @@
               text: item.text,
               vocalSpan: Math.max(0.25, endTime - item.time),
               syllables,
-              isAdlibStack,
+              isAdlib,
             };
           });
 
@@ -5002,6 +5106,7 @@
           );
           if (this.loop) {
             this.lastStateKey = "";
+            this.lastAdlibKey = "";
             this.lastAudioSampleTime = -1;
             this.interpolatedTimeSec = 0;
             songPlayer.currentTime = 0;
@@ -5054,6 +5159,7 @@
           const clamped = Math.min(1, Math.max(0, ratio));
           const targetTime = clamped * dur;
           this.lastStateKey = "";
+          this.lastAdlibKey = "";
           this.lastAudioSampleTime = -1;
           this.interpolatedTimeSec = targetTime;
           songPlayer.currentTime = targetTime;
@@ -5071,6 +5177,7 @@
             Math.max(0, this.getExactTime() + deltaSec),
           );
           this.lastStateKey = "";
+          this.lastAdlibKey = "";
           this.lastAudioSampleTime = -1;
           this.interpolatedTimeSec = next;
           songPlayer.currentTime = next;
@@ -5112,6 +5219,7 @@
           this.lastCenteredAnchor = -1;
           this.lastScrollQueueMs = 0;
           this.lastStateKey = "";
+          this.lastAdlibKey = "";
           this.lastAudioSampleTime = -1;
           this.interpolatedTimeSec = 0;
           this.lastSec = -1;
@@ -5157,30 +5265,33 @@
         },
 
         getActiveIndices(effectiveTime) {
-          if (!this.lines.length) return [];
+          if (!this.mainLineEntries.length) return [];
           const t = Number(effectiveTime) || 0;
-          if (this.lines[0].time == null || t < this.lines[0].time - 0.01) {
+          if (
+            this.mainLineEntries[0].line.time == null ||
+            t < this.mainLineEntries[0].line.time - 0.01
+          ) {
             return [];
           }
 
-          const eps = CONFIG.simultaneousAdlibEps || 0.08;
           let lo = 0;
-          let hi = this.lines.length - 1;
-          let best = -1;
+          let hi = this.mainLineEntries.length - 1;
+          let bestMainIdx = -1;
 
           while (lo <= hi) {
             const mid = (lo + hi) >> 1;
-            if (this.lines[mid].time <= t + 0.005) {
-              best = mid;
+            if (this.mainLineEntries[mid].line.time <= t + 0.005) {
+              bestMainIdx = mid;
               lo = mid + 1;
             } else {
               hi = mid - 1;
             }
           }
 
-          if (best < 0) return [];
+          if (bestMainIdx < 0) return [];
 
-          const line = this.lines[best];
+          const entry = this.mainLineEntries[bestMainIdx];
+          const line = entry.line;
           const gap =
             (this.currentSong && Number(this.currentSong.instrumentalGapSec)) ||
             CONFIG.instrumentalGapSec ||
@@ -5191,32 +5302,115 @@
               : line.time + (line.vocalSpan || 2.0);
 
           if (t - endT > gap) return [];
-
-          const active = [best];
-          for (let i = best - 1; i >= 0; i -= 1) {
-            if (Math.abs(this.lines[i].time - line.time) <= eps) {
-              active.unshift(i);
-            } else {
-              break;
-            }
-          }
-          return active;
+          return [bestMainIdx];
         },
 
-        applyVerseStates(activeIndices, effectiveTime = 0) {
-          const stateKey = activeIndices.join(",");
-          const hasActive = activeIndices.length > 0;
-          const minA = hasActive ? activeIndices[0] : 9999;
-          const maxA = hasActive ? activeIndices[activeIndices.length - 1] : -1;
+        getActiveAdlibs(effectiveTime) {
+          if (!this.adlibLineEntries.length) return [];
+          const t = Number(effectiveTime) || 0;
+          const active = [];
+          for (let i = 0; i < this.adlibLineEntries.length; i += 1) {
+            const item = this.adlibLineEntries[i];
+            const line = item.line;
+            const startT = Number(line.time) || 0;
+            const endT =
+              typeof line.endTime === "number" && line.endTime > startT
+                ? line.endTime
+                : startT + Math.max(0.9, Number(line.vocalSpan) || 1.5);
+            if (t >= startT - 0.005 && t <= endT + 0.25) {
+              active.push(item);
+            }
+          }
+          return active.slice(-2);
+        },
+
+        syncBottomAdlibs(effectiveTime) {
+          if (!adlibBottomDock) return;
+          if (this.tagMode) {
+            adlibBottomDock.classList.remove("is-visible");
+            if (this.lastAdlibKey !== "") {
+              this.lastAdlibKey = "";
+              adlibBottomDock.replaceChildren();
+            }
+            return;
+          }
+
+          const activeAdlibs = this.getActiveAdlibs(effectiveTime);
+          if (!activeAdlibs.length) {
+            adlibBottomDock.classList.remove("is-visible");
+            if (this.lastAdlibKey !== "") {
+              this.lastAdlibKey = "";
+              adlibBottomDock.replaceChildren();
+            }
+            return;
+          }
+
+          const keyStr = activeAdlibs.map((a) => a.lineIdx).join(",");
+          if (keyStr !== this.lastAdlibKey) {
+            this.lastAdlibKey = keyStr;
+            const frag = document.createDocumentFragment();
+            for (let i = 0; i < activeAdlibs.length; i += 1) {
+              const item = activeAdlibs[i];
+              const line = item.line;
+              const pal = line.palette || getArtistPalette(line.artist, item.lineIdx);
+
+              const row = document.createElement("div");
+              row.className = "adlib-dock-item";
+              row.dataset.adlibLineIdx = String(item.lineIdx);
+              row.style.setProperty("--line-mid", pal.mid);
+              row.style.setProperty("--line-sung", pal.sung);
+              row.style.setProperty("--line-glow", pal.glow || pal.dim);
+
+              const span = document.createElement("span");
+              span.className = "adlib-dock-text";
+              span.textContent = line.text;
+
+              row.appendChild(span);
+              frag.appendChild(row);
+            }
+            adlibBottomDock.replaceChildren(frag);
+            adlibBottomDock.classList.add("is-visible");
+          }
+
+          const rows = adlibBottomDock.children;
+          for (let i = 0; i < activeAdlibs.length; i += 1) {
+            const row = rows[i];
+            const line = activeAdlibs[i].line;
+            if (!row || !line) continue;
+            const spanDur = Math.max(
+              0.25,
+              Number(line.vocalSpan) ||
+                Number(line.endTime) - Number(line.time) ||
+                1.2,
+            );
+            const prog = Math.max(
+              0,
+              Math.min(1, (effectiveTime - Number(line.time || 0)) / spanDur),
+            );
+            row.style.setProperty(
+              "--lyric-sweep",
+              `${Math.min(100, prog * 108).toFixed(1)}%`,
+            );
+          }
+        },
+
+        applyVerseStates(activeMainIndices, effectiveTime = 0) {
+          const stateKey = activeMainIndices.join(",");
+          const hasActive = activeMainIndices.length > 0;
+          const minA = hasActive ? activeMainIndices[0] : 9999;
+          const maxA = hasActive
+            ? activeMainIndices[activeMainIndices.length - 1]
+            : -1;
 
           if (stateKey !== this.lastStateKey) {
             this.lastStateKey = stateKey;
-            for (let i = 0; i < this.lineEls.length; i += 1) {
-              const el = this.lineEls[i];
-              const line = this.lines[i];
+            for (let i = 0; i < this.mainLineEntries.length; i += 1) {
+              const entry = this.mainLineEntries[i];
+              const el = entry.el;
+              const line = entry.line;
               let isActive = false;
-              for (let a = 0; a < activeIndices.length; a += 1) {
-                if (activeIndices[a] === i) {
+              for (let a = 0; a < activeMainIndices.length; a += 1) {
+                if (activeMainIndices[a] === i) {
                   isActive = true;
                   break;
                 }
@@ -5252,11 +5446,11 @@
             }
           }
 
-          for (let a = 0; a < activeIndices.length; a += 1) {
-            const idx = activeIndices[a];
-            const el = this.lineEls[idx];
-            const line = this.lines[idx];
-            if (!el || !line) continue;
+          for (let a = 0; a < activeMainIndices.length; a += 1) {
+            const mIdx = activeMainIndices[a];
+            const entry = this.mainLineEntries[mIdx];
+            if (!entry) continue;
+            const { el, line } = entry;
             const span = Math.max(
               0.3,
               Number(line.vocalSpan) ||
@@ -5277,24 +5471,30 @@
             );
           }
 
-          const primaryLine = hasActive ? this.lines[activeIndices[0]] : null;
+          const activeAdlibs = this.getActiveAdlibs(effectiveTime);
+          const primaryLine =
+            activeAdlibs.length > 0
+              ? activeAdlibs[activeAdlibs.length - 1].line
+              : hasActive
+                ? this.mainLineEntries[activeMainIndices[0]].line
+                : null;
           const speakingArtist =
             (primaryLine && primaryLine.artist) ||
             getRosterForSong(this.currentSong, this.currentKey)[0] ||
             "";
           this.highlightLegendArtist(speakingArtist);
-          this.prevActiveIndices = activeIndices.slice();
+          this.prevActiveIndices = activeMainIndices.slice();
         },
 
         cacheLineMetrics() {
-          this.lineOffsets = this.lineEls.map((el) => ({
-            top: el.offsetTop,
-            height: el.offsetHeight || 40,
+          this.lineOffsets = this.mainLineEntries.map((entry) => ({
+            top: entry.el.offsetTop,
+            height: entry.el.offsetHeight || 40,
           }));
         },
 
-        queueCenterScroll(activeIndices, snap = false, effectiveTime = 0) {
-          if (this.tagMode || !this.autoLock || !activeIndices.length) return;
+        queueCenterScroll(activeMainIndices, snap = false, effectiveTime = 0) {
+          if (this.tagMode || !this.autoLock || !activeMainIndices.length) return;
 
           const nowMs = performance.now();
           if (
@@ -5306,12 +5506,12 @@
             return;
           }
 
-          if (this.lineOffsets.length !== this.lineEls.length) {
+          if (this.lineOffsets.length !== this.mainLineEntries.length) {
             this.cacheLineMetrics();
           }
 
-          const firstIdx = activeIndices[0];
-          const lastIdx = activeIndices[activeIndices.length - 1];
+          const firstIdx = activeMainIndices[0];
+          const lastIdx = activeMainIndices[activeMainIndices.length - 1];
           const firstMeta = this.lineOffsets[firstIdx];
           const lastMeta = this.lineOffsets[lastIdx];
           if (!firstMeta || !lastMeta) return;
@@ -5379,12 +5579,20 @@
           if (token !== this.token) return;
           const prevScroll = lyricsBox.scrollTop;
           this.lines = lines;
+          this.mainLineEntries = [];
+          this.adlibLineEntries = [];
           this.lineEls = [];
           this.lineOffsets = [];
           this.prevActiveIndices = [];
           this.lastStateKey = "";
+          this.lastAdlibKey = "";
           this.hasTargetScroll = false;
           this.lastCenteredAnchor = -1;
+
+          if (adlibBottomDock) {
+            adlibBottomDock.classList.remove("is-visible");
+            adlibBottomDock.replaceChildren();
+          }
 
           if (!lines.length) {
             const empty = document.createElement("p");
@@ -5398,11 +5606,14 @@
           const frag = document.createDocumentFragment();
 
           lines.forEach((line, index) => {
+            if (line.isAdlib) {
+              this.adlibLineEntries.push({ lineIdx: index, line });
+              return;
+            }
+
             const pal = line.palette || getArtistPalette(line.artist, index);
             const el = document.createElement("p");
-            el.className = line.isAdlibStack
-              ? "lyric-line is-adlib-stack"
-              : "lyric-line";
+            el.className = "lyric-line";
             if (line.isTagHit) {
               el.classList.add("is-tag-hit");
             }
@@ -5445,6 +5656,7 @@
                 const offset = Number(this.activeOffsetSec || 0);
                 const seekTarget = Math.max(0, line.time + offset);
                 this.lastStateKey = "";
+                this.lastAdlibKey = "";
                 this.lastAudioSampleTime = -1;
                 this.interpolatedTimeSec = seekTarget;
                 songPlayer.currentTime = seekTarget;
@@ -5459,6 +5671,12 @@
             el.dataset.index = String(index);
             frag.appendChild(el);
             this.lineEls.push(el);
+            this.mainLineEntries.push({
+              lineIdx: index,
+              mainIdx: this.mainLineEntries.length,
+              line,
+              el,
+            });
           });
 
           lyricsBox.replaceChildren(frag);
@@ -5531,7 +5749,7 @@
           const lookupArtist =
             song.lyricArtist || splitSongArtists(song)[0] || song.artist || "";
           const offsetTag = Number(song.lyricOffsetSec || 0).toFixed(3);
-          const cacheKey = `v6::${songKey}::${song.artist}::${song.title}::${offsetTag}`;
+          const cacheKey = `v7::${songKey}::${song.artist}::${song.title}::${offsetTag}`;
 
           if (this.cache.has(cacheKey)) {
             const cached = this.cache.get(cacheKey);
@@ -5551,7 +5769,7 @@
                 endTime: 2.0,
                 text: "Loading lyrics…",
                 vocalSpan: 2.0,
-                isAdlibStack: false,
+                isAdlib: false,
               },
             ],
             false,
@@ -5666,7 +5884,7 @@
                     text,
                     vocalSpan: step,
                     syllables: syl,
-                    isAdlibStack: false,
+                    isAdlib: false,
                   };
                   cursorSec += step;
                   return lineObj;
@@ -5701,17 +5919,18 @@
             0,
             t + (CONFIG.lyricLeadInSec || 0) - offset,
           );
-          const activeIndices = this.getActiveIndices(effectiveTime);
+          const activeMainIndices = this.getActiveIndices(effectiveTime);
 
-          this.applyVerseStates(activeIndices, effectiveTime);
+          this.applyVerseStates(activeMainIndices, effectiveTime);
+          this.syncBottomAdlibs(effectiveTime);
 
           if (
             !this.tagMode &&
-            activeIndices.length > 0 &&
+            activeMainIndices.length > 0 &&
             this.autoLock &&
             Date.now() > this.manualScrollUntil
           ) {
-            this.queueCenterScroll(activeIndices, snap, effectiveTime);
+            this.queueCenterScroll(activeMainIndices, snap, effectiveTime);
           }
         },
 
@@ -5828,6 +6047,8 @@
             tagmodeBtn.classList.toggle("is-active", this.tagMode);
             tagmodeBtn.setAttribute("aria-pressed", String(this.tagMode));
             lyricsBox.classList.toggle("is-tag-mode", this.tagMode);
+            this.lastAdlibKey = "";
+            this.syncBottomAdlibs(this.getExactTime());
             if (this.tagMode) {
               this.hasTargetScroll = false;
               showToast("Tag mode ON — tap any lyric line to assign artist");
@@ -5923,6 +6144,7 @@
 
           songPlayer.addEventListener("seeked", () => {
             this.lastStateKey = "";
+            this.lastAdlibKey = "";
             this.lastAudioSampleTime = -1;
             this.interpolatedTimeSec = this.getExactTime();
             this.lastSec = -1;
@@ -6428,315 +6650,343 @@
               {
                 cache: "no-store",
                 headers: { Accept: "application/json" },
-                signal: createTimeoutSignal(2500),
+                signal: createTimeoutSignal(6000),
               },
             );
-            if (!response.ok) throw new Error("Lanyard HTTP error");
+            if (!response.ok) throw new Error(`Lanyard ${response.status}`);
             const payload = await response.json();
             if (!payload.success || !payload.data)
-              throw new Error("Invalid Lanyard payload");
+              throw new Error("Invalid presence payload");
             this.apply(payload.data);
           } catch {
             if (!this.connected) {
               renderStatusBadgeIcon(dot, "offline");
-              dot.title = "Discord status unavailable";
-              statusText.textContent = "Discord presence unavailable";
+              statusText.textContent = "Offline";
             }
           } finally {
             this.syncInFlight = false;
           }
         },
 
-        clearTimers() {
+        clearSocketTimers() {
           clearInterval(this.heartbeatTimer);
-          this.heartbeatTimer = null;
           clearTimeout(this.reconnectTimer);
+          this.heartbeatTimer = null;
           this.reconnectTimer = null;
-        },
-
-        closeSocket() {
-          this.clearTimers();
-          if (this.ws) {
-            try {
-              this.ws.close();
-            } catch {}
-            this.ws = null;
-          }
-          this.connected = false;
         },
 
         scheduleReconnect() {
           if (document.hidden) return;
           clearTimeout(this.reconnectTimer);
-          const jitter = Math.random() * 120;
           const delay = Math.min(
-            2400,
-            300 * Math.pow(1.35, this.reconnectAttempt) + jitter,
+            30000,
+            1000 * Math.pow(1.6, this.reconnectAttempt),
           );
           this.reconnectAttempt += 1;
           this.reconnectTimer = setTimeout(() => {
             this.startSocket();
+            this.syncRest();
           }, delay);
         },
 
         startSocket() {
+          if (document.hidden || typeof WebSocket === "undefined") return;
           if (
-            document.hidden ||
-            typeof WebSocket === "undefined" ||
-            (this.ws &&
-              (this.ws.readyState === WebSocket.OPEN ||
-                this.ws.readyState === WebSocket.CONNECTING))
+            this.ws &&
+            (this.ws.readyState === WebSocket.OPEN ||
+              this.ws.readyState === WebSocket.CONNECTING)
           ) {
             return;
           }
-
-          this.clearTimers();
-
+          this.clearSocketTimers();
           try {
-            const socket = new WebSocket(LANYARD_SOCKET);
-            this.ws = socket;
+            const ws = new WebSocket(LANYARD_SOCKET);
+            this.ws = ws;
 
-            socket.addEventListener("open", () => {
+            ws.addEventListener("open", () => {
+              this.connected = true;
               this.reconnectAttempt = 0;
+              this.lastMessageMs = Date.now();
+              ws.send(
+                JSON.stringify({
+                  op: 2,
+                  subscribe_to_id: CONFIG.discordId,
+                }),
+              );
             });
 
-            socket.addEventListener("message", (event) => {
-              let msg = null;
+            ws.addEventListener("message", (event) => {
+              this.lastMessageMs = Date.now();
+              let packet = null;
               try {
-                msg = JSON.parse(event.data);
+                packet = JSON.parse(event.data);
               } catch {
                 return;
               }
-              if (!msg || typeof msg.op !== "number") return;
+              if (!packet || typeof packet !== "object") return;
 
-              if (msg.op === 1) {
-                const interval =
-                  msg.d && typeof msg.d.heartbeat_interval === "number"
-                    ? msg.d.heartbeat_interval
-                    : 15000;
-
-                socket.send(
-                  JSON.stringify({
-                    op: 2,
-                    d: { subscribe_to_id: CONFIG.discordId },
-                  }),
+              if (packet.op === 1 && packet.d && packet.d.heartbeat_interval) {
+                const interval = Math.max(
+                  10000,
+                  Number(packet.d.heartbeat_interval) || 30000,
                 );
-
                 clearInterval(this.heartbeatTimer);
                 this.heartbeatTimer = setInterval(() => {
-                  if (socket.readyState === WebSocket.OPEN) {
-                    socket.send(JSON.stringify({ op: 3 }));
+                  if (ws.readyState === WebSocket.OPEN) {
+                    ws.send(JSON.stringify({ op: 3 }));
                   }
                 }, interval);
-              } else if (msg.op === 0) {
-                this.connected = true;
-                if (msg.t === "INIT_STATE" || msg.t === "PRESENCE_UPDATE") {
-                  this.apply(msg.d);
-                }
+              } else if (packet.op === 0 && packet.d) {
+                this.apply(packet.d);
               }
             });
 
-            socket.addEventListener("close", () => {
+            ws.addEventListener("close", () => {
               this.connected = false;
-              clearInterval(this.heartbeatTimer);
-              this.heartbeatTimer = null;
-              if (this.ws === socket) this.ws = null;
-              if (!document.hidden) {
-                this.syncRest();
-                this.scheduleReconnect();
-              }
+              this.clearSocketTimers();
+              if (this.ws === ws) this.ws = null;
+              this.scheduleReconnect();
             });
 
-            socket.addEventListener("error", () => {
+            ws.addEventListener("error", () => {
               this.connected = false;
+              try {
+                ws.close();
+              } catch {}
             });
           } catch {
             this.connected = false;
             this.scheduleReconnect();
           }
         },
+
+        stopSocket() {
+          this.connected = false;
+          this.clearSocketTimers();
+          if (this.ws) {
+            try {
+              this.ws.close();
+            } catch {}
+            this.ws = null;
+          }
+        },
       };
 
       const FriendsPresence = {
+        syncInFlight: false,
+
         applyFriend(idx, friend, data) {
-          const dot = $(`friend-presence-${idx}`);
-          const av = $(`friend-avatar-${idx}`);
-          const frameImg = $(`friend-decoration-${idx}`);
-          const nameEl = $(`friend-name-${idx}`);
-          const statusEl = $(`friend-status-${idx}`);
-          if (!dot || !av || !statusEl) return;
+          const dot = $(`friend-presence-${idx}`),
+            title = $(`friend-name-${idx}`),
+            sub = $(`friend-status-${idx}`),
+            av = $(`friend-avatar-${idx}`),
+            frame = $(`friend-decoration-${idx}`);
+          if (!dot || !title || !sub || !av) return;
+
+          if (!data) {
+            renderStatusBadgeIcon(dot, "offline");
+            sub.textContent = "Offline";
+            return;
+          }
 
           const status = ["online", "idle", "dnd", "offline"].includes(
-            data && data.discord_status,
+            data.discord_status,
           )
             ? data.discord_status
             : "offline";
-
           renderStatusBadgeIcon(dot, status);
 
-          const user = (data && data.discord_user) || {};
-          if (nameEl && (user.global_name || user.username)) {
-            nameEl.textContent = user.global_name || user.username;
+          const user = data.discord_user || {};
+          const displayName =
+            user.global_name ||
+            user.display_name ||
+            user.username ||
+            friend.name ||
+            "Circle Member";
+          if (title.textContent !== displayName) {
+            title.textContent = displayName;
           }
 
-          if (user.avatar && friend.id) {
+          if (user.id && user.avatar) {
             const ext = user.avatar.startsWith("a_") ? "gif" : "png";
-            const url = `${DISCORD_CDN}/avatars/${friend.id}/${user.avatar}.${ext}?size=128`;
+            const url = `${DISCORD_CDN}/avatars/${user.id}/${user.avatar}.${ext}?size=128`;
             if (av.style.backgroundImage !== `url("${url}")`) {
               av.style.backgroundImage = `url("${url}")`;
               av.textContent = "";
             }
+          } else {
+            av.style.backgroundImage = "";
+            av.textContent = displayName.slice(0, 1).toUpperCase();
           }
 
-          if (frameImg) {
-            const decoration =
-              user.avatar_decoration_data && user.avatar_decoration_data.asset;
+          const decoration =
+            user.avatar_decoration_data && user.avatar_decoration_data.asset;
+          if (frame) {
             if (decoration) {
               const nextSrc = `${DISCORD_CDN}/avatar-decoration-presets/${decoration}.png?size=128`;
-              if (frameImg.src !== nextSrc) {
-                frameImg.onerror = () => {
-                  frameImg.hidden = true;
+              if (frame.src !== nextSrc) {
+                frame.onerror = () => {
+                  frame.hidden = true;
                 };
-                frameImg.src = nextSrc;
+                frame.src = nextSrc;
               }
-              frameImg.hidden = false;
+              frame.hidden = false;
             } else {
-              frameImg.hidden = true;
+              frame.hidden = true;
             }
           }
 
-          const activities = Array.isArray(data && data.activities)
+          const activities = Array.isArray(data.activities)
             ? data.activities
             : [];
-          const game = activities.find((a) => a.type === 0);
           const custom = activities.find((a) => a.type === 4);
+          const game = activities.find((a) => a.type === 0);
 
-          let line = status.charAt(0).toUpperCase() + status.slice(1);
-          if (game && game.name) {
-            line = `Playing ${game.name}`;
+          let msg =
+            status === "dnd"
+              ? "Do Not Disturb"
+              : status.charAt(0).toUpperCase() + status.slice(1);
+          if (data.listening_to_spotify && data.spotify) {
+            msg = `Listening to ${data.spotify.song} — ${data.spotify.artist}`;
+          } else if (game) {
+            msg = `Playing ${game.name}`;
           } else if (custom && custom.state) {
-            line = custom.emoji?.name
+            msg = custom.emoji?.name
               ? `${custom.emoji.name} ${custom.state}`
               : custom.state;
           }
-          statusEl.textContent = line;
+          if (sub.textContent !== msg) {
+            sub.textContent = msg;
+          }
         },
 
         async syncAll() {
-          const friends = Array.isArray(CONFIG.friends) ? CONFIG.friends : [];
-          await Promise.allSettled(
-            friends.map(async (friend, i) => {
-              if (!friend || !friend.id) return;
-              const res = await fetch(
-                `${LANYARD_API}${encodeURIComponent(friend.id)}?t=${Date.now()}`,
-                {
-                  cache: "no-store",
-                  headers: { Accept: "application/json" },
-                  signal: createTimeoutSignal(2500),
-                },
-              );
-              if (!res.ok) return;
-              const payload = await res.json();
-              if (payload.success && payload.data) {
-                this.applyFriend(i, friend, payload.data);
-              }
-            }),
-          );
+          if (this.syncInFlight) return;
+          const list = Array.isArray(CONFIG.friends) ? CONFIG.friends : [];
+          if (!list.length) return;
+          this.syncInFlight = true;
+
+          try {
+            await Promise.all(
+              list.map(async (friend, idx) => {
+                if (!friend || !friend.id) {
+                  this.applyFriend(idx, friend, null);
+                  return;
+                }
+                try {
+                  const res = await fetch(
+                    `${LANYARD_API}${encodeURIComponent(friend.id)}?t=${Date.now()}`,
+                    {
+                      cache: "no-store",
+                      headers: { Accept: "application/json" },
+                      signal: createTimeoutSignal(6000),
+                    },
+                  );
+                  if (!res.ok) throw new Error("Friend fetch failed");
+                  const payload = await res.json();
+                  if (!payload.success || !payload.data)
+                    throw new Error("Bad friend data");
+                  this.applyFriend(idx, friend, payload.data);
+                } catch {
+                  this.applyFriend(idx, friend, null);
+                }
+              }),
+            );
+          } finally {
+            this.syncInFlight = false;
+          }
         },
       };
 
-      renderStatusBadgeIcon($("main-presence"), "offline");
+      const COUNTER_API = buildUrl(["api", "counterapi", "dev"], "/v1/");
+      let viewsInFlight = false,
+        viewsLoaded = false;
 
-      async function loadVisitCount(forceReadOnly = false) {
-        const output = $("views"),
-          seenKey = "mrleadoxy_counter_seen_v2",
-          cacheKey = "mrleadoxy_counter_last_v2";
-
-        let seen = false,
-          cached = null;
-        try {
-          seen = forceReadOnly || localStorage.getItem(seenKey) === "1";
-          cached = localStorage.getItem(cacheKey);
-        } catch {}
-
-        if (cached && /^\d+$/.test(cached))
-          output.textContent = Number(cached).toLocaleString();
-
-        const endpoint = seen ? "get" : "hit",
-          counterApi = buildUrl(
-            ["api", "counterapi", "dev"],
-            `/v1/${encodeURIComponent(CONFIG.counterNamespace)}/${encodeURIComponent(CONFIG.counterKey)}/${endpoint}`,
-          );
-
-        try {
-          const response = await fetch(`${counterApi}?t=${Date.now()}`, {
-            cache: "no-store",
-            headers: { Accept: "application/json" },
-            signal: createTimeoutSignal(2500),
-          });
-          if (!response.ok) throw new Error("Counter unavailable");
-          const payload = await response.json(),
-            value =
-              payload.value ??
-              payload.count ??
-              payload.total ??
-              payload.visits ??
-              (payload.data && (payload.data.value ?? payload.data.count));
-          if (typeof value === "number" && Number.isFinite(value)) {
-            output.textContent = Math.floor(value).toLocaleString();
-            try {
-              localStorage.setItem(cacheKey, String(Math.floor(value)));
-              if (!forceReadOnly) {
-                localStorage.setItem(seenKey, "1");
-              }
-            } catch {}
-          }
-        } catch {
-          if (!cached) output.textContent = "—";
+      function setViews(value) {
+        if (typeof value === "number" && Number.isFinite(value)) {
+          $("views").textContent = value.toLocaleString();
+          viewsLoaded = true;
+        } else if (!viewsLoaded) {
+          $("views").textContent = "—";
         }
       }
-      loadVisitCount(true);
+
+      async function loadVisitCount(increment = false) {
+        if (viewsInFlight) return;
+        viewsInFlight = true;
+        const base = `${COUNTER_API}${encodeURIComponent(CONFIG.counterNamespace)}/${encodeURIComponent(CONFIG.counterKey)}`;
+        try {
+          let response = await fetch(
+            increment ? `${base}/up?t=${Date.now()}` : `${base}?t=${Date.now()}`,
+            { cache: "no-store", signal: createTimeoutSignal(6000) },
+          );
+          if (!response.ok && increment) {
+            response = await fetch(`${base}?t=${Date.now()}`, {
+              cache: "no-store",
+              signal: createTimeoutSignal(6000),
+            });
+          }
+          if (!response.ok) throw new Error(`Counter ${response.status}`);
+          const payload = await response.json();
+          const count = Number(payload.count);
+          if (!Number.isFinite(count)) throw new Error("Invalid count");
+          setViews(count);
+        } catch {
+          setViews(null);
+        } finally {
+          viewsInFlight = false;
+        }
+      }
+
+      const presenceSyncIntervalId = setInterval(() => {
+        if (document.hidden || !hasEntered) return;
+        PresenceController.syncRest();
+        FriendsPresence.syncAll();
+        refreshServersInfo();
+      }, 60000);
 
       document.addEventListener("visibilitychange", () => {
-        const hidden = document.hidden;
-        document.body.classList.toggle("is-hidden-tab", hidden);
-        if (hidden) {
+        document.body.classList.toggle("is-hidden-tab", document.hidden);
+        if (document.hidden) {
           stopEmbersLoop();
           MusicEngine.stopLoop();
           MusicEngine.releaseMusicWakeLock();
-          PresenceController.closeSocket();
+          PresenceController.stopSocket();
           if (bgVideo) bgVideo.pause();
         } else {
-          window.scrollTo(0, 0);
-          setActiveCardState(currentSectionId, 0);
+          if (!hasEntered) return;
           startEmbersLoop();
-          if (hasEntered) {
-            PresenceController.startSocket();
-            PresenceController.syncRest();
-            FriendsPresence.syncAll();
-            refreshServersInfo();
-            if (bgVideo && bgVideo.style.display !== "none") {
-              bgVideo.play().catch(() => {});
-            }
-          }
-          if (MusicEngine.isCurrentlyPlaying()) {
+          if (
+            currentSectionId === "music-section" &&
+            MusicEngine.isCurrentlyPlaying()
+          ) {
             MusicEngine.lastAudioSampleTime = -1;
             MusicEngine.syncLyrics(true, MusicEngine.getExactTime());
             MusicEngine.startLoop();
             MusicEngine.requestMusicWakeLock();
           }
+          PresenceController.startSocket();
+          PresenceController.syncRest();
+          FriendsPresence.syncAll();
+          refreshServersInfo();
+          if (bgVideo && bgVideo.style.display !== "none") {
+            bgVideo.play().catch(() => {});
+          }
         }
       });
 
-      window.addEventListener("beforeunload", () => {
-        clearInterval(clockIntervalId);
-        clearTimeout(nameTimerId);
-        clearInterval(bioIntervalId);
-        clearTimeout(bioFadeTimerId);
+      window.addEventListener("pagehide", () => {
         stopEmbersLoop();
         MusicEngine.stopLoop();
         MusicEngine.releaseMusicWakeLock();
-        PresenceController.closeSocket();
+        PresenceController.stopSocket();
+        clearInterval(clockIntervalId);
+        clearInterval(presenceSyncIntervalId);
+        clearInterval(bioIntervalId);
+        clearTimeout(bioFadeTimerId);
+        clearTimeout(nameTimerId);
+        clearTimeout(resizeTimer);
+        clearTimeout(MusicEngine.manualScrollTimer);
       });
     </script>
   </body>
