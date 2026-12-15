@@ -1970,9 +1970,9 @@
         transform-origin: center center;
         transform: translate3d(0, 0, 0) scale(var(--line-scale));
         transition:
-          opacity 80ms var(--ease-smooth),
-          transform 80ms var(--ease-smooth),
-          color 80ms var(--ease-smooth);
+          opacity 60ms var(--ease-smooth),
+          transform 60ms var(--ease-smooth),
+          color 60ms var(--ease-smooth);
         cursor: pointer;
         user-select: none;
       }
@@ -2674,7 +2674,7 @@
         return FALLBACK_ARTIST_PALETTES[safeIdx % FALLBACK_ARTIST_PALETTES.length];
       }
 
-      const SCROLL_SMOOTH_RATE = 10;
+      const SCROLL_SMOOTH_RATE = 18;
 
       const CONFIG = {
         siteUrl: "https://mrleadoxy.com/",
@@ -2689,7 +2689,7 @@
         counterNamespace: "mrleadoxy-com",
         counterKey: "visits",
         lyricLeadInSec: 0,
-        instrumentalGapSec: 0.65,
+        instrumentalGapSec: 1.4,
         simultaneousAdlibEps: 0.06,
         playbackRates: [1.0, 1.15, 0.85],
         socials: [
@@ -2902,7 +2902,7 @@
         reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
       const OVERRIDE_STORAGE_KEY = "mrleadoxy_artist_overrides_v1";
-      const LYRIC_CACHE_STORAGE_KEY = "mrleadoxy_verse_cache_v3";
+      const LYRIC_CACHE_STORAGE_KEY = "mrleadoxy_verse_cache_v4";
 
       function safeReadJson(key, fallback) {
         try {
@@ -3973,7 +3973,7 @@
         if (!cacheKey || !entry || !Array.isArray(entry.lines)) return;
         persistentLyricCache[cacheKey] = {
           synced: Boolean(entry.synced),
-          lines: entry.lines.slice(0, 320).map((l) => ({
+          lines: entry.lines.slice(0, 400).map((l) => ({
             time: l.time,
             endTime: l.endTime,
             text: l.text,
@@ -4101,7 +4101,6 @@
         lastPct: -1,
         lastTimePillText: "",
         lastCenteredAnchor: -1,
-        lastScrollQueueMs: 0,
         lastStateKey: "",
         activeOffsetSec: 0,
 
@@ -4510,12 +4509,12 @@
 
             const isTagHit = isProducerTagLine(cleanText);
             const lineSpan = Math.max(
-              0.3,
+              0.35,
               typeof line.endTime === "number" && line.endTime > line.time
                 ? line.endTime - line.time
-                : line.vocalSpan || 1.1,
+                : line.vocalSpan || 1.2,
             );
-            const vocalSpan = isTagHit ? 0.2 : lineSpan;
+            const vocalSpan = isTagHit ? 0.25 : lineSpan;
 
             return {
               ...line,
@@ -4575,14 +4574,14 @@
               item.text.split(/\s+/).filter(Boolean).length,
             );
             const naturalSpan = Math.max(
-              0.55,
-              Math.min(2.1, wordCount * 0.17 + 0.18),
+              0.7,
+              Math.min(2.6, wordCount * 0.2 + 0.25),
             );
             const endTime =
               nextTime != null
                 ? Math.min(
                     item.time + naturalSpan,
-                    Math.max(item.time + 0.25, nextTime - 0.04),
+                    Math.max(item.time + 0.35, nextTime - 0.02),
                   )
                 : item.time + naturalSpan;
 
@@ -4593,7 +4592,7 @@
               time: item.time,
               endTime,
               text: item.text,
-              vocalSpan: Math.max(0.25, endTime - item.time),
+              vocalSpan: Math.max(0.35, endTime - item.time),
               isAdlibStack,
             };
           });
@@ -4861,7 +4860,6 @@
           this.clearManualScroll();
           this.hasTargetScroll = false;
           this.lastCenteredAnchor = -1;
-          this.lastScrollQueueMs = 0;
           this.lastStateKey = "";
           this.lastSec = -1;
           this.lastPct = -1;
@@ -4887,7 +4885,7 @@
 
         markManualScroll() {
           this.hasTargetScroll = false;
-          this.manualScrollUntil = Date.now() + 500;
+          this.manualScrollUntil = Date.now() + 800;
           lyricsBox.classList.add("is-user-scrolling");
           clearTimeout(this.manualScrollTimer);
           this.manualScrollTimer = setTimeout(() => {
@@ -4896,7 +4894,7 @@
             if (this.autoLock && !this.tagMode) {
               this.syncLyrics(true, this.getExactTime());
             }
-          }, 500);
+          }, 800);
         },
 
         clearManualScroll() {
@@ -4909,8 +4907,13 @@
           if (!this.lines.length) return [];
 
           const probeTime = effectiveTime;
-          if (this.lines[0].time == null || probeTime < this.lines[0].time)
+          const firstTime = this.lines[0].time;
+          if (firstTime == null) return [];
+
+          // Before the very first lyric line, keep line 0 poised as upcoming
+          if (probeTime < firstTime) {
             return [];
+          }
 
           const eps = CONFIG.simultaneousAdlibEps || 0.06;
           let lo = 0;
@@ -4927,29 +4930,37 @@
             }
           }
 
-          const anchorLine = this.lines[anchor];
-          const gapThreshold =
-            (this.currentSong && this.currentSong.instrumentalGapSec) ||
-            CONFIG.instrumentalGapSec ||
-            0.65;
-          const anchorEnd =
-            typeof anchorLine.endTime === "number" &&
-            anchorLine.endTime > anchorLine.time
-              ? anchorLine.endTime
-              : anchorLine.time + (anchorLine.vocalSpan || 1.1);
-
-          if (probeTime - anchorEnd > gapThreshold) {
-            return [];
-          }
-
           const active = [anchor];
           for (let i = anchor - 1; i >= 0; i -= 1) {
-            if (Math.abs(this.lines[i].time - anchorLine.time) <= eps) {
+            if (Math.abs(this.lines[i].time - this.lines[anchor].time) <= eps) {
               active.unshift(i);
             } else {
               break;
             }
           }
+
+          // Only drop active highlight during long instrumental breaks before a future line
+          const gapThreshold =
+            (this.currentSong && this.currentSong.instrumentalGapSec) ||
+            CONFIG.instrumentalGapSec ||
+            1.4;
+          const nextLine =
+            anchor + 1 < this.lines.length ? this.lines[anchor + 1] : null;
+          const anchorEnd =
+            typeof this.lines[anchor].endTime === "number" &&
+            this.lines[anchor].endTime > this.lines[anchor].time
+              ? this.lines[anchor].endTime
+              : this.lines[anchor].time + (this.lines[anchor].vocalSpan || 1.2);
+
+          if (
+            nextLine &&
+            nextLine.time - anchorEnd > gapThreshold &&
+            probeTime > anchorEnd + 0.65 &&
+            probeTime < nextLine.time - 0.15
+          ) {
+            return [];
+          }
+
           return active;
         },
 
@@ -5012,16 +5023,6 @@
         queueCenterScroll(activeIndices, snap = false) {
           if (this.tagMode || !this.autoLock || !activeIndices.length) return;
 
-          const nowMs = performance.now();
-          if (
-            !snap &&
-            !reducedMotion &&
-            this.hasTargetScroll &&
-            nowMs - this.lastScrollQueueMs < 180
-          ) {
-            return;
-          }
-
           if (this.lineOffsets.length !== this.lineEls.length) {
             this.cacheLineMetrics();
           }
@@ -5047,14 +5048,13 @@
           if (
             !snap &&
             this.hasTargetScroll &&
-            Math.abs(this.targetScrollTop - nextTop) < 2
+            Math.abs(this.targetScrollTop - nextTop) < 1
           ) {
             return;
           }
 
           this.lastCenteredAnchor = activeIndices[0];
           this.targetScrollTop = nextTop;
-          this.lastScrollQueueMs = nowMs;
 
           if (snap || reducedMotion) {
             lyricsBox.scrollTop = this.targetScrollTop;
@@ -5077,11 +5077,11 @@
           const rate =
             (this.currentSong && Number(this.currentSong.scrollRate)) ||
             SCROLL_SMOOTH_RATE;
-          const alpha = Math.min(0.28, 1 - Math.exp(-rate * h));
+          const alpha = Math.min(0.55, 1 - Math.exp(-rate * h));
           const cur = lyricsBox.scrollTop;
           const diff = this.targetScrollTop - cur;
 
-          if (Math.abs(diff) < 0.5) {
+          if (Math.abs(diff) < 0.75) {
             lyricsBox.scrollTop = this.targetScrollTop;
             this.hasTargetScroll = false;
           } else {
@@ -5171,7 +5171,12 @@
           });
 
           lyricsBox.replaceChildren(frag);
-          requestAnimationFrame(() => this.cacheLineMetrics());
+          requestAnimationFrame(() => {
+            this.cacheLineMetrics();
+            if (!this.tagMode) {
+              this.syncLyrics(true, this.getExactTime());
+            }
+          });
 
           if (this.tagMode) {
             lyricsBox.scrollTop = prevScroll;
@@ -5418,6 +5423,8 @@
         onEnterMusicSection(hasEnteredPage) {
           this.inSection = true;
           BassVisualizer.resize();
+          this.cacheLineMetrics();
+          this.syncLyrics(true, this.getExactTime());
           if (!hasEnteredPage) return;
           if (!this.playedThisVisit && !this.pausedByUser) {
             this.playedThisVisit = true;
@@ -5504,6 +5511,7 @@
             speedBtn.textContent = `${rate.toFixed(2).replace(/\.00$/, ".0")}x`;
             speedBtn.classList.toggle("is-active", rate !== 1.0);
             this.lastTimePillText = "";
+            this.lastStateKey = "";
             this.syncLyrics(true, this.getExactTime());
             showToast(`Speed: ${speedBtn.textContent}`);
           });
@@ -5515,6 +5523,7 @@
             if (this.autoLock) {
               this.clearManualScroll();
               this.lastCenteredAnchor = -1;
+              this.cacheLineMetrics();
               this.syncLyrics(true, this.getExactTime());
               showToast("Lyric auto-center locked");
             } else {
@@ -5533,6 +5542,7 @@
               showToast("Tag mode ON — tap any lyric line to assign artist");
             } else {
               this.lastCenteredAnchor = -1;
+              this.cacheLineMetrics();
               this.syncLyrics(true, this.getExactTime());
               showToast("Tag mode OFF");
             }
@@ -5616,15 +5626,14 @@
           });
 
           songPlayer.addEventListener("timeupdate", () => {
-            if (!this.rafId) {
-              this.syncLyrics(false, this.getExactTime());
-            }
+            this.syncLyrics(false, this.getExactTime());
           });
 
           songPlayer.addEventListener("seeked", () => {
             this.lastStateKey = "";
             this.lastSec = -1;
             this.lastPct = -1;
+            this.cacheLineMetrics();
             this.syncLyrics(true, this.getExactTime());
           });
 
@@ -5633,6 +5642,7 @@
             BassVisualizer.connectAudio(songPlayer);
             songPlayer.playbackRate = this.getPlaybackRate();
             this.syncPlayIcon();
+            this.cacheLineMetrics();
             this.syncLyrics(true, this.getExactTime());
             this.startLoop();
             this.requestMusicWakeLock();
@@ -6464,6 +6474,7 @@
             bgVideo.play().catch(() => {});
           }
           if (MusicEngine.inSection && MusicEngine.isCurrentlyPlaying()) {
+            MusicEngine.cacheLineMetrics();
             MusicEngine.syncLyrics(true, MusicEngine.getExactTime());
             MusicEngine.startLoop();
             MusicEngine.requestMusicWakeLock();
