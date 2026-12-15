@@ -2471,12 +2471,12 @@
         <nav class="socials" aria-label="Social links" id="socials-nav"></nav>
 
         <div class="footer">
-          <div class="view-count" title="Profile views">
+          <div class="view-count" title="Device visit recorded">
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M2 12s3.8-6 10-6 10 6 10 6-3.8 6-10 6-10-6-10-6Z" />
               <circle cx="12" cy="12" r="3" />
             </svg>
-            <span id="views">—</span>
+            <span id="views">1</span>
           </div>
           <span id="local-clock">--:-- EST</span>
         </div>
@@ -2879,9 +2879,7 @@
           "Live Discord Presence",
           "Syncing status & activity in real time",
         ],
-        counterWorkspace: "mrlead-oxys-team-6539",
-        counterName: "MrLeadOxy-Visits",
-        counterApiKey: "Ut_KpuBbi3axAvbtKfoISNNQ5EiN1d5omhdVq5XXrR9",
+        deviceVisitKey: "mrleadoxy_device_visit_v1",
         lyricLeadInSec: 0,
         instrumentalGapSec: 2.2,
         simultaneousAdlibEps: 0.08,
@@ -6323,6 +6321,7 @@
       renderFriendsSection();
       renderSectionNavBars();
       MusicEngine.init();
+      loadDeviceVisitCount(false);
 
       let rafEmber = null;
       let resizeTimer = null;
@@ -6432,7 +6431,7 @@
         PresenceController.syncRest();
         FriendsPresence.syncAll();
         refreshServersInfo();
-        loadVisitCount(true);
+        loadDeviceVisitCount(true);
         if (bgVideo && bgVideo.style.display !== "none") {
           bgVideo.preload = "metadata";
           bgVideo.play().catch(() => {});
@@ -6668,53 +6667,67 @@
         }
       }
 
-      function formatStatusText(data) {
-        const parts = [],
-          activities = data.activities || [],
-          custom = activities.find((a) => a.type === 4);
-        if (custom && custom.state) parts.push(custom.state);
-        if (data.listening_to_spotify && data.spotify)
-          parts.push(`Listening to ${data.spotify.song}`);
-        const game = activities.find((a) => a.type !== 4);
-        if (game && game.name) {
-          parts.push(
-            game.details ? `${game.name} · ${game.details}` : game.name,
-          );
-        }
-        return parts.length
-          ? parts.join(" · ")
-          : `Status: ${data.discord_status || "offline"}`;
-      }
+      function renderDiscordPresence(payload, userId) {
+        if (!payload || typeof payload !== "object") return;
+        const status = payload.discord_status || "offline",
+          user = payload.discord_user || {},
+          activities = Array.isArray(payload.activities)
+            ? payload.activities
+            : [],
+          custom = activities.find((a) => a.type === 4),
+          activeActivity =
+            activities.find((a) => a.type !== 4 && a.name) ||
+            (payload.listening_to_spotify && payload.spotify
+              ? {
+                  name: "Spotify",
+                  details: `${payload.spotify.song} — ${payload.spotify.artist}`,
+                }
+              : null);
 
-      function applyPresence(data) {
-        if (!data) return;
-        const status = data.discord_status || "offline",
-          user = data.discord_user || {},
-          statusText = formatStatusText(data),
-          avatarHash = user.avatar || "",
-          decorationAsset =
-            (user.avatar_decoration_data &&
-              user.avatar_decoration_data.asset) ||
-            "",
-          presenceKey = `${status}|${statusText}|${avatarHash}|${decorationAsset}`;
+        let statusText = STATUS_LABELS[status] || status;
+        if (custom && activeActivity) {
+          statusText = `${custom.state ? `${custom.state} · ` : ""}${activeActivity.name}${activeActivity.details ? `: ${activeActivity.details}` : ""}`;
+        } else if (custom) {
+          statusText = custom.state || custom.name || statusText;
+        } else if (activeActivity) {
+          statusText = `${activeActivity.name}${activeActivity.details ? `: ${activeActivity.details}` : ""}`;
+        }
+
+        const decorationAsset =
+          (user.avatar_decoration_data && user.avatar_decoration_data.asset) ||
+          (typeof user.avatar_decoration === "string"
+            ? user.avatar_decoration
+            : null);
+
+        const presenceKey = JSON.stringify({
+          status,
+          avatar: user.avatar || "",
+          decorationAsset: decorationAsset || "",
+          statusText,
+        });
         if (presenceKey === lastPresenceKey) return;
         lastPresenceKey = presenceKey;
 
-        const label = STATUS_LABELS[status] || "offline";
-        renderStatusBadgeIcon($("main-presence"), status);
-        $("main-presence").title = `Discord status: ${label}`;
-        $("main-presence").setAttribute("aria-label", `Discord status: ${label}`);
+        const presenceEl = $("main-presence");
+        renderStatusBadgeIcon(presenceEl, status);
+        presenceEl.title = `Discord status: ${status}`;
+        presenceEl.setAttribute("aria-label", `Discord status: ${status}`);
         $("discord-status").textContent = statusText;
 
-        const initial = (user.global_name || user.username || "M")
+        const fallback = (
+          user.global_name ||
+          user.username ||
+          CONFIG.displayName ||
+          "M"
+        )
           .slice(0, 1)
           .toUpperCase();
-        const avatarUrl =
-          user.id && avatarHash
-            ? `${DISCORD_CDN}/avatars/${user.id}/${avatarHash}.${avatarHash.startsWith("a_") ? "gif" : "png"}?size=256`
-            : null;
-        setAvatar($("main-avatar"), avatarUrl, initial);
-        setAvatar($("discord-avatar"), avatarUrl, initial);
+        const avatarUrl = user.avatar
+          ? `${DISCORD_CDN}/avatars/${user.id || userId}/${user.avatar}.${user.avatar.startsWith("a_") ? "gif" : "png"}?size=256`
+          : null;
+
+        setAvatar($("main-avatar"), avatarUrl, fallback);
+        setAvatar($("discord-avatar"), avatarUrl, fallback);
         setDecoration($("main-decoration"), decorationAsset);
         setDecoration($("discord-decoration"), decorationAsset);
       }
@@ -6723,336 +6736,304 @@
         socket: null,
         heartbeat: null,
         reconnectTimer: null,
-        closedByUser: false,
-
+        polling: null,
+        retryMs: 2000,
+        lastRestAt: 0,
         async syncRest() {
+          const now = Date.now();
+          if (now - this.lastRestAt < 4000) return;
+          this.lastRestAt = now;
           try {
-            const response = await fetch(
-              `${LANYARD_API}${encodeURIComponent(CONFIG.discordId)}?t=${Date.now()}`,
+            const res = await fetch(
+              `${LANYARD_API}${CONFIG.discordId}?t=${now}`,
               {
                 cache: "no-store",
                 headers: { Accept: "application/json" },
-                signal: createTimeoutSignal(4500),
+                signal: createTimeoutSignal(4000),
               },
             );
-            if (!response.ok) return;
-            const payload = await response.json();
-            if (payload.success && payload.data) applyPresence(payload.data);
+            if (!res.ok) throw new Error();
+            const json = await res.json();
+            if (json && json.success && json.data) {
+              renderDiscordPresence(json.data, CONFIG.discordId);
+              return;
+            }
           } catch {}
+          if (!$("discord-status").textContent.trim()) {
+            $("discord-status").textContent = STATUS_LABELS.offline;
+          }
         },
-
+        startPolling() {
+          if (this.polling) return;
+          this.polling = setInterval(() => {
+            if (!document.hidden) this.syncRest();
+          }, 15000);
+        },
+        stopPolling() {
+          clearInterval(this.polling);
+          this.polling = null;
+        },
+        cleanupSocket() {
+          clearInterval(this.heartbeat);
+          this.heartbeat = null;
+          if (this.socket) {
+            this.socket.onopen = null;
+            this.socket.onmessage = null;
+            this.socket.onerror = null;
+            this.socket.onclose = null;
+            if (
+              this.socket.readyState === WebSocket.OPEN ||
+              this.socket.readyState === WebSocket.CONNECTING
+            ) {
+              this.socket.close();
+            }
+            this.socket = null;
+          }
+        },
         startSocket() {
-          if (document.hidden || typeof WebSocket === "undefined") return;
-          if (
-            this.socket &&
-            (this.socket.readyState === WebSocket.OPEN ||
-              this.socket.readyState === WebSocket.CONNECTING)
-          ) {
-            return;
-          }
-          this.closedByUser = false;
+          if (document.hidden) return;
+          this.cleanupSocket();
           clearTimeout(this.reconnectTimer);
-          let ws;
-          try {
-            ws = new WebSocket(LANYARD_SOCKET);
-          } catch {
-            this.scheduleReconnect();
-            return;
-          }
+          const ws = new WebSocket(LANYARD_SOCKET);
           this.socket = ws;
-          ws.addEventListener("open", () => {
+
+          ws.onopen = () => {
             if (this.socket !== ws) return;
+            this.retryMs = 2000;
             ws.send(
               JSON.stringify({
                 op: 2,
                 d: { subscribe_to_id: CONFIG.discordId },
               }),
             );
-          });
-          ws.addEventListener("message", (event) => {
+          };
+
+          ws.onmessage = (event) => {
             if (this.socket !== ws) return;
-            let msg;
             try {
-              msg = JSON.parse(event.data);
-            } catch {
-              return;
-            }
-            if (msg.op === 1 && msg.d && msg.d.heartbeat_interval) {
-              clearInterval(this.heartbeat);
-              this.heartbeat = setInterval(() => {
-                if (ws.readyState === WebSocket.OPEN) {
-                  ws.send(JSON.stringify({ op: 3 }));
-                }
-              }, msg.d.heartbeat_interval);
-            } else if (
-              msg.t === "INIT_STATE" ||
-              msg.t === "PRESENCE_UPDATE"
-            ) {
-              applyPresence(msg.d);
-            }
-          });
-          ws.addEventListener("close", () => {
-            clearInterval(this.heartbeat);
-            if (this.socket === ws) this.socket = null;
-            if (!this.closedByUser && !document.hidden) {
-              this.scheduleReconnect();
-            }
-          });
-          ws.addEventListener("error", () => {
-            try {
-              ws.close();
+              const msg = JSON.parse(event.data);
+              if (
+                msg.op === 1 &&
+                msg.d &&
+                typeof msg.d.heartbeat_interval === "number"
+              ) {
+                clearInterval(this.heartbeat);
+                this.heartbeat = setInterval(() => {
+                  if (ws.readyState === WebSocket.OPEN) {
+                    ws.send(JSON.stringify({ op: 3 }));
+                  }
+                }, msg.d.heartbeat_interval);
+              } else if (
+                msg.op === 0 &&
+                (msg.t === "INIT_STATE" || msg.t === "PRESENCE_UPDATE")
+              ) {
+                renderDiscordPresence(msg.d, CONFIG.discordId);
+              }
             } catch {}
-          });
-        },
+          };
 
-        scheduleReconnect() {
-          clearTimeout(this.reconnectTimer);
-          if (this.closedByUser || document.hidden) return;
-          this.reconnectTimer = setTimeout(() => {
-            this.syncRest();
-            this.startSocket();
-          }, 5000);
-        },
+          ws.onerror = () => {
+            if (this.socket === ws) {
+              this.syncRest();
+              this.startPolling();
+            }
+          };
 
-        stopSocket() {
-          this.closedByUser = true;
-          clearTimeout(this.reconnectTimer);
-          clearInterval(this.heartbeat);
-          if (this.socket) {
-            try {
-              this.socket.close();
-            } catch {}
+          ws.onclose = () => {
+            if (this.socket !== ws) return;
             this.socket = null;
-          }
+            clearInterval(this.heartbeat);
+            this.heartbeat = null;
+            this.syncRest();
+            this.startPolling();
+            if (!document.hidden) {
+              this.reconnectTimer = setTimeout(() => {
+                this.retryMs = Math.min(this.retryMs * 2, 16000);
+                this.startSocket();
+              }, this.retryMs);
+            }
+          };
         },
       };
 
       const FriendsPresence = {
-        lastKeys: [],
+        timer: null,
+        lastFriendKey: [],
 
-        applyFriendData(idx, friend, data) {
-          const nameEl = $(`friend-name-${idx}`);
-          const statusEl = $(`friend-status-${idx}`);
-          const avEl = $(`friend-avatar-${idx}`);
-          const decEl = $(`friend-decoration-${idx}`);
-          const dotEl = $(`friend-presence-${idx}`);
-          if (!nameEl || !statusEl || !avEl || !dotEl) return;
+        formatFriendActivity(payload) {
+          const status = payload.discord_status || "offline";
+          const activities = Array.isArray(payload.activities)
+            ? payload.activities
+            : [];
+          const custom = activities.find((a) => a.type === 4);
+          const active =
+            activities.find((a) => a.type !== 4 && a.name) ||
+            (payload.listening_to_spotify && payload.spotify
+              ? {
+                  name: "Spotify",
+                  details: `${payload.spotify.song} — ${payload.spotify.artist}`,
+                }
+              : null);
 
-          const fallbackName =
-            (friend && friend.name) || `Friend #${idx + 1}`;
-          if (!data) {
-            nameEl.textContent = fallbackName;
-            statusEl.textContent =
-              friend && friend.id
-                ? "Discord offline / unreachable"
-                : "Add Discord ID to auto-sync";
-            renderStatusBadgeIcon(dotEl, "offline");
-            setAvatar(avEl, null, fallbackName.slice(0, 1).toUpperCase());
-            setDecoration(decEl, "");
-            return;
+          let text = STATUS_LABELS[status] || status;
+          if (custom && active) {
+            text = `${custom.state ? `${custom.state} · ` : ""}${active.name}${active.details ? `: ${active.details}` : ""}`;
+          } else if (custom) {
+            text = custom.state || custom.name || text;
+          } else if (active) {
+            text = `${active.name}${active.details ? `: ${active.details}` : ""}`;
           }
-
-          const status = data.discord_status || "offline";
-          const user = data.discord_user || {};
-          const displayName =
-            user.global_name ||
-            user.display_name ||
-            user.username ||
-            fallbackName;
-          const statusText = formatStatusText(data);
-          const avatarHash = user.avatar || "";
-          const decorationAsset =
-            (user.avatar_decoration_data &&
-              user.avatar_decoration_data.asset) ||
-            "";
-          const key = `${displayName}|${status}|${statusText}|${avatarHash}|${decorationAsset}`;
-          if (this.lastKeys[idx] === key) return;
-          this.lastKeys[idx] = key;
-
-          nameEl.textContent = displayName;
-          statusEl.textContent = statusText;
-          renderStatusBadgeIcon(dotEl, status);
-
-          const initial = displayName.slice(0, 1).toUpperCase();
-          const avatarUrl =
-            user.id && avatarHash
-              ? `${DISCORD_CDN}/avatars/${user.id}/${avatarHash}.${avatarHash.startsWith("a_") ? "gif" : "png"}?size=128`
-              : null;
-          setAvatar(avEl, avatarUrl, initial);
-          setDecoration(decEl, decorationAsset);
+          return { status, text };
         },
 
-        async syncOne(idx, friend) {
-          if (!friend || !friend.id) {
-            this.applyFriendData(idx, friend, null);
+        async syncOne(friend, idx) {
+          const nameEl = $(`friend-name-${idx}`);
+          const statusEl = $(`friend-status-${idx}`);
+          const avatarEl = $(`friend-avatar-${idx}`);
+          const decEl = $(`friend-decoration-${idx}`);
+          const dotEl = $(`friend-presence-${idx}`);
+          if (!nameEl || !statusEl || !avatarEl || !dotEl) return;
+
+          if (!friend.id) {
+            statusEl.textContent = "Add Discord ID to auto-sync";
+            renderStatusBadgeIcon(dotEl, "offline");
+            setDecoration(decEl, null);
             return;
           }
+
           try {
-            const response = await fetch(
-              `${LANYARD_API}${encodeURIComponent(friend.id)}?t=${Date.now()}`,
+            const res = await fetch(
+              `${LANYARD_API}${friend.id}?t=${Date.now()}`,
               {
                 cache: "no-store",
                 headers: { Accept: "application/json" },
-                signal: createTimeoutSignal(4500),
+                signal: createTimeoutSignal(4000),
               },
             );
-            if (!response.ok) {
-              this.applyFriendData(idx, friend, null);
-              return;
-            }
-            const payload = await response.json();
-            if (payload.success && payload.data) {
-              this.applyFriendData(idx, friend, payload.data);
-            } else {
-              this.applyFriendData(idx, friend, null);
-            }
+            if (!res.ok) throw new Error();
+            const json = await res.json();
+            if (!json || !json.success || !json.data) throw new Error();
+
+            const data = json.data;
+            const u = data.discord_user || {};
+            const liveName =
+              u.global_name ||
+              u.display_name ||
+              u.username ||
+              friend.name ||
+              "Circle Member";
+            const { status, text } = this.formatFriendActivity(data);
+            const decorationAsset =
+              (u.avatar_decoration_data && u.avatar_decoration_data.asset) ||
+              (typeof u.avatar_decoration === "string"
+                ? u.avatar_decoration
+                : null);
+
+            const key = JSON.stringify({
+              liveName,
+              status,
+              text,
+              avatar: u.avatar || "",
+              decorationAsset: decorationAsset || "",
+            });
+            if (this.lastFriendKey[idx] === key) return;
+            this.lastFriendKey[idx] = key;
+
+            nameEl.textContent = liveName;
+            statusEl.textContent = text;
+            renderStatusBadgeIcon(dotEl, status);
+
+            const initial = liveName.slice(0, 1).toUpperCase();
+            const avatarUrl = u.avatar
+              ? `${DISCORD_CDN}/avatars/${u.id || friend.id}/${u.avatar}.${u.avatar.startsWith("a_") ? "gif" : "png"}?size=128`
+              : null;
+            setAvatar(avatarEl, avatarUrl, initial);
+            setDecoration(decEl, decorationAsset);
           } catch {
-            this.applyFriendData(idx, friend, null);
+            if (!this.lastFriendKey[idx]) {
+              statusEl.textContent = STATUS_LABELS.offline;
+              renderStatusBadgeIcon(dotEl, "offline");
+              setDecoration(decEl, null);
+            }
           }
         },
 
         async syncAll() {
-          const friends = Array.isArray(CONFIG.friends) ? CONFIG.friends : [];
-          await Promise.all(
-            friends.map((friend, idx) => this.syncOne(idx, friend)),
-          );
+          const list = CONFIG.friends || [];
+          await Promise.all(list.map((f, i) => this.syncOne(f, i)));
+        },
+
+        start() {
+          this.syncAll();
+          if (!this.timer) {
+            this.timer = setInterval(() => {
+              if (!document.hidden) this.syncAll();
+            }, 15000);
+          }
+        },
+
+        stop() {
+          clearInterval(this.timer);
+          this.timer = null;
         },
       };
 
-      const friendsSyncIntervalId = setInterval(() => {
-        if (!document.hidden && hasEntered) {
-          FriendsPresence.syncAll();
-        }
-      }, 30000);
-
-      function extractCounterNumber(payload) {
-        const keys = new Set([
-          "up_count",
-          "count",
-          "value",
-          "visits",
-          "total",
-          "views",
-        ]);
-        const seen = new Set();
-
-        function walk(node) {
-          if (!node || typeof node !== "object" || seen.has(node)) return null;
-          seen.add(node);
-
-          if (Array.isArray(node)) {
-            for (const item of node) {
-              const found = walk(item);
-              if (found !== null) return found;
-            }
-            return null;
-          }
-
-          for (const [k, v] of Object.entries(node)) {
-            if (keys.has(k.toLowerCase())) {
-              if (typeof v === "number" && Number.isFinite(v) && v >= 0) {
-                return v;
-              }
-              if (typeof v === "string" && v.trim() !== "") {
-                const n = Number(v);
-                if (Number.isFinite(n) && n >= 0) return n;
-              }
-            }
-          }
-
-          for (const v of Object.values(node)) {
-            if (v && typeof v === "object") {
-              const found = walk(v);
-              if (found !== null) return found;
-            }
-          }
-          return null;
-        }
-
-        return walk(payload);
-      }
-
-      async function loadVisitCount(increment = false) {
-        const viewsEl = $("views");
-        if (!viewsEl) return;
-
-        const base = buildUrl(["api", "counterapi", "dev"], "/v2/");
-        const endpoint = `${base}${encodeURIComponent(CONFIG.counterWorkspace)}/${encodeURIComponent(CONFIG.counterName)}${increment ? "/up" : ""}?t=${Date.now()}`;
-        const headers = { Accept: "application/json" };
-        if (CONFIG.counterApiKey) {
-          headers.Authorization = `Bearer ${CONFIG.counterApiKey}`;
-        }
-
-        try {
-          const res = await fetch(endpoint, {
-            cache: "no-store",
-            headers,
-            signal: createTimeoutSignal(5000),
-          });
-          const text = await res.text();
-          let json = null;
-          try {
-            json = JSON.parse(text);
-          } catch {
-            json = null;
-          }
-
-          if (!res.ok) {
-            console.warn("[VisitCounter] HTTP error:", res.status, text);
-            if (viewsEl.textContent === "—") viewsEl.textContent = "0";
-            return;
-          }
-
-          const count = extractCounterNumber(json);
-          if (count !== null) {
-            viewsEl.textContent = count.toLocaleString();
-          } else {
-            console.warn("[VisitCounter] Unrecognized payload:", json || text);
-            if (viewsEl.textContent === "—") viewsEl.textContent = "0";
-          }
-        } catch (err) {
-          console.warn("[VisitCounter] Fetch failed:", err);
-          if (viewsEl.textContent === "—") {
-            viewsEl.textContent = "0";
-          }
-        }
-      }
-
       document.addEventListener("visibilitychange", () => {
-        document.body.classList.toggle("is-hidden-tab", document.hidden);
         if (document.hidden) {
+          document.body.classList.add("is-hidden-tab");
           stopEmbersLoop();
           MusicEngine.stopLoop();
           MusicEngine.releaseMusicWakeLock();
-          PresenceController.stopSocket();
-          if (bgVideo) bgVideo.pause();
+          PresenceController.cleanupSocket();
+          PresenceController.stopPolling();
+          FriendsPresence.stop();
         } else {
-          startEmbersLoop();
+          document.body.classList.remove("is-hidden-tab");
+          updateClock();
           if (hasEntered) {
+            startEmbersLoop();
             PresenceController.startSocket();
             PresenceController.syncRest();
-            FriendsPresence.syncAll();
-            if (currentSectionId === "music-section") {
-              MusicEngine.onEnterMusicSection(true);
-            }
+            FriendsPresence.start();
+            refreshServersInfo();
           }
-          if (bgVideo && hasEntered && bgVideo.style.display !== "none") {
-            bgVideo.play().catch(() => {});
+          if (currentSectionId === "music-section") {
+            MusicEngine.syncLyrics(true, MusicEngine.getExactTime());
+            if (MusicEngine.isCurrentlyPlaying()) {
+              MusicEngine.startLoop();
+              MusicEngine.requestMusicWakeLock();
+            }
           }
         }
       });
 
       window.addEventListener("pagehide", () => {
         clearInterval(clockIntervalId);
-        clearInterval(friendsSyncIntervalId);
         clearTimeout(nameTimerId);
         clearInterval(bioIntervalId);
         clearTimeout(bioFadeTimerId);
+        clearTimeout(resizeTimer);
         stopEmbersLoop();
-        MusicEngine.stopLoop();
-        MusicEngine.releaseMusicWakeLock();
-        PresenceController.stopSocket();
+        MusicEngine.stopAllMusicOnLeave();
+        PresenceController.cleanupSocket();
+        PresenceController.stopPolling();
+        FriendsPresence.stop();
       });
+
+      function loadDeviceVisitCount(recordVisit = false) {
+        const key = CONFIG.deviceVisitKey || "mrleadoxy_device_visit_v1";
+        try {
+          const existing = localStorage.getItem(key);
+          let count = existing ? Math.max(1, Number(existing) || 1) : 0;
+          if (recordVisit && count === 0) {
+            count = 1;
+            localStorage.setItem(key, String(count));
+          }
+          $("views").textContent = count > 0 ? count.toLocaleString() : "1";
+        } catch {
+          $("views").textContent = "1";
+        }
+      }
     </script>
   </body>
 </html>
