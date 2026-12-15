@@ -91,7 +91,7 @@
       :root {
         color-scheme: dark;
         --bg: #070609;
-        --surface-1: rgba(31, 18, 10, 0.96);
+        --surface-1: rgba(31, 18, 10, 0.97);
         --surface-2: rgba(10, 9, 13, 0.99);
         --line: rgba(249, 115, 22, 0.28);
         --line-hot: rgba(251, 146, 60, 0.78);
@@ -130,6 +130,7 @@
 
       * {
         box-sizing: border-box;
+        -webkit-tap-highlight-color: transparent;
       }
 
       html {
@@ -315,8 +316,8 @@
         display: grid;
         place-items: center;
         flex: 0 0 auto;
-        width: 34px;
-        height: 34px;
+        width: 36px;
+        height: 36px;
         border: 1px solid rgba(249, 115, 22, 0.45);
         border-radius: 10px;
         color: var(--accent-2);
@@ -388,13 +389,13 @@
         align-items: center;
         justify-content: center;
         gap: 4px;
-        min-height: 26px;
-        padding: 3px 9px;
+        min-height: 30px;
+        padding: 4px 11px;
         border: 1px solid rgba(249, 115, 22, 0.28);
         border-radius: 999px;
         background: rgba(255, 255, 255, 0.03);
         color: #dedbd7;
-        font: 600 0.6rem var(--mono);
+        font: 600 0.62rem var(--mono);
         letter-spacing: 0.05em;
         text-transform: lowercase;
         cursor: pointer;
@@ -411,6 +412,10 @@
         border-color: var(--accent-2);
         background: rgba(249, 115, 22, 0.18);
         transform: translate3d(0, -1px, 0);
+      }
+
+      .profile-link:active {
+        transform: scale(0.95);
       }
 
       .profile-link-arrow {
@@ -440,7 +445,7 @@
 
       .enter-button {
         position: relative;
-        min-height: 44px;
+        min-height: 46px;
         padding: 15px 30px;
         border: 1px solid rgba(249, 115, 22, 0.65);
         border-radius: 999px;
@@ -480,7 +485,8 @@
         width: 100%;
         height: 100svh;
         min-height: 100svh;
-        padding: clamp(10px, 1.4vh, 22px) clamp(10px, 1.8vw, 24px)
+        padding: max(8px, env(safe-area-inset-top))
+          clamp(8px, 1.8vw, 24px)
           max(8px, env(safe-area-inset-bottom));
         flex-direction: column;
         align-items: center;
@@ -813,8 +819,8 @@
       .social {
         display: grid;
         place-items: center;
-        width: 42px;
-        height: 42px;
+        width: 44px;
+        height: 44px;
         border: 1px solid var(--line);
         border-radius: 12px;
         color: #f6f4f2;
@@ -1165,8 +1171,8 @@
 
       .copy-invite-btn {
         flex: 0 0 auto;
-        min-height: 32px;
-        padding: 6px 8px;
+        min-height: 34px;
+        padding: 6px 9px;
         border-radius: 9px;
         border: 1px solid rgba(255, 255, 255, 0.16);
         background: rgba(255, 255, 255, 0.05);
@@ -1260,9 +1266,9 @@
       .join-btn {
         display: inline-flex;
         align-items: center;
-        min-height: 32px;
+        min-height: 34px;
         flex: 0 0 auto;
-        padding: 6px 10px;
+        padding: 6px 11px;
         border-radius: 9px;
         border: 1px solid rgba(249, 115, 22, 0.46);
         background: rgba(249, 115, 22, 0.2);
@@ -1331,14 +1337,14 @@
         display: grid;
         grid-template-columns: auto minmax(0, 1fr) auto;
         align-items: center;
-        gap: 11px;
+        gap: 10px;
         margin-bottom: 8px;
       }
 
       .vinyl-disc {
         position: relative;
-        width: 44px;
-        height: 44px;
+        width: 42px;
+        height: 42px;
         border-radius: 50%;
         display: grid;
         place-items: center;
@@ -1381,8 +1387,8 @@
       }
 
       .vinyl-disc::after {
-        width: 12px;
-        height: 12px;
+        width: 11px;
+        height: 11px;
         border-radius: 50%;
         border: 1.5px solid var(--accent-3);
         background: linear-gradient(145deg, var(--track-accent), var(--track-deep));
@@ -1396,7 +1402,7 @@
       }
 
       .track-title {
-        font-size: 1.02rem;
+        font-size: 1rem;
         font-weight: 700;
         letter-spacing: -0.025em;
         color: #ffffff;
@@ -1409,14 +1415,14 @@
         display: flex;
         align-items: center;
         flex-wrap: wrap;
-        gap: 6px;
+        gap: 5px;
         margin-top: 3px;
         min-width: 0;
       }
 
       .track-album-pill {
         flex: 0 1 auto;
-        padding: 2px 8px;
+        padding: 2px 7px;
         border-radius: 999px;
         border: 1px solid rgba(251, 146, 60, 0.52);
         background: linear-gradient(
@@ -1425,8 +1431,8 @@
           rgba(124, 45, 18, 0.2)
         );
         color: var(--accent-3);
-        font: 600 0.52rem var(--mono);
-        letter-spacing: 0.07em;
+        font: 600 0.5rem var(--mono);
+        letter-spacing: 0.06em;
         text-transform: uppercase;
         white-space: nowrap;
         max-width: 100%;
@@ -1436,7 +1442,7 @@
 
       .track-artist-sub {
         color: var(--muted);
-        font: 500 0.58rem var(--mono);
+        font: 500 0.56rem var(--mono);
         letter-spacing: 0.03em;
         white-space: nowrap;
         overflow: hidden;
@@ -1446,7 +1452,7 @@
       .header-actions {
         display: flex;
         align-items: center;
-        gap: 6px;
+        gap: 5px;
         flex: 0 0 auto;
       }
 
@@ -1460,8 +1466,8 @@
         align-items: center;
         justify-content: space-between;
         gap: 5px;
-        width: 114px;
-        height: 34px;
+        width: 112px;
+        height: 36px;
         padding: 0 9px;
         border: 1px solid rgba(249, 115, 22, 0.44);
         border-radius: 10px;
@@ -1512,8 +1518,8 @@
         top: calc(100% + 6px);
         right: 0;
         z-index: 40;
-        width: max(100%, 205px);
-        max-width: calc(100vw - 28px);
+        width: max(100%, 210px);
+        max-width: calc(100vw - 24px);
         max-height: min(46svh, 270px);
         overflow-y: auto;
         padding: 5px;
@@ -1537,7 +1543,7 @@
         justify-content: space-between;
         gap: 8px;
         width: 100%;
-        min-height: 38px;
+        min-height: 40px;
         padding: 7px 10px;
         border: 0;
         border-radius: 9px;
@@ -1603,7 +1609,7 @@
         display: flex;
         flex-direction: column;
         gap: 6px;
-        padding: 9px 12px;
+        padding: 9px 11px;
         border: 1px solid rgba(251, 146, 60, 0.36);
         border-radius: 15px;
         background: linear-gradient(
@@ -1618,13 +1624,14 @@
         position: relative;
         display: flex;
         align-items: center;
-        padding: 4px 0;
+        padding: 6px 0;
+        touch-action: none;
       }
 
       .scrubber-track {
         position: relative;
         flex: 1;
-        height: 11px;
+        height: 12px;
         border-radius: 999px;
         background:
           repeating-linear-gradient(
@@ -1652,7 +1659,7 @@
 
       .scrubber-track:hover,
       .scrubber-track.is-scrubbing {
-        height: 14px;
+        height: 15px;
         border-color: var(--accent-2);
       }
 
@@ -1683,8 +1690,8 @@
         position: absolute;
         top: 50%;
         left: 0%;
-        width: 8px;
-        height: 19px;
+        width: 9px;
+        height: 20px;
         border-radius: 999px;
         background: var(--accent-3);
         box-shadow: 0 0 10px rgba(251, 146, 60, 0.92);
@@ -1698,8 +1705,8 @@
 
       .scrubber-track:hover .scrubber-thumb,
       .scrubber-track.is-scrubbing .scrubber-thumb {
-        width: 9px;
-        height: 23px;
+        width: 10px;
+        height: 24px;
         transform: translate3d(-50%, -50%, 0) scale(1.06);
       }
 
@@ -1719,8 +1726,8 @@
 
       .time-mode-pill {
         justify-self: center;
-        min-height: 22px;
-        padding: 2px 9px;
+        min-height: 24px;
+        padding: 2px 10px;
         border-radius: 999px;
         border: 1px solid rgba(251, 146, 60, 0.4);
         background: rgba(249, 115, 22, 0.18);
@@ -1758,8 +1765,8 @@
       .transport-btn {
         display: grid;
         place-items: center;
-        width: 33px;
-        height: 33px;
+        width: 34px;
+        height: 34px;
         border: 1px solid rgba(249, 115, 22, 0.32);
         border-radius: 50%;
         color: #eae8e6;
@@ -1797,7 +1804,7 @@
       }
 
       .deck-chip-btn {
-        min-height: 29px;
+        min-height: 30px;
         padding: 0 9px;
         border-radius: 999px;
         border: 1px solid rgba(249, 115, 22, 0.32);
@@ -1833,8 +1840,8 @@
       .play-toggle-btn {
         display: grid;
         place-items: center;
-        width: 40px;
-        height: 40px;
+        width: 42px;
+        height: 42px;
         border: 1px solid rgba(255, 237, 213, 0.78);
         border-radius: 50%;
         color: #ffffff;
@@ -1872,14 +1879,17 @@
         margin: 7px 2px 5px;
         color: var(--accent-2);
         font: 600 0.55rem var(--mono);
-        letter-spacing: 0.13em;
+        letter-spacing: 0.12em;
         text-transform: uppercase;
       }
 
       .lyrics-era {
         color: var(--muted);
-        letter-spacing: 0.08em;
+        letter-spacing: 0.06em;
         text-align: right;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
       }
 
       .artist-legend {
@@ -1934,7 +1944,7 @@
       }
 
       .reset-tags-btn {
-        min-height: 22px;
+        min-height: 24px;
         padding: 2px 8px;
         border-radius: 999px;
         border: 1px solid rgba(255, 255, 255, 0.18);
@@ -1955,9 +1965,9 @@
       .lyrics-box {
         position: relative;
         overflow-y: auto;
-        height: min(31dvh, 258px);
-        min-height: 112px;
-        padding: 54px 20px 44px;
+        height: min(32dvh, 268px);
+        min-height: 118px;
+        padding: 52px 18px 42px;
         border: 1px solid rgba(251, 146, 60, 0.28);
         border-radius: 18px;
         background:
@@ -2015,8 +2025,8 @@
 
       @media (max-height: 620px) {
         .lyrics-box {
-          height: min(20dvh, 114px);
-          min-height: 84px;
+          height: min(21dvh, 118px);
+          min-height: 86px;
           padding: 26px 14px 28px;
         }
       }
@@ -2034,12 +2044,11 @@
       }
 
       .lyric-line {
-        --line-dim: rgba(252, 250, 247, 0.32);
+        --line-dim: rgba(252, 250, 247, 0.34);
         --line-mid: #fb923c;
         --line-sung: #ffffff;
         --line-glow: rgba(251, 146, 60, 0.36);
-        --line-opacity: 0.42;
-        --line-blur: 0px;
+        --line-opacity: 0.44;
         --line-scale: 1;
         --line-cadence: 0;
         --lyric-sweep: 0%;
@@ -2048,21 +2057,19 @@
         max-width: 100%;
         padding: 5px 8px;
         border-radius: 10px;
-        font-size: clamp(1.12rem, 1.48vw, 1.56rem);
+        font-size: clamp(1.14rem, 1.5vw, 1.56rem);
         font-weight: 700;
         line-height: 1.32;
-        letter-spacing: -0.028em;
+        letter-spacing: -0.025em;
         color: var(--line-dim);
         opacity: var(--line-opacity);
-        filter: blur(var(--line-blur));
         transform-origin: left center;
         transform: translate3d(0, 0, 0) scale(var(--line-scale));
         transition:
-          opacity 220ms var(--ease-apple-lyric),
-          filter 220ms var(--ease-apple-lyric),
-          transform 280ms var(--ease-spring),
-          color 200ms var(--ease-apple-lyric),
-          background-color 160ms ease;
+          opacity 180ms var(--ease-apple-lyric),
+          transform 220ms var(--ease-spring),
+          color 180ms var(--ease-apple-lyric),
+          background-color 140ms ease;
         cursor: pointer;
         user-select: none;
       }
@@ -2070,12 +2077,11 @@
       .lyric-phrase {
         display: inline;
         color: inherit;
-        transition: color 200ms var(--ease-apple-lyric);
+        transition: color 180ms var(--ease-apple-lyric);
       }
 
       .lyrics-box.is-tag-mode .lyric-line {
         --line-opacity: 0.96;
-        --line-blur: 0px;
         --line-scale: 1;
         border-radius: 9px;
         margin-bottom: 4px;
@@ -2091,8 +2097,7 @@
       .lyric-line.is-active.is-vocal-hold,
       .lyric-line.is-tag-hit.is-active {
         --line-opacity: 1;
-        --line-blur: 0px;
-        --line-scale: calc(1.045 + var(--line-cadence) * 0.018);
+        --line-scale: calc(1.04 + var(--line-cadence) * 0.015);
         color: var(--line-sung);
       }
 
@@ -2103,12 +2108,12 @@
           var(--line-sung) 0%,
           var(--line-sung) calc(var(--lyric-sweep) - 6%),
           var(--line-mid) calc(var(--lyric-sweep) + 4%),
-          rgba(255, 255, 255, 0.58) 100%
+          rgba(255, 255, 255, 0.62) 100%
         );
         -webkit-background-clip: text;
         background-clip: text;
         color: transparent;
-        text-shadow: 0 0 22px var(--line-glow);
+        text-shadow: 0 0 20px var(--line-glow);
       }
 
       .lyric-adlib-sub {
@@ -2121,7 +2126,7 @@
         padding: 0 8px;
         height: 0;
         overflow: hidden;
-        font-size: clamp(0.88rem, 1.15vw, 1.14rem);
+        font-size: clamp(0.9rem, 1.15vw, 1.14rem);
         font-weight: 700;
         font-style: italic;
         line-height: 1.26;
@@ -2137,7 +2142,7 @@
         margin-top: 2px;
         margin-bottom: 4px;
         padding: 2px 8px 3px;
-        animation: subAdlibReveal 180ms var(--ease-spring) both;
+        animation: subAdlibReveal 160ms var(--ease-spring) both;
       }
 
       @keyframes subAdlibReveal {
@@ -2168,7 +2173,6 @@
 
       .lyric-line:not(.is-active):hover {
         --line-opacity: 0.88;
-        --line-blur: 0px;
         color: var(--line-mid);
         background: rgba(255, 255, 255, 0.03);
       }
@@ -2179,7 +2183,6 @@
 
       .lyrics-box.is-user-scrolling .lyric-line:not(.is-active) {
         --line-opacity: 0.78;
-        --line-blur: 0px;
       }
 
       .music-footer-block {
@@ -2314,15 +2317,15 @@
 
       @media (max-width: 640px) {
         .lyrics-box {
-          padding: 46px 14px 40px;
+          padding: 44px 12px 38px;
         }
         .lyric-line {
           padding: 5px 6px;
-          font-size: clamp(1.06rem, 4.6vw, 1.32rem);
-          line-height: 1.3;
+          font-size: clamp(1.1rem, 4.8vw, 1.36rem);
+          line-height: 1.32;
         }
         .lyric-adlib-sub.is-sung {
-          font-size: clamp(0.84rem, 3.7vw, 1.02rem);
+          font-size: clamp(0.86rem, 3.8vw, 1.04rem);
         }
         .bass-canvas {
           height: 38px;
@@ -2331,29 +2334,31 @@
 
       @media (max-width: 420px) {
         .page-section {
-          padding: 8px 10px max(8px, env(safe-area-inset-bottom));
+          padding: max(6px, env(safe-area-inset-top)) 8px
+            max(6px, env(safe-area-inset-bottom));
         }
         .profile-card {
-          padding: 16px 13px 13px;
+          padding: 14px 12px 12px;
         }
         .spotify-card {
-          padding: 9px 11px 8px;
+          padding: 9px 10px 8px;
+          border-radius: 20px;
         }
         .socials {
-          gap: 7px;
+          gap: 6px;
         }
         .social {
-          width: 40px;
-          height: 40px;
+          width: 42px;
+          height: 42px;
         }
         .lyrics-box {
-          height: min(24dvh, 172px);
-          min-height: 102px;
-          padding: 38px 12px 36px;
+          height: min(26dvh, 188px);
+          min-height: 108px;
+          padding: 36px 10px 34px;
         }
         .song-select-btn {
-          width: 96px;
-          height: 32px;
+          width: 98px;
+          height: 34px;
           padding: 0 8px;
         }
         .transport-btn {
@@ -2373,9 +2378,6 @@
           animation-duration: 0.01ms !important;
           animation-iteration-count: 1 !important;
           transition-duration: 0.01ms !important;
-        }
-        .lyric-line {
-          --line-blur: 0px !important;
         }
         #ember-canvas {
           display: none;
@@ -2762,7 +2764,10 @@
       }
 
       function createTimeoutSignal(ms) {
-        if (typeof AbortSignal !== "undefined" && typeof AbortSignal.timeout === "function") {
+        if (
+          typeof AbortSignal !== "undefined" &&
+          typeof AbortSignal.timeout === "function"
+        ) {
           return AbortSignal.timeout(ms);
         }
         return undefined;
@@ -2867,7 +2872,7 @@
         return FALLBACK_ARTIST_PALETTES[safeIdx % FALLBACK_ARTIST_PALETTES.length];
       }
 
-      const SCROLL_SMOOTH_RATE = 7.5;
+      const SCROLL_SMOOTH_RATE = 8.5;
 
       const CONFIG = {
         siteUrl: "https://mrleadoxy.com/",
@@ -3094,7 +3099,11 @@
         bassMeterReadout = $("bass-meter-readout"),
         emberCanvas = $("ember-canvas"),
         bgVideo = $("bg-video"),
-        reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches,
+        isTouchDevice =
+          matchMedia("(pointer: coarse)").matches ||
+          "ontouchstart" in window ||
+          (navigator.maxTouchPoints || 0) > 0;
 
       const OVERRIDE_STORAGE_KEY = "mrleadoxy_artist_overrides_v1";
       const LYRIC_CACHE_STORAGE_KEY = "mrleadoxy_verse_cache_v9";
@@ -3162,7 +3171,10 @@
 
         if (normalized === "online") {
           setSvgPaths(svg, [
-            { tag: "circle", attrs: { cx: "12", cy: "12", r: "7.5", fill: "currentColor" } },
+            {
+              tag: "circle",
+              attrs: { cx: "12", cy: "12", r: "7.5", fill: "currentColor" },
+            },
           ]);
         } else if (normalized === "idle") {
           setSvgPaths(svg, [
@@ -3176,7 +3188,10 @@
           ]);
         } else if (normalized === "dnd") {
           setSvgPaths(svg, [
-            { tag: "circle", attrs: { cx: "12", cy: "12", r: "8.2", fill: "currentColor" } },
+            {
+              tag: "circle",
+              attrs: { cx: "12", cy: "12", r: "8.2", fill: "currentColor" },
+            },
             {
               tag: "rect",
               attrs: {
@@ -3301,6 +3316,7 @@
 
         init() {
           if (!bassCanvas) return;
+          this.barCount = window.innerWidth <= 480 ? 24 : 36;
           this.ctx = bassCanvas.getContext("2d", { alpha: true });
           this.bars = Array.from({ length: this.barCount }, () => 0.03);
           this.peaks = Array.from({ length: this.barCount }, () => 0.04);
@@ -3326,10 +3342,16 @@
 
         resize() {
           if (!bassCanvas || !this.ctx) return;
+          const nextCount = window.innerWidth <= 480 ? 24 : 36;
+          if (nextCount !== this.barCount) {
+            this.barCount = nextCount;
+            this.bars = Array.from({ length: this.barCount }, () => 0.03);
+            this.peaks = Array.from({ length: this.barCount }, () => 0.04);
+          }
           const rect = bassCanvas.getBoundingClientRect();
           const cssW = Math.max(140, Math.round(rect.width || 400));
           const cssH = Math.max(32, Math.round(rect.height || 44));
-          const dpr = Math.min(window.devicePixelRatio || 1, 3);
+          const dpr = Math.min(window.devicePixelRatio || 1, isTouchDevice ? 2 : 3);
           this.dpr = dpr;
           this.width = cssW;
           this.height = cssH;
@@ -3341,7 +3363,7 @@
         },
 
         connectAudio(audioEl) {
-          if (!audioEl) return;
+          if (!audioEl || isTouchDevice) return;
           if (this.connectedAudio === audioEl) {
             if (this.audioCtx && this.audioCtx.state === "suspended") {
               this.audioCtx.resume().catch(() => {});
@@ -4465,8 +4487,10 @@
             this.interpolatedTimeSec = clampedRaw;
           } else if (dtSec > 0) {
             const rate = Number(songPlayer.playbackRate) || 1;
+            const maxAhead = 0.06 * Math.max(1, rate);
             this.interpolatedTimeSec = Math.min(
-              dur > 0 ? dur : clampedRaw + 0.12,
+              dur > 0 ? dur : clampedRaw + maxAhead,
+              clampedRaw + maxAhead,
               this.interpolatedTimeSec + dtSec * rate,
             );
           }
@@ -4649,7 +4673,7 @@
           style.setProperty("--track-accent", BASE_SITE_ACCENT);
           style.setProperty("--track-deep", BASE_SITE_DEEP);
           style.setProperty("--track-glow", BASE_SITE_GLOW);
-          style.setProperty("--lyric-dim", "rgba(252, 250, 247, 0.32)");
+          style.setProperty("--lyric-dim", "rgba(252, 250, 247, 0.34)");
           style.setProperty("--lyric-mid", BASE_SITE_BRIGHT);
           style.setProperty("--lyric-sung", "#ffffff");
 
@@ -5309,7 +5333,7 @@
 
         markManualScroll() {
           this.hasTargetScroll = false;
-          this.manualScrollUntil = Date.now() + 800;
+          this.manualScrollUntil = Date.now() + 900;
           lyricsBox.classList.add("is-user-scrolling");
           clearTimeout(this.manualScrollTimer);
           this.manualScrollTimer = setTimeout(() => {
@@ -5318,7 +5342,7 @@
             if (this.autoLock && !this.tagMode) {
               this.syncLyrics(true, this.getExactTime());
             }
-          }, 800);
+          }, 900);
         },
 
         clearManualScroll() {
@@ -5332,7 +5356,7 @@
           const t = Number(effectiveTime) || 0;
           if (
             this.mainLineEntries[0].line.time == null ||
-            t < this.mainLineEntries[0].line.time - 0.005
+            t < this.mainLineEntries[0].line.time - 0.015
           ) {
             return [];
           }
@@ -5343,7 +5367,7 @@
 
           while (lo <= hi) {
             const mid = (lo + hi) >> 1;
-            if (this.mainLineEntries[mid].line.time <= t + 0.005) {
+            if (this.mainLineEntries[mid].line.time <= t + 0.015) {
               bestMainIdx = mid;
               lo = mid + 1;
             } else {
@@ -5381,7 +5405,7 @@
               typeof line.endTime === "number" && line.endTime > startT
                 ? line.endTime
                 : startT + Math.max(0.85, Number(line.vocalSpan) || 1.4);
-            if (t >= startT && t <= endT + 0.15) {
+            if (t >= startT - 0.015 && t <= endT + 0.15) {
               sung.push(item);
             }
           }
@@ -5414,28 +5438,23 @@
                 }
               }
 
-              let opacity = 0.42;
-              let blurPx = 0;
+              let opacity = 0.44;
               let scale = 1;
 
               if (isActive) {
                 opacity = 1;
-                blurPx = 0;
-                scale = 1.045;
+                scale = 1.04;
               } else if (hasActive && i < minA) {
                 const dist = minA - i;
-                opacity = Math.max(0.2, 0.42 - (dist - 1) * 0.08);
-                blurPx = reducedMotion ? 0 : Math.min(1.5, dist * 0.32);
+                opacity = Math.max(0.24, 0.44 - (dist - 1) * 0.07);
               } else if (hasActive && i > maxA) {
                 const dist = i - maxA;
-                opacity = Math.max(0.25, 0.56 - (dist - 1) * 0.1);
-                blurPx = reducedMotion ? 0 : Math.min(1.6, dist * 0.35);
+                opacity = Math.max(0.28, 0.58 - (dist - 1) * 0.09);
               }
 
               el.classList.toggle("is-active", isActive);
               el.classList.toggle("is-tag-hit", Boolean(line && line.isTagHit));
               el.style.setProperty("--line-opacity", opacity.toFixed(2));
-              el.style.setProperty("--line-blur", `${blurPx.toFixed(2)}px`);
               el.style.setProperty("--line-scale", scale.toFixed(3));
               if (!isActive) {
                 el.style.setProperty("--lyric-sweep", "0%");
@@ -5548,7 +5567,7 @@
             !snap &&
             !reducedMotion &&
             this.hasTargetScroll &&
-            nowMs - this.lastScrollQueueMs < 180
+            nowMs - this.lastScrollQueueMs < 140
           ) {
             return;
           }
@@ -5610,7 +5629,7 @@
           const rate =
             (this.currentSong && Number(this.currentSong.scrollRate)) ||
             SCROLL_SMOOTH_RATE;
-          const alpha = Math.min(0.24, 1 - Math.exp(-rate * h));
+          const alpha = Math.min(0.32, 1 - Math.exp(-rate * h));
           const cur = lyricsBox.scrollTop;
           const diff = this.targetScrollTop - cur;
 
@@ -6233,8 +6252,15 @@
           });
 
           songPlayer.addEventListener("timeupdate", () => {
+            const currentAudioTime = this.getExactTime();
+            if (
+              Math.abs(currentAudioTime - this.interpolatedTimeSec) > 0.08
+            ) {
+              this.interpolatedTimeSec = currentAudioTime;
+              this.lastAudioSampleTime = currentAudioTime;
+            }
             if (!this.rafId) {
-              this.syncLyrics(false, this.getExactTime());
+              this.syncLyrics(false, currentAudioTime);
             }
           });
 
@@ -6341,7 +6367,7 @@
       }
 
       function initEmbers() {
-        if (reducedMotion || !emberCanvas) return;
+        if (reducedMotion || isTouchDevice || !emberCanvas) return;
         const ctx = emberCanvas.getContext("2d");
         if (!ctx) return;
 
@@ -6431,7 +6457,7 @@
         PresenceController.syncRest();
         FriendsPresence.syncAll();
         refreshServersInfo();
-        if (bgVideo && bgVideo.style.display !== "none") {
+        if (bgVideo && bgVideo.style.display !== "none" && !isTouchDevice) {
           bgVideo.preload = "metadata";
           bgVideo.play().catch(() => {});
         }
@@ -6619,46 +6645,116 @@
         }
       });
 
-      const LANYARD_API = buildUrl(["api", "lanyard", "rest"], "/v1/users/"),
-        LANYARD_SOCKET = buildUrl(
-          ["api", "lanyard", "rest"],
-          "/socket",
-          "wss://",
-        ),
-        DISCORD_CDN = buildUrl(["cdn", "discordapp", "com"], "");
+      function renderViews() {
+        const cookieName = CONFIG.visitCookieName;
+        let visitId = null;
+        try {
+          const match = document.cookie
+            .split(";")
+            .map((c) => c.trim())
+            .find((c) => c.startsWith(cookieName + "="));
+          if (match) {
+            visitId = decodeURIComponent(match.split("=")[1] || "");
+          }
+        } catch {}
+        if (!visitId) {
+          try {
+            visitId = localStorage.getItem(CONFIG.deviceVisitKey);
+          } catch {}
+        }
+        if (!visitId) {
+          visitId =
+            "v_" +
+            Date.now().toString(36) +
+            "_" +
+            Math.random().toString(36).slice(2, 10);
+          try {
+            localStorage.setItem(CONFIG.deviceVisitKey, visitId);
+          } catch {}
+        }
+        try {
+          const secureFlag =
+            location.protocol === "https:" ? "; Secure" : "";
+          document.cookie = `${cookieName}=${encodeURIComponent(visitId)}; Max-Age=31536000; Path=/; SameSite=Lax${secureFlag}`;
+        } catch {}
+        $("views").textContent = "1";
+      }
+      renderViews();
 
-      const STATUS_LABELS = {
-        online: "online",
-        idle: "idle",
-        dnd: "dnd",
-        offline: "offline",
-      };
-      let lastPresenceKey = "";
+      const LANYARD_HOST_PARTS = ["api", "lanyard", "rest"];
+      const LANYARD_SOCKET_HOST_PARTS = ["api", "lanyard", "rest"];
+      const LANYARD_API = `${buildUrl(LANYARD_HOST_PARTS, "/v1/users/")}${CONFIG.discordId}`;
 
-      function setAvatar(el, url, fallback) {
-        if (!el) return;
-        const safeUrl =
-          typeof url === "string" &&
-          /^https:\/\/cdn\.discordapp\.com\/[A-Za-z0-9_./?&=-]+$/.test(url)
-            ? url
+      function formatPresenceData(data) {
+        const user = (data && data.discord_user) || {};
+        const status = data && data.discord_status ? data.discord_status : "offline";
+        const avatarUrl = user.avatar
+          ? `https://cdn.discordapp.com/avatars/${user.id || CONFIG.discordId}/${user.avatar}.${user.avatar.startsWith("a_") ? "gif" : "png"}?size=256`
+          : null;
+        const avatarDeco = user.avatar_decoration_data;
+        const decorationUrl =
+          avatarDeco && avatarDeco.asset
+            ? `https://cdn.discordapp.com/avatar-decoration-presets/${avatarDeco.asset}.png?size=160`
             : null;
-        if (safeUrl) {
-          el.style.backgroundImage = `url("${safeUrl}")`;
+
+        const activities = Array.isArray(data && data.activities)
+          ? data.activities
+          : [];
+        const customStatus = activities.find((a) => a.type === 4);
+        const listening =
+          data && data.listening_to_spotify && data.spotify
+            ? `Listening to ${data.spotify.song} — ${data.spotify.artist}`
+            : null;
+        const game = activities.find((a) => a.type === 0);
+        const watching = activities.find((a) => a.type === 3);
+        const competing = activities.find((a) => a.type === 5);
+
+        let statusText = "Offline";
+        if (customStatus && customStatus.state) {
+          statusText = customStatus.emoji
+            ? `${customStatus.emoji.name || ""} ${customStatus.state}`.trim()
+            : customStatus.state;
+        } else if (listening) {
+          statusText = listening;
+        } else if (game) {
+          statusText = game.details
+            ? `Playing ${game.name} · ${game.details}`
+            : `Playing ${game.name}`;
+        } else if (watching) {
+          statusText = `Watching ${watching.name}`;
+        } else if (competing) {
+          statusText = `Competing in ${competing.name}`;
+        } else if (status !== "offline") {
+          statusText =
+            status === "dnd"
+              ? "Do Not Disturb"
+              : status.charAt(0).toUpperCase() + status.slice(1);
+        }
+
+        return {
+          status,
+          avatarUrl,
+          decorationUrl,
+          statusText,
+          username: user.global_name || user.username || CONFIG.discordHandle,
+        };
+      }
+
+      function applyAvatarVisual(el, avatarUrl, fallbackChar) {
+        if (!el) return;
+        if (avatarUrl) {
+          el.style.backgroundImage = `url("${avatarUrl}")`;
           el.textContent = "";
         } else {
           el.style.backgroundImage = "";
-          el.textContent = fallback;
+          el.textContent = fallbackChar || "M";
         }
       }
 
-      function setDecoration(imgEl, assetId) {
+      function applyDecorationVisual(imgEl, decorationUrl) {
         if (!imgEl) return;
-        const cleanAsset =
-          typeof assetId === "string" && /^[a-zA-Z0-9_-]{6,80}$/.test(assetId)
-            ? assetId
-            : null;
-        if (cleanAsset) {
-          imgEl.src = `${DISCORD_CDN}/avatar-decoration-presets/${cleanAsset}.png?size=256&passthrough=true`;
+        if (decorationUrl) {
+          imgEl.src = decorationUrl;
           imgEl.hidden = false;
         } else {
           imgEl.hidden = true;
@@ -6666,182 +6762,104 @@
         }
       }
 
-      function applyPresenceData(data) {
-        if (!data) return;
-        const user = data.discord_user || {};
-        const status = STATUS_LABELS[data.discord_status]
-          ? data.discord_status
-          : "offline";
-        const activities = Array.isArray(data.activities)
-          ? data.activities
-          : [];
-        const custom = activities.find((a) => a.type === 4);
-        const primary = activities.find((a) => a.type !== 4);
-
-        let statusText = "offline";
-        if (custom && custom.state) {
-          statusText = custom.emoji?.name
-            ? `${custom.emoji.name} ${custom.state}`
-            : custom.state;
-        } else if (data.listening_to_spotify && data.spotify) {
-          statusText = `Listening to ${data.spotify.song} — ${data.spotify.artist}`;
-        } else if (primary) {
-          statusText = primary.details
-            ? `${primary.name}: ${primary.details}`
-            : primary.name;
-        } else if (status !== "offline") {
-          statusText = `Active on Discord (${STATUS_LABELS[status]})`;
-        }
-
-        const decoAsset = user.avatar_decoration_data?.asset || null;
-        const avatarUrl = user.avatar
-          ? `${DISCORD_CDN}/avatars/${user.id}/${user.avatar}.${user.avatar.startsWith("a_") ? "gif" : "png"}?size=256&passthrough=true`
-          : null;
-
-        const key = `${status}|${statusText}|${avatarUrl || ""}|${decoAsset || ""}`;
-        if (key === lastPresenceKey) return;
-        lastPresenceKey = key;
-
-        const fallback = (
-          user.global_name ||
-          user.username ||
-          CONFIG.displayName
-        )
-          .slice(0, 1)
-          .toUpperCase();
-        setAvatar($("main-avatar"), avatarUrl, fallback);
-        setAvatar($("discord-avatar"), avatarUrl, fallback);
-        setDecoration($("main-decoration"), decoAsset);
-        setDecoration($("discord-decoration"), decoAsset);
+      function applyPresence(info) {
+        const { status, avatarUrl, decorationUrl, statusText } = info;
         renderStatusBadgeIcon($("main-presence"), status);
-
-        const label = `Discord status: ${STATUS_LABELS[status]}`;
-        $("main-presence").title = label;
-        $("main-presence").setAttribute("aria-label", label);
+        $("main-presence").title = `Discord status: ${status}`;
+        $("main-presence").setAttribute(
+          "aria-label",
+          `Discord status: ${status}`,
+        );
+        applyAvatarVisual($("main-avatar"), avatarUrl, "M");
+        applyAvatarVisual($("discord-avatar"), avatarUrl, "M");
+        applyDecorationVisual($("main-decoration"), decorationUrl);
+        applyDecorationVisual($("discord-decoration"), decorationUrl);
         $("discord-status").textContent = statusText;
+        if (CONFIG.bioLines && CONFIG.bioLines.length > 0 && status !== "offline") {
+          CONFIG.bioLines[0] = `Discord · ${statusText}`;
+        }
       }
 
-      const FriendsPresence = {
-        async fetchFriend(friend, idx) {
-          const id = String((friend && friend.id) || "").trim();
-          const nameEl = $(`friend-name-${idx}`);
-          const subEl = $(`friend-status-${idx}`);
-          const avEl = $(`friend-avatar-${idx}`);
-          const frameEl = $(`friend-decoration-${idx}`);
-          const dotEl = $(`friend-presence-${idx}`);
-          if (!nameEl || !subEl || !avEl || !dotEl) return;
-
-          if (!id) {
-            renderStatusBadgeIcon(dotEl, "offline");
-            subEl.textContent = "Add Discord ID to auto-sync";
-            return;
-          }
-
-          try {
-            const res = await fetch(`${LANYARD_API}${encodeURIComponent(id)}`, {
-              cache: "no-store",
-              signal: createTimeoutSignal(4500),
-            });
-            if (!res.ok) throw new Error("Friend fetch failed");
-            const payload = await res.json();
-            const data = payload && payload.data ? payload.data : null;
-            if (!data) throw new Error("No friend data");
-
-            const user = data.discord_user || {};
-            const displayName =
-              user.global_name ||
-              user.username ||
-              friend.name ||
-              "Circle Member";
-            const status = STATUS_LABELS[data.discord_status]
-              ? data.discord_status
-              : "offline";
-            const activities = Array.isArray(data.activities)
-              ? data.activities
-              : [];
-            const custom = activities.find((a) => a.type === 4);
-            const primary = activities.find((a) => a.type !== 4);
-
-            let line = `Discord · ${STATUS_LABELS[status]}`;
-            if (custom && custom.state) {
-              line = custom.emoji?.name
-                ? `${custom.emoji.name} ${custom.state}`
-                : custom.state;
-            } else if (data.listening_to_spotify && data.spotify) {
-              line = `Listening to ${data.spotify.song} — ${data.spotify.artist}`;
-            } else if (primary) {
-              line = primary.details
-                ? `${primary.name}: ${primary.details}`
-                : primary.name;
-            }
-
-            const avatarUrl = user.avatar
-              ? `${DISCORD_CDN}/avatars/${user.id || id}/${user.avatar}.${user.avatar.startsWith("a_") ? "gif" : "png"}?size=128&passthrough=true`
-              : null;
-            const decoAsset = user.avatar_decoration_data?.asset || null;
-
-            nameEl.textContent = displayName;
-            subEl.textContent = line;
-            setAvatar(avEl, avatarUrl, displayName.slice(0, 1).toUpperCase());
-            setDecoration(frameEl, decoAsset);
-            renderStatusBadgeIcon(dotEl, status);
-          } catch {
-            renderStatusBadgeIcon(dotEl, "offline");
-            subEl.textContent = "Offline / Unmonitored";
-          }
-        },
-
-        syncAll() {
-          (CONFIG.friends || []).forEach((friend, idx) => {
-            this.fetchFriend(friend, idx);
-          });
-        },
-      };
-
       const PresenceController = {
-        ws: null,
-        hb: null,
-        reconnect: null,
-        closedByApp: false,
+        socket: null,
+        heartbeatId: null,
+        reconnectTimerId: null,
+        pollTimerId: null,
+
+        stopSocket() {
+          clearTimeout(this.reconnectTimerId);
+          this.reconnectTimerId = null;
+          clearInterval(this.heartbeatId);
+          this.heartbeatId = null;
+          if (this.socket) {
+            try {
+              this.socket.onclose = null;
+              this.socket.close();
+            } catch {}
+            this.socket = null;
+          }
+        },
+
+        stopPolling() {
+          clearInterval(this.pollTimerId);
+          this.pollTimerId = null;
+        },
+
+        startPolling() {
+          this.stopPolling();
+          this.pollTimerId = setInterval(() => {
+            if (!document.hidden && hasEntered) {
+              this.syncRest();
+            }
+          }, 15000);
+        },
 
         async syncRest() {
+          if (document.hidden || !hasEntered) return;
           try {
-            const res = await fetch(`${LANYARD_API}${CONFIG.discordId}`, {
+            const res = await fetch(`${LANYARD_API}?t=${Date.now()}`, {
               cache: "no-store",
+              signal: createTimeoutSignal(6000),
             });
-            if (!res.ok) return;
-            const json = await res.json();
-            if (json.success && json.data) applyPresenceData(json.data);
+            if (!res.ok) throw new Error("Lanyard fetch failed");
+            const payload = await res.json();
+            if (payload && payload.success && payload.data) {
+              applyPresence(formatPresenceData(payload.data));
+            }
           } catch {}
         },
 
         startSocket() {
           if (document.hidden || !hasEntered) return;
-          this.closedByApp = false;
-          clearTimeout(this.reconnect);
-          if (
-            this.ws &&
-            (this.ws.readyState === WebSocket.OPEN ||
-              this.ws.readyState === WebSocket.CONNECTING)
-          )
+          this.stopSocket();
+          this.startPolling();
+          if (typeof WebSocket === "undefined") {
             return;
-
+          }
           try {
-            const ws = new WebSocket(LANYARD_SOCKET);
-            this.ws = ws;
+            const wsUrl = buildUrl(
+              LANYARD_SOCKET_HOST_PARTS,
+              "/socket",
+              "wss://",
+            );
+            const ws = new WebSocket(wsUrl);
+            this.socket = ws;
 
-            ws.onmessage = (event) => {
+            ws.addEventListener("message", (event) => {
               let msg;
               try {
                 msg = JSON.parse(event.data);
               } catch {
                 return;
               }
-              if (msg.op === 1 && msg.d?.heartbeat_interval) {
-                clearInterval(this.hb);
-                this.hb = setInterval(() => {
-                  if (ws.readyState === WebSocket.OPEN)
+              if (!msg) return;
+
+              if (msg.op === 1 && msg.d && msg.d.heartbeat_interval) {
+                clearInterval(this.heartbeatId);
+                this.heartbeatId = setInterval(() => {
+                  if (ws.readyState === WebSocket.OPEN) {
                     ws.send(JSON.stringify({ op: 3 }));
+                  }
                 }, msg.d.heartbeat_interval);
                 ws.send(
                   JSON.stringify({
@@ -6851,177 +6869,234 @@
                 );
               } else if (
                 msg.op === 0 &&
-                (msg.t === "INIT_STATE" || msg.t === "PRESENCE_UPDATE")
+                (msg.t === "INIT_STATE" || msg.t === "PRESENCE_UPDATE") &&
+                msg.d
               ) {
-                applyPresenceData(msg.d);
+                const targetData =
+                  msg.t === "INIT_STATE" && msg.d[CONFIG.discordId]
+                    ? msg.d[CONFIG.discordId]
+                    : msg.d;
+                if (targetData) {
+                  applyPresence(formatPresenceData(targetData));
+                }
               }
-            };
+            });
 
-            ws.onclose = () => {
-              clearInterval(this.hb);
-              this.ws = null;
-              if (!this.closedByApp && !document.hidden && hasEntered) {
-                this.reconnect = setTimeout(() => this.startSocket(), 4000);
+            ws.addEventListener("close", () => {
+              clearInterval(this.heartbeatId);
+              this.heartbeatId = null;
+              if (this.socket === ws) {
+                this.socket = null;
               }
-            };
+              if (!document.hidden && hasEntered) {
+                this.reconnectTimerId = setTimeout(
+                  () => this.startSocket(),
+                  4000,
+                );
+              }
+            });
 
-            ws.onerror = () => {
+            ws.addEventListener("error", () => {
               try {
                 ws.close();
               } catch {}
-            };
+            });
           } catch {}
-        },
-
-        stopSocket() {
-          this.closedByApp = true;
-          clearTimeout(this.reconnect);
-          clearInterval(this.hb);
-          if (this.ws) {
-            try {
-              this.ws.close();
-            } catch {}
-            this.ws = null;
-          }
         },
       };
 
-      let activeVisitId = null;
-      let incrementedForVisitId = null;
+      const FriendsPresence = {
+        sockets: new Map(),
+        pollId: null,
 
-      function setVisitCookie(value, maxAgeSec = 86400) {
-        try {
-          const secureFlag =
-            typeof location !== "undefined" && location.protocol === "https:"
-              ? "; Secure"
-              : "";
-          document.cookie = `${CONFIG.visitCookieName}=${encodeURIComponent(value)}; Max-Age=${maxAgeSec}; Path=/; SameSite=Lax${secureFlag}`;
-        } catch {}
-      }
-
-      function getVisitCookie() {
-        try {
-          const parts = document.cookie ? document.cookie.split(";") : [];
-          for (const part of parts) {
-            const idx = part.indexOf("=");
-            if (idx === -1) continue;
-            const name = part.slice(0, idx).trim();
-            if (name === CONFIG.visitCookieName) {
-              return decodeURIComponent(part.slice(idx + 1).trim());
+        async syncFriendRest(idx, friend) {
+          if (!friend || !friend.id || document.hidden || !hasEntered) return;
+          try {
+            const url = `${buildUrl(LANYARD_HOST_PARTS, "/v1/users/")}${encodeURIComponent(friend.id)}?t=${Date.now()}`;
+            const res = await fetch(url, {
+              cache: "no-store",
+              signal: createTimeoutSignal(6000),
+            });
+            if (!res.ok) return;
+            const payload = await res.json();
+            if (payload && payload.success && payload.data) {
+              this.applyFriendData(idx, friend, payload.data);
             }
+          } catch {}
+        },
+
+        applyFriendData(idx, friend, data) {
+          const info = formatPresenceData(data);
+          const avEl = $(`friend-avatar-${idx}`);
+          const frameEl = $(`friend-decoration-${idx}`);
+          const dotEl = $(`friend-presence-${idx}`);
+          const nameEl = $(`friend-name-${idx}`);
+          const statusEl = $(`friend-status-${idx}`);
+
+          const initial = (info.username || friend.name || "C")
+            .slice(0, 1)
+            .toUpperCase();
+          applyAvatarVisual(avEl, info.avatarUrl, initial);
+          applyDecorationVisual(frameEl, info.decorationUrl);
+          if (dotEl) {
+            renderStatusBadgeIcon(dotEl, info.status);
           }
-        } catch {}
-        return null;
-      }
+          if (nameEl) {
+            nameEl.textContent = info.username || friend.name || "Circle Member";
+          }
+          if (statusEl) {
+            statusEl.textContent = info.statusText;
+          }
+        },
 
-      function issueNewVisitCookie() {
-        const visitId = `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
-        activeVisitId = visitId;
-        setVisitCookie(visitId, 86400);
-        return visitId;
-      }
+        connectFriendSocket(idx, friend) {
+          if (
+            !friend ||
+            !friend.id ||
+            document.hidden ||
+            !hasEntered ||
+            typeof WebSocket === "undefined"
+          ) {
+            return;
+          }
+          if (this.sockets.has(friend.id)) return;
 
-      function readStoredVisitCount() {
-        try {
-          const raw = localStorage.getItem(CONFIG.deviceVisitKey);
-          const parsed = raw ? parseInt(raw, 10) : 0;
-          return Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
-        } catch {
-          return 0;
-        }
-      }
+          try {
+            const wsUrl = buildUrl(
+              LANYARD_SOCKET_HOST_PARTS,
+              "/socket",
+              "wss://",
+            );
+            const ws = new WebSocket(wsUrl);
+            let hb = null;
+            this.sockets.set(friend.id, ws);
 
-      function writeStoredVisitCount(count) {
-        try {
-          localStorage.setItem(CONFIG.deviceVisitKey, String(Math.max(1, count)));
-        } catch {}
-      }
+            ws.addEventListener("message", (event) => {
+              let msg;
+              try {
+                msg = JSON.parse(event.data);
+              } catch {
+                return;
+              }
+              if (!msg) return;
+              if (msg.op === 1 && msg.d && msg.d.heartbeat_interval) {
+                clearInterval(hb);
+                hb = setInterval(() => {
+                  if (ws.readyState === WebSocket.OPEN) {
+                    ws.send(JSON.stringify({ op: 3 }));
+                  }
+                }, msg.d.heartbeat_interval);
+                ws.send(
+                  JSON.stringify({
+                    op: 2,
+                    d: { subscribe_to_id: friend.id },
+                  }),
+                );
+              } else if (
+                msg.op === 0 &&
+                (msg.t === "INIT_STATE" || msg.t === "PRESENCE_UPDATE") &&
+                msg.d
+              ) {
+                const target =
+                  msg.t === "INIT_STATE" && msg.d[friend.id]
+                    ? msg.d[friend.id]
+                    : msg.d;
+                if (target) {
+                  this.applyFriendData(idx, friend, target);
+                }
+              }
+            });
 
-      function loadDeviceVisitCount(increment = false) {
-        let count = readStoredVisitCount();
-        let visitId = activeVisitId || getVisitCookie();
+            ws.addEventListener("close", () => {
+              clearInterval(hb);
+              if (this.sockets.get(friend.id) === ws) {
+                this.sockets.delete(friend.id);
+              }
+              if (!document.hidden && hasEntered) {
+                setTimeout(() => this.connectFriendSocket(idx, friend), 5000);
+              }
+            });
 
-        if (!visitId) {
-          visitId = issueNewVisitCookie();
-        } else {
-          activeVisitId = visitId;
-          setVisitCookie(visitId, 86400);
-        }
+            ws.addEventListener("error", () => {
+              try {
+                ws.close();
+              } catch {}
+            });
+          } catch {}
+        },
 
-        if (increment && incrementedForVisitId !== visitId) {
-          incrementedForVisitId = visitId;
-          count = Math.max(1, count + 1);
-          writeStoredVisitCount(count);
-        } else if (count < 1) {
-          count = 1;
-          writeStoredVisitCount(count);
-        }
+        syncAll() {
+          if (document.hidden || !hasEntered) return;
+          const friends = Array.isArray(CONFIG.friends) ? CONFIG.friends : [];
+          friends.forEach((friend, idx) => {
+            if (!friend.id) return;
+            this.syncFriendRest(idx, friend);
+            this.connectFriendSocket(idx, friend);
+          });
+          clearInterval(this.pollId);
+          this.pollId = setInterval(() => {
+            if (document.hidden || !hasEntered) return;
+            friends.forEach((friend, idx) => {
+              if (friend.id) this.syncFriendRest(idx, friend);
+            });
+          }, 15000);
+        },
 
-        $("views").textContent = count.toLocaleString();
-      }
+        stopAll() {
+          clearInterval(this.pollId);
+          this.pollId = null;
+          this.sockets.forEach((ws) => {
+            try {
+              ws.close();
+            } catch {}
+          });
+          this.sockets.clear();
+        },
+      };
 
-      issueNewVisitCookie();
-      loadDeviceVisitCount(true);
-      PresenceController.syncRest();
-
-      document.addEventListener("visibilitychange", () => {
-        const hidden = document.hidden;
-        document.body.classList.toggle("is-hidden-tab", hidden);
-        if (hidden) {
-          stopEmbersLoop();
+      function handleVisibilityChange() {
+        if (document.hidden || document.visibilityState !== "visible") {
+          document.body.classList.add("is-hidden-tab");
           MusicEngine.stopLoop();
           MusicEngine.releaseMusicWakeLock();
+          stopEmbersLoop();
           PresenceController.stopSocket();
-          if (bgVideo) bgVideo.pause();
+          PresenceController.stopPolling();
+          FriendsPresence.stopAll();
         } else {
-          loadDeviceVisitCount(true);
-          startEmbersLoop();
+          document.body.classList.remove("is-hidden-tab");
+          updateClock();
           if (hasEntered) {
+            startEmbersLoop();
             PresenceController.startSocket();
             PresenceController.syncRest();
             FriendsPresence.syncAll();
-            refreshServersInfo();
-            if (bgVideo && bgVideo.style.display !== "none") {
-              bgVideo.play().catch(() => {});
+          }
+          if (MusicEngine.inSection) {
+            MusicEngine.lastStateKey = "";
+            MusicEngine.syncLyrics(true, MusicEngine.getExactTime());
+            if (MusicEngine.isCurrentlyPlaying()) {
+              MusicEngine.startLoop();
+              MusicEngine.requestMusicWakeLock();
             }
           }
-          if (MusicEngine.inSection && MusicEngine.isCurrentlyPlaying()) {
-            MusicEngine.startLoop();
-            MusicEngine.requestMusicWakeLock();
-          }
         }
-      });
+      }
 
+      document.addEventListener("visibilitychange", handleVisibilityChange);
       window.addEventListener("pagehide", () => {
-        stopEmbersLoop();
+        clearInterval(clockIntervalId);
         clearTimeout(nameTimerId);
         clearInterval(bioIntervalId);
         clearTimeout(bioFadeTimerId);
-        clearInterval(clockIntervalId);
+        clearTimeout(resizeTimer);
+        clearTimeout(MusicEngine.manualScrollTimer);
         MusicEngine.stopLoop();
         MusicEngine.releaseMusicWakeLock();
+        stopEmbersLoop();
         PresenceController.stopSocket();
-      });
-
-      window.addEventListener("pageshow", (e) => {
-        window.scrollTo(0, 0);
-        if (e.persisted) {
-          loadDeviceVisitCount(true);
-          startEmbersLoop();
-          if (hasEntered) {
-            PresenceController.startSocket();
-            PresenceController.syncRest();
-            FriendsPresence.syncAll();
-            refreshServersInfo();
-            if (bgVideo && bgVideo.style.display !== "none") {
-              bgVideo.play().catch(() => {});
-            }
-          }
-          if (MusicEngine.inSection && MusicEngine.isCurrentlyPlaying()) {
-            MusicEngine.startLoop();
-            MusicEngine.requestMusicWakeLock();
-          }
-        }
+        PresenceController.stopPolling();
+        FriendsPresence.stopAll();
       });
     </script>
   </body>
