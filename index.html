@@ -2769,7 +2769,7 @@
           mid: "#e4e4e7",
           sung: "#ffffff",
           glow: "rgba(255, 255, 255, 0.32)",
-          cadenceScale: 1.04,
+          cadenceScale: 1.0,
         },
         "vonoff1700": {
           swatch: "#ef4444",
@@ -2777,7 +2777,7 @@
           mid: "#f87171",
           sung: "#ffffff",
           glow: "rgba(239, 68, 68, 0.42)",
-          cadenceScale: 1.08,
+          cadenceScale: 1.0,
         },
         "polo g": {
           swatch: "#a855f7",
@@ -2785,7 +2785,7 @@
           mid: "#c084fc",
           sung: "#ffffff",
           glow: "rgba(168, 85, 247, 0.42)",
-          cadenceScale: 0.98,
+          cadenceScale: 1.0,
         },
         "season 25": {
           swatch: "#f59e0b",
@@ -2793,7 +2793,7 @@
           mid: "#fbbf24",
           sung: "#ffffff",
           glow: "rgba(245, 158, 11, 0.42)",
-          cadenceScale: 0.92,
+          cadenceScale: 1.0,
         },
       };
 
@@ -2823,7 +2823,7 @@
         return FALLBACK_ARTIST_PALETTES[safeIdx % FALLBACK_ARTIST_PALETTES.length];
       }
 
-      const SCROLL_SMOOTH_RATE = 11.5;
+      const SCROLL_SMOOTH_RATE = 7.5;
 
       const CONFIG = {
         siteUrl: "https://mrleadoxy.com/",
@@ -2838,8 +2838,8 @@
         counterNamespace: "mrleadoxy-com",
         counterKey: "visits",
         lyricLeadInSec: 0,
-        instrumentalGapSec: 0.65,
-        simultaneousAdlibEps: 0.06,
+        instrumentalGapSec: 2.2,
+        simultaneousAdlibEps: 0.08,
         playbackRates: [1.0, 1.15, 0.85],
         socials: [
           {
@@ -2944,10 +2944,10 @@
             album: "ALMOST HEALED",
             meta: "2023 · MELODIC PAIN",
             bpm: 126,
-            vocalCadence: 0.96,
+            vocalCadence: 1.0,
             bassDrive: 0.84,
             scrollRate: SCROLL_SMOOTH_RATE,
-            scrollSpeed: 0.95,
+            scrollSpeed: 1.0,
             lyricOffsetSec: 0,
           },
           "opps-on-deck": {
@@ -2958,7 +2958,7 @@
             album: "#FMHFYH",
             meta: "2024 · CHICAGO DRILL",
             bpm: 144,
-            vocalCadence: 1.08,
+            vocalCadence: 1.0,
             bassDrive: 0.98,
             scrollRate: SCROLL_SMOOTH_RATE,
             scrollSpeed: 1.0,
@@ -2972,7 +2972,7 @@
             album: "WHAT IT MEANS TO BE KING",
             meta: "2022 · DRILL / STREET",
             bpm: 142,
-            vocalCadence: 1.05,
+            vocalCadence: 1.0,
             bassDrive: 0.96,
             scrollRate: SCROLL_SMOOTH_RATE,
             scrollSpeed: 1.0,
@@ -2986,10 +2986,10 @@
             album: "HOOD POET BLACK HEART EDITION",
             meta: "2025 · HIP-HOP / RAP",
             bpm: 132,
-            vocalCadence: 0.99,
+            vocalCadence: 1.0,
             bassDrive: 0.88,
             scrollRate: SCROLL_SMOOTH_RATE,
-            scrollSpeed: 0.95,
+            scrollSpeed: 1.0,
             lyricOffsetSec: 0,
           },
           "shottas": {
@@ -3000,10 +3000,10 @@
             album: "SINGLE",
             meta: "2026 · R&B / SOUL",
             bpm: 112,
-            vocalCadence: 0.92,
+            vocalCadence: 1.0,
             bassDrive: 0.78,
             scrollRate: SCROLL_SMOOTH_RATE,
-            scrollSpeed: 0.95,
+            scrollSpeed: 1.0,
             lyricOffsetSec: 0,
           },
         },
@@ -3053,7 +3053,7 @@
         reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
       const OVERRIDE_STORAGE_KEY = "mrleadoxy_artist_overrides_v1";
-      const LYRIC_CACHE_STORAGE_KEY = "mrleadoxy_verse_cache_v5";
+      const LYRIC_CACHE_STORAGE_KEY = "mrleadoxy_verse_cache_v6";
 
       function safeReadJson(key, fallback) {
         try {
@@ -4164,7 +4164,7 @@
         if (!cacheKey || !entry || !Array.isArray(entry.lines)) return;
         persistentLyricCache[cacheKey] = {
           synced: Boolean(entry.synced),
-          lines: entry.lines.slice(0, 320).map((l) => ({
+          lines: entry.lines.slice(0, 400).map((l) => ({
             time: l.time,
             endTime: l.endTime,
             text: l.text,
@@ -4243,10 +4243,6 @@
           return true;
         }
         if (/^\((?:prod\.?|tag|beat)\b[^)]*\)$/i.test(clean)) {
-          return true;
-        }
-        const words = clean.split(/\s+/).filter(Boolean);
-        if (words.length <= 2 && clean.length <= 16 && !/[.?!]$/.test(clean)) {
           return true;
         }
         return false;
@@ -4707,22 +4703,6 @@
           return null;
         },
 
-        computeLineVocalTempo(cleanText, startTime, endTime, song, palette) {
-          const syllables = estimateSyllables(cleanText);
-          const rawSpan = Math.max(0.28, Number(endTime) - Number(startTime) || 1.0);
-          const songCadence =
-            (song && Number(song.vocalCadence)) ||
-            ((song && Number(song.bpm)) ? Number(song.bpm) / 132 : 1.0);
-          const artistCadence = (palette && Number(palette.cadenceScale)) || 1.0;
-          const deliveryRate = (syllables / rawSpan) * songCadence * artistCadence;
-          const tempoFactor = Math.max(0.75, Math.min(1.45, deliveryRate / 4.2));
-          return {
-            syllables,
-            vocalRate: deliveryRate,
-            tempoFactor,
-          };
-        },
-
         assignLineArtists(parsedLines, song, songKey = this.currentKey) {
           const roster = getRosterForSong(song, songKey);
           const defaultArtist =
@@ -4764,50 +4744,48 @@
             const palette = getArtistPalette(currentArtist, rosterIdx);
 
             const isTagHit = isProducerTagLine(cleanText);
-            const baseEndTime =
-              typeof line.endTime === "number" && line.endTime > line.time
+            const startT = Number(line.time) || 0;
+            const endTime =
+              typeof line.endTime === "number" && line.endTime > startT
                 ? line.endTime
-                : line.time + (line.vocalSpan || 1.1);
-            const tempo = this.computeLineVocalTempo(
-              cleanText,
-              line.time,
-              baseEndTime,
-              song,
-              palette,
-            );
-            const adjustedSpan = isTagHit
-              ? 0.2
-              : Math.max(
-                  0.24,
-                  (baseEndTime - line.time) /
-                    Math.pow(tempo.tempoFactor, 0.28),
-                );
-            const endTime = line.time + adjustedSpan;
+                : startT + Math.max(0.6, Number(line.vocalSpan) || 2.0);
+            const vocalSpan = Math.max(0.25, endTime - startT);
+            const syllables = line.syllables || estimateSyllables(cleanText);
 
             return {
               ...line,
+              time: startT,
               text: cleanText,
               endTime,
               artist: currentArtist,
               palette,
               isTagHit,
-              vocalSpan: adjustedSpan,
-              vocalRate: tempo.vocalRate,
-              syllables: tempo.syllables,
+              vocalSpan,
+              vocalRate: syllables / vocalSpan,
+              syllables,
             };
           });
         },
 
         parseLrc(lrcText, songKey, song = this.currentSong) {
-          const eps = CONFIG.simultaneousAdlibEps || 0.06;
+          const eps = CONFIG.simultaneousAdlibEps || 0.08;
           const rawLines = [];
+          let lrcOffsetSec = 0;
 
           for (const rawLine of String(lrcText || "").split(/\r?\n/)) {
             const trimmed = rawLine.trim();
-            if (
-              !trimmed ||
-              /^\[(ti|ar|al|by|offset|length):/i.test(trimmed)
-            ) {
+            if (!trimmed) continue;
+
+            const offsetTag = trimmed.match(/^\[offset:\s*([+-]?\d+)\s*\]$/i);
+            if (offsetTag) {
+              const msVal = Number(offsetTag[1]);
+              if (Number.isFinite(msVal)) {
+                lrcOffsetSec = msVal / 1000;
+              }
+              continue;
+            }
+
+            if (/^\[(ti|ar|al|by|length|re|ve):/i.test(trimmed)) {
               continue;
             }
 
@@ -4824,16 +4802,15 @@
             for (const tag of timeTags) {
               const sec = parseTimestampSec(tag[1]);
               if (sec != null && Number.isFinite(sec)) {
-                rawLines.push({ time: sec, text: body });
+                rawLines.push({
+                  time: Math.max(0, sec + lrcOffsetSec),
+                  text: body,
+                });
               }
             }
           }
 
           rawLines.sort((a, b) => a.time - b.time);
-
-          const songCadence =
-            (song && Number(song.vocalCadence)) ||
-            ((song && Number(song.bpm)) ? Number(song.bpm) / 132 : 1.0);
 
           const parsed = rawLines.map((item, i) => {
             let nextTime = null;
@@ -4845,17 +4822,11 @@
             }
 
             const syllables = estimateSyllables(item.text);
-            const naturalSpan = Math.max(
-              0.38,
-              Math.min(2.1, (syllables * 0.16) / Math.max(0.75, songCadence) + 0.12),
-            );
+            const fallbackHold = Math.max(1.8, Math.min(5.0, syllables * 0.34));
             const endTime =
               nextTime != null
-                ? Math.min(
-                    item.time + naturalSpan,
-                    Math.max(item.time + 0.2, nextTime - 0.03),
-                  )
-                : item.time + naturalSpan;
+                ? Math.min(item.time + 7.5, Math.max(item.time + 0.35, nextTime))
+                : item.time + fallbackHold;
 
             const isAdlibStack =
               i > 0 && Math.abs(item.time - rawLines[i - 1].time) <= eps;
@@ -4864,7 +4835,7 @@
               time: item.time,
               endTime,
               text: item.text,
-              vocalSpan: Math.max(0.2, endTime - item.time),
+              vocalSpan: Math.max(0.25, endTime - item.time),
               syllables,
               isAdlibStack,
             };
@@ -5167,7 +5138,7 @@
 
         markManualScroll() {
           this.hasTargetScroll = false;
-          this.manualScrollUntil = Date.now() + 500;
+          this.manualScrollUntil = Date.now() + 800;
           lyricsBox.classList.add("is-user-scrolling");
           clearTimeout(this.manualScrollTimer);
           this.manualScrollTimer = setTimeout(() => {
@@ -5176,7 +5147,7 @@
             if (this.autoLock && !this.tagMode) {
               this.syncLyrics(true, this.getExactTime());
             }
-          }, 500);
+          }, 800);
         },
 
         clearManualScroll() {
@@ -5188,18 +5159,18 @@
         getActiveIndices(effectiveTime) {
           if (!this.lines.length) return [];
           const t = Number(effectiveTime) || 0;
-          if (this.lines[0].time == null || t < this.lines[0].time - 0.04) {
+          if (this.lines[0].time == null || t < this.lines[0].time - 0.01) {
             return [];
           }
 
-          const eps = CONFIG.simultaneousAdlibEps || 0.06;
+          const eps = CONFIG.simultaneousAdlibEps || 0.08;
           let lo = 0;
           let hi = this.lines.length - 1;
           let best = -1;
 
           while (lo <= hi) {
             const mid = (lo + hi) >> 1;
-            if (this.lines[mid].time <= t + 0.02) {
+            if (this.lines[mid].time <= t + 0.005) {
               best = mid;
               lo = mid + 1;
             } else {
@@ -5213,11 +5184,11 @@
           const gap =
             (this.currentSong && Number(this.currentSong.instrumentalGapSec)) ||
             CONFIG.instrumentalGapSec ||
-            0.65;
+            2.2;
           const endT =
             typeof line.endTime === "number" && line.endTime > line.time
               ? line.endTime
-              : line.time + (line.vocalSpan || 1.0);
+              : line.time + (line.vocalSpan || 2.0);
 
           if (t - endT > gap) return [];
 
@@ -5287,10 +5258,10 @@
             const line = this.lines[idx];
             if (!el || !line) continue;
             const span = Math.max(
-              0.2,
+              0.3,
               Number(line.vocalSpan) ||
                 Number(line.endTime) - Number(line.time) ||
-                0.9,
+                1.8,
             );
             const prog = Math.max(
               0,
@@ -5298,7 +5269,7 @@
             );
             el.style.setProperty(
               "--lyric-sweep",
-              `${Math.min(100, prog * 110).toFixed(1)}%`,
+              `${Math.min(100, prog * 106).toFixed(1)}%`,
             );
             el.style.setProperty(
               "--line-cadence",
@@ -5330,7 +5301,7 @@
             !snap &&
             !reducedMotion &&
             this.hasTargetScroll &&
-            nowMs - this.lastScrollQueueMs < 140
+            nowMs - this.lastScrollQueueMs < 180
           ) {
             return;
           }
@@ -5345,23 +5316,9 @@
           const lastMeta = this.lineOffsets[lastIdx];
           if (!firstMeta || !lastMeta) return;
 
-          const firstLine = this.lines[firstIdx];
-          const span = Math.max(
-            0.25,
-            Number(firstLine && firstLine.vocalSpan) || 1.0,
-          );
-          const lineProgress = firstLine
-            ? Math.max(
-                0,
-                Math.min(1, (effectiveTime - Number(firstLine.time || 0)) / span),
-              )
-            : 0;
-          const lookAheadPx = (lineProgress - 0.5) * 6;
-
           const mid =
             firstMeta.top +
-            (lastMeta.top + lastMeta.height - firstMeta.top) * 0.5 +
-            lookAheadPx;
+            (lastMeta.top + lastMeta.height - firstMeta.top) * 0.5;
 
           const maxScroll = Math.max(
             0,
@@ -5390,6 +5347,7 @@
           } else {
             this.hasTargetScroll = true;
           }
+          void effectiveTime;
         },
 
         stepScroll(dtSec) {
@@ -5402,20 +5360,10 @@
             return;
           }
           const h = Math.min(0.05, Math.max(0.001, dtSec));
-          const activeLine =
-            this.prevActiveIndices.length > 0
-              ? this.lines[this.prevActiveIndices[0]]
-              : null;
-          const lineCadenceBoost = activeLine
-            ? Math.max(
-                0.82,
-                Math.min(1.35, Number(activeLine.vocalRate || 4.2) / 4.2),
-              )
-            : 1.0;
           const rate =
-            ((this.currentSong && Number(this.currentSong.scrollRate)) ||
-              SCROLL_SMOOTH_RATE) * lineCadenceBoost;
-          const alpha = Math.min(0.32, 1 - Math.exp(-rate * h));
+            (this.currentSong && Number(this.currentSong.scrollRate)) ||
+            SCROLL_SMOOTH_RATE;
+          const alpha = Math.min(0.24, 1 - Math.exp(-rate * h));
           const cur = lyricsBox.scrollTop;
           const diff = this.targetScrollTop - cur;
 
@@ -5583,7 +5531,7 @@
           const lookupArtist =
             song.lyricArtist || splitSongArtists(song)[0] || song.artist || "";
           const offsetTag = Number(song.lyricOffsetSec || 0).toFixed(3);
-          const cacheKey = `${songKey}::${song.artist}::${song.title}::${offsetTag}`;
+          const cacheKey = `v6::${songKey}::${song.artist}::${song.title}::${offsetTag}`;
 
           if (this.cache.has(cacheKey)) {
             const cached = this.cache.get(cacheKey);
@@ -5703,20 +5651,20 @@
                 1,
                 rawLines.reduce((acc, t) => acc + estimateSyllables(t), 0),
               );
-              const usableDur = dur * 0.94;
+              const usableDur = dur * 0.92;
               let cursorSec = 0;
               const plain = this.assignLineArtists(
                 rawLines.map((text) => {
                   const syl = estimateSyllables(text);
                   const step = Math.max(
-                    0.75,
-                    Math.min(3.4, usableDur * (syl / totalSyllables)),
+                    1.2,
+                    Math.min(6.0, usableDur * (syl / totalSyllables)),
                   );
                   const lineObj = {
                     time: cursorSec,
-                    endTime: cursorSec + Math.min(step, 2.2),
+                    endTime: cursorSec + step,
                     text,
-                    vocalSpan: Math.min(step, 2.2),
+                    vocalSpan: step,
                     syllables: syl,
                     isAdlibStack: false,
                   };
@@ -6714,40 +6662,44 @@
         if (cached && /^\d+$/.test(cached))
           output.textContent = Number(cached).toLocaleString();
 
-        const ns = encodeURIComponent(CONFIG.counterNamespace),
-          key = encodeURIComponent(CONFIG.counterKey),
-          endpoint = seen
-            ? buildUrl(["api", "counterapi", "dev"], `/v1/${ns}/${key}`)
-            : buildUrl(["api", "counterapi", "dev"], `/v1/${ns}/${key}/up`);
+        const endpoint = seen ? "get" : "hit",
+          counterApi = buildUrl(
+            ["api", "counterapi", "dev"],
+            `/v1/${encodeURIComponent(CONFIG.counterNamespace)}/${encodeURIComponent(CONFIG.counterKey)}/${endpoint}`,
+          );
 
         try {
-          const response = await fetch(`${endpoint}?t=${Date.now()}`, {
+          const response = await fetch(`${counterApi}?t=${Date.now()}`, {
             cache: "no-store",
             headers: { Accept: "application/json" },
             signal: createTimeoutSignal(2500),
           });
           if (!response.ok) throw new Error("Counter unavailable");
-          const data = await response.json(),
-            value = data.count ?? data.value ?? data.visits;
+          const payload = await response.json(),
+            value =
+              payload.value ??
+              payload.count ??
+              payload.total ??
+              payload.visits ??
+              (payload.data && (payload.data.value ?? payload.data.count));
           if (typeof value === "number" && Number.isFinite(value)) {
-            output.textContent = value.toLocaleString();
+            output.textContent = Math.floor(value).toLocaleString();
             try {
-              if (!forceReadOnly) localStorage.setItem(seenKey, "1");
-              localStorage.setItem(cacheKey, String(value));
+              localStorage.setItem(cacheKey, String(Math.floor(value)));
+              if (!forceReadOnly) {
+                localStorage.setItem(seenKey, "1");
+              }
             } catch {}
-            return;
           }
-          throw new Error("Unexpected counter response");
         } catch {
-          if (!output.textContent || output.textContent === "—")
-            output.textContent = "—";
+          if (!cached) output.textContent = "—";
         }
       }
+      loadVisitCount(true);
 
       document.addEventListener("visibilitychange", () => {
         const hidden = document.hidden;
         document.body.classList.toggle("is-hidden-tab", hidden);
-
         if (hidden) {
           stopEmbersLoop();
           MusicEngine.stopLoop();
@@ -6757,8 +6709,8 @@
         } else {
           window.scrollTo(0, 0);
           setActiveCardState(currentSectionId, 0);
+          startEmbersLoop();
           if (hasEntered) {
-            startEmbersLoop();
             PresenceController.startSocket();
             PresenceController.syncRest();
             FriendsPresence.syncAll();
@@ -6768,6 +6720,7 @@
             }
           }
           if (MusicEngine.isCurrentlyPlaying()) {
+            MusicEngine.lastAudioSampleTime = -1;
             MusicEngine.syncLyrics(true, MusicEngine.getExactTime());
             MusicEngine.startLoop();
             MusicEngine.requestMusicWakeLock();
@@ -6775,14 +6728,14 @@
         }
       });
 
-      window.addEventListener("pagehide", () => {
+      window.addEventListener("beforeunload", () => {
         clearInterval(clockIntervalId);
         clearTimeout(nameTimerId);
         clearInterval(bioIntervalId);
         clearTimeout(bioFadeTimerId);
-        clearTimeout(resizeTimer);
         stopEmbersLoop();
-        MusicEngine.stopAllMusicOnLeave();
+        MusicEngine.stopLoop();
+        MusicEngine.releaseMusicWakeLock();
         PresenceController.closeSocket();
       });
     </script>
